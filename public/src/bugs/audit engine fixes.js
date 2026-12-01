@@ -2,6 +2,12 @@
 
 class Example extends Phaser.Scene
 {
+    preload ()
+    {
+        this.load.tilemapTiledJSON('mario', 'assets/tilemaps/maps/super-mario.json');
+        this.load.image('mario-tiles', 'assets/tilemaps/tiles/super-mario.png');
+    }
+
     create ()
     {
         const results = [];
@@ -80,9 +86,53 @@ class Example extends Phaser.Scene
 
         check('RemoveRandomElement respects the start index', inRange);
 
-        this.add.text(10, 10, results.join('\n'));
+        //  Each Game Object should have its own self-shadow settings
+        const lit1 = this.add.image(0, 0, '__DEFAULT');
+        const lit2 = this.add.image(0, 0, '__DEFAULT');
 
-        window.auditResults = results;
+        lit1.setSelfShadow(true, 0.9);
+
+        check('setSelfShadow only changes one Game Object', lit2.selfShadow.enabled === null && lit2.selfShadow.penumbra === 0.5);
+
+        //  A TilemapGPULayer can be created and rendered from a map that uses insertNull,
+        //  where the empty tiles (-1) are null
+        const data = [
+            [ 1, -1, 2, -1 ],
+            [ -1, 3, -1, 4 ]
+        ];
+
+        let gpuError = null;
+
+        try
+        {
+            const nullMap = this.make.tilemap({ data, tileWidth: 16, tileHeight: 16, insertNull: true });
+            const tiles = nullMap.addTilesetImage('mario-tiles');
+
+            nullMap.createLayer(0, tiles, 0, 200, true);
+
+            check('the insertNull map has null tiles', nullMap.layers[0].data[0][1] === null);
+        }
+        catch (error)
+        {
+            gpuError = error;
+        }
+
+        //  The layer data texture may only be built when the layer is rendered, so check after a few frames
+        const errors = [];
+        const onError = event => errors.push(event.message);
+
+        window.addEventListener('error', onError);
+
+        this.time.delayedCall(200, () =>
+        {
+            window.removeEventListener('error', onError);
+
+            check('TilemapGPULayer works with insertNull', gpuError === null && errors.length === 0);
+
+            this.add.text(10, 10, results.join('\n'));
+
+            window.auditResults = results;
+        });
     }
 }
 

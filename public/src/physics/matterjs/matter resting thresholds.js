@@ -1,12 +1,13 @@
-//  Compares Matter's resting thresholds. Phaser defaults to 4 and 6, but since Matter 0.19 the
-//  thresholds are compared against velocity rather than velocity squared, and Matter uses 2 and
-//  the square root of 6. Press space to switch between them. The text shows, once things have
-//  settled, how much the bodies are still moving, how far they overlap, and how far the top of
-//  the tower has drifted, and how many times the bouncy ball on the right has bounced.
+//  Compares Matter's resting thresholds. Before Phaser 4.3 they defaulted to 4 and 6, but since
+//  Matter 0.19 the thresholds are compared against velocity rather than velocity squared, so from
+//  Phaser 4.3 they default to Matter's 2 and the square root of 6. Press space to switch between
+//  them. The text shows, once things have settled, how much the bodies are still moving, how far
+//  they overlap, how far the top of the tower has drifted, and how many times the bouncy ball on
+//  the right has bounced.
 
 const settings = [
-    { label: 'Phaser (4, 6)', thresh: 4, tangent: 6 },
-    { label: 'Matter (2, 2.449)', thresh: 2, tangent: Math.sqrt(6) }
+    { label: 'Phaser 4.3 and Matter (2, 2.449)', thresh: 2, tangent: Math.sqrt(6) },
+    { label: 'Before Phaser 4.3 (4, 6)', thresh: 4, tangent: 6 }
 ];
 
 class Example extends Phaser.Scene

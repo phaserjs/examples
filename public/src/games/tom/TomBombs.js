@@ -18,7 +18,7 @@ class Bombs extends Phaser.Physics.Arcade.Group {
     }
 
     update() {
-        this.children.iterate( bomb => {
+        this.children.forEach( bomb => {
             if(bomb.body.velocity.x < 0) {
                 bomb.setAngularVelocity(-300);
             } else {

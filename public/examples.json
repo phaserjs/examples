@@ -112,6 +112,16 @@
           "birthtimeMs": 1796156370735.8572
         },
         {
+          "path": "src/actions/inventory grid align.js",
+          "name": "inventory grid align.js",
+          "birthtimeMs": 1796212257447.2148
+        },
+        {
+          "path": "src/actions/orbiting shield ring.js",
+          "name": "orbiting shield ring.js",
+          "birthtimeMs": 1796212256812.6006
+        },
+        {
           "path": "src/actions/place on a circle multi.js",
           "name": "place on a circle multi.js",
           "birthtimeMs": 1796156370735.9001
@@ -369,6 +379,11 @@
           "birthtimeMs": 1796156370738.054
         },
         {
+          "path": "src/animation/interactive frame scrubber.js",
+          "name": "interactive frame scrubber.js",
+          "birthtimeMs": 1796212491413.6157
+        },
+        {
           "path": "src/animation/mixed animation.js",
           "name": "mixed animation.js",
           "birthtimeMs": 1796156370738.1035
@@ -462,6 +477,11 @@
           "path": "src/animation/show on start.js",
           "name": "show on start.js",
           "birthtimeMs": 1796156370739.0088
+        },
+        {
+          "path": "src/animation/speed ramp from velocity.js",
+          "name": "speed ramp from velocity.js",
+          "birthtimeMs": 1796212550554.1453
         },
         {
           "path": "src/animation/sprite animation events.js",
@@ -2028,6 +2048,11 @@
       "name": "cache",
       "children": [
         {
+          "path": "src/cache/inspect cached json data.js",
+          "name": "inspect cached json data.js",
+          "birthtimeMs": 1796212667352.326
+        },
+        {
           "path": "src/cache/json file.js",
           "name": "json file.js",
           "birthtimeMs": 1796156370763.5771
@@ -2130,6 +2155,11 @@
           "birthtimeMs": 1796156370764.2834
         },
         {
+          "path": "src/camera/camera vignette and blur filters.js",
+          "name": "camera vignette and blur filters.js",
+          "birthtimeMs": 1796212666384.6147
+        },
+        {
           "path": "src/camera/cameras from state config.js",
           "name": "cameras from state config.js",
           "birthtimeMs": 1796156370764.3257
@@ -2138,6 +2168,11 @@
           "path": "src/camera/change camera shader.js",
           "name": "change camera shader.js",
           "birthtimeMs": 1796156370764.3665
+        },
+        {
+          "path": "src/camera/combat juice shake flash fade.js",
+          "name": "combat juice shake flash fade.js",
+          "birthtimeMs": 1796211918425.0295
         },
         {
           "path": "src/camera/cross scene object placement.js",
@@ -2158,6 +2193,11 @@
           "path": "src/camera/flash.js",
           "name": "flash.js",
           "birthtimeMs": 1796156370764.553
+        },
+        {
+          "path": "src/camera/follow deadzone and lerp.js",
+          "name": "follow deadzone and lerp.js",
+          "birthtimeMs": 1796211915209.9065
         },
         {
           "path": "src/camera/follow offset.js",
@@ -2243,6 +2283,11 @@
           "path": "src/camera/ignore.js",
           "name": "ignore.js",
           "birthtimeMs": 1796156370765.5588
+        },
+        {
+          "path": "src/camera/minimap camera ignore.js",
+          "name": "minimap camera ignore.js",
+          "birthtimeMs": 1796211917739.3887
         },
         {
           "path": "src/camera/minimap camera.js",
@@ -2372,6 +2417,11 @@
           "birthtimeMs": 1796156370766.8972
         },
         {
+          "path": "src/camera/screen to world coordinates.js",
+          "name": "screen to world coordinates.js",
+          "birthtimeMs": 1796211919486.2148
+        },
+        {
           "path": "src/camera/scroll view.js",
           "name": "scroll view.js",
           "birthtimeMs": 1796156370766.954
@@ -2405,6 +2455,16 @@
           "path": "src/camera/single small camera.js",
           "name": "single small camera.js",
           "birthtimeMs": 1796156370767.2334
+        },
+        {
+          "path": "src/camera/smooth pan and zoom to target.js",
+          "name": "smooth pan and zoom to target.js",
+          "birthtimeMs": 1796211915881.9114
+        },
+        {
+          "path": "src/camera/split screen two player.js",
+          "name": "split screen two player.js",
+          "birthtimeMs": 1796211917023.341
         },
         {
           "path": "src/camera/tile map with camera shake.js",
@@ -2458,9 +2518,19 @@
               "birthtimeMs": 1796156370767.612
             },
             {
+              "path": "src/components/data/inc and toggle data.js",
+              "name": "inc and toggle data.js",
+              "birthtimeMs": 1796212379916.8416
+            },
+            {
               "path": "src/components/data/query data.js",
               "name": "query data.js",
               "birthtimeMs": 1796156370767.6475
+            },
+            {
+              "path": "src/components/data/registry cross scene sync.js",
+              "name": "registry cross scene sync.js",
+              "birthtimeMs": 1796212378981.876
             },
             {
               "path": "src/components/data/set data event.js",
@@ -2537,9 +2607,19 @@
           "birthtimeMs": 1796156370768.1116
         },
         {
+          "path": "src/depth sorting/card stack reorder.js",
+          "name": "card stack reorder.js",
+          "birthtimeMs": 1796212260477.3809
+        },
+        {
           "path": "src/depth sorting/get top object.js",
           "name": "get top object.js",
           "birthtimeMs": 1796156370768.1533
+        },
+        {
+          "path": "src/depth sorting/interactive y sort orchard.js",
+          "name": "interactive y sort orchard.js",
+          "birthtimeMs": 1796212259785.2517
         },
         {
           "path": "src/depth sorting/isometric blocks.js",
@@ -2577,6 +2657,11 @@
           "path": "src/display/align",
           "name": "align",
           "children": [
+            {
+              "path": "src/display/align/align to neighbors.js",
+              "name": "align to neighbors.js",
+              "birthtimeMs": 1796212258111.4893
+            },
             {
               "path": "src/display/align/in bottom center.js",
               "name": "in bottom center.js",
@@ -2727,6 +2812,11 @@
               "path": "src/display/color/hex to color.js",
               "name": "hex to color.js",
               "birthtimeMs": 1796156370769.841
+            },
+            {
+              "path": "src/display/color/hsv color wheel palette.js",
+              "name": "hsv color wheel palette.js",
+              "birthtimeMs": 1796212259012.6309
             },
             {
               "path": "src/display/color/integer to color.js",
@@ -2920,6 +3010,11 @@
           "birthtimeMs": 1796156370771.2292
         },
         {
+          "path": "src/events/cross scene event bus.js",
+          "name": "cross scene event bus.js",
+          "birthtimeMs": 1796212376922.446
+        },
+        {
           "path": "src/events/emit scene event.js",
           "name": "emit scene event.js",
           "birthtimeMs": 1796156370771.2742
@@ -2948,6 +3043,16 @@
           "path": "src/events/once event.js",
           "name": "once event.js",
           "birthtimeMs": 1796156370771.4888
+        },
+        {
+          "path": "src/events/once tutorial trigger.js",
+          "name": "once tutorial trigger.js",
+          "birthtimeMs": 1796212669071.1453
+        },
+        {
+          "path": "src/events/scene lifecycle cleanup.js",
+          "name": "scene lifecycle cleanup.js",
+          "birthtimeMs": 1796212377955.4072
         },
         {
           "path": "src/events/turn off anonymous event handler.js",
@@ -3067,6 +3172,18 @@
             }
           ],
           "birthtimeMs": 1796156370772.2058
+        },
+        {
+          "path": "src/filters/color matrix",
+          "name": "color matrix",
+          "children": [
+            {
+              "path": "src/filters/color matrix/rpg status effects.js",
+              "name": "rpg status effects.js",
+              "birthtimeMs": 1796212551496.8962
+            }
+          ],
+          "birthtimeMs": 1796212551496.7827
         },
         {
           "path": "src/filters/colormatrix",
@@ -3214,6 +3331,11 @@
               "path": "src/filters/glow/glow text.js",
               "name": "glow text.js",
               "birthtimeMs": 1796156370773.3442
+            },
+            {
+              "path": "src/filters/glow/hover highlight glow.js",
+              "name": "hover highlight glow.js",
+              "birthtimeMs": 1796212494647.964
             }
           ],
           "birthtimeMs": 1796156370773.0862
@@ -3365,6 +3487,11 @@
               "path": "src/filters/pixelate/pixelate transition scene.js",
               "name": "pixelate transition scene.js",
               "birthtimeMs": 1796156370774.3508
+            },
+            {
+              "path": "src/filters/pixelate/retro transition reveal.js",
+              "name": "retro transition reveal.js",
+              "birthtimeMs": 1796212552151.9636
             }
           ],
           "birthtimeMs": 1796156370774.1848
@@ -3637,6 +3764,1505 @@
       "birthtimeMs": 1796156370776.0461
     },
     {
+      "path": "src/game mechanics",
+      "name": "game mechanics",
+      "children": [
+        {
+          "path": "src/game mechanics/arcade classics",
+          "name": "arcade classics",
+          "children": [
+            {
+              "path": "src/game mechanics/arcade classics/attract mode.js",
+              "name": "attract mode.js",
+              "birthtimeMs": 1796224967439.427
+            },
+            {
+              "path": "src/game mechanics/arcade classics/bonus fruit.js",
+              "name": "bonus fruit.js",
+              "birthtimeMs": 1796224821442.8518
+            },
+            {
+              "path": "src/game mechanics/arcade classics/bonus stage.js",
+              "name": "bonus stage.js",
+              "birthtimeMs": 1796224820624.6108
+            },
+            {
+              "path": "src/game mechanics/arcade classics/capture and rescue.js",
+              "name": "capture and rescue.js",
+              "birthtimeMs": 1796224633573.7722
+            },
+            {
+              "path": "src/game mechanics/arcade classics/collect everything to clear.js",
+              "name": "collect everything to clear.js",
+              "birthtimeMs": 1796224819232.179
+            },
+            {
+              "path": "src/game mechanics/arcade classics/digging.js",
+              "name": "digging.js",
+              "birthtimeMs": 1796224964646.151
+            },
+            {
+              "path": "src/game mechanics/arcade classics/formation and dive.js",
+              "name": "formation and dive.js",
+              "birthtimeMs": 1796224632908.0193
+            },
+            {
+              "path": "src/game mechanics/arcade classics/hunter becomes hunted.js",
+              "name": "hunter becomes hunted.js",
+              "birthtimeMs": 1796224818510.4849
+            },
+            {
+              "path": "src/game mechanics/arcade classics/last enemy speeds up.js",
+              "name": "last enemy speeds up.js",
+              "birthtimeMs": 1796224632237.364
+            },
+            {
+              "path": "src/game mechanics/arcade classics/rescue the humans.js",
+              "name": "rescue the humans.js",
+              "birthtimeMs": 1796224819833.6216
+            },
+            {
+              "path": "src/game mechanics/arcade classics/shield bunkers.js",
+              "name": "shield bunkers.js",
+              "birthtimeMs": 1796224966606.1794
+            },
+            {
+              "path": "src/game mechanics/arcade classics/trap the enemy.js",
+              "name": "trap the enemy.js",
+              "birthtimeMs": 1796224965488.048
+            },
+            {
+              "path": "src/game mechanics/arcade classics/waves.js",
+              "name": "waves.js",
+              "birthtimeMs": 1796224631481.9438
+            }
+          ],
+          "birthtimeMs": 1796224631481.8547
+        },
+        {
+          "path": "src/game mechanics/building crafting and creation",
+          "name": "building crafting and creation",
+          "children": [
+            {
+              "path": "src/game mechanics/building crafting and creation/base building.js",
+              "name": "base building.js",
+              "birthtimeMs": 1796222260997.6953
+            },
+            {
+              "path": "src/game mechanics/building crafting and creation/crafting recipes.js",
+              "name": "crafting recipes.js",
+              "birthtimeMs": 1796222260031.5874
+            },
+            {
+              "path": "src/game mechanics/building crafting and creation/customisation.js",
+              "name": "customisation.js",
+              "birthtimeMs": 1796222535840.882
+            },
+            {
+              "path": "src/game mechanics/building crafting and creation/farming and growing.js",
+              "name": "farming and growing.js",
+              "birthtimeMs": 1796222393193.3662
+            },
+            {
+              "path": "src/game mechanics/building crafting and creation/level editor.js",
+              "name": "level editor.js",
+              "birthtimeMs": 1796222535099.1772
+            },
+            {
+              "path": "src/game mechanics/building crafting and creation/production chains.js",
+              "name": "production chains.js",
+              "birthtimeMs": 1796222392229.8499
+            },
+            {
+              "path": "src/game mechanics/building crafting and creation/terraforming.js",
+              "name": "terraforming.js",
+              "birthtimeMs": 1796222534218.069
+            },
+            {
+              "path": "src/game mechanics/building crafting and creation/tower defense placement.js",
+              "name": "tower defense placement.js",
+              "birthtimeMs": 1796222261625.9182
+            },
+            {
+              "path": "src/game mechanics/building crafting and creation/zoning and placement.js",
+              "name": "zoning and placement.js",
+              "birthtimeMs": 1796222391156.1465
+            }
+          ],
+          "birthtimeMs": 1796222260031.3613
+        },
+        {
+          "path": "src/game mechanics/chance and randomness",
+          "name": "chance and randomness",
+          "children": [
+            {
+              "path": "src/game mechanics/chance and randomness/daily - seeded runs.js",
+              "name": "daily - seeded runs.js",
+              "birthtimeMs": 1796221227186.508
+            },
+            {
+              "path": "src/game mechanics/chance and randomness/dice rolls.js",
+              "name": "dice rolls.js",
+              "birthtimeMs": 1796221080719.7095
+            },
+            {
+              "path": "src/game mechanics/chance and randomness/gacha - loot boxes.js",
+              "name": "gacha - loot boxes.js",
+              "birthtimeMs": 1796221228862.266
+            },
+            {
+              "path": "src/game mechanics/chance and randomness/gambling minigames.js",
+              "name": "gambling minigames.js",
+              "birthtimeMs": 1796221229686.6702
+            },
+            {
+              "path": "src/game mechanics/chance and randomness/loot tables.js",
+              "name": "loot tables.js",
+              "birthtimeMs": 1796221081375.8167
+            },
+            {
+              "path": "src/game mechanics/chance and randomness/pity timer.js",
+              "name": "pity timer.js",
+              "birthtimeMs": 1796221227855.515
+            },
+            {
+              "path": "src/game mechanics/chance and randomness/procedural generation.js",
+              "name": "procedural generation.js",
+              "birthtimeMs": 1796221082174.319
+            },
+            {
+              "path": "src/game mechanics/chance and randomness/push your luck.js",
+              "name": "push your luck.js",
+              "birthtimeMs": 1796221084954.7249
+            },
+            {
+              "path": "src/game mechanics/chance and randomness/random encounters.js",
+              "name": "random encounters.js",
+              "birthtimeMs": 1796221083242.855
+            },
+            {
+              "path": "src/game mechanics/chance and randomness/shuffled decks.js",
+              "name": "shuffled decks.js",
+              "birthtimeMs": 1796221083920.01
+            }
+          ],
+          "birthtimeMs": 1796221080719.5872
+        },
+        {
+          "path": "src/game mechanics/combat",
+          "name": "combat",
+          "children": [
+            {
+              "path": "src/game mechanics/combat/active time battle.js",
+              "name": "active time battle.js",
+              "birthtimeMs": 1796219424199.9934
+            },
+            {
+              "path": "src/game mechanics/combat/aggro - threat.js",
+              "name": "aggro - threat.js",
+              "birthtimeMs": 1796219422824.035
+            },
+            {
+              "path": "src/game mechanics/combat/blocking.js",
+              "name": "blocking.js",
+              "birthtimeMs": 1796219100463.641
+            },
+            {
+              "path": "src/game mechanics/combat/boss patterns.js",
+              "name": "boss patterns.js",
+              "birthtimeMs": 1796219254916.2505
+            },
+            {
+              "path": "src/game mechanics/combat/combo chains.js",
+              "name": "combo chains.js",
+              "birthtimeMs": 1796219099073.9539
+            },
+            {
+              "path": "src/game mechanics/combat/cover.js",
+              "name": "cover.js",
+              "birthtimeMs": 1796219425620.807
+            },
+            {
+              "path": "src/game mechanics/combat/critical hits.js",
+              "name": "critical hits.js",
+              "birthtimeMs": 1796219422068.836
+            },
+            {
+              "path": "src/game mechanics/combat/dodge roll and i-frames.js",
+              "name": "dodge roll and i-frames.js",
+              "birthtimeMs": 1796219102070.5388
+            },
+            {
+              "path": "src/game mechanics/combat/elemental weaknesses.js",
+              "name": "elemental weaknesses.js",
+              "birthtimeMs": 1796219255657.5884
+            },
+            {
+              "path": "src/game mechanics/combat/hit points and damage.js",
+              "name": "hit points and damage.js",
+              "birthtimeMs": 1796219102804.6055
+            },
+            {
+              "path": "src/game mechanics/combat/knockback and hitstun.js",
+              "name": "knockback and hitstun.js",
+              "birthtimeMs": 1796219252246.2664
+            },
+            {
+              "path": "src/game mechanics/combat/lock-on targeting.js",
+              "name": "lock-on targeting.js",
+              "birthtimeMs": 1796219253528.428
+            },
+            {
+              "path": "src/game mechanics/combat/melee attack.js",
+              "name": "melee attack.js",
+              "birthtimeMs": 1796219098483.385
+            },
+            {
+              "path": "src/game mechanics/combat/mercy invincibility.js",
+              "name": "mercy invincibility.js",
+              "birthtimeMs": 1796219103544.5461
+            },
+            {
+              "path": "src/game mechanics/combat/parry - counter.js",
+              "name": "parry - counter.js",
+              "birthtimeMs": 1796219101263.8513
+            },
+            {
+              "path": "src/game mechanics/combat/special-move inputs.js",
+              "name": "special-move inputs.js",
+              "birthtimeMs": 1796219099829.3477
+            },
+            {
+              "path": "src/game mechanics/combat/stamina.js",
+              "name": "stamina.js",
+              "birthtimeMs": 1796219252872.5164
+            },
+            {
+              "path": "src/game mechanics/combat/status effects.js",
+              "name": "status effects.js",
+              "birthtimeMs": 1796219421438.9849
+            },
+            {
+              "path": "src/game mechanics/combat/tactical grid combat.js",
+              "name": "tactical grid combat.js",
+              "birthtimeMs": 1796219424924.2134
+            },
+            {
+              "path": "src/game mechanics/combat/turn-based combat.js",
+              "name": "turn-based combat.js",
+              "birthtimeMs": 1796219423483.8167
+            },
+            {
+              "path": "src/game mechanics/combat/weak points.js",
+              "name": "weak points.js",
+              "birthtimeMs": 1796219254236.7058
+            }
+          ],
+          "birthtimeMs": 1796219098483.154
+        },
+        {
+          "path": "src/game mechanics/information and knowledge",
+          "name": "information and knowledge",
+          "children": [
+            {
+              "path": "src/game mechanics/information and knowledge/clues and deduction.js",
+              "name": "clues and deduction.js",
+              "birthtimeMs": 1796223645081.0547
+            },
+            {
+              "path": "src/game mechanics/information and knowledge/hidden information.js",
+              "name": "hidden information.js",
+              "birthtimeMs": 1796223495667.5876
+            },
+            {
+              "path": "src/game mechanics/information and knowledge/knowledge-gated progress.js",
+              "name": "knowledge-gated progress.js",
+              "birthtimeMs": 1796223645699.9014
+            },
+            {
+              "path": "src/game mechanics/information and knowledge/perfect information.js",
+              "name": "perfect information.js",
+              "birthtimeMs": 1796223495083.16
+            },
+            {
+              "path": "src/game mechanics/information and knowledge/quest log - journal.js",
+              "name": "quest log - journal.js",
+              "birthtimeMs": 1796223647099.944
+            },
+            {
+              "path": "src/game mechanics/information and knowledge/scanning.js",
+              "name": "scanning.js",
+              "birthtimeMs": 1796223497554.8557
+            },
+            {
+              "path": "src/game mechanics/information and knowledge/teaching through level design.js",
+              "name": "teaching through level design.js",
+              "birthtimeMs": 1796223646393.7734
+            },
+            {
+              "path": "src/game mechanics/information and knowledge/telegraphing.js",
+              "name": "telegraphing.js",
+              "birthtimeMs": 1796223496347.6646
+            }
+          ],
+          "birthtimeMs": 1796223495082.9797
+        },
+        {
+          "path": "src/game mechanics/lives failure and recovery",
+          "name": "lives failure and recovery",
+          "children": [
+            {
+              "path": "src/game mechanics/lives failure and recovery/checkpoints.js",
+              "name": "checkpoints.js",
+              "birthtimeMs": 1796220304679.1223
+            },
+            {
+              "path": "src/game mechanics/lives failure and recovery/continues and credits.js",
+              "name": "continues and credits.js",
+              "birthtimeMs": 1796220303902.9954
+            },
+            {
+              "path": "src/game mechanics/lives failure and recovery/corpse run.js",
+              "name": "corpse run.js",
+              "birthtimeMs": 1796220581035.4617
+            },
+            {
+              "path": "src/game mechanics/lives failure and recovery/extra life at score thresholds.js",
+              "name": "extra life at score thresholds.js",
+              "birthtimeMs": 1796220302935.81
+            },
+            {
+              "path": "src/game mechanics/lives failure and recovery/health regeneration.js",
+              "name": "health regeneration.js",
+              "birthtimeMs": 1796220435401.6738
+            },
+            {
+              "path": "src/game mechanics/lives failure and recovery/lives.js",
+              "name": "lives.js",
+              "birthtimeMs": 1796220302083.951
+            },
+            {
+              "path": "src/game mechanics/lives failure and recovery/one-hit death.js",
+              "name": "one-hit death.js",
+              "birthtimeMs": 1796220434714.5183
+            },
+            {
+              "path": "src/game mechanics/lives failure and recovery/permadeath.js",
+              "name": "permadeath.js",
+              "birthtimeMs": 1796220434074.9324
+            },
+            {
+              "path": "src/game mechanics/lives failure and recovery/respawn.js",
+              "name": "respawn.js",
+              "birthtimeMs": 1796220582866.7727
+            },
+            {
+              "path": "src/game mechanics/lives failure and recovery/rewind.js",
+              "name": "rewind.js",
+              "birthtimeMs": 1796220580155.904
+            },
+            {
+              "path": "src/game mechanics/lives failure and recovery/save points.js",
+              "name": "save points.js",
+              "birthtimeMs": 1796220433047.923
+            },
+            {
+              "path": "src/game mechanics/lives failure and recovery/time limit death.js",
+              "name": "time limit death.js",
+              "birthtimeMs": 1796220581758.0022
+            }
+          ],
+          "birthtimeMs": 1796220302083.8413
+        },
+        {
+          "path": "src/game mechanics/meta retention and monetisation",
+          "name": "meta retention and monetisation",
+          "children": [
+            {
+              "path": "src/game mechanics/meta retention and monetisation/battle pass.js",
+              "name": "battle pass.js",
+              "birthtimeMs": 1796225053710.2964
+            },
+            {
+              "path": "src/game mechanics/meta retention and monetisation/collection log.js",
+              "name": "collection log.js",
+              "birthtimeMs": 1796225055607.9724
+            },
+            {
+              "path": "src/game mechanics/meta retention and monetisation/cosmetic unlocks.js",
+              "name": "cosmetic unlocks.js",
+              "birthtimeMs": 1796225056628.5364
+            },
+            {
+              "path": "src/game mechanics/meta retention and monetisation/daily rewards.js",
+              "name": "daily rewards.js",
+              "birthtimeMs": 1796225051977.142
+            },
+            {
+              "path": "src/game mechanics/meta retention and monetisation/energy timers.js",
+              "name": "energy timers.js",
+              "birthtimeMs": 1796225052714.8635
+            },
+            {
+              "path": "src/game mechanics/meta retention and monetisation/gifting and invites.js",
+              "name": "gifting and invites.js",
+              "birthtimeMs": 1796225146293.8225
+            },
+            {
+              "path": "src/game mechanics/meta retention and monetisation/idle progress.js",
+              "name": "idle progress.js",
+              "birthtimeMs": 1796225054654.8535
+            },
+            {
+              "path": "src/game mechanics/meta retention and monetisation/limited-time events.js",
+              "name": "limited-time events.js",
+              "birthtimeMs": 1796225144067.149
+            },
+            {
+              "path": "src/game mechanics/meta retention and monetisation/rewarded ads.js",
+              "name": "rewarded ads.js",
+              "birthtimeMs": 1796225145338.9858
+            }
+          ],
+          "birthtimeMs": 1796225051977.066
+        },
+        {
+          "path": "src/game mechanics/movement and traversal",
+          "name": "movement and traversal",
+          "children": [
+            {
+              "path": "src/game mechanics/movement and traversal/climbing.js",
+              "name": "climbing.js",
+              "birthtimeMs": 1796219246275.2407
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/coyote time and input buffering.js",
+              "name": "coyote time and input buffering.js",
+              "birthtimeMs": 1796219245707.921
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/dash.js",
+              "name": "dash.js",
+              "birthtimeMs": 1796219110137.5635
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/double jump.js",
+              "name": "double jump.js",
+              "birthtimeMs": 1796219108329.6904
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/fast travel.js",
+              "name": "fast travel.js",
+              "birthtimeMs": 1796219571928.3416
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/forced scrolling.js",
+              "name": "forced scrolling.js",
+              "birthtimeMs": 1796219398975.4011
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/gliding and flight.js",
+              "name": "gliding and flight.js",
+              "birthtimeMs": 1796219568407.9226
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/grappling hook - swinging.js",
+              "name": "grappling hook - swinging.js",
+              "birthtimeMs": 1796219246971.9072
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/grid - tile movement.js",
+              "name": "grid - tile movement.js",
+              "birthtimeMs": 1796219400288.1252
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/inertia and momentum.js",
+              "name": "inertia and momentum.js",
+              "birthtimeMs": 1796219248020.4578
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/jumping.js",
+              "name": "jumping.js",
+              "birthtimeMs": 1796219106188.5254
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/lane movement.js",
+              "name": "lane movement.js",
+              "birthtimeMs": 1796219401106.7058
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/on-rails movement.js",
+              "name": "on-rails movement.js",
+              "birthtimeMs": 1796219401737.0737
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/screen wrap.js",
+              "name": "screen wrap.js",
+              "birthtimeMs": 1796219398020.8525
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/swimming.js",
+              "name": "swimming.js",
+              "birthtimeMs": 1796219569010.252
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/teleport - blink.js",
+              "name": "teleport - blink.js",
+              "birthtimeMs": 1796219571301.1768
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/thrust against gravity.js",
+              "name": "thrust against gravity.js",
+              "birthtimeMs": 1796219248908.677
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/variable jump height.js",
+              "name": "variable jump height.js",
+              "birthtimeMs": 1796219107194.1152
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/vehicles and mounts.js",
+              "name": "vehicles and mounts.js",
+              "birthtimeMs": 1796219570076.8276
+            },
+            {
+              "path": "src/game mechanics/movement and traversal/wall jump - wall slide.js",
+              "name": "wall jump - wall slide.js",
+              "birthtimeMs": 1796219109105.1353
+            }
+          ],
+          "birthtimeMs": 1796219106188.4111
+        },
+        {
+          "path": "src/game mechanics/narrative and choice",
+          "name": "narrative and choice",
+          "children": [
+            {
+              "path": "src/game mechanics/narrative and choice/branching dialogue.js",
+              "name": "branching dialogue.js",
+              "birthtimeMs": 1796223895182.1135
+            },
+            {
+              "path": "src/game mechanics/narrative and choice/character switching.js",
+              "name": "character switching.js",
+              "birthtimeMs": 1796224030596.487
+            },
+            {
+              "path": "src/game mechanics/narrative and choice/companion approval.js",
+              "name": "companion approval.js",
+              "birthtimeMs": 1796224029454.4421
+            },
+            {
+              "path": "src/game mechanics/narrative and choice/environmental storytelling.js",
+              "name": "environmental storytelling.js",
+              "birthtimeMs": 1796224031458.4978
+            },
+            {
+              "path": "src/game mechanics/narrative and choice/lore collectibles.js",
+              "name": "lore collectibles.js",
+              "birthtimeMs": 1796224032542.2212
+            },
+            {
+              "path": "src/game mechanics/narrative and choice/moral choices.js",
+              "name": "moral choices.js",
+              "birthtimeMs": 1796223896067.3584
+            },
+            {
+              "path": "src/game mechanics/narrative and choice/multiple endings.js",
+              "name": "multiple endings.js",
+              "birthtimeMs": 1796223897194.0574
+            },
+            {
+              "path": "src/game mechanics/narrative and choice/persistent consequences.js",
+              "name": "persistent consequences.js",
+              "birthtimeMs": 1796224033751.129
+            },
+            {
+              "path": "src/game mechanics/narrative and choice/reputation and factions.js",
+              "name": "reputation and factions.js",
+              "birthtimeMs": 1796223898171.7363
+            },
+            {
+              "path": "src/game mechanics/narrative and choice/text parser.js",
+              "name": "text parser.js",
+              "birthtimeMs": 1796223894202.1514
+            }
+          ],
+          "birthtimeMs": 1796223894201.891
+        },
+        {
+          "path": "src/game mechanics/physics and simulation",
+          "name": "physics and simulation",
+          "children": [
+            {
+              "path": "src/game mechanics/physics and simulation/ball angles.js",
+              "name": "ball angles.js",
+              "birthtimeMs": 1796224365808.1707
+            },
+            {
+              "path": "src/game mechanics/physics and simulation/elastic structures.js",
+              "name": "elastic structures.js",
+              "birthtimeMs": 1796224584192.2683
+            },
+            {
+              "path": "src/game mechanics/physics and simulation/fluid simulation.js",
+              "name": "fluid simulation.js",
+              "birthtimeMs": 1796224586311.0388
+            },
+            {
+              "path": "src/game mechanics/physics and simulation/friction and ice.js",
+              "name": "friction and ice.js",
+              "birthtimeMs": 1796224364779.4958
+            },
+            {
+              "path": "src/game mechanics/physics and simulation/gravity.js",
+              "name": "gravity.js",
+              "birthtimeMs": 1796224364166.96
+            },
+            {
+              "path": "src/game mechanics/physics and simulation/pinball flippers.js",
+              "name": "pinball flippers.js",
+              "birthtimeMs": 1796224366941.4429
+            },
+            {
+              "path": "src/game mechanics/physics and simulation/ragdoll.js",
+              "name": "ragdoll.js",
+              "birthtimeMs": 1796224367878.5886
+            },
+            {
+              "path": "src/game mechanics/physics and simulation/rigid body stacking.js",
+              "name": "rigid body stacking.js",
+              "birthtimeMs": 1796224583595.321
+            },
+            {
+              "path": "src/game mechanics/physics and simulation/vehicle handling.js",
+              "name": "vehicle handling.js",
+              "birthtimeMs": 1796224585635.0159
+            },
+            {
+              "path": "src/game mechanics/physics and simulation/wind and ballistics.js",
+              "name": "wind and ballistics.js",
+              "birthtimeMs": 1796224585035.8992
+            }
+          ],
+          "birthtimeMs": 1796224364166.8477
+        },
+        {
+          "path": "src/game mechanics/progression and growth",
+          "name": "progression and growth",
+          "children": [
+            {
+              "path": "src/game mechanics/progression and growth/ability gating.js",
+              "name": "ability gating.js",
+              "birthtimeMs": 1796220376717.332
+            },
+            {
+              "path": "src/game mechanics/progression and growth/achievements.js",
+              "name": "achievements.js",
+              "birthtimeMs": 1796220527890.2903
+            },
+            {
+              "path": "src/game mechanics/progression and growth/attributes - stats.js",
+              "name": "attributes - stats.js",
+              "birthtimeMs": 1796220253797.8213
+            },
+            {
+              "path": "src/game mechanics/progression and growth/character classes.js",
+              "name": "character classes.js",
+              "birthtimeMs": 1796220376017.6047
+            },
+            {
+              "path": "src/game mechanics/progression and growth/dynamic difficulty.js",
+              "name": "dynamic difficulty.js",
+              "birthtimeMs": 1796220525404.7305
+            },
+            {
+              "path": "src/game mechanics/progression and growth/escalating difficulty.js",
+              "name": "escalating difficulty.js",
+              "birthtimeMs": 1796220524708.405
+            },
+            {
+              "path": "src/game mechanics/progression and growth/experience and levels.js",
+              "name": "experience and levels.js",
+              "birthtimeMs": 1796220252336.968
+            },
+            {
+              "path": "src/game mechanics/progression and growth/loot and equipment.js",
+              "name": "loot and equipment.js",
+              "birthtimeMs": 1796220255397.2007
+            },
+            {
+              "path": "src/game mechanics/progression and growth/new game plus.js",
+              "name": "new game plus.js",
+              "birthtimeMs": 1796220526278.129
+            },
+            {
+              "path": "src/game mechanics/progression and growth/prestige - rebirth.js",
+              "name": "prestige - rebirth.js",
+              "birthtimeMs": 1796220527221.9312
+            },
+            {
+              "path": "src/game mechanics/progression and growth/rarity tiers.js",
+              "name": "rarity tiers.js",
+              "birthtimeMs": 1796220375497.5254
+            },
+            {
+              "path": "src/game mechanics/progression and growth/skill tree.js",
+              "name": "skill tree.js",
+              "birthtimeMs": 1796220252948.4146
+            },
+            {
+              "path": "src/game mechanics/progression and growth/unlockables.js",
+              "name": "unlockables.js",
+              "birthtimeMs": 1796220377707.1604
+            },
+            {
+              "path": "src/game mechanics/progression and growth/upgrade shop between levels.js",
+              "name": "upgrade shop between levels.js",
+              "birthtimeMs": 1796220378368.8438
+            },
+            {
+              "path": "src/game mechanics/progression and growth/use-based growth.js",
+              "name": "use-based growth.js",
+              "birthtimeMs": 1796220254773.4443
+            }
+          ],
+          "birthtimeMs": 1796220252336.7974
+        },
+        {
+          "path": "src/game mechanics/puzzle and logic",
+          "name": "puzzle and logic",
+          "children": [
+            {
+              "path": "src/game mechanics/puzzle and logic/block pushing.js",
+              "name": "block pushing.js",
+              "birthtimeMs": 1796221905846.178
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/chain reactions.js",
+              "name": "chain reactions.js",
+              "birthtimeMs": 1796221908384.3765
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/falling blocks.js",
+              "name": "falling blocks.js",
+              "birthtimeMs": 1796221906878.4844
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/indirect control.js",
+              "name": "indirect control.js",
+              "birthtimeMs": 1796222257803.331
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/item combination.js",
+              "name": "item combination.js",
+              "birthtimeMs": 1796222259018.6477
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/keys and locked doors.js",
+              "name": "keys and locked doors.js",
+              "birthtimeMs": 1796222100108.1777
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/light - laser redirection.js",
+              "name": "light - laser redirection.js",
+              "birthtimeMs": 1796222101986.1843
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/logic deduction.js",
+              "name": "logic deduction.js",
+              "birthtimeMs": 1796222256122.7954
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/match-3.js",
+              "name": "match-3.js",
+              "birthtimeMs": 1796221907578.8333
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/pattern memory.js",
+              "name": "pattern memory.js",
+              "birthtimeMs": 1796222256948.2197
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/physics puzzles.js",
+              "name": "physics puzzles.js",
+              "birthtimeMs": 1796222102802.103
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/programming puzzles.js",
+              "name": "programming puzzles.js",
+              "birthtimeMs": 1796222259990.682
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/route planning.js",
+              "name": "route planning.js",
+              "birthtimeMs": 1796222103833.8398
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/sliding tiles.js",
+              "name": "sliding tiles.js",
+              "birthtimeMs": 1796221909112.032
+            },
+            {
+              "path": "src/game mechanics/puzzle and logic/switches and pressure plates.js",
+              "name": "switches and pressure plates.js",
+              "birthtimeMs": 1796222100939.486
+            }
+          ],
+          "birthtimeMs": 1796221905845.9568
+        },
+        {
+          "path": "src/game mechanics/resources and economy",
+          "name": "resources and economy",
+          "children": [
+            {
+              "path": "src/game mechanics/resources and economy/ammo scarcity.js",
+              "name": "ammo scarcity.js",
+              "birthtimeMs": 1796220214687.2751
+            },
+            {
+              "path": "src/game mechanics/resources and economy/consumables.js",
+              "name": "consumables.js",
+              "birthtimeMs": 1796220346542.3508
+            },
+            {
+              "path": "src/game mechanics/resources and economy/currency and shops.js",
+              "name": "currency and shops.js",
+              "birthtimeMs": 1796220212400.8442
+            },
+            {
+              "path": "src/game mechanics/resources and economy/fuel.js",
+              "name": "fuel.js",
+              "birthtimeMs": 1796220214046.9324
+            },
+            {
+              "path": "src/game mechanics/resources and economy/interest and savings.js",
+              "name": "interest and savings.js",
+              "birthtimeMs": 1796220496637.5352
+            },
+            {
+              "path": "src/game mechanics/resources and economy/inventory limits.js",
+              "name": "inventory limits.js",
+              "birthtimeMs": 1796220347301.8228
+            },
+            {
+              "path": "src/game mechanics/resources and economy/loss on death.js",
+              "name": "loss on death.js",
+              "birthtimeMs": 1796220495655.6597
+            },
+            {
+              "path": "src/game mechanics/resources and economy/mana - energy pool.js",
+              "name": "mana - energy pool.js",
+              "birthtimeMs": 1796220348133.3677
+            },
+            {
+              "path": "src/game mechanics/resources and economy/resource conversion.js",
+              "name": "resource conversion.js",
+              "birthtimeMs": 1796220495001.1
+            },
+            {
+              "path": "src/game mechanics/resources and economy/resource gathering.js",
+              "name": "resource gathering.js",
+              "birthtimeMs": 1796220213040.911
+            },
+            {
+              "path": "src/game mechanics/resources and economy/trading markets.js",
+              "name": "trading markets.js",
+              "birthtimeMs": 1796220348867.4722
+            },
+            {
+              "path": "src/game mechanics/resources and economy/upkeep.js",
+              "name": "upkeep.js",
+              "birthtimeMs": 1796220494293.3647
+            }
+          ],
+          "birthtimeMs": 1796220212400.6863
+        },
+        {
+          "path": "src/game mechanics/score goals and competition",
+          "name": "score goals and competition",
+          "children": [
+            {
+              "path": "src/game mechanics/score goals and competition/chain bonus.js",
+              "name": "chain bonus.js",
+              "birthtimeMs": 1796223104892.1995
+            },
+            {
+              "path": "src/game mechanics/score goals and competition/collectibles.js",
+              "name": "collectibles.js",
+              "birthtimeMs": 1796223195362.3708
+            },
+            {
+              "path": "src/game mechanics/score goals and competition/combo multiplier.js",
+              "name": "combo multiplier.js",
+              "birthtimeMs": 1796223103793.7375
+            },
+            {
+              "path": "src/game mechanics/score goals and competition/completion percentage.js",
+              "name": "completion percentage.js",
+              "birthtimeMs": 1796223196346.673
+            },
+            {
+              "path": "src/game mechanics/score goals and competition/ghost racing.js",
+              "name": "ghost racing.js",
+              "birthtimeMs": 1796223309324.6355
+            },
+            {
+              "path": "src/game mechanics/score goals and competition/handicaps.js",
+              "name": "handicaps.js",
+              "birthtimeMs": 1796223312358.2056
+            },
+            {
+              "path": "src/game mechanics/score goals and competition/high-score table.js",
+              "name": "high-score table.js",
+              "birthtimeMs": 1796223103139.0042
+            },
+            {
+              "path": "src/game mechanics/score goals and competition/rank - grade.js",
+              "name": "rank - grade.js",
+              "birthtimeMs": 1796223199479.4624
+            },
+            {
+              "path": "src/game mechanics/score goals and competition/rubber-banding.js",
+              "name": "rubber-banding.js",
+              "birthtimeMs": 1796223310398.7334
+            },
+            {
+              "path": "src/game mechanics/score goals and competition/score.js",
+              "name": "score.js",
+              "birthtimeMs": 1796223102416.0366
+            },
+            {
+              "path": "src/game mechanics/score goals and competition/time attack.js",
+              "name": "time attack.js",
+              "birthtimeMs": 1796223200649.383
+            },
+            {
+              "path": "src/game mechanics/score goals and competition/win conditions.js",
+              "name": "win conditions.js",
+              "birthtimeMs": 1796223311007.927
+            }
+          ],
+          "birthtimeMs": 1796223102415.9265
+        },
+        {
+          "path": "src/game mechanics/shooting and projectiles",
+          "name": "shooting and projectiles",
+          "children": [
+            {
+              "path": "src/game mechanics/shooting and projectiles/ammo and reloading.js",
+              "name": "ammo and reloading.js",
+              "birthtimeMs": 1796219366631.8547
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/auto-fire - rapid fire.js",
+              "name": "auto-fire - rapid fire.js",
+              "birthtimeMs": 1796219069758.2764
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/ballistic arcs.js",
+              "name": "ballistic arcs.js",
+              "birthtimeMs": 1796219369105.5505
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/bullet hell patterns.js",
+              "name": "bullet hell patterns.js",
+              "birthtimeMs": 1796219367676.6328
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/charge shot.js",
+              "name": "charge shot.js",
+              "birthtimeMs": 1796219210455.6375
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/fixed-direction fire.js",
+              "name": "fixed-direction fire.js",
+              "birthtimeMs": 1796219065646.147
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/free aim.js",
+              "name": "free aim.js",
+              "birthtimeMs": 1796219067655.3022
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/hitscan vs projectile.js",
+              "name": "hitscan vs projectile.js",
+              "birthtimeMs": 1796219368345.8333
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/homing projectiles.js",
+              "name": "homing projectiles.js",
+              "birthtimeMs": 1796219215629.4363
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/limited shots on screen.js",
+              "name": "limited shots on screen.js",
+              "birthtimeMs": 1796219066676.1555
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/options - drones.js",
+              "name": "options - drones.js",
+              "birthtimeMs": 1796219213731.8105
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/power-up selection bar.js",
+              "name": "power-up selection bar.js",
+              "birthtimeMs": 1796219212640.5227
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/shields.js",
+              "name": "shields.js",
+              "birthtimeMs": 1796219370212.643
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/smart bomb.js",
+              "name": "smart bomb.js",
+              "birthtimeMs": 1796219214821.5056
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/twin-stick shooting.js",
+              "name": "twin-stick shooting.js",
+              "birthtimeMs": 1796219068726.3657
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/weapon power-up levels.js",
+              "name": "weapon power-up levels.js",
+              "birthtimeMs": 1796219211442.858
+            },
+            {
+              "path": "src/game mechanics/shooting and projectiles/weapon switching.js",
+              "name": "weapon switching.js",
+              "birthtimeMs": 1796219365597.7131
+            }
+          ],
+          "birthtimeMs": 1796219065646.0479
+        },
+        {
+          "path": "src/game mechanics/social and multiplayer",
+          "name": "social and multiplayer",
+          "children": [
+            {
+              "path": "src/game mechanics/social and multiplayer/alternating players.js",
+              "name": "alternating players.js",
+              "birthtimeMs": 1796224056983.8523
+            },
+            {
+              "path": "src/game mechanics/social and multiplayer/asymmetric multiplayer.js",
+              "name": "asymmetric multiplayer.js",
+              "birthtimeMs": 1796224191313.2168
+            },
+            {
+              "path": "src/game mechanics/social and multiplayer/asynchronous play.js",
+              "name": "asynchronous play.js",
+              "birthtimeMs": 1796224358504.407
+            },
+            {
+              "path": "src/game mechanics/social and multiplayer/drop-in - drop-out.js",
+              "name": "drop-in - drop-out.js",
+              "birthtimeMs": 1796224190488.1765
+            },
+            {
+              "path": "src/game mechanics/social and multiplayer/guilds and clans.js",
+              "name": "guilds and clans.js",
+              "birthtimeMs": 1796224355363.9575
+            },
+            {
+              "path": "src/game mechanics/social and multiplayer/hot seat.js",
+              "name": "hot seat.js",
+              "birthtimeMs": 1796224057666.2935
+            },
+            {
+              "path": "src/game mechanics/social and multiplayer/matchmaking and rating.js",
+              "name": "matchmaking and rating.js",
+              "birthtimeMs": 1796224357348.6943
+            },
+            {
+              "path": "src/game mechanics/social and multiplayer/ping and emote.js",
+              "name": "ping and emote.js",
+              "birthtimeMs": 1796224359493.5903
+            },
+            {
+              "path": "src/game mechanics/social and multiplayer/player trading.js",
+              "name": "player trading.js",
+              "birthtimeMs": 1796224356277.8108
+            },
+            {
+              "path": "src/game mechanics/social and multiplayer/simultaneous co-op.js",
+              "name": "simultaneous co-op.js",
+              "birthtimeMs": 1796224056341.854
+            },
+            {
+              "path": "src/game mechanics/social and multiplayer/split screen.js",
+              "name": "split screen.js",
+              "birthtimeMs": 1796224058341.8765
+            },
+            {
+              "path": "src/game mechanics/social and multiplayer/team roles.js",
+              "name": "team roles.js",
+              "birthtimeMs": 1796224192020.5562
+            },
+            {
+              "path": "src/game mechanics/social and multiplayer/versus - pvp.js",
+              "name": "versus - pvp.js",
+              "birthtimeMs": 1796224189874.3289
+            }
+          ],
+          "birthtimeMs": 1796224056341.729
+        },
+        {
+          "path": "src/game mechanics/space map and world",
+          "name": "space map and world",
+          "children": [
+            {
+              "path": "src/game mechanics/space map and world/automap.js",
+              "name": "automap.js",
+              "birthtimeMs": 1796221453074.7842
+            },
+            {
+              "path": "src/game mechanics/space map and world/destructible terrain.js",
+              "name": "destructible terrain.js",
+              "birthtimeMs": 1796221577542.4575
+            },
+            {
+              "path": "src/game mechanics/space map and world/flip-screen rooms.js",
+              "name": "flip-screen rooms.js",
+              "birthtimeMs": 1796221287062.2788
+            },
+            {
+              "path": "src/game mechanics/space map and world/fog of war.js",
+              "name": "fog of war.js",
+              "birthtimeMs": 1796221452086.7075
+            },
+            {
+              "path": "src/game mechanics/space map and world/hub world.js",
+              "name": "hub world.js",
+              "birthtimeMs": 1796221288519.7817
+            },
+            {
+              "path": "src/game mechanics/space map and world/interconnected world.js",
+              "name": "interconnected world.js",
+              "birthtimeMs": 1796221450634.9453
+            },
+            {
+              "path": "src/game mechanics/space map and world/isometric view.js",
+              "name": "isometric view.js",
+              "birthtimeMs": 1796221451400.081
+            },
+            {
+              "path": "src/game mechanics/space map and world/linear levels.js",
+              "name": "linear levels.js",
+              "birthtimeMs": 1796221287749.7249
+            },
+            {
+              "path": "src/game mechanics/space map and world/open world.js",
+              "name": "open world.js",
+              "birthtimeMs": 1796221289971.6553
+            },
+            {
+              "path": "src/game mechanics/space map and world/portals.js",
+              "name": "portals.js",
+              "birthtimeMs": 1796221575809.115
+            },
+            {
+              "path": "src/game mechanics/space map and world/secret areas.js",
+              "name": "secret areas.js",
+              "birthtimeMs": 1796221453774.2234
+            },
+            {
+              "path": "src/game mechanics/space map and world/territory capture.js",
+              "name": "territory capture.js",
+              "birthtimeMs": 1796221576738.4111
+            },
+            {
+              "path": "src/game mechanics/space map and world/warp zones.js",
+              "name": "warp zones.js",
+              "birthtimeMs": 1796221575143.314
+            },
+            {
+              "path": "src/game mechanics/space map and world/world map - level select.js",
+              "name": "world map - level select.js",
+              "birthtimeMs": 1796221289224.5815
+            }
+          ],
+          "birthtimeMs": 1796221287062.007
+        },
+        {
+          "path": "src/game mechanics/stealth and perception",
+          "name": "stealth and perception",
+          "children": [
+            {
+              "path": "src/game mechanics/stealth and perception/alert states.js",
+              "name": "alert states.js",
+              "birthtimeMs": 1796221927820.8599
+            },
+            {
+              "path": "src/game mechanics/stealth and perception/disguise.js",
+              "name": "disguise.js",
+              "birthtimeMs": 1796222061245.3254
+            },
+            {
+              "path": "src/game mechanics/stealth and perception/distraction.js",
+              "name": "distraction.js",
+              "birthtimeMs": 1796222060529.8792
+            },
+            {
+              "path": "src/game mechanics/stealth and perception/light and shadow.js",
+              "name": "light and shadow.js",
+              "birthtimeMs": 1796221926833.221
+            },
+            {
+              "path": "src/game mechanics/stealth and perception/noise detection.js",
+              "name": "noise detection.js",
+              "birthtimeMs": 1796221925856.0225
+            },
+            {
+              "path": "src/game mechanics/stealth and perception/patrol routes.js",
+              "name": "patrol routes.js",
+              "birthtimeMs": 1796222059789.4392
+            },
+            {
+              "path": "src/game mechanics/stealth and perception/takedowns.js",
+              "name": "takedowns.js",
+              "birthtimeMs": 1796222061960.5007
+            },
+            {
+              "path": "src/game mechanics/stealth and perception/vision cones.js",
+              "name": "vision cones.js",
+              "birthtimeMs": 1796221925231.656
+            }
+          ],
+          "birthtimeMs": 1796221925231.5364
+        },
+        {
+          "path": "src/game mechanics/strategy and management",
+          "name": "strategy and management",
+          "children": [
+            {
+              "path": "src/game mechanics/strategy and management/approval meters.js",
+              "name": "approval meters.js",
+              "birthtimeMs": 1796222844783.6895
+            },
+            {
+              "path": "src/game mechanics/strategy and management/diplomacy.js",
+              "name": "diplomacy.js",
+              "birthtimeMs": 1796222843089.9573
+            },
+            {
+              "path": "src/game mechanics/strategy and management/economy loop.js",
+              "name": "economy loop.js",
+              "birthtimeMs": 1796222712020.0364
+            },
+            {
+              "path": "src/game mechanics/strategy and management/logistics and routes.js",
+              "name": "logistics and routes.js",
+              "birthtimeMs": 1796222951802.5552
+            },
+            {
+              "path": "src/game mechanics/strategy and management/morale.js",
+              "name": "morale.js",
+              "birthtimeMs": 1796222952526.2236
+            },
+            {
+              "path": "src/game mechanics/strategy and management/needs and moods.js",
+              "name": "needs and moods.js",
+              "birthtimeMs": 1796222843780.1714
+            },
+            {
+              "path": "src/game mechanics/strategy and management/rock-paper-scissors units.js",
+              "name": "rock-paper-scissors units.js",
+              "birthtimeMs": 1796222842473.1763
+            },
+            {
+              "path": "src/game mechanics/strategy and management/staff and facilities.js",
+              "name": "staff and facilities.js",
+              "birthtimeMs": 1796222951121.9402
+            },
+            {
+              "path": "src/game mechanics/strategy and management/supply cap.js",
+              "name": "supply cap.js",
+              "birthtimeMs": 1796222712700.9592
+            },
+            {
+              "path": "src/game mechanics/strategy and management/tech tree.js",
+              "name": "tech tree.js",
+              "birthtimeMs": 1796222711307.7964
+            },
+            {
+              "path": "src/game mechanics/strategy and management/unit production.js",
+              "name": "unit production.js",
+              "birthtimeMs": 1796222710436.8853
+            }
+          ],
+          "birthtimeMs": 1796222710436.7695
+        },
+        {
+          "path": "src/game mechanics/tabletop mechanics",
+          "name": "tabletop mechanics",
+          "children": [
+            {
+              "path": "src/game mechanics/tabletop mechanics/area control.js",
+              "name": "area control.js",
+              "birthtimeMs": 1796223010380.3213
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/auction and bidding.js",
+              "name": "auction and bidding.js",
+              "birthtimeMs": 1796223182708.3171
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/bluffing.js",
+              "name": "bluffing.js",
+              "birthtimeMs": 1796223331134.6592
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/card drafting.js",
+              "name": "card drafting.js",
+              "birthtimeMs": 1796223007874.5747
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/cooperative play.js",
+              "name": "cooperative play.js",
+              "birthtimeMs": 1796223328277.2505
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/deck building.js",
+              "name": "deck building.js",
+              "birthtimeMs": 1796223006792.6885
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/engine building.js",
+              "name": "engine building.js",
+              "birthtimeMs": 1796223185110.3557
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/hand management.js",
+              "name": "hand management.js",
+              "birthtimeMs": 1796223008596.5676
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/hidden roles.js",
+              "name": "hidden roles.js",
+              "birthtimeMs": 1796223329210.7827
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/network building.js",
+              "name": "network building.js",
+              "birthtimeMs": 1796223327307.5352
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/role selection.js",
+              "name": "role selection.js",
+              "birthtimeMs": 1796223326472.86
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/roll and move.js",
+              "name": "roll and move.js",
+              "birthtimeMs": 1796223183490.449
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/roll and write.js",
+              "name": "roll and write.js",
+              "birthtimeMs": 1796223184256.045
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/set collection.js",
+              "name": "set collection.js",
+              "birthtimeMs": 1796223011060.834
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/tile placement.js",
+              "name": "tile placement.js",
+              "birthtimeMs": 1796223182056.1052
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/trick taking.js",
+              "name": "trick taking.js",
+              "birthtimeMs": 1796223185791.3872
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/variable player powers.js",
+              "name": "variable player powers.js",
+              "birthtimeMs": 1796223330123.0698
+            },
+            {
+              "path": "src/game mechanics/tabletop mechanics/worker placement.js",
+              "name": "worker placement.js",
+              "birthtimeMs": 1796223009286.4065
+            }
+          ],
+          "birthtimeMs": 1796223006792.577
+        },
+        {
+          "path": "src/game mechanics/time and tempo",
+          "name": "time and tempo",
+          "children": [
+            {
+              "path": "src/game mechanics/time and tempo/action points.js",
+              "name": "action points.js",
+              "birthtimeMs": 1796221296759.4934
+            },
+            {
+              "path": "src/game mechanics/time and tempo/bullet time.js",
+              "name": "bullet time.js",
+              "birthtimeMs": 1796221129845.769
+            },
+            {
+              "path": "src/game mechanics/time and tempo/cooldowns.js",
+              "name": "cooldowns.js",
+              "birthtimeMs": 1796221296051.7603
+            },
+            {
+              "path": "src/game mechanics/time and tempo/countdown timer.js",
+              "name": "countdown timer.js",
+              "birthtimeMs": 1796221002554.4897
+            },
+            {
+              "path": "src/game mechanics/time and tempo/day - night cycle.js",
+              "name": "day - night cycle.js",
+              "birthtimeMs": 1796221004670.346
+            },
+            {
+              "path": "src/game mechanics/time and tempo/hurry-up enemy.js",
+              "name": "hurry-up enemy.js",
+              "birthtimeMs": 1796221003144.201
+            },
+            {
+              "path": "src/game mechanics/time and tempo/quick time events.js",
+              "name": "quick time events.js",
+              "birthtimeMs": 1796221129059.3872
+            },
+            {
+              "path": "src/game mechanics/time and tempo/real-time vs turn-based.js",
+              "name": "real-time vs turn-based.js",
+              "birthtimeMs": 1796221003771.5886
+            },
+            {
+              "path": "src/game mechanics/time and tempo/real-world clock.js",
+              "name": "real-world clock.js",
+              "birthtimeMs": 1796221127408.9883
+            },
+            {
+              "path": "src/game mechanics/time and tempo/rhythm timing.js",
+              "name": "rhythm timing.js",
+              "birthtimeMs": 1796221128123.466
+            },
+            {
+              "path": "src/game mechanics/time and tempo/simultaneous turns.js",
+              "name": "simultaneous turns.js",
+              "birthtimeMs": 1796221297457.9985
+            },
+            {
+              "path": "src/game mechanics/time and tempo/time loop.js",
+              "name": "time loop.js",
+              "birthtimeMs": 1796221298278.674
+            }
+          ],
+          "birthtimeMs": 1796221002554.3562
+        }
+      ],
+      "birthtimeMs": 1796219065645.8364
+    },
+    {
       "path": "src/game objects",
       "name": "game objects",
       "children": [
@@ -3672,6 +5298,11 @@
                   "path": "src/game objects/bitmaptext/dynamic/display callback wibble effect.js",
                   "name": "display callback wibble effect.js",
                   "birthtimeMs": 1796156370777.4438
+                },
+                {
+                  "path": "src/game objects/bitmaptext/dynamic/rainbow wave title.js",
+                  "name": "rainbow wave title.js",
+                  "birthtimeMs": 1796212663425.7734
                 },
                 {
                   "path": "src/game objects/bitmaptext/dynamic/text follow path.js",
@@ -3888,6 +5519,11 @@
               "birthtimeMs": 1796156370779.2454
             },
             {
+              "path": "src/game objects/blitter/blitter bullet curtain.js",
+              "name": "blitter bullet curtain.js",
+              "birthtimeMs": 1796212664405.5566
+            },
+            {
               "path": "src/game objects/blitter/blitter camera test canvas.js",
               "name": "blitter camera test canvas.js",
               "birthtimeMs": 1796156370779.2961
@@ -3968,6 +5604,11 @@
               "path": "src/game objects/capture frame/capture underwater.js",
               "name": "capture underwater.js",
               "birthtimeMs": 1796156370780.3794
+            },
+            {
+              "path": "src/game objects/capture frame/frosted glass panel.js",
+              "name": "frosted glass panel.js",
+              "birthtimeMs": 1796211776433.6204
             }
           ],
           "birthtimeMs": 1796156370780.3093
@@ -4020,6 +5661,11 @@
               "path": "src/game objects/container/camera transform test.js",
               "name": "camera transform test.js",
               "birthtimeMs": 1796156370780.921
+            },
+            {
+              "path": "src/game objects/container/character unit with health bar.js",
+              "name": "character unit with health bar.js",
+              "birthtimeMs": 1796211779424.8892
             },
             {
               "path": "src/game objects/container/child blend mode.js",
@@ -4207,6 +5853,11 @@
               "birthtimeMs": 1796156370782.8833
             },
             {
+              "path": "src/game objects/container/turret world transform spawn.js",
+              "name": "turret world transform spawn.js",
+              "birthtimeMs": 1796211780160.6177
+            },
+            {
               "path": "src/game objects/container/twirl 1.js",
               "name": "twirl 1.js",
               "birthtimeMs": 1796156370782.9429
@@ -4274,6 +5925,11 @@
               "path": "src/game objects/display list/add to display list.js",
               "name": "add to display list.js",
               "birthtimeMs": 1796156370783.5217
+            },
+            {
+              "path": "src/game objects/display list/display list ordering.js",
+              "name": "display list ordering.js",
+              "birthtimeMs": 1796211780828.2288
             },
             {
               "path": "src/game objects/display list/display list to container.js",
@@ -4783,9 +6439,19 @@
               "birthtimeMs": 1796156370788.9539
             },
             {
+              "path": "src/game objects/graphics/radar sweep.js",
+              "name": "radar sweep.js",
+              "birthtimeMs": 1796211773643.1887
+            },
+            {
               "path": "src/game objects/graphics/rect test.js",
               "name": "rect test.js",
               "birthtimeMs": 1796156370789.6372
+            },
+            {
+              "path": "src/game objects/graphics/speech bubble with tail.js",
+              "name": "speech bubble with tail.js",
+              "birthtimeMs": 1796211775047.5825
             },
             {
               "path": "src/game objects/graphics/spinning cube.js",
@@ -4833,6 +6499,11 @@
               "birthtimeMs": 1796156370790.022
             },
             {
+              "path": "src/game objects/graphics/trajectory arc.js",
+              "name": "trajectory arc.js",
+              "birthtimeMs": 1796211774369.2053
+            },
+            {
               "path": "src/game objects/graphics/transform.js",
               "name": "transform.js",
               "birthtimeMs": 1796156370790.061
@@ -4868,6 +6539,31 @@
               "path": "src/game objects/group/destroy child.js",
               "name": "destroy child.js",
               "birthtimeMs": 1796156370790.2788
+            },
+            {
+              "path": "src/game objects/group/group class type and run child update.js",
+              "name": "group class type and run child update.js",
+              "birthtimeMs": 1796211652747.932
+            },
+            {
+              "path": "src/game objects/group/group formation actions.js",
+              "name": "group formation actions.js",
+              "birthtimeMs": 1796211653844.5986
+            },
+            {
+              "path": "src/game objects/group/group matching and filtering.js",
+              "name": "group matching and filtering.js",
+              "birthtimeMs": 1796211654856.5676
+            },
+            {
+              "path": "src/game objects/group/group native set iteration.js",
+              "name": "group native set iteration.js",
+              "birthtimeMs": 1796211650487.4595
+            },
+            {
+              "path": "src/game objects/group/group object pool.js",
+              "name": "group object pool.js",
+              "birthtimeMs": 1796211652110.7522
             },
             {
               "path": "src/game objects/group/multiple adds.js",
@@ -4972,9 +6668,29 @@
               "birthtimeMs": 1796156370791.1016
             },
             {
+              "path": "src/game objects/images/image crop reveal.js",
+              "name": "image crop reveal.js",
+              "birthtimeMs": 1796211434325.9368
+            },
+            {
+              "path": "src/game objects/images/image display size aspect fit.js",
+              "name": "image display size aspect fit.js",
+              "birthtimeMs": 1796211433209.7256
+            },
+            {
               "path": "src/game objects/images/image edge points.js",
               "name": "image edge points.js",
               "birthtimeMs": 1796156370791.1592
+            },
+            {
+              "path": "src/game objects/images/image filters.js",
+              "name": "image filters.js",
+              "birthtimeMs": 1796211437430.5579
+            },
+            {
+              "path": "src/game objects/images/image interactive card states.js",
+              "name": "image interactive card states.js",
+              "birthtimeMs": 1796211435373.5952
             },
             {
               "path": "src/game objects/images/image offset.js",
@@ -4985,6 +6701,16 @@
               "path": "src/game objects/images/image rotation.js",
               "name": "image rotation.js",
               "birthtimeMs": 1796156370791.253
+            },
+            {
+              "path": "src/game objects/images/image swap texture.js",
+              "name": "image swap texture.js",
+              "birthtimeMs": 1796211436430.1182
+            },
+            {
+              "path": "src/game objects/images/image tint modes.js",
+              "name": "image tint modes.js",
+              "birthtimeMs": 1796211438439.797
             },
             {
               "path": "src/game objects/images/make image from config.js",
@@ -5029,6 +6755,11 @@
               "birthtimeMs": 1796156370791.6445
             },
             {
+              "path": "src/game objects/layer/layer alpha and filters.js",
+              "name": "layer alpha and filters.js",
+              "birthtimeMs": 1796211656976.5
+            },
+            {
               "path": "src/game objects/layer/layer filter.js",
               "name": "layer filter.js",
               "birthtimeMs": 1796156370791.6936
@@ -5049,9 +6780,19 @@
               "birthtimeMs": 1796156370791.8384
             },
             {
+              "path": "src/game objects/layer/move sprites between layers.js",
+              "name": "move sprites between layers.js",
+              "birthtimeMs": 1796212672216.5217
+            },
+            {
               "path": "src/game objects/layer/nested layers.js",
               "name": "nested layers.js",
               "birthtimeMs": 1796156370791.8845
+            },
+            {
+              "path": "src/game objects/layer/world and ui layers.js",
+              "name": "world and ui layers.js",
+              "birthtimeMs": 1796211655867.326
             }
           ],
           "birthtimeMs": 1796156370791.4966
@@ -5225,14 +6966,34 @@
               "birthtimeMs": 1796156370793.9624
             },
             {
+              "path": "src/game objects/nine slice/3 slice ribbon banner.js",
+              "name": "3 slice ribbon banner.js",
+              "birthtimeMs": 1796211554242.3525
+            },
+            {
               "path": "src/game objects/nine slice/create nine slice.js",
               "name": "create nine slice.js",
               "birthtimeMs": 1796156370794.008
             },
             {
+              "path": "src/game objects/nine slice/dynamic health bar.js",
+              "name": "dynamic health bar.js",
+              "birthtimeMs": 1796211555467.6584
+            },
+            {
               "path": "src/game objects/nine slice/interactive button.js",
               "name": "interactive button.js",
               "birthtimeMs": 1796156370794.0518
+            },
+            {
+              "path": "src/game objects/nine slice/interactive drag resize.js",
+              "name": "interactive drag resize.js",
+              "birthtimeMs": 1796211553037.5854
+            },
+            {
+              "path": "src/game objects/nine slice/menu button states.js",
+              "name": "menu button states.js",
+              "birthtimeMs": 1796211556656.0037
             },
             {
               "path": "src/game objects/nine slice/nine slice panel.js",
@@ -5248,6 +7009,11 @@
               "path": "src/game objects/nine slice/progress bar.js",
               "name": "progress bar.js",
               "birthtimeMs": 1796156370794.172
+            },
+            {
+              "path": "src/game objects/nine slice/resizable dialog box.js",
+              "name": "resizable dialog box.js",
+              "birthtimeMs": 1796211552304.0088
             },
             {
               "path": "src/game objects/nine slice/stress test.js",
@@ -5838,6 +7604,11 @@
               "birthtimeMs": 1796156370799.3252
             },
             {
+              "path": "src/game objects/particle emitter/click explode burst.js",
+              "name": "click explode burst.js",
+              "birthtimeMs": 1796211777195.5566
+            },
+            {
               "path": "src/game objects/particle emitter/custom callback.js",
               "name": "custom callback.js",
               "birthtimeMs": 1796156370799.379
@@ -5888,6 +7659,11 @@
               "birthtimeMs": 1796156370799.956
             },
             {
+              "path": "src/game objects/particle emitter/follow sprite trail.js",
+              "name": "follow sprite trail.js",
+              "birthtimeMs": 1796211777994.7146
+            },
+            {
               "path": "src/game objects/particle emitter/get emitter bounds.js",
               "name": "get emitter bounds.js",
               "birthtimeMs": 1796156370800.006
@@ -5901,6 +7677,11 @@
               "path": "src/game objects/particle emitter/gravity processor.js",
               "name": "gravity processor.js",
               "birthtimeMs": 1796156370800.122
+            },
+            {
+              "path": "src/game objects/particle emitter/gravity well vortex.js",
+              "name": "gravity well vortex.js",
+              "birthtimeMs": 1796211778663.0159
             },
             {
               "path": "src/game objects/particle emitter/hold particle.js",
@@ -6170,6 +7951,11 @@
               "path": "src/game objects/render texture/group to render texture.js",
               "name": "group to render texture.js",
               "birthtimeMs": 1796156370803.0125
+            },
+            {
+              "path": "src/game objects/render texture/paint brush canvas.js",
+              "name": "paint brush canvas.js",
+              "birthtimeMs": 1796212665372.2131
             },
             {
               "path": "src/game objects/render texture/paint interpolated shadow.js",
@@ -6510,6 +8296,11 @@
           "name": "shapes",
           "children": [
             {
+              "path": "src/game objects/shapes/arc radial cooldown.js",
+              "name": "arc radial cooldown.js",
+              "birthtimeMs": 1796211657689.9263
+            },
+            {
               "path": "src/game objects/shapes/arc.js",
               "name": "arc.js",
               "birthtimeMs": 1796156370805.8633
@@ -6540,9 +8331,19 @@
               "birthtimeMs": 1796156370806.0618
             },
             {
+              "path": "src/game objects/shapes/grid tactical hover.js",
+              "name": "grid tactical hover.js",
+              "birthtimeMs": 1796211659378.243
+            },
+            {
               "path": "src/game objects/shapes/grid.js",
               "name": "grid.js",
               "birthtimeMs": 1796156370806.1006
+            },
+            {
+              "path": "src/game objects/shapes/interactive shapes.js",
+              "name": "interactive shapes.js",
+              "birthtimeMs": 1796211658392.6157
             },
             {
               "path": "src/game objects/shapes/iso birdie.js",
@@ -6759,9 +8560,114 @@
               "birthtimeMs": 1796156370807.8594
             },
             {
+              "path": "src/game objects/sprites/sprite animation events.js",
+              "name": "sprite animation events.js",
+              "birthtimeMs": 1796211323593.4797
+            },
+            {
+              "path": "src/game objects/sprites/sprite blend modes.js",
+              "name": "sprite blend modes.js",
+              "birthtimeMs": 1796211236853.4663
+            },
+            {
+              "path": "src/game objects/sprites/sprite crop.js",
+              "name": "sprite crop.js",
+              "birthtimeMs": 1796211235692.8901
+            },
+            {
+              "path": "src/game objects/sprites/sprite data component.js",
+              "name": "sprite data component.js",
+              "birthtimeMs": 1796211318576.4988
+            },
+            {
+              "path": "src/game objects/sprites/sprite depth sorting.js",
+              "name": "sprite depth sorting.js",
+              "birthtimeMs": 1796211319657.856
+            },
+            {
+              "path": "src/game objects/sprites/sprite drag.js",
+              "name": "sprite drag.js",
+              "birthtimeMs": 1796211317773.4006
+            },
+            {
+              "path": "src/game objects/sprites/sprite face pointer.js",
+              "name": "sprite face pointer.js",
+              "birthtimeMs": 1796211322482.833
+            },
+            {
+              "path": "src/game objects/sprites/sprite filters.js",
+              "name": "sprite filters.js",
+              "birthtimeMs": 1796211324714.1526
+            },
+            {
+              "path": "src/game objects/sprites/sprite flip.js",
+              "name": "sprite flip.js",
+              "birthtimeMs": 1796211230477.6687
+            },
+            {
+              "path": "src/game objects/sprites/sprite get bounds.js",
+              "name": "sprite get bounds.js",
+              "birthtimeMs": 1796211321315.9856
+            },
+            {
+              "path": "src/game objects/sprites/sprite hit flash.js",
+              "name": "sprite hit flash.js",
+              "birthtimeMs": 1796211234585.108
+            },
+            {
+              "path": "src/game objects/sprites/sprite interactive hover and click.js",
+              "name": "sprite interactive hover and click.js",
+              "birthtimeMs": 1796211239150.5945
+            },
+            {
+              "path": "src/game objects/sprites/sprite mask filter.js",
+              "name": "sprite mask filter.js",
+              "birthtimeMs": 1796212688274.3606
+            },
+            {
+              "path": "src/game objects/sprites/sprite origin.js",
+              "name": "sprite origin.js",
+              "birthtimeMs": 1796211229469.0173
+            },
+            {
+              "path": "src/game objects/sprites/sprite preupdate subclass.js",
+              "name": "sprite preupdate subclass.js",
+              "birthtimeMs": 1796211325827.8716
+            },
+            {
               "path": "src/game objects/sprites/sprite rotation.js",
               "name": "sprite rotation.js",
               "birthtimeMs": 1796156370807.8958
+            },
+            {
+              "path": "src/game objects/sprites/sprite scale and display size.js",
+              "name": "sprite scale and display size.js",
+              "birthtimeMs": 1796211231543.6921
+            },
+            {
+              "path": "src/game objects/sprites/sprite scroll factor.js",
+              "name": "sprite scroll factor.js",
+              "birthtimeMs": 1796211320318.13
+            },
+            {
+              "path": "src/game objects/sprites/sprite squash and stretch.js",
+              "name": "sprite squash and stretch.js",
+              "birthtimeMs": 1796211326785.0906
+            },
+            {
+              "path": "src/game objects/sprites/sprite swap texture and frame.js",
+              "name": "sprite swap texture and frame.js",
+              "birthtimeMs": 1796211237944.0842
+            },
+            {
+              "path": "src/game objects/sprites/sprite tint modes.js",
+              "name": "sprite tint modes.js",
+              "birthtimeMs": 1796211233351.9492
+            },
+            {
+              "path": "src/game objects/sprites/sprite tint.js",
+              "name": "sprite tint.js",
+              "birthtimeMs": 1796211232267.0862
             },
             {
               "path": "src/game objects/sprites/to json.js",
@@ -6779,6 +8685,11 @@
               "path": "src/game objects/stamp/stamp across multiple cameras.js",
               "name": "stamp across multiple cameras.js",
               "birthtimeMs": 1796156370807.999
+            },
+            {
+              "path": "src/game objects/stamp/stamp camera independent hud.js",
+              "name": "stamp camera independent hud.js",
+              "birthtimeMs": 1796211775747.3413
             },
             {
               "path": "src/game objects/stamp/stamp hud.js",
@@ -6949,6 +8860,16 @@
               "birthtimeMs": 1796156370809.4998
             },
             {
+              "path": "src/game objects/text/fixed size text box.js",
+              "name": "fixed size text box.js",
+              "birthtimeMs": 1796211772749.7747
+            },
+            {
+              "path": "src/game objects/text/floating damage numbers.js",
+              "name": "floating damage numbers.js",
+              "birthtimeMs": 1796211661715.2893
+            },
+            {
               "path": "src/game objects/text/google webfont.js",
               "name": "google webfont.js",
               "birthtimeMs": 1796156370809.5603
@@ -7061,6 +8982,11 @@
               "birthtimeMs": 1796156370810.6355
             },
             {
+              "path": "src/game objects/text/typewriter reveal.js",
+              "name": "typewriter reveal.js",
+              "birthtimeMs": 1796211660626.9575
+            },
+            {
               "path": "src/game objects/text/word wrap by callback.js",
               "name": "word wrap by callback.js",
               "birthtimeMs": 1796156370810.6912
@@ -7088,6 +9014,11 @@
               "birthtimeMs": 1796156370811.7195
             },
             {
+              "path": "src/game objects/tile sprite/camera synced tilesprite.js",
+              "name": "camera synced tilesprite.js",
+              "birthtimeMs": 1796211444518.6165
+            },
+            {
               "path": "src/game objects/tile sprite/change frame and size.js",
               "name": "change frame and size.js",
               "birthtimeMs": 1796156370811.775
@@ -7106,6 +9037,11 @@
               "path": "src/game objects/tile sprite/create from frame.js",
               "name": "create from frame.js",
               "birthtimeMs": 1796156370811.9421
+            },
+            {
+              "path": "src/game objects/tile sprite/diagonal scroll.js",
+              "name": "diagonal scroll.js",
+              "birthtimeMs": 1796211442610.602
             },
             {
               "path": "src/game objects/tile sprite/example - canvas.js",
@@ -7131,6 +9067,26 @@
               "path": "src/game objects/tile sprite/flipped.js",
               "name": "flipped.js",
               "birthtimeMs": 1796156370813.199
+            },
+            {
+              "path": "src/game objects/tile sprite/interactive drag pan.js",
+              "name": "interactive drag pan.js",
+              "birthtimeMs": 1796211443633.7266
+            },
+            {
+              "path": "src/game objects/tile sprite/parallax scrolling layers.js",
+              "name": "parallax scrolling layers.js",
+              "birthtimeMs": 1796211439660.0098
+            },
+            {
+              "path": "src/game objects/tile sprite/tile rotation.js",
+              "name": "tile rotation.js",
+              "birthtimeMs": 1796211441840.627
+            },
+            {
+              "path": "src/game objects/tile sprite/tile scale zoom.js",
+              "name": "tile scale zoom.js",
+              "birthtimeMs": 1796211440735.6465
             },
             {
               "path": "src/game objects/tile sprite/tilesprite pixel art test.js",
@@ -7231,6 +9187,23 @@
             }
           ],
           "birthtimeMs": 1796156370813.2878
+        },
+        {
+          "path": "src/game objects/zone",
+          "name": "zone",
+          "children": [
+            {
+              "path": "src/game objects/zone/interactive trigger zone.js",
+              "name": "interactive trigger zone.js",
+              "birthtimeMs": 1796211781553.6877
+            },
+            {
+              "path": "src/game objects/zone/invisible clickable hotspot.js",
+              "name": "invisible clickable hotspot.js",
+              "birthtimeMs": 1796212670043.7817
+            }
+          ],
+          "birthtimeMs": 1796211781553.3694
         }
       ],
       "birthtimeMs": 1796156370777.212
@@ -8663,6 +10636,11 @@
               "birthtimeMs": 1796156370833.6714
             },
             {
+              "path": "src/geom/intersects/line of sight raycast.js",
+              "name": "line of sight raycast.js",
+              "birthtimeMs": 1796212662444.1067
+            },
+            {
               "path": "src/geom/intersects/line to circle.js",
               "name": "line to circle.js",
               "birthtimeMs": 1796156370833.7322
@@ -9844,6 +11822,11 @@
               "birthtimeMs": 1796156370844.2163
             },
             {
+              "path": "src/input/keyboard/just down vs held charge.js",
+              "name": "just down vs held charge.js",
+              "birthtimeMs": 1796211921076.9768
+            },
+            {
               "path": "src/input/keyboard/just down.js",
               "name": "just down.js",
               "birthtimeMs": 1796156370844.256
@@ -9882,6 +11865,11 @@
               "path": "src/input/keyboard/konami code key combo.js",
               "name": "konami code key combo.js",
               "birthtimeMs": 1796156370844.5457
+            },
+            {
+              "path": "src/input/keyboard/normalized 8 way movement.js",
+              "name": "normalized 8 way movement.js",
+              "birthtimeMs": 1796211920273.6465
             },
             {
               "path": "src/input/keyboard/numpad.js",
@@ -10044,6 +12032,11 @@
               "path": "src/input/mouse/triangle hit area.js",
               "name": "triangle hit area.js",
               "birthtimeMs": 1796156370846.2766
+            },
+            {
+              "path": "src/input/mouse/wheel zoom toward cursor.js",
+              "name": "wheel zoom toward cursor.js",
+              "birthtimeMs": 1796211924114.035
             }
           ],
           "birthtimeMs": 1796156370844.8152
@@ -10132,6 +12125,11 @@
               "birthtimeMs": 1796156370847.2214
             },
             {
+              "path": "src/input/pointer/double click and long press.js",
+              "name": "double click and long press.js",
+              "birthtimeMs": 1796211923388.6973
+            },
+            {
               "path": "src/input/pointer/down event.js",
               "name": "down event.js",
               "birthtimeMs": 1796156370847.2812
@@ -10185,6 +12183,11 @@
               "path": "src/input/pointer/pointer debug.js",
               "name": "pointer debug.js",
               "birthtimeMs": 1796156370847.8108
+            },
+            {
+              "path": "src/input/pointer/swipe gesture detector.js",
+              "name": "swipe gesture detector.js",
+              "birthtimeMs": 1796211922593.4348
             }
           ],
           "birthtimeMs": 1796156370847.1946
@@ -10207,6 +12210,11 @@
               "path": "src/input/zones/drop zone.js",
               "name": "drop zone.js",
               "birthtimeMs": 1796156370847.9993
+            },
+            {
+              "path": "src/input/zones/inventory drag and drop slots.js",
+              "name": "inventory drag and drop slots.js",
+              "birthtimeMs": 1796211921783.0422
             },
             {
               "path": "src/input/zones/resize zone.js",
@@ -10790,6 +12798,23 @@
       "name": "math",
       "children": [
         {
+          "path": "src/math/angle",
+          "name": "angle",
+          "children": [
+            {
+              "path": "src/math/angle/rotate to target.js",
+              "name": "rotate to target.js",
+              "birthtimeMs": 1796212371905.6685
+            }
+          ],
+          "birthtimeMs": 1796212371905.5442
+        },
+        {
+          "path": "src/math/clamp and wrap.js",
+          "name": "clamp and wrap.js",
+          "birthtimeMs": 1796212375333.3623
+        },
+        {
           "path": "src/math/distance",
           "name": "distance",
           "children": [
@@ -10861,6 +12886,47 @@
             }
           ],
           "birthtimeMs": 1796156370854.1338
+        },
+        {
+          "path": "src/math/interpolation",
+          "name": "interpolation",
+          "children": [
+            {
+              "path": "src/math/interpolation/lerp smooth follow.js",
+              "name": "lerp smooth follow.js",
+              "birthtimeMs": 1796212372504.7617
+            },
+            {
+              "path": "src/math/interpolation/smoothstep and bezier curve.js",
+              "name": "smoothstep and bezier curve.js",
+              "birthtimeMs": 1796212373441.01
+            }
+          ],
+          "birthtimeMs": 1796212372504.6536
+        },
+        {
+          "path": "src/math/rnd",
+          "name": "rnd",
+          "children": [
+            {
+              "path": "src/math/rnd/seeded random generator.js",
+              "name": "seeded random generator.js",
+              "birthtimeMs": 1796212376084.8174
+            }
+          ],
+          "birthtimeMs": 1796212376084.7349
+        },
+        {
+          "path": "src/math/snap",
+          "name": "snap",
+          "children": [
+            {
+              "path": "src/math/snap/grid snap placement.js",
+              "name": "grid snap placement.js",
+              "birthtimeMs": 1796212374330.2876
+            }
+          ],
+          "birthtimeMs": 1796212374330.1414
         },
         {
           "path": "src/math/vec2",
@@ -11058,6 +13124,11 @@
               "birthtimeMs": 1796156370856.4531
             },
             {
+              "path": "src/paths/curves/interactive waypoint editor.js",
+              "name": "interactive waypoint editor.js",
+              "birthtimeMs": 1796212493427.945
+            },
+            {
               "path": "src/paths/curves/line curve bounds.js",
               "name": "line curve bounds.js",
               "birthtimeMs": 1796156370856.49
@@ -11173,6 +13244,11 @@
               "path": "src/paths/followers/sparkle trail.js",
               "name": "sparkle trail.js",
               "birthtimeMs": 1796156370857.379
+            },
+            {
+              "path": "src/paths/followers/staggered patrol convoy.js",
+              "name": "staggered patrol convoy.js",
+              "birthtimeMs": 1796212492397.4329
             },
             {
               "path": "src/paths/followers/start at.js",
@@ -11384,6 +13460,11 @@
               "birthtimeMs": 1796156370859.4026
             },
             {
+              "path": "src/physics/arcade/circular vs trimmed box hitbox.js",
+              "name": "circular vs trimmed box hitbox.js",
+              "birthtimeMs": 1796212166127.5813
+            },
+            {
               "path": "src/physics/arcade/closest furthest.js",
               "name": "closest furthest.js",
               "birthtimeMs": 1796156370859.4407
@@ -11399,6 +13480,11 @@
               "birthtimeMs": 1796156370859.5203
             },
             {
+              "path": "src/physics/arcade/collider process callback pass through.js",
+              "name": "collider process callback pass through.js",
+              "birthtimeMs": 1796212166761.5442
+            },
+            {
               "path": "src/physics/arcade/collider process callback.js",
               "name": "collider process callback.js",
               "birthtimeMs": 1796156370859.5774
@@ -11412,6 +13498,11 @@
               "path": "src/physics/arcade/collision filter.js",
               "name": "collision filter.js",
               "birthtimeMs": 1796156370859.6514
+            },
+            {
+              "path": "src/physics/arcade/coyote time and jump buffer.js",
+              "name": "coyote time and jump buffer.js",
+              "birthtimeMs": 1796212164797.3179
             },
             {
               "path": "src/physics/arcade/custom bounds.js",
@@ -11564,6 +13655,11 @@
               "birthtimeMs": 1796156370860.8486
             },
             {
+              "path": "src/physics/arcade/homing missile steer.js",
+              "name": "homing missile steer.js",
+              "birthtimeMs": 1796212168442.2178
+            },
+            {
               "path": "src/physics/arcade/immovable body.js",
               "name": "immovable body.js",
               "birthtimeMs": 1796156370860.892
@@ -11577,6 +13673,11 @@
               "path": "src/physics/arcade/interpolate velocity.js",
               "name": "interpolate velocity.js",
               "birthtimeMs": 1796156370860.9724
+            },
+            {
+              "path": "src/physics/arcade/knockback impulse and bounce.js",
+              "name": "knockback impulse and bounce.js",
+              "birthtimeMs": 1796212169395.5576
             },
             {
               "path": "src/physics/arcade/larger bounding box.js",
@@ -11629,9 +13730,19 @@
               "birthtimeMs": 1796156370861.373
             },
             {
+              "path": "src/physics/arcade/moving platform passenger carry.js",
+              "name": "moving platform passenger carry.js",
+              "birthtimeMs": 1796212167427.1855
+            },
+            {
               "path": "src/physics/arcade/non pushable bodies.js",
               "name": "non pushable bodies.js",
               "birthtimeMs": 1796156370861.409
+            },
+            {
+              "path": "src/physics/arcade/one way jump through platforms.js",
+              "name": "one way jump through platforms.js",
+              "birthtimeMs": 1796212164159.0862
             },
             {
               "path": "src/physics/arcade/overlap collider.js",
@@ -11752,6 +13863,11 @@
               "path": "src/physics/arcade/space battle.js",
               "name": "space battle.js",
               "birthtimeMs": 1796156370862.5835
+            },
+            {
+              "path": "src/physics/arcade/space thrust damping and wrap.js",
+              "name": "space thrust damping and wrap.js",
+              "birthtimeMs": 1796212165495.583
             },
             {
               "path": "src/physics/arcade/space.js",
@@ -12026,6 +14142,11 @@
               "birthtimeMs": 1796156370865.6567
             },
             {
+              "path": "src/physics/matterjs/collision categories and masks.js",
+              "name": "collision categories and masks.js",
+              "birthtimeMs": 1796212171208.35
+            },
+            {
               "path": "src/physics/matterjs/collision event.js",
               "name": "collision event.js",
               "birthtimeMs": 1796156370865.736
@@ -12039,6 +14160,11 @@
               "path": "src/physics/matterjs/collision group.js",
               "name": "collision group.js",
               "birthtimeMs": 1796156370865.8792
+            },
+            {
+              "path": "src/physics/matterjs/collision pair merging.js",
+              "name": "collision pair merging.js",
+              "birthtimeMs": 1796212170434.1309
             },
             {
               "path": "src/physics/matterjs/compound body from physics editor.js",
@@ -12059,6 +14185,11 @@
               "path": "src/physics/matterjs/container collision.js",
               "name": "container collision.js",
               "birthtimeMs": 1796156370866.138
+            },
+            {
+              "path": "src/physics/matterjs/conveyor belt surface.js",
+              "name": "conveyor belt surface.js",
+              "birthtimeMs": 1796212256170.3262
             },
             {
               "path": "src/physics/matterjs/create sensor.js",
@@ -12186,6 +14317,11 @@
               "birthtimeMs": 1796156370867.6814
             },
             {
+              "path": "src/physics/matterjs/pendulum and rope chain.js",
+              "name": "pendulum and rope chain.js",
+              "birthtimeMs": 1796212255109.2432
+            },
+            {
               "path": "src/physics/matterjs/physics editor.js",
               "name": "physics editor.js",
               "birthtimeMs": 1796156370867.7239
@@ -12221,6 +14357,11 @@
               "birthtimeMs": 1796156370867.971
             },
             {
+              "path": "src/physics/matterjs/sensor trigger zone.js",
+              "name": "sensor trigger zone.js",
+              "birthtimeMs": 1796212171961.3765
+            },
+            {
               "path": "src/physics/matterjs/simple body.js",
               "name": "simple body.js",
               "birthtimeMs": 1796156370868.0208
@@ -12229,6 +14370,11 @@
               "path": "src/physics/matterjs/sleep events.js",
               "name": "sleep events.js",
               "birthtimeMs": 1796156370868.0579
+            },
+            {
+              "path": "src/physics/matterjs/slingshot elastic launch.js",
+              "name": "slingshot elastic launch.js",
+              "birthtimeMs": 1796212172651.3083
             },
             {
               "path": "src/physics/matterjs/snake.js",
@@ -12388,6 +14534,16 @@
           "path": "src/pools/create pool.js",
           "name": "create pool.js",
           "birthtimeMs": 1796156370869.6252
+        },
+        {
+          "path": "src/pools/enemy wave recycler.js",
+          "name": "enemy wave recycler.js",
+          "birthtimeMs": 1796212671041.1362
+        },
+        {
+          "path": "src/pools/explosion effect pool.js",
+          "name": "explosion effect pool.js",
+          "birthtimeMs": 1796212380937.2888
         },
         {
           "path": "src/pools/max size.js",
@@ -12894,6 +15050,11 @@
           "birthtimeMs": 1796156370873.9224
         },
         {
+          "path": "src/scenes/pass data between scenes.js",
+          "name": "pass data between scenes.js",
+          "birthtimeMs": 1796212486711.442
+        },
+        {
           "path": "src/scenes/passing data to a scene.js",
           "name": "passing data to a scene.js",
           "birthtimeMs": 1796156370873.9604
@@ -12902,6 +15063,11 @@
           "path": "src/scenes/pause and resume.js",
           "name": "pause and resume.js",
           "birthtimeMs": 1796156370874.003
+        },
+        {
+          "path": "src/scenes/pause menu overlay.js",
+          "name": "pause menu overlay.js",
+          "birthtimeMs": 1796212486086.9429
         },
         {
           "path": "src/scenes/registry data exchange es6.js",
@@ -12977,6 +15143,11 @@
           "path": "src/scenes/send to back.js",
           "name": "send to back.js",
           "birthtimeMs": 1796156370878.8264
+        },
+        {
+          "path": "src/scenes/sleep and wake preserve state.js",
+          "name": "sleep and wake preserve state.js",
+          "birthtimeMs": 1796212487580.462
         },
         {
           "path": "src/scenes/sleep and wake.js",
@@ -13080,6 +15251,11 @@
       "name": "snapshot",
       "children": [
         {
+          "path": "src/snapshot/live polaroid capture.js",
+          "name": "live polaroid capture.js",
+          "birthtimeMs": 1796212495690.4036
+        },
+        {
           "path": "src/snapshot/snapshot area.js",
           "name": "snapshot area.js",
           "birthtimeMs": 1796156370879.741
@@ -13156,6 +15332,11 @@
                 }
               ],
               "birthtimeMs": 1796156370880.1528
+            },
+            {
+              "path": "src/textures/canvas textures/procedural radial glow.js",
+              "name": "procedural radial glow.js",
+              "birthtimeMs": 1796212488479.1985
             }
           ],
           "birthtimeMs": 1796156370879.9917
@@ -13268,6 +15449,11 @@
               "path": "src/textures/dynamic textures/dynamic texture camera test.js",
               "name": "dynamic texture camera test.js",
               "birthtimeMs": 1796156370881.846
+            },
+            {
+              "path": "src/textures/dynamic textures/fog of war eraser.js",
+              "name": "fog of war eraser.js",
+              "birthtimeMs": 1796212549853.3804
             },
             {
               "path": "src/textures/dynamic textures/get pixel from dynamic texture.js",
@@ -13388,6 +15574,11 @@
           "path": "src/tilemap/base tile size.js",
           "name": "base tile size.js",
           "birthtimeMs": 1796156370883.215
+        },
+        {
+          "path": "src/tilemap/click to paint and erase tiles.js",
+          "name": "click to paint and erase tiles.js",
+          "birthtimeMs": 1796212489240.52
         },
         {
           "path": "src/tilemap/collision",
@@ -13604,6 +15795,11 @@
           "birthtimeMs": 1796156370887.639
         },
         {
+          "path": "src/tilemap/proximity tile lighting.js",
+          "name": "proximity tile lighting.js",
+          "birthtimeMs": 1796212490343.6785
+        },
+        {
           "path": "src/tilemap/put tiles.js",
           "name": "put tiles.js",
           "birthtimeMs": 1796156370887.6882
@@ -13792,14 +15988,34 @@
       "name": "time",
       "children": [
         {
+          "path": "src/time/bullet time slow motion.js",
+          "name": "bullet time slow motion.js",
+          "birthtimeMs": 1796212022109.1882
+        },
+        {
+          "path": "src/time/cancelable delayed call telegraph.js",
+          "name": "cancelable delayed call telegraph.js",
+          "birthtimeMs": 1796212022837.4707
+        },
+        {
           "path": "src/time/clock.js",
           "name": "clock.js",
           "birthtimeMs": 1796156370889.2075
         },
         {
+          "path": "src/time/countdown clock with progress bar.js",
+          "name": "countdown clock with progress bar.js",
+          "birthtimeMs": 1796212021342.7986
+        },
+        {
           "path": "src/time/draw clocks.js",
           "name": "draw clocks.js",
           "birthtimeMs": 1796156370889.258
+        },
+        {
+          "path": "src/time/dynamic delay wave spawner.js",
+          "name": "dynamic delay wave spawner.js",
+          "birthtimeMs": 1796212023576.0972
         },
         {
           "path": "src/time/looped event.js",
@@ -13849,6 +16065,11 @@
               "path": "src/time/timeline/add event in.js",
               "name": "add event in.js",
               "birthtimeMs": 1796156370889.6565
+            },
+            {
+              "path": "src/time/timeline/boss intro cutscene.js",
+              "name": "boss intro cutscene.js",
+              "birthtimeMs": 1796212024309.5645
             },
             {
               "path": "src/time/timeline/create timeline.js",
@@ -14005,6 +16226,11 @@
           "birthtimeMs": 1796156370890.7466
         },
         {
+          "path": "src/transform/pivot orbit rotation.js",
+          "name": "pivot orbit rotation.js",
+          "birthtimeMs": 1796212261888.43
+        },
+        {
           "path": "src/transform/position.js",
           "name": "position.js",
           "birthtimeMs": 1796156370890.7783
@@ -14033,6 +16259,11 @@
           "path": "src/transform/scaleY.js",
           "name": "scaleY.js",
           "birthtimeMs": 1796156370890.967
+        },
+        {
+          "path": "src/transform/world vs local coordinates.js",
+          "name": "world vs local coordinates.js",
+          "birthtimeMs": 1796212261186.3118
         }
       ],
       "birthtimeMs": 1796156370890.3008
@@ -14079,6 +16310,11 @@
               "path": "src/tweens/chains/multi target chain.js",
               "name": "multi target chain.js",
               "birthtimeMs": 1796156370891.291
+            },
+            {
+              "path": "src/tweens/chains/pickup collect chain.js",
+              "name": "pickup collect chain.js",
+              "birthtimeMs": 1796212020609.2698
             }
           ],
           "birthtimeMs": 1796156370891.0984
@@ -14124,9 +16360,19 @@
           "birthtimeMs": 1796156370891.6028
         },
         {
+          "path": "src/tweens/color interpolation tween.js",
+          "name": "color interpolation tween.js",
+          "birthtimeMs": 1796212018134.0781
+        },
+        {
           "path": "src/tweens/complete delay.js",
           "name": "complete delay.js",
           "birthtimeMs": 1796156370891.6401
+        },
+        {
+          "path": "src/tweens/counter animated score and hp.js",
+          "name": "counter animated score and hp.js",
+          "birthtimeMs": 1796212017483.7898
         },
         {
           "path": "src/tweens/counter tween.js",
@@ -14426,6 +16672,11 @@
           "birthtimeMs": 1796156370895.08
         },
         {
+          "path": "src/tweens/playback controls timescale.js",
+          "name": "playback controls timescale.js",
+          "birthtimeMs": 1796212019616.249
+        },
+        {
           "path": "src/tweens/relative value repeating.js",
           "name": "relative value repeating.js",
           "birthtimeMs": 1796156370895.1357
@@ -14441,6 +16692,11 @@
           "birthtimeMs": 1796156370895.2432
         },
         {
+          "path": "src/tweens/reusable persist tween.js",
+          "name": "reusable persist tween.js",
+          "birthtimeMs": 1796212018939.4265
+        },
+        {
           "path": "src/tweens/seek to point in tween.js",
           "name": "seek to point in tween.js",
           "birthtimeMs": 1796156370895.2937
@@ -14454,6 +16710,11 @@
           "path": "src/tweens/stagger delay.js",
           "name": "stagger delay.js",
           "birthtimeMs": 1796156370895.3875
+        },
+        {
+          "path": "src/tweens/stagger grid wave.js",
+          "name": "stagger grid wave.js",
+          "birthtimeMs": 1796212016643.506
         },
         {
           "path": "src/tweens/stagger showcase.js",
@@ -14530,6 +16791,11 @@
               "path": "src/utils/array/rotate matrix.js",
               "name": "rotate matrix.js",
               "birthtimeMs": 1796156370896.1335
+            },
+            {
+              "path": "src/utils/array/shuffle and deal deck.js",
+              "name": "shuffle and deal deck.js",
+              "birthtimeMs": 1796212496440.364
             },
             {
               "path": "src/utils/array/translate matrix.js",
@@ -14612,6 +16878,18 @@
             }
           ],
           "birthtimeMs": 1796156370896.4072
+        },
+        {
+          "path": "src/utils/string",
+          "name": "string",
+          "children": [
+            {
+              "path": "src/utils/string/format and pad hud text.js",
+              "name": "format and pad hud text.js",
+              "birthtimeMs": 1796212668109.2065
+            }
+          ],
+          "birthtimeMs": 1796212668108.885
         }
       ],
       "birthtimeMs": 1796156370895.7031

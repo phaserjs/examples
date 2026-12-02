@@ -148,7 +148,7 @@ class Example extends Phaser.Scene
     {
         this.player.x = this.activeAnchor.x + Math.sin(this.angle) * this.ropeLen;
         this.player.y = this.activeAnchor.y + Math.cos(this.angle) * this.ropeLen;
-        this.player.setAngle(-Phaser.Math.RadToDeg(this.angle) * 0.65);
+        this.player.setRotation(-this.angle * 0.65);
     }
 
     attachNearest (tx, ty)
@@ -171,7 +171,7 @@ class Example extends Phaser.Scene
         this.ropeLen = Phaser.Math.Clamp(Math.hypot(dx, dy), 110, 265);
         this.angle = Math.atan2(dx, dy);
 
-        //  Project current linear velocity onto pendulum tangent for seamless momentum conservation
+        //  Project current linear velocity onto pendulum tangent to preserve momentum
         const tanX = Math.cos(this.angle);
         const tanY = -Math.sin(this.angle);
         const tanSpeed = this.vx * tanX + this.vy * tanY;

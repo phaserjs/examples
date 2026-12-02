@@ -6449,6 +6449,78 @@
               "birthtimeMs": 1796156370789.6372
             },
             {
+              "path": "src/game objects/graphics/sdf shapes",
+              "name": "sdf shapes",
+              "children": [
+                {
+                  "path": "src/game objects/graphics/sdf shapes/arcs and slices.js",
+                  "name": "arcs and slices.js",
+                  "birthtimeMs": 1796218931559.346
+                },
+                {
+                  "path": "src/game objects/graphics/sdf shapes/clock.js",
+                  "name": "clock.js",
+                  "birthtimeMs": 1796216729803.2646
+                },
+                {
+                  "path": "src/game objects/graphics/sdf shapes/compared with triangles.js",
+                  "name": "compared with triangles.js",
+                  "birthtimeMs": 1796213469234.4866
+                },
+                {
+                  "path": "src/game objects/graphics/sdf shapes/deep zoom.js",
+                  "name": "deep zoom.js",
+                  "birthtimeMs": 1796216729770.6687
+                },
+                {
+                  "path": "src/game objects/graphics/sdf shapes/ellipses.js",
+                  "name": "ellipses.js",
+                  "birthtimeMs": 1796223201493.1792
+                },
+                {
+                  "path": "src/game objects/graphics/sdf shapes/gradients.js",
+                  "name": "gradients.js",
+                  "birthtimeMs": 1796216729741.581
+                },
+                {
+                  "path": "src/game objects/graphics/sdf shapes/hard edges.js",
+                  "name": "hard edges.js",
+                  "birthtimeMs": 1796216773018.6353
+                },
+                {
+                  "path": "src/game objects/graphics/sdf shapes/miter limit.js",
+                  "name": "miter limit.js",
+                  "birthtimeMs": 1796229794496.7903
+                },
+                {
+                  "path": "src/game objects/graphics/sdf shapes/stroked paths.js",
+                  "name": "stroked paths.js",
+                  "birthtimeMs": 1796227528632.4312
+                },
+                {
+                  "path": "src/game objects/graphics/sdf shapes/ten thousand circles.js",
+                  "name": "ten thousand circles.js",
+                  "birthtimeMs": 1796216729787.9392
+                },
+                {
+                  "path": "src/game objects/graphics/sdf shapes/turn off for one object.js",
+                  "name": "turn off for one object.js",
+                  "birthtimeMs": 1796216793532.7104
+                },
+                {
+                  "path": "src/game objects/graphics/sdf shapes/turn off in game config.js",
+                  "name": "turn off in game config.js",
+                  "birthtimeMs": 1796216793532.7898
+                },
+                {
+                  "path": "src/game objects/graphics/sdf shapes/ui kit.js",
+                  "name": "ui kit.js",
+                  "birthtimeMs": 1796216760422.1384
+                }
+              ],
+              "birthtimeMs": 1796231199305.1245
+            },
+            {
               "path": "src/game objects/graphics/speech bubble with tail.js",
               "name": "speech bubble with tail.js",
               "birthtimeMs": 1796211775047.5825
@@ -8404,6 +8476,11 @@
               "path": "src/game objects/shapes/rectangle.js",
               "name": "rectangle.js",
               "birthtimeMs": 1796156370806.5723
+            },
+            {
+              "path": "src/game objects/shapes/smooth at any size.js",
+              "name": "smooth at any size.js",
+              "birthtimeMs": 1796216793532.8447
             },
             {
               "path": "src/game objects/shapes/spline.js",

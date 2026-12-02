@@ -55,5 +55,5 @@ The tables on the page come from `out/bench.json` and `out/gpu.json`.
 To run one example:
 
 ```
-http://localhost:8092/example.html?src=game objects/graphics/sdf clock.js
+http://localhost:8092/example.html?src=game objects/graphics/sdf shapes/clock.js
 ```

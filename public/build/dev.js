@@ -5918,7 +5918,7 @@ var AnimationManager = new Class({
      *
      * @param {string} key - The key of the Animation to retrieve.
      *
-     * @return {Phaser.Animations.Animation} The Animation.
+     * @return {(Phaser.Animations.Animation|undefined)} The Animation or `undefined`.
      */
     get: function (key)
     {
@@ -6136,10 +6136,14 @@ var AnimationManager = new Class({
      * Returns the Animation data as JavaScript object based on the given key.
      * Or, if no key is defined, it will return the data of all animations as array of objects.
      *
+     * This method is also called by `JSON.stringify` when the Animation Manager is serialized,
+     * in which case the key is the name of the property being serialized. If the key doesn't
+     * match an existing animation, the data of all animations is returned.
+     *
      * @method Phaser.Animations.AnimationManager#toJSON
      * @since 3.0.0
      *
-     * @param {string} [key] - The animation to get the JSONAnimation data from. If not provided, all animations are returned as an array.
+     * @param {string} [key] - The animation to get the JSONAnimation data from. If not provided, or no animation exists with this key, all animations are returned as an array.
      *
      * @return {Phaser.Types.Animations.JSONAnimations} The resulting JSONAnimations formatted object.
      */
@@ -6150,7 +6154,9 @@ var AnimationManager = new Class({
             globalTimeScale: this.globalTimeScale
         };
 
-        if (key !== undefined && key !== '')
+        //  JSON.stringify calls toJSON with the property key (i.e. 'anims' or '0'),
+        //  so only treat it as an animation key if a matching animation exists
+        if (key !== undefined && key !== '' && this.anims.has(key))
         {
             output.anims.push(this.anims.get(key).toJSON());
         }
@@ -8226,7 +8232,7 @@ module.exports = AnimationState;
  * or the Animation Manager creating a new animation directly.
  *
  * @event Phaser.Animations.Events#ADD_ANIMATION
- * @type {string}
+ * @type {'add'}
  * @since 3.0.0
  *
  * @param {string} key - The key of the Animation that was added to the global Animation Manager.
@@ -8275,7 +8281,7 @@ module.exports = 'add';
  * If the animation is restarted while it is already playing, `ANIMATION_RESTART` is emitted.
  *
  * @event Phaser.Animations.Events#ANIMATION_COMPLETE
- * @type {string}
+ * @type {'animationcomplete'}
  * @since 3.50.0
  *
  * @param {Phaser.Animations.Animation} animation - A reference to the Animation that completed.
@@ -8378,7 +8384,7 @@ module.exports = 'animationcomplete-';
  * If the animation is restarted while it is already playing, `ANIMATION_RESTART` is emitted.
  *
  * @event Phaser.Animations.Events#ANIMATION_REPEAT
- * @type {string}
+ * @type {'animationrepeat'}
  * @since 3.50.0
  *
  * @param {Phaser.Animations.Animation} animation - A reference to the Animation that has repeated.
@@ -8424,7 +8430,7 @@ module.exports = 'animationrepeat';
  * If the animation is restarted while it is already playing, `ANIMATION_RESTART` is emitted.
  *
  * @event Phaser.Animations.Events#ANIMATION_RESTART
- * @type {string}
+ * @type {'animationrestart'}
  * @since 3.50.0
  *
  * @param {Phaser.Animations.Animation} animation - A reference to the Animation that has restarted.
@@ -8471,7 +8477,7 @@ module.exports = 'animationrestart';
  * If the animation is restarted while it is already playing, `ANIMATION_RESTART` is emitted.
  *
  * @event Phaser.Animations.Events#ANIMATION_START
- * @type {string}
+ * @type {'animationstart'}
  * @since 3.50.0
  *
  * @param {Phaser.Animations.Animation} animation - A reference to the Animation that has started.
@@ -8518,7 +8524,7 @@ module.exports = 'animationstart';
  * If the animation is restarted while it is already playing, `ANIMATION_RESTART` is emitted.
  *
  * @event Phaser.Animations.Events#ANIMATION_STOP
- * @type {string}
+ * @type {'animationstop'}
  * @since 3.50.0
  *
  * @param {Phaser.Animations.Animation} animation - A reference to the Animation that has stopped.
@@ -8569,7 +8575,7 @@ module.exports = 'animationstop';
  * If the animation is restarted while it is already playing, `ANIMATION_RESTART` is emitted.
  *
  * @event Phaser.Animations.Events#ANIMATION_UPDATE
- * @type {string}
+ * @type {'animationupdate'}
  * @since 3.50.0
  *
  * @param {Phaser.Animations.Animation} animation - A reference to the Animation that has updated.
@@ -8603,7 +8609,7 @@ module.exports = 'animationupdate';
  * that the game has paused as well.
  *
  * @event Phaser.Animations.Events#PAUSE_ALL
- * @type {string}
+ * @type {'pauseall'}
  * @since 3.0.0
  */
 module.exports = 'pauseall';
@@ -8629,7 +8635,7 @@ module.exports = 'pauseall';
  * This event is dispatched when an animation is removed from the global Animation Manager.
  *
  * @event Phaser.Animations.Events#REMOVE_ANIMATION
- * @type {string}
+ * @type {'remove'}
  * @since 3.0.0
  *
  * @param {string} key - The key of the Animation that was removed from the global Animation Manager.
@@ -8660,7 +8666,7 @@ module.exports = 'remove';
  * When this happens all current animations will continue updating again.
  *
  * @event Phaser.Animations.Events#RESUME_ALL
- * @type {string}
+ * @type {'resumeall'}
  * @since 3.0.0
  */
 module.exports = 'resumeall';
@@ -9183,7 +9189,7 @@ module.exports = CacheManager;
  * This event is dispatched by any Cache that extends the BaseCache each time a new object is added to it.
  *
  * @event Phaser.Cache.Events#ADD
- * @type {string}
+ * @type {'add'}
  * @since 3.0.0
  *
  * @param {Phaser.Cache.BaseCache} cache - The cache to which the object was added.
@@ -9213,7 +9219,7 @@ module.exports = 'add';
  * This event is dispatched by any Cache that extends the BaseCache each time an object is removed from it.
  *
  * @event Phaser.Cache.Events#REMOVE
- * @type {string}
+ * @type {'remove'}
  * @since 3.0.0
  *
  * @param {Phaser.Cache.BaseCache} cache - The cache from which the object was removed.
@@ -11499,11 +11505,26 @@ var Camera = new Class({
          *
          * Be sure to keep the value between 0 and 1. A value of zero will disable tracking on that axis.
          *
+         * The value is the amount the camera moves towards the target each frame at 60 fps. It is
+         * scaled by the frame delta, so the camera tracks at the same speed whatever the frame rate is.
+         *
          * @name Phaser.Cameras.Scene2D.Camera#lerp
          * @type {Phaser.Math.Vector2}
          * @since 3.9.0
          */
         this.lerp = new Vector2(1, 1);
+
+        /**
+         * The delta time, in ms, of the most recent frame, as given to the `update` method.
+         * This is used to scale the `lerp` values, so the camera follows its target at the
+         * same speed whatever the frame rate is.
+         *
+         * @name Phaser.Cameras.Scene2D.Camera#_followDelta
+         * @type {number}
+         * @private
+         * @since 4.3.0
+         */
+        this._followDelta = 1000 / 60;
 
         /**
          * The values stored in this property are subtracted from the Camera targets position, allowing you to
@@ -11868,7 +11889,22 @@ var Camera = new Class({
 
         if (follow && !this.panEffect.isRunning)
         {
-            var lerp = this.lerp;
+            var lerpX = this.lerp.x;
+            var lerpY = this.lerp.y;
+
+            //  The lerp values are the amount to move each frame at 60 fps, so scale them
+            //  by the frame delta to track at the same speed whatever the frame rate is
+            var frames = this._followDelta / (1000 / 60);
+
+            if (lerpX < 1)
+            {
+                lerpX = 1 - Math.pow(1 - lerpX, frames);
+            }
+
+            if (lerpY < 1)
+            {
+                lerpY = 1 - Math.pow(1 - lerpY, frames);
+            }
 
             var fx = follow.x - this.followOffset.x;
             var fy = follow.y - this.followOffset.y;
@@ -11877,26 +11913,26 @@ var Camera = new Class({
             {
                 if (fx < deadzone.x)
                 {
-                    sx = Linear(sx, sx - (deadzone.x - fx), lerp.x);
+                    sx = Linear(sx, sx - (deadzone.x - fx), lerpX);
                 }
                 else if (fx > deadzone.right)
                 {
-                    sx = Linear(sx, sx + (fx - deadzone.right), lerp.x);
+                    sx = Linear(sx, sx + (fx - deadzone.right), lerpX);
                 }
 
                 if (fy < deadzone.y)
                 {
-                    sy = Linear(sy, sy - (deadzone.y - fy), lerp.y);
+                    sy = Linear(sy, sy - (deadzone.y - fy), lerpY);
                 }
                 else if (fy > deadzone.bottom)
                 {
-                    sy = Linear(sy, sy + (fy - deadzone.bottom), lerp.y);
+                    sy = Linear(sy, sy + (fy - deadzone.bottom), lerpY);
                 }
             }
             else
             {
-                sx = Linear(sx, fx - originX, lerp.x);
-                sy = Linear(sy, fy - originY, lerp.y);
+                sx = Linear(sx, fx - originX, lerpX);
+                sy = Linear(sy, fy - originY, lerpY);
             }
 
             emitFollowEvent = true;
@@ -11922,8 +11958,10 @@ var Camera = new Class({
         var displayWidth = width / zoomX;
         var displayHeight = height / zoomY;
 
-        var vwx = midX - (displayWidth / 2);
-        var vwy = midY - (displayHeight / 2);
+        //  Zoom is applied around the camera origin, so the top-left of the view
+        //  only lines up with the middle of the camera when the origin is 0.5
+        var vwx = sx + originX - (originX / zoomX);
+        var vwy = sy + originY - (originY / zoomY);
 
         this.worldView.setTo(vwx, vwy, displayWidth, displayHeight);
 
@@ -12088,6 +12126,9 @@ var Camera = new Class({
      *
      * Be sure to keep the value between 0 and 1. A value of zero will disable tracking on that axis.
      *
+     * The value is the amount the camera moves towards the target each frame at 60 fps. It is
+     * scaled by the frame delta, so the camera tracks at the same speed whatever the frame rate is.
+     *
      * @method Phaser.Cameras.Scene2D.Camera#setLerp
      * @since 3.9.0
      *
@@ -12135,7 +12176,9 @@ var Camera = new Class({
      * in its center.
      *
      * You can set the linear interpolation value used in the follow code.
-     * Use low lerp values (such as 0.1) to automatically smooth the camera motion.
+     * Use low lerp values (such as 0.1) to automatically smooth the camera motion. The lerp
+     * values are the amount the camera moves each frame at 60 fps, and are scaled by the frame
+     * delta, so the camera tracks at the same speed whatever the frame rate is.
      *
      * If you find you're getting a slight "jitter" effect when following an object it's probably to do with sub-pixel
      * rendering of the targets position. This can be rounded by setting the `roundPixels` argument to `true` to
@@ -12240,6 +12283,8 @@ var Camera = new Class({
      */
     update: function (time, delta)
     {
+        this._followDelta = delta;
+
         if (this.visible)
         {
             this.rotateToEffect.update(time, delta);
@@ -12813,6 +12858,10 @@ var CameraManager = new Class({
      * If found in the Camera Manager it will be immediately removed from the local cameras array.
      * If also currently the 'main' camera, 'main' will be reset to be camera 0.
      *
+     * A Scene must always have at least one Camera, so an Error is thrown if removing the given
+     * Cameras would leave this Camera Manager with none, and no Cameras are removed. To replace
+     * the last Camera, add the new Camera first, then remove the old one.
+     *
      * The removed Cameras are automatically destroyed if the `runDestroy` argument is `true`, which is the default.
      * If you wish to re-use the cameras then set this to `false`, but know that they will retain their references
      * and internal data until destroyed or re-added to a Camera Manager.
@@ -12824,6 +12873,8 @@ var CameraManager = new Class({
      * @param {boolean} [runDestroy=true] - Automatically call `Camera.destroy` on each Camera removed from this Camera Manager.
      *
      * @return {number} The total number of Cameras removed.
+     *
+     * @throws {Error} If removing the given Cameras would leave this Camera Manager with no Cameras.
      */
     remove: function (camera, runDestroy)
     {
@@ -12834,10 +12885,27 @@ var CameraManager = new Class({
             camera = [ camera ];
         }
 
+        var i;
         var total = 0;
         var cameras = this.cameras;
 
-        for (var i = 0; i < camera.length; i++)
+        //  A Scene must always have at least one Camera, so count the Cameras that would remain
+        var remaining = 0;
+
+        for (i = 0; i < cameras.length; i++)
+        {
+            if (camera.indexOf(cameras[i]) === -1)
+            {
+                remaining++;
+            }
+        }
+
+        if (cameras.length > 0 && remaining === 0)
+        {
+            throw new Error('CameraManager.remove: Cannot remove the last Camera from a Scene.');
+        }
+
+        for (i = 0; i < camera.length; i++)
         {
             var index = cameras.indexOf(camera[i]);
 
@@ -12858,7 +12926,8 @@ var CameraManager = new Class({
             }
         }
 
-        if (!this.main && cameras[0])
+        //  If the main camera was removed, the first remaining camera becomes the main camera
+        if (cameras.length > 0 && cameras.indexOf(this.main) === -1)
         {
             this.main = cameras[0];
         }
@@ -12914,10 +12983,19 @@ var CameraManager = new Class({
      */
     getVisibleChildren: function (children, camera)
     {
-        return children.filter(function (child)
+        var visible = [];
+
+        for (var i = 0; i < children.length; i++)
         {
-            return child.willRender(camera);
-        });
+            var child = children[i];
+
+            if (child.willRender(camera))
+            {
+                visible.push(child);
+            }
+        }
+
+        return visible;
     },
 
     /**
@@ -15161,7 +15239,7 @@ module.exports = {
  * ```
  *
  * @event Phaser.Cameras.Scene2D.Events#DESTROY
- * @type {string}
+ * @type {'cameradestroy'}
  * @since 3.0.0
  *
  * @param {Phaser.Cameras.Scene2D.BaseCamera} camera - The camera that was destroyed.
@@ -15191,7 +15269,7 @@ module.exports = 'cameradestroy';
  * Listen to it from a Camera instance using `Camera.on('camerafadeincomplete', listener)`.
  *
  * @event Phaser.Cameras.Scene2D.Events#FADE_IN_COMPLETE
- * @type {string}
+ * @type {'camerafadeincomplete'}
  * @since 3.3.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -15222,7 +15300,7 @@ module.exports = 'camerafadeincomplete';
  * Listen to it from a Camera instance using `Camera.on('camerafadeinstart', listener)`.
  *
  * @event Phaser.Cameras.Scene2D.Events#FADE_IN_START
- * @type {string}
+ * @type {'camerafadeinstart'}
  * @since 3.3.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -15257,7 +15335,7 @@ module.exports = 'camerafadeinstart';
  * Listen to it from a Camera instance using `Camera.on('camerafadeoutcomplete', listener)`.
  *
  * @event Phaser.Cameras.Scene2D.Events#FADE_OUT_COMPLETE
- * @type {string}
+ * @type {'camerafadeoutcomplete'}
  * @since 3.3.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -15288,7 +15366,7 @@ module.exports = 'camerafadeoutcomplete';
  * Listen to it from a Camera instance using `Camera.on('camerafadeoutstart', listener)`.
  *
  * @event Phaser.Cameras.Scene2D.Events#FADE_OUT_START
- * @type {string}
+ * @type {'camerafadeoutstart'}
  * @since 3.3.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -15333,7 +15411,7 @@ module.exports = 'camerafadeoutstart';
  * ```
  *
  * @event Phaser.Cameras.Scene2D.Events#FLASH_COMPLETE
- * @type {string}
+ * @type {'cameraflashcomplete'}
  * @since 3.3.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -15374,7 +15452,7 @@ module.exports = 'cameraflashcomplete';
  * ```
  *
  * @event Phaser.Cameras.Scene2D.Events#FLASH_START
- * @type {string}
+ * @type {'cameraflashstart'}
  * @since 3.3.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -15411,7 +15489,7 @@ module.exports = 'cameraflashstart';
  * Listen to it from a Camera instance using: `camera.on('followupdate', listener)`.
  *
  * @event Phaser.Cameras.Scene2D.Events#FOLLOW_UPDATE
- * @type {string}
+ * @type {'followupdate'}
  * @since 3.50.0
  *
  * @param {Phaser.Cameras.Scene2D.BaseCamera} camera - The camera that emitted the event.
@@ -15452,7 +15530,7 @@ module.exports = 'followupdate';
  * ```
  *
  * @event Phaser.Cameras.Scene2D.Events#PAN_COMPLETE
- * @type {string}
+ * @type {'camerapancomplete'}
  * @since 3.3.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -15493,7 +15571,7 @@ module.exports = 'camerapancomplete';
  * ```
  *
  * @event Phaser.Cameras.Scene2D.Events#PAN_START
- * @type {string}
+ * @type {'camerapanstart'}
  * @since 3.3.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -15528,7 +15606,7 @@ module.exports = 'camerapanstart';
  * Listen to it from a Camera instance using: `camera.on('postrender', listener)`.
  *
  * @event Phaser.Cameras.Scene2D.Events#POST_RENDER
- * @type {string}
+ * @type {'postrender'}
  * @since 3.0.0
  *
  * @param {Phaser.Cameras.Scene2D.BaseCamera} camera - The camera that has finished rendering to a texture.
@@ -15559,7 +15637,7 @@ module.exports = 'postrender';
  * Listen to it from a Camera instance using: `camera.on('prerender', listener)`.
  *
  * @event Phaser.Cameras.Scene2D.Events#PRE_RENDER
- * @type {string}
+ * @type {'prerender'}
  * @since 3.0.0
  *
  * @param {Phaser.Cameras.Scene2D.BaseCamera} camera - The camera that is about to render to a texture.
@@ -15599,7 +15677,7 @@ module.exports = 'prerender';
  * ```
  *
  * @event Phaser.Cameras.Scene2D.Events#ROTATE_COMPLETE
- * @type {string}
+ * @type {'camerarotatecomplete'}
  * @since 3.23.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -15640,7 +15718,7 @@ module.exports = 'camerarotatecomplete';
  * ```
  *
  * @event Phaser.Cameras.Scene2D.Events#ROTATE_START
- * @type {string}
+ * @type {'camerarotatestart'}
  * @since 3.23.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -15683,7 +15761,7 @@ module.exports = 'camerarotatestart';
  * ```
  *
  * @event Phaser.Cameras.Scene2D.Events#SHAKE_COMPLETE
- * @type {string}
+ * @type {'camerashakecomplete'}
  * @since 3.3.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -15724,7 +15802,7 @@ module.exports = 'camerashakecomplete';
  * ```
  *
  * @event Phaser.Cameras.Scene2D.Events#SHAKE_START
- * @type {string}
+ * @type {'camerashakestart'}
  * @since 3.3.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -15767,7 +15845,7 @@ module.exports = 'camerashakestart';
  * ```
  *
  * @event Phaser.Cameras.Scene2D.Events#ZOOM_COMPLETE
- * @type {string}
+ * @type {'camerazoomcomplete'}
  * @since 3.3.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -15808,7 +15886,7 @@ module.exports = 'camerazoomcomplete';
  * ```
  *
  * @event Phaser.Cameras.Scene2D.Events#ZOOM_START
- * @type {string}
+ * @type {'camerazoomstart'}
  * @since 3.3.0
  *
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The camera that the effect began on.
@@ -17362,6 +17440,11 @@ var Config = new Class({
         this.pathDetailThreshold = GetValue(renderConfig, 'pathDetailThreshold', 1, config);
 
         /**
+         * @const {boolean} Phaser.Core.Config#sdfShapes - WebGL only. Graphics objects and Shapes draw circles, ellipses, arcs, rectangles with rounded corners, stroked rectangles, lines and stroked paths as signed distance fields. Each shape, and each line of a path, is a single quad, with a smooth edge at any size. Set it to `false` to draw them as triangles, as they were before version 4.3.
+         */
+        this.sdfShapes = GetValue(renderConfig, 'sdfShapes', true, config);
+
+        /**
          * @const {boolean} Phaser.Core.Config#pixelArt - Prevent pixel art from becoming blurred when scaled. It will remain crisp (tells the WebGL renderer to automatically create textures using a nearest-neighbor filter mode). When enabled, this also sets `antialias` and `antialiasGL` to `false` and `roundPixels` to `true`.
          */
         this.pixelArt = GetValue(renderConfig, 'pixelArt', false, config);
@@ -17499,6 +17582,11 @@ var Config = new Class({
         this.loaderPath = GetValue(config, 'loader.path', '');
 
         /**
+         * @const {string} Phaser.Core.Config#loaderPrefix - An optional prefix that is automatically prepended to the start of every file key given to the loader. Example: 'MENU.'.
+         */
+        this.loaderPrefix = GetValue(config, 'loader.prefix', '');
+
+        /**
          * @const {number} Phaser.Core.Config#loaderMaxParallelDownloads - The maximum number of files the Loader will attempt to download in parallel. Defaults to 32, or 6 on Android where parallel connections are more constrained.
          */
         this.loaderMaxParallelDownloads = GetValue(config, 'loader.maxParallelDownloads', (Device.os.android) ? 6 : 32);
@@ -17536,7 +17624,7 @@ var Config = new Class({
         /**
          * @const {number} Phaser.Core.Config#loaderMaxRetries - The number of times to retry a file load if it fails.
          */
-        this.loaderMaxRetries = GetValue(config, 'loader.maxRetries', 2);
+        this.loaderMaxRetries = GetValue(config, 'loader.maxRetries', 5);
 
         /**
          * @const {boolean} Phaser.Core.Config#loaderWithCredentials - Optional XHR withCredentials value.
@@ -17693,6 +17781,10 @@ var Features = __webpack_require__(/*! ../device/Features */ "./device/Features.
  * build time and inlined into the bundle as compile-time constants. They are not available as runtime
  * variables and determine which renderer classes are included in the build.
  *
+ * If the renderer type is `Phaser.AUTO` and the WebGL Renderer cannot be created, despite the
+ * feature detection passing, this will fall back to the Canvas Renderer using a new canvas
+ * element. The original error message is logged to the console as a warning.
+ *
  * @function Phaser.Core.CreateRenderer
  * @since 3.0.0
  *
@@ -17701,6 +17793,9 @@ var Features = __webpack_require__(/*! ../device/Features */ "./device/Features.
 var CreateRenderer = function (game)
 {
     var config = game.config;
+
+    //  Remember the requested type, as AUTO is resolved to a concrete renderer below
+    var isAutoRenderType = (config.renderType === CONST.AUTO);
 
     if ((config.customEnvironment || config.canvas) && config.renderType === CONST.AUTO)
     {
@@ -17782,9 +17877,39 @@ var CreateRenderer = function (game)
         //  Let the config pick the renderer type, as both are included
         if (config.renderType === CONST.WEBGL)
         {
-            game.renderer = new WebGLRenderer(game);
+            try
+            {
+                game.renderer = new WebGLRenderer(game);
+            }
+            catch (e)
+            {
+                if (!isAutoRenderType)
+                {
+                    throw e;
+                }
+
+                console.warn('Could not create WebGL Renderer, falling back to CanvasRenderer:', e.message);
+
+                //  Force the type to Canvas, since the WebGL context could not be created
+                config.renderType = CONST.CANVAS;
+
+                //  The failed attempt may have bound a WebGL context to the canvas, which
+                //  stops it from providing a 2D context, so swap in a fresh one
+                game.canvas = CanvasPool.create(game, width, height, CONST.CANVAS);
+
+                if (config.canvasStyle)
+                {
+                    game.canvas.style = config.canvasStyle;
+                }
+
+                if (!config.antialias)
+                {
+                    CanvasInterpolation.setCrisp(game.canvas);
+                }
+            }
         }
-        else
+
+        if (config.renderType === CONST.CANVAS)
         {
             game.renderer = new CanvasRenderer(game);
             game.context = game.renderer.gameContext;
@@ -18317,15 +18442,34 @@ var Game = new Class({
 
         AddToDOM(this.canvas, this.config.parent);
 
-        //  The Texture Manager has to wait on a couple of non-blocking events before it's fully ready.
-        //  So it will emit this internal event when done:
-        this.textures.once(TextureEvents.READY, this.texturesReady, this);
+        //  The Texture Manager has to wait on a couple of non-blocking events before it's fully ready,
+        //  so it will emit this internal event when done. In some environments, such as jsdom, it can be
+        //  ready during the BOOT event, before the other global systems, such as the Plugin Manager, have
+        //  booted. If so, we wait for the BOOT event to finish before starting the Scenes.
+        var readyDuringBoot = false;
+
+        var onReadyDuringBoot = function ()
+        {
+            readyDuringBoot = true;
+        };
+
+        this.textures.once(TextureEvents.READY, onReadyDuringBoot);
 
         this.events.emit(Events.BOOT);
 
         if ( true && window)
         {
             window.PHASER_GAME = this;
+        }
+
+        if (readyDuringBoot)
+        {
+            this.texturesReady();
+        }
+        else
+        {
+            this.textures.off(TextureEvents.READY, onReadyDuringBoot);
+            this.textures.once(TextureEvents.READY, this.texturesReady, this);
         }
     },
 
@@ -18895,6 +19039,25 @@ var TimeStep = new Class({
         this._limitRate = (this.hasFpsLimit) ? (1000 / this.fpsLimit) : 0;
 
         /**
+         * Accumulated time used to preserve the FPS limiter cadence.
+         *
+         * @name Phaser.Core.TimeStep#_limitDelta
+         * @type {number}
+         * @private
+         */
+        this._limitDelta = 0;
+
+        /**
+         * Elapsed time not yet delivered to a limited Game step.
+         *
+         * @name Phaser.Core.TimeStep#_stepDelta
+         * @type {number}
+         * @private
+         */
+        this._stepDelta = 0;
+
+
+        /**
          * The minimum fps value in ms.
          *
          * Defaults to 200ms between frames (i.e. super slow!)
@@ -19241,6 +19404,8 @@ var TimeStep = new Class({
         }
 
         this.delta = 0;
+        this._limitDelta = 0;
+        this._stepDelta = 0;
         this.deltaIndex = 0;
 
         this._coolDown = this.panicMax;
@@ -19409,7 +19574,9 @@ var TimeStep = new Class({
         }
 
         //  Set as the world delta value (after smoothing, if applied)
-        this.delta += delta;
+        this._stepDelta += delta;
+        this._limitDelta += delta;
+        this.delta = this._stepDelta;
 
         if (time >= this.nextFpsUpdate)
         {
@@ -19418,11 +19585,13 @@ var TimeStep = new Class({
 
         this.framesThisSecond++;
 
-        if (this.delta >= this._limitRate)
+        if (this._limitDelta >= this._limitRate)
         {
-            this.callback(time, this.delta);
+            //  Keep the limiter phase without delivering its remainder twice.
+            this._limitDelta %= this._limitRate;
+            this._stepDelta = 0;
 
-            this.delta %= this._limitRate;
+            this.callback(time, this.delta);
         }
 
         //  Shift time value over
@@ -19596,6 +19765,12 @@ var TimeStep = new Class({
      */
     setFPSLimit: function (limit)
     {
+        if (this.hasFpsLimit !== (limit > 0))
+        {
+            this._limitDelta = 0;
+            this._stepDelta = 0;
+        }
+
         this.fpsLimit = limit;
         this.hasFpsLimit = (this.fpsLimit > 0);
         this._limitRate = (this.hasFpsLimit) ? (1000 / this.fpsLimit) : 0;
@@ -19777,7 +19952,7 @@ module.exports = VisibilityHandler;
  * tab, or if they simply remove focus from the browser to another app.
  *
  * @event Phaser.Core.Events#BLUR
- * @type {string}
+ * @type {'blur'}
  * @since 3.0.0
  */
 module.exports = 'blur';
@@ -19804,7 +19979,7 @@ module.exports = 'blur';
  * The global systems use this event to know when to set themselves up, dispatching their own `ready` events as required.
  *
  * @event Phaser.Core.Events#BOOT
- * @type {string}
+ * @type {'boot'}
  * @since 3.0.0
  */
 module.exports = 'boot';
@@ -19832,7 +20007,7 @@ module.exports = 'boot';
  * The renderer halts all rendering and cannot resume after this happens.
  *
  * @event Phaser.Core.Events#CONTEXT_LOST
- * @type {string}
+ * @type {'contextlost'}
  * @since 3.19.0
  */
 module.exports = 'contextlost';
@@ -19860,7 +20035,7 @@ module.exports = 'contextlost';
  * Custom plugins and game code should also do the same.
  *
  * @event Phaser.Core.Events#DESTROY
- * @type {string}
+ * @type {'destroy'}
  * @since 3.0.0
  */
 module.exports = 'destroy';
@@ -19887,7 +20062,7 @@ module.exports = 'destroy';
  * enters a focused state. The focus event is raised when the window re-gains focus, having previously lost it.
  *
  * @event Phaser.Core.Events#FOCUS
- * @type {string}
+ * @type {'focus'}
  * @since 3.0.0
  */
 module.exports = 'focus';
@@ -19918,7 +20093,7 @@ module.exports = 'focus';
  * your game should account for in its own code, should the pause be an issue (i.e. for multiplayer games)
  *
  * @event Phaser.Core.Events#HIDDEN
- * @type {string}
+ * @type {'hidden'}
  * @since 3.0.0
  */
 module.exports = 'hidden';
@@ -19944,7 +20119,7 @@ module.exports = 'hidden';
  * This event is dispatched when the Game loop enters a paused state, usually as a result of the Visibility Handler.
  *
  * @event Phaser.Core.Events#PAUSE
- * @type {string}
+ * @type {'pause'}
  * @since 3.0.0
  */
 module.exports = 'pause';
@@ -19973,7 +20148,7 @@ module.exports = 'pause';
  * Use it for any last minute post-processing before the next game step begins.
  *
  * @event Phaser.Core.Events#POST_RENDER
- * @type {string}
+ * @type {'postrender'}
  * @since 3.0.0
  *
  * @param {(Phaser.Renderer.Canvas.CanvasRenderer|Phaser.Renderer.WebGL.WebGLRenderer)} renderer - A reference to the current renderer being used by the Game instance.
@@ -20002,7 +20177,7 @@ module.exports = 'postrender';
  * Hook into it from plugins or systems that need to do things before the render starts.
  *
  * @event Phaser.Core.Events#POST_STEP
- * @type {string}
+ * @type {'poststep'}
  * @since 3.0.0
  *
  * @param {number} time - The current time. Either a High Resolution Timer value if it comes from Request Animation Frame, or Date.now if using SetTimeout.
@@ -20033,7 +20208,7 @@ module.exports = 'poststep';
  * The renderer will already have been initialized this frame, clearing itself and preparing to receive the Scenes for rendering, but it won't have actually drawn anything yet.
  *
  * @event Phaser.Core.Events#PRE_RENDER
- * @type {string}
+ * @type {'prerender'}
  * @since 3.0.0
  *
  * @param {(Phaser.Renderer.Canvas.CanvasRenderer|Phaser.Renderer.WebGL.WebGLRenderer)} renderer - A reference to the current renderer being used by the Game instance.
@@ -20062,7 +20237,7 @@ module.exports = 'prerender';
  * Hook into it from plugins or systems that need to update before the Scene Manager does.
  *
  * @event Phaser.Core.Events#PRE_STEP
- * @type {string}
+ * @type {'prestep'}
  * @since 3.0.0
  *
  * @param {number} time - The current time. Either a High Resolution Timer value if it comes from Request Animation Frame, or Date.now if using SetTimeout.
@@ -20092,7 +20267,7 @@ module.exports = 'prestep';
  * and all local systems are now able to start.
  *
  * @event Phaser.Core.Events#READY
- * @type {string}
+ * @type {'ready'}
  * @since 3.0.0
  */
 module.exports = 'ready';
@@ -20118,7 +20293,7 @@ module.exports = 'ready';
  * This event is dispatched when the game loop leaves a paused state and resumes running.
  *
  * @event Phaser.Core.Events#RESUME
- * @type {string}
+ * @type {'resume'}
  * @since 3.0.0
  *
  * @param {number} pauseDuration - The duration, in ms, that the game was paused for, or 0 if {@link Phaser.Game#resume} was called.
@@ -20147,7 +20322,7 @@ module.exports = 'resume';
  * Hook into it from plugins or systems that need to update before the Scene Manager does, but after the core Systems have.
  *
  * @event Phaser.Core.Events#STEP
- * @type {string}
+ * @type {'step'}
  * @since 3.0.0
  *
  * @param {number} time - The current time. Either a High Resolution Timer value if it comes from Request Animation Frame, or Date.now if using SetTimeout.
@@ -20177,7 +20352,7 @@ module.exports = 'step';
  * This event is dispatched just once by the Game instance.
  *
  * @event Phaser.Core.Events#SYSTEM_READY
- * @type {string}
+ * @type {'systemready'}
  * @since 3.70.0
  *
  * @param {Phaser.Scenes.Systems} sys - A reference to the Scene Systems class of the Scene that emitted this event.
@@ -20208,7 +20383,7 @@ module.exports = 'systemready';
  * Only browsers that support the Visibility API will cause this event to be emitted.
  *
  * @event Phaser.Core.Events#VISIBLE
- * @type {string}
+ * @type {'visible'}
  * @since 3.0.0
  */
 module.exports = 'visible';
@@ -24576,7 +24751,7 @@ module.exports = DataManagerPlugin;
  * To listen for the change of a specific item, use the `CHANGE_DATA_KEY_EVENT` event.
  *
  * @event Phaser.Data.Events#CHANGE_DATA
- * @type {string}
+ * @type {'changedata'}
  * @since 3.0.0
  *
  * @param {any} parent - A reference to the object that the Data Manager responsible for this event belongs to.
@@ -24642,7 +24817,7 @@ module.exports = 'changedata-';
  * The Data Manager will listen for the destroy event from its parent, and then close itself down.
  *
  * @event Phaser.Data.Events#DESTROY
- * @type {string}
+ * @type {'destroy'}
  * @since 3.50.0
  */
 module.exports = 'destroy';
@@ -24671,7 +24846,7 @@ module.exports = 'destroy';
  * the removal of a data item on a Game Object you would use: `sprite.on('removedata', listener)`.
  *
  * @event Phaser.Data.Events#REMOVE_DATA
- * @type {string}
+ * @type {'removedata'}
  * @since 3.0.0
  *
  * @param {any} parent - A reference to the object that owns the instance of the Data Manager responsible for this event.
@@ -24704,7 +24879,7 @@ module.exports = 'removedata';
  * the addition of a new data item on a Game Object you would use: `sprite.on('setdata', listener)`.
  *
  * @event Phaser.Data.Events#SET_DATA
- * @type {string}
+ * @type {'setdata'}
  * @since 3.0.0
  *
  * @param {any} parent - A reference to the object that owns the instance of the Data Manager responsible for this event.
@@ -31599,6 +31774,10 @@ module.exports = GetColor;
 /**
  * Packs four ARGB component values (red, green, blue, and alpha) into a single 32-bit integer in ARGB format.
  *
+ * The returned value is always an unsigned 32-bit integer, so colors with an
+ * alpha component of 128 or above no longer produce negative values and can be
+ * safely round-tripped through functions such as `IntegerToRGB` and `ColorToRGBA`.
+ *
  * @function Phaser.Display.Color.GetColor32
  * @since 3.0.0
  *
@@ -31607,11 +31786,11 @@ module.exports = GetColor;
  * @param {number} blue - The blue color value. A number between 0 and 255.
  * @param {number} alpha - The alpha color value. A number between 0 and 255.
  *
- * @return {number} The packed 32-bit ARGB color value.
+ * @return {number} The packed 32-bit ARGB color value as an unsigned integer.
  */
 var GetColor32 = function (red, green, blue, alpha)
 {
-    return alpha << 24 | red << 16 | green << 8 | blue;
+    return (alpha << 24 | red << 16 | green << 8 | blue) >>> 0;
 };
 
 module.exports = GetColor32;
@@ -32264,7 +32443,7 @@ var RGBStringToColor = function (rgb, color)
 {
     if (!color) { color = new Color(); }
 
-    var result = (/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*(\d+(?:\.\d+)?))?\s*\)$/).exec(rgb.toLowerCase());
+    var result = (/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*(\d*\.?\d+))?\s*\)$/).exec(rgb.toLowerCase());
 
     if (result)
     {
@@ -34179,8 +34358,6 @@ var Blur = new Class({
         if (steps === undefined) { steps = 4; }
 
         Controller.call(this, camera, 'FilterBlur');
-
-        // TODO: @GN suggests altering `boundedSampler` to better support full-screen effects where we don't want transparent borders.
 
         /**
          * The quality of the blur effect.
@@ -40676,8 +40853,9 @@ var tempTransformData = {
  * @param {number} offsetY - The y offset.
  * @param {Phaser.GameObjects.Components.TransformMatrix} calcMatrix - The transform matrix.
  * @param {object} tintData - The tint data to pass to the submitter node.
+ * @param {boolean} [roundVertices=false] - Whether to round the vertex positions to whole pixels.
  */
-var BatchChar = function (drawingContext, submitterNode, src, char, glyph, offsetX, offsetY, calcMatrix, tintData)
+var BatchChar = function (drawingContext, submitterNode, src, char, glyph, offsetX, offsetY, calcMatrix, tintData, roundVertices)
 {
     tempTextureData.frame = src.frame;
     tempTextureData.uvSource = glyph;
@@ -40706,6 +40884,18 @@ var BatchChar = function (drawingContext, submitterNode, src, char, glyph, offse
 
     var tx3 = xw * a + y * c + e;
     var ty3 = xw * b + y * d + f;
+
+    if (roundVertices)
+    {
+        tx0 = Math.round(tx0);
+        ty0 = Math.round(ty0);
+        tx1 = Math.round(tx1);
+        ty1 = Math.round(ty1);
+        tx2 = Math.round(tx2);
+        ty2 = Math.round(ty2);
+        tx3 = Math.round(tx3);
+        ty3 = Math.round(ty3);
+    }
 
     tempTransformData.quad[0] = tx0;
     tempTransformData.quad[1] = ty0;
@@ -41999,6 +42189,7 @@ var DynamicBitmapTextCanvasRenderer = function (renderer, src, camera, parentMat
     var chars = src.fontData.chars;
     var lineHeight = src.fontData.lineHeight;
     var letterSpacing = src._letterSpacing;
+    var lineSpacing = src._lineSpacing;
 
     var xAdvance = 0;
     var yAdvance = 0;
@@ -42077,7 +42268,7 @@ var DynamicBitmapTextCanvasRenderer = function (renderer, src, camera, parentMat
             }
 
             xAdvance = 0;
-            yAdvance += lineHeight;
+            yAdvance += lineHeight + lineSpacing;
             lastGlyph = null;
 
             continue;
@@ -42427,6 +42618,7 @@ var DynamicBitmapTextWebGLRenderer = function (renderer, src, drawingContext, pa
     var charCode = 0;
     var lastCharCode = 0;
     var letterSpacing = src.letterSpacing;
+    var lineSpacing = src.lineSpacing;
     var glyph;
     var glyphW = 0;
     var glyphH = 0;
@@ -42487,7 +42679,7 @@ var DynamicBitmapTextWebGLRenderer = function (renderer, src, drawingContext, pa
             }
 
             xAdvance = 0;
-            yAdvance += lineHeight;
+            yAdvance += lineHeight + lineSpacing;
             lastGlyph = null;
 
             continue;
@@ -42605,6 +42797,23 @@ var DynamicBitmapTextWebGLRenderer = function (renderer, src, drawingContext, pa
 
         var tx3 = xw * spriteMatrix.a + spriteMatrix.e;
         var ty3 = xw * spriteMatrix.b + spriteMatrix.f;
+
+        // Glyphs can be rotated or scaled individually by the display callback,
+        // so check each one.
+        // Keyword: #OnlyTranslate
+        var onlyTranslate = spriteMatrix.a === 1 && spriteMatrix.b === 0 && spriteMatrix.c === 0 && spriteMatrix.d === 1;
+
+        if (src.willRoundVertices(camera, onlyTranslate))
+        {
+            tx0 = Math.round(tx0);
+            ty0 = Math.round(ty0);
+            tx1 = Math.round(tx1);
+            ty1 = Math.round(ty1);
+            tx2 = Math.round(tx2);
+            ty2 = Math.round(ty2);
+            tx3 = Math.round(tx3);
+            ty3 = Math.round(ty3);
+        }
 
         submitterNode.run(
             currentContext,
@@ -43053,8 +43262,12 @@ var BitmapText = new Class({
     },
 
     /**
-     * Sets the line spacing value. This value is added to the font height to
-     * calculate the overall line height.
+     * Sets the extra spacing between lines in the bitmap font's original units.
+     * This value is added to the font's line height before applying the ratio of
+     * `fontSize` to the font's original size.
+     *
+     * For example, a BitmapText using a font with an original size of 20 and a
+     * display size of 30 adds 30 pixels of local spacing when `spacing` is 20.
      *
      * Spacing can be a negative or positive number.
      *
@@ -43063,7 +43276,7 @@ var BitmapText = new Class({
      * @method Phaser.GameObjects.BitmapText#setLineSpacing
      * @since 3.60.0
      *
-     * @param {number} [spacing=0] - The amount of space to add between each line in multi-line text.
+     * @param {number} [spacing=0] - Extra space between lines in the bitmap font's original units.
      *
      * @return {this} This BitmapText Object.
      */
@@ -43657,7 +43870,8 @@ var BitmapText = new Class({
     },
 
     /**
-     * Adds / Removes spacing between lines.
+     * Extra spacing between lines in the bitmap font's original units.
+     * This value scales with `fontSize`.
      *
      * Can be a negative or positive number.
      *
@@ -43767,7 +43981,7 @@ var BitmapText = new Class({
      */
     displayWidth: {
 
-        set: function(value)
+        set: function (value)
         {
             this.setScaleX(1);
 
@@ -43799,7 +44013,7 @@ var BitmapText = new Class({
      */
     displayHeight: {
 
-        set: function(value)
+        set: function (value)
         {
             this.setScaleY(1);
 
@@ -44348,6 +44562,11 @@ var BitmapTextWebGLRenderer = function (renderer, src, drawingContext, parentMat
 
     var calcMatrix = GetCalcMatrix(src, camera, parentMatrix, !drawingContext.useCanvas).calc;
 
+    // Determine whether the matrix does not rotate, scale, or skew.
+    // Keyword: #OnlyTranslate
+    var onlyTranslate = calcMatrix.a === 1 && calcMatrix.b === 0 && calcMatrix.c === 0 && calcMatrix.d === 1;
+    var roundVertices = src.willRoundVertices(camera, onlyTranslate);
+
     var charColors = src.charColors;
 
     var getTint = Utils.getTintAppendFloatAlpha;
@@ -44393,7 +44612,7 @@ var BitmapTextWebGLRenderer = function (renderer, src, drawingContext, parentMat
                 continue;
             }
 
-            BatchChar(drawingContext, submitterNode, src, char, glyph, dropShadowX, dropShadowY, calcMatrix, tempTintData2);
+            BatchChar(drawingContext, submitterNode, src, char, glyph, dropShadowX, dropShadowY, calcMatrix, tempTintData2, roundVertices);
         }
     }
 
@@ -44417,11 +44636,11 @@ var BitmapTextWebGLRenderer = function (renderer, src, drawingContext, parentMat
             tempTintData2.tintBottomLeft = getTint(color.tintBL, src._alphaBL);
             tempTintData2.tintBottomRight = getTint(color.tintBR, src._alphaBR);
 
-            BatchChar(drawingContext, submitterNode, src, char, glyph, 0, 0, calcMatrix, tempTintData2);
+            BatchChar(drawingContext, submitterNode, src, char, glyph, 0, 0, calcMatrix, tempTintData2, roundVertices);
         }
         else
         {
-            BatchChar(drawingContext, submitterNode, src, char, glyph, 0, 0, calcMatrix, tempTintData1);
+            BatchChar(drawingContext, submitterNode, src, char, glyph, 0, 0, calcMatrix, tempTintData1, roundVertices);
         }
     }
 };
@@ -45844,7 +46063,7 @@ var CaptureFrame = __webpack_require__(/*! ./CaptureFrame */ "./gameobjects/capt
  * @method Phaser.GameObjects.GameObjectCreator#captureFrame
  * @since 4.0.0
  *
- * @param {Phaser.Types.GameObjects.GameObjectConfig} config - The configuration object this Game Object will use to create itself. CaptureFrame only uses the `key`, `visible`, `depth`, and `add` properties.
+ * @param {Phaser.Types.GameObjects.Image.ImageConfig} config - The configuration object this Game Object will use to create itself. The `key` property identifies the Render Texture this Game Object will capture. CaptureFrame only uses the `key`, `visible`, `depth`, and `add` properties.
  * @param {boolean} [addToScene] - Add this Game Object to the Scene after creating it? If set this argument overrides the `add` property in the config object.
  *
  * @return {Phaser.GameObjects.CaptureFrame} The Game Object that was created.
@@ -48781,6 +49000,9 @@ if (true)
             this.filterCamera.setRotation(rotation);
             this.filterCamera.setZoom(zoomX, zoomY);
 
+            //  The camera zooms and rotates around its origin, so it must match too
+            this.filterCamera.setOrigin(camera.originX, camera.originY);
+
             return this;
         },
 
@@ -49572,6 +49794,18 @@ var Lighting = {
     lighting: false,
 
     /**
+     * Internal storage for the self-shadowing configuration of this Game Object.
+     * It is created the first time `selfShadow` is read, so every Game Object has its own.
+     *
+     * @name Phaser.GameObjects.Components.Lighting#_selfShadow
+     * @type {?{ enabled: boolean, penumbra: number, diffuseFlatThreshold: number }}
+     * @private
+     * @webglOnly
+     * @since 4.3.0
+     */
+    _selfShadow: null,
+
+    /**
      * Configuration object controlling self-shadowing for this Game Object.
      * Self-shadowing causes surfaces to cast contact shadows on themselves based on
      * the normal map, giving the appearance of depth. It is only active when
@@ -49579,6 +49813,9 @@ var Lighting = {
      *
      * If `enabled` is `null`, the value from the game config option `render.selfShadow`
      * is used instead.
+     *
+     * Each Game Object has its own configuration object, which is created the first
+     * time this property is read.
      *
      * This object is used to select and configure the appropriate WebGL shader at render time.
      *
@@ -49588,9 +49825,26 @@ var Lighting = {
      * @since 4.0.0
      */
     selfShadow: {
-        enabled: null,
-        penumbra: 0.5,
-        diffuseFlatThreshold: 1 / 3
+
+        get: function ()
+        {
+            if (!this._selfShadow)
+            {
+                this._selfShadow = {
+                    enabled: null,
+                    penumbra: 0.5,
+                    diffuseFlatThreshold: 1 / 3
+                };
+            }
+
+            return this._selfShadow;
+        },
+
+        set: function (value)
+        {
+            this._selfShadow = value;
+        }
+
     },
 
     /**
@@ -51034,20 +51288,21 @@ var Size = {
     },
 
     /**
-     * Sets the size of this Game Object to be that of the given Frame.
+     * Sets the size of this Game Object to be that of the given Frame or the current Frame.
      *
      * This will not change the size that the Game Object is rendered in-game.
      * For that you need to either set the scale of the Game Object (`setScale`) or call the
      * `setDisplaySize` method, which is the same thing as changing the scale but allows you
      * to do so by giving pixel values.
      *
-     * If you have enabled this Game Object for input, changing the size will _not_ change the
-     * size of the hit area. To do this you should adjust the `input.hitArea` object directly.
+     * If you have enabled this Game Object for input with a custom hit area, changing the size of the Game Object will _not_ change the
+     * size of the hit area. If you wish to do this, you should adjust the `input.hitArea` object directly.
+     * If you have enabled this Game Object for input without a custom hit area, the hit area will be automatically resized to match the size of the selected Frame.
      *
      * @method Phaser.GameObjects.Components.Size#setSizeToFrame
      * @since 3.0.0
      *
-     * @param {Phaser.Textures.Frame|boolean} [frame] - The frame to base the size of this Game Object on.
+     * @param {Phaser.Textures.Frame} [frame] - The frame to base the size of this Game Object on. The default is the current frame of the Game Object.
      *
      * @return {this} This Game Object instance.
      */
@@ -51244,12 +51499,17 @@ var StencilModifier = {
      * @default true
      */
     isStencilModifier: {
-        get: function() {
+
+        get: function ()
+        {
             return true;
         },
-        set: function(value) {
-            // Do nothing
+
+        set: function (value)
+        {
+            //  Do nothing
         }
+
     },
 
     /**
@@ -51880,6 +52140,7 @@ var Tint = {
      * - Phaser.TintModes.OVERLAY
      * - Phaser.TintModes.HARD_LIGHT
      * - Phaser.TintModes.MULTIPLY_TWO
+     * - Phaser.TintModes.MULTIPLY_ADD
      *
      * Note that in Phaser 3, tint mode and color were set at the same time.
      * In Phaser 4 they are separate settings.
@@ -53737,8 +53998,17 @@ var TransformMatrix = new Class({
     {
         var matrix = this.matrix;
 
-        var radianSin = Math.sin(rotation);
-        var radianCos = Math.cos(rotation);
+        // Most Game Objects aren't rotated, and this runs for every one of them
+        // every frame, so only work out the sine and cosine when there is a rotation.
+        // The sine of zero is zero, with the same sign, so the results are identical.
+        var radianSin = rotation;
+        var radianCos = 1;
+
+        if (rotation !== 0)
+        {
+            radianSin = Math.sin(rotation);
+            radianCos = Math.cos(rotation);
+        }
 
         // Translate
         matrix[4] = x;
@@ -55963,16 +56233,25 @@ var ContainerWebGLRenderer = function (renderer, container, drawingContext, pare
         var childScrollFactorX = child.scrollFactorX;
         var childScrollFactorY = child.scrollFactorY;
 
-        if (
-            !containerHasBlendMode &&
-            child.blendMode !== currentContext.blendMode &&
-            child.blendMode !== CONST.BlendModes.SKIP_CHECK
-        )
+        if (!containerHasBlendMode)
         {
-            //  If Container doesn't have its own blend mode, then a child can have one
-            currentContext = baseContext.getClone();
-            currentContext.setBlendMode(child.blendMode);
-            currentContext.use();
+            if (child.blendMode === CONST.BlendModes.SKIP_CHECK)
+            {
+                //  A child without a blend mode of its own, such as a nested Container,
+                //  must not pick up the blend mode left by a previous sibling
+                if (currentContext !== baseContext)
+                {
+                    currentContext = baseContext;
+                    currentContext.use();
+                }
+            }
+            else if (child.blendMode !== currentContext.blendMode)
+            {
+                //  If Container doesn't have its own blend mode, then a child can have one
+                currentContext = baseContext.getClone();
+                currentContext.setBlendMode(child.blendMode);
+                currentContext.use();
+            }
         }
 
         //  Set parent values
@@ -56066,7 +56345,10 @@ var Container = __webpack_require__(/*! ../container/Container */ "./gameobjects
 var CustomContext = new Class({
     Extends: Container,
 
-    initialize: function CustomContext(scene, x, y, children, customContextCallback) {
+    initialize:
+
+    function CustomContext (scene, x, y, children, customContextCallback)
+    {
         Container.call(this, scene, x, y, children);
 
         /**
@@ -57367,9 +57649,6 @@ var DOMElementCSSRenderer = function (renderer, src, camera, parentMatrix)
     var dx = src.width * src.originX;
     var dy = src.height * src.originY;
 
-    var tx = '0%';
-    var ty = '0%';
-
     camMatrix.copyWithScrollFactorFrom(
         camera.matrix,
         camera.scrollX, camera.scrollY,
@@ -57379,16 +57658,7 @@ var DOMElementCSSRenderer = function (renderer, src, camera, parentMatrix)
     if (parentMatrix)
     {
         camMatrix.multiply(parentMatrix);
-        dx *= src.scaleX;
-        dy *= src.scaleY;
     }
-    else
-    {
-        tx = (100 * src.originX) + '%';
-        ty = (100 * src.originY) + '%';
-    }
-
-    camMatrix.translate(-dx, -dy);
 
     srcMatrix.applyITRS(
         src.x, src.y,
@@ -57409,12 +57679,16 @@ var DOMElementCSSRenderer = function (renderer, src, camera, parentMatrix)
 
     // https://developer.mozilla.org/en-US/docs/Web/CSS/transform
 
+    //  The origin offset is applied last, in the local space of the element, so it is
+    //  zoomed, rotated, scaled and skewed along with it, and the element always pivots on its origin.
+
     style.transform =
         calcMatrix.getCSSMatrix() +
         ' skew(' + src.skewX + 'rad, ' + src.skewY + 'rad)' +
-        ' rotate3d(' + src.rotate3d.x + ',' + src.rotate3d.y + ',' + src.rotate3d.z + ',' + src.rotate3d.w + src.rotate3dAngle + ')';
+        ' rotate3d(' + src.rotate3d.x + ',' + src.rotate3d.y + ',' + src.rotate3d.z + ',' + src.rotate3d.w + src.rotate3dAngle + ')' +
+        ' translate(' + -dx + 'px, ' + -dy + 'px)';
 
-    style.transformOrigin = tx + ' ' + ty;
+    style.transformOrigin = '0% 0%';
 };
 
 module.exports = DOMElementCSSRenderer;
@@ -57571,7 +57845,7 @@ module.exports = {
  * Listen for it on a Game Object instance using `GameObject.on('addedtoscene', listener)`.
  *
  * @event Phaser.GameObjects.Events#ADDED_TO_SCENE
- * @type {string}
+ * @type {'addedtoscene'}
  * @since 3.50.0
  *
  * @param {Phaser.GameObjects.GameObject} gameObject - The Game Object that was added to the Scene.
@@ -57602,7 +57876,7 @@ module.exports = 'addedtoscene';
  * Listen for it on a Game Object instance using `GameObject.on('destroy', listener)`.
  *
  * @event Phaser.GameObjects.Events#DESTROY
- * @type {string}
+ * @type {'destroy'}
  * @since 3.0.0
  *
  * @param {Phaser.GameObjects.GameObject} gameObject - The Game Object which is being destroyed.
@@ -57633,7 +57907,7 @@ module.exports = 'destroy';
  * Listen for it on a Game Object instance using `GameObject.on('removedfromscene', listener)`.
  *
  * @event Phaser.GameObjects.Events#REMOVED_FROM_SCENE
- * @type {string}
+ * @type {'removedfromscene'}
  * @since 3.50.0
  *
  * @param {Phaser.GameObjects.GameObject} gameObject - The Game Object that was removed from the Scene.
@@ -57671,7 +57945,7 @@ module.exports = 'removedfromscene';
  * Listen for it from a Video Game Object instance using `Video.on('complete', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_COMPLETE
- * @type {string}
+ * @type {'complete'}
  * @since 3.20.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which completed playback.
@@ -57703,7 +57977,7 @@ module.exports = 'complete';
  * Listen for it from a Video Game Object instance using `Video.on('created', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_CREATED
- * @type {string}
+ * @type {'created'}
  * @since 3.20.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which raised the event.
@@ -57735,7 +58009,7 @@ module.exports = 'created';
  * Listen for it from a Video Game Object instance using `Video.on('error', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_ERROR
- * @type {string}
+ * @type {'error'}
  * @since 3.20.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which threw the error.
@@ -57771,7 +58045,7 @@ module.exports = 'error';
  * Listen for it from a Video Game Object instance using `Video.on('locked', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_LOCKED
- * @type {string}
+ * @type {'locked'}
  * @since 3.60.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which raised the event.
@@ -57808,7 +58082,7 @@ module.exports = 'locked';
  * Listen for it from a Video Game Object instance using `Video.on('loop', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_LOOP
- * @type {string}
+ * @type {'loop'}
  * @since 3.20.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which has looped.
@@ -57838,7 +58112,7 @@ module.exports = 'loop';
  * Listen for it from a Video Game Object instance using `Video.on('metadata', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_METADATA
- * @type {string}
+ * @type {'metadata'}
  * @since 3.80.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which fired the event.
@@ -57871,7 +58145,7 @@ module.exports = 'metadata';
  * Listen for it from a Video Game Object instance using `Video.on('playing', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_PLAYING
- * @type {string}
+ * @type {'playing'}
  * @since 3.60.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which started playback.
@@ -57904,7 +58178,7 @@ module.exports = 'playing';
  * Listen for it from a Video Game Object instance using `Video.on('play', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_PLAY
- * @type {string}
+ * @type {'play'}
  * @since 3.20.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which started playback.
@@ -57934,7 +58208,7 @@ module.exports = 'play';
  * Listen for it from a Video Game Object instance using `Video.on('seeked', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_SEEKED
- * @type {string}
+ * @type {'seeked'}
  * @since 3.20.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which completed seeking.
@@ -57965,7 +58239,7 @@ module.exports = 'seeked';
  * Listen for it from a Video Game Object instance using `Video.on('seeking', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_SEEKING
- * @type {string}
+ * @type {'seeking'}
  * @since 3.20.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which started seeking.
@@ -58007,7 +58281,7 @@ module.exports = 'seeking';
  * the current batch of frames have rendered.
  *
  * @event Phaser.GameObjects.Events#VIDEO_STALLED
- * @type {string}
+ * @type {'stalled'}
  * @since 3.60.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which threw the error.
@@ -58039,7 +58313,7 @@ module.exports = 'stalled';
  * Listen for it from a Video Game Object instance using `Video.on('stop', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_STOP
- * @type {string}
+ * @type {'stop'}
  * @since 3.20.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which stopped playback.
@@ -58074,7 +58348,7 @@ module.exports = 'stop';
  * Listen for it from a Video Game Object instance using `Video.on('textureready', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_TEXTURE
- * @type {string}
+ * @type {'textureready'}
  * @since 3.60.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object that emitted the event.
@@ -58106,7 +58380,7 @@ module.exports = 'textureready';
  * Listen for it from a Video Game Object instance using `Video.on('unlocked', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_UNLOCKED
- * @type {string}
+ * @type {'unlocked'}
  * @since 3.20.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which raised the event.
@@ -58138,7 +58412,7 @@ module.exports = 'unlocked';
  * Listen for it from a Video Game Object instance using `Video.on('unsupported', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_UNSUPPORTED
- * @type {string}
+ * @type {'unsupported'}
  * @since 3.60.0
  *
  * @param {Phaser.GameObjects.Video} video - The Video Game Object which started playback.
@@ -58986,7 +59260,8 @@ module.exports = {
     SCALE: 17,
     ROTATE: 18,
     GRADIENT_FILL_STYLE: 21,
-    GRADIENT_LINE_STYLE: 22
+    GRADIENT_LINE_STYLE: 22,
+    MITER_LIMIT: 23
 
 };
 
@@ -59012,6 +59287,7 @@ var Components = __webpack_require__(/*! ../components */ "./gameobjects/compone
 var Ellipse = __webpack_require__(/*! ../../geom/ellipse/Ellipse */ "./geom/ellipse/Ellipse.js");
 var GameObject = __webpack_require__(/*! ../GameObject */ "./gameobjects/GameObject.js");
 var DefaultGraphicsNodes = __webpack_require__(/*! ../../renderer/webgl/renderNodes/defaults/DefaultGraphicsNodes.js */ "./renderer/webgl/renderNodes/defaults/DefaultGraphicsNodes.js");
+var DefaultGraphicsSDFNodes = __webpack_require__(/*! ../../renderer/webgl/renderNodes/defaults/DefaultGraphicsSDFNodes.js */ "./renderer/webgl/renderNodes/defaults/DefaultGraphicsSDFNodes.js");
 var GetFastValue = __webpack_require__(/*! ../../utils/object/GetFastValue */ "./utils/object/GetFastValue.js");
 var GetValue = __webpack_require__(/*! ../../utils/object/GetValue */ "./utils/object/GetValue.js");
 var MATH_CONST = __webpack_require__(/*! ../../math/const */ "./math/const.js");
@@ -59202,6 +59478,57 @@ var Graphics = new Class({
         this.defaultStrokeAlpha = 1;
 
         /**
+         * The miter limit of this Graphics object. It decides how the joins
+         * of a stroked path are drawn, for every path which hasn't been
+         * given a limit of its own with the `miterLimit` method.
+         *
+         * Where two lines of a stroked path meet, their outside edges carry
+         * on until they meet too, which makes a point. This is a miter join.
+         * The sharper the turn, the longer the point. The miter limit is how
+         * long the point may be, from the inside corner of the join to its
+         * tip, as a multiple of the width of the line. A join whose point
+         * would be longer than that is cut off instead, straight across from
+         * one edge to the other, which is a bevel join.
+         *
+         * The default is 10, which is the default of the Canvas API. Every
+         * join has a point, unless the path turns back on itself at less than
+         * about 11 degrees. A value of 2 cuts off the joins which are sharper
+         * than 60 degrees. A value of 1.5 cuts off those sharper than about
+         * 84 degrees, so a right angle keeps its point.
+         *
+         * Set it to 1 and every join is cut off. This is how Phaser drew
+         * stroked paths in WebGL before version 4.3, so set it if you prefer
+         * that, or if your game was made to look right with it:
+         *
+         * ```javascript
+         * const graphics = this.add.graphics({ miterLimit: 1 });
+         *
+         * // Or, at any time:
+         * graphics.defaultMiterLimit = 1;
+         * ```
+         *
+         * It is read when this Graphics object is rendered, so changing it
+         * changes the paths which have already been drawn as well. To give
+         * one path a different limit from the rest, call the `miterLimit`
+         * method before you stroke it.
+         *
+         * It applies to `strokePath`, `strokePoints`, `strokeTriangle`, the
+         * outline of a `slice`, and any other stroked path of more than one
+         * line. Rectangles always have square corners. A value below 1 is
+         * treated as 1.
+         *
+         * In WebGL, it has no effect when the `render.sdfShapes` game config
+         * setting is off, or on a path whose points have different widths.
+         * Their joins are always cut off.
+         *
+         * @name Phaser.GameObjects.Graphics#defaultMiterLimit
+         * @type {number}
+         * @default 10
+         * @since 4.3.0
+         */
+        this.defaultMiterLimit = GetValue(options, 'miterLimit', 10);
+
+        /**
          * Internal property that keeps track of the line width style setting.
          *
          * @name Phaser.GameObjects.Graphics#_lineWidth
@@ -59232,6 +59559,32 @@ var Graphics = new Class({
          */
         this.pathDetailThreshold = -1;
 
+        /**
+         * Should the shapes this Graphics object draws as signed distance
+         * fields have hard edges?
+         *
+         * When the `render.sdfShapes` game config setting is on, which it is
+         * by default, circles, ellipses, arcs, slices, rounded rectangles,
+         * stroked rectangles, lines and stroked paths are drawn with an edge
+         * which is smoothed across one pixel. Set this to `true` and every
+         * pixel is either inside the shape or outside it. The shape is still
+         * perfectly round.
+         *
+         * Use it when this Graphics object is a mask which needs a sharp
+         * edge, or for pixel art. A Graphics object which is drawn by a
+         * Stencil always has hard edges, so it isn't needed there.
+         *
+         * It has no effect on the parts of this Graphics object which are
+         * drawn with triangles, or in the Canvas Renderer.
+         *
+         * @name Phaser.GameObjects.Graphics#hardEdges
+         * @type {boolean}
+         * @default false
+         * @webglOnly
+         * @since 4.3.0
+         */
+        this.hardEdges = GetValue(options, 'hardEdges', false);
+
         this.lineStyle(1, 0, 0);
         this.fillStyle(0, 0);
 
@@ -59251,7 +59604,9 @@ var Graphics = new Class({
     _defaultRenderNodesMap: {
         get: function ()
         {
-            return DefaultGraphicsNodes;
+            var renderer = this.scene.sys.renderer;
+
+            return (renderer && renderer.config && renderer.config.sdfShapes) ? DefaultGraphicsSDFNodes : DefaultGraphicsNodes;
         }
     },
 
@@ -59288,7 +59643,33 @@ var Graphics = new Class({
     },
 
     /**
+     * Sets whether the shapes this Graphics object draws as signed distance
+     * fields have hard edges, rather than edges which are smoothed across
+     * one pixel. See the `hardEdges` property for details.
+     *
+     * @method Phaser.GameObjects.Graphics#setHardEdges
+     * @webglOnly
+     * @since 4.3.0
+     *
+     * @param {boolean} [value=true] - `true` for hard edges, `false` for smooth edges.
+     *
+     * @return {this} This Game Object.
+     */
+    setHardEdges: function (value)
+    {
+        if (value === undefined) { value = true; }
+
+        this.hardEdges = value;
+
+        return this;
+    },
+
+    /**
      * Set the current line style. Used for all 'stroke' related functions.
+     *
+     * Whether the joins of a stroked path come to a point or are cut off
+     * is set separately, with the `defaultMiterLimit` property and the
+     * `miterLimit` method.
      *
      * @method Phaser.GameObjects.Graphics#lineStyle
      * @since 3.0.0
@@ -59309,6 +59690,51 @@ var Graphics = new Class({
         );
 
         this._lineWidth = lineWidth;
+
+        return this;
+    },
+
+    /**
+     * Set the miter limit of the paths which are stroked after this call.
+     * It is used in place of the `defaultMiterLimit` property of this
+     * Graphics object, so that one path can have joins which differ from
+     * the rest.
+     *
+     * The miter limit decides which joins of a stroked path come to a point,
+     * and which are cut off. 10 gives every join a point, unless the path
+     * turns back on itself very sharply, and is the default. 1 cuts every
+     * join off, which is how Phaser drew stroked paths in WebGL before
+     * version 4.3. See the `defaultMiterLimit` property for the details.
+     *
+     * ```javascript
+     * graphics.lineStyle(12, 0xffcc00);
+     *
+     * // Every join of this path is cut off
+     * graphics.miterLimit(1);
+     * graphics.strokePoints(points, true);
+     *
+     * // The paths after this use the `defaultMiterLimit` again
+     * graphics.miterLimit();
+     * ```
+     *
+     * Like `lineStyle`, this is a command. It stays in force until you call
+     * it again, or clear the Graphics object. It is the limit in force when
+     * a path is stroked which counts, and not the one when it was begun.
+     *
+     * @method Phaser.GameObjects.Graphics#miterLimit
+     * @since 4.3.0
+     *
+     * @param {number} [limit] - The miter limit. 10 gives joins a point, and 1 cuts every join off. A value below 1 is treated as 1. Leave it out to go back to the `defaultMiterLimit` of this Graphics object.
+     *
+     * @return {this} This Game Object.
+     */
+    miterLimit: function (limit)
+    {
+        //  Zero stands for the default, which is looked up at render.
+        this.commandBuffer.push(
+            Commands.MITER_LIMIT,
+            (limit > 0) ? limit : 0
+        );
 
         return this;
     },
@@ -59389,11 +59815,11 @@ var Graphics = new Class({
      * The gradient is used to color all stroked shapes and paths drawn after calling this method.
      * If you wish to turn a gradient off, call `lineStyle` and provide a new single line color.
      *
-     * This feature is best used only on single lines. All other shapes will give strange results.
+     * When the `render.sdfShapes` game config setting is on, which it is by default, the gradient runs across
+     * the whole of each shape or path which is stroked. The four colors are those of the corners of its bounds.
      *
-     * Note that for objects such as arcs or ellipses, or anything which is made out of triangles, each triangle used
-     * will be filled with a gradient on its own. There is no ability to gradient stroke a shape or path as a single
-     * entity at this time.
+     * When the setting is off, each line of a path has the gradient on its own, as does each triangle of anything
+     * which is made out of triangles, such as an arc or an ellipse. The feature is then best used only on single lines.
      *
      * @method Phaser.GameObjects.Graphics#lineGradientStyle
      * @webglOnly
@@ -59416,6 +59842,8 @@ var Graphics = new Class({
             Commands.GRADIENT_LINE_STYLE,
             lineWidth, alpha, topLeft, topRight, bottomLeft, bottomRight
         );
+
+        this._lineWidth = lineWidth;
 
         return this;
     },
@@ -59493,6 +59921,20 @@ var Graphics = new Class({
 
     /**
      * Stroke the current path.
+     *
+     * Where two lines of the path meet, their outside edges carry on until
+     * they meet too, which makes a point. A join which turns back on itself
+     * so sharply that the point would be very long is cut off instead,
+     * straight across from one edge to the other. A path which isn't closed
+     * is cut off square at both ends.
+     *
+     * The `defaultMiterLimit` property sets how sharp a join must be to be
+     * cut off, for every path of this Graphics object, and the `miterLimit`
+     * method sets it for the paths stroked after it. A limit of 1 cuts every
+     * join off, which is how Phaser drew them in WebGL before version 4.3.
+     *
+     * In WebGL, when the `render.sdfShapes` game config setting is off, every
+     * join is cut off, and a line 2 pixels wide or less has no joins at all.
      *
      * @method Phaser.GameObjects.Graphics#strokePath
      * @since 3.0.0
@@ -59995,6 +60437,9 @@ var Graphics = new Class({
     /**
      * Stroke a triangle with the given points.
      *
+     * Its corners come to a point, unless the miter limit says to cut them
+     * off. See the `defaultMiterLimit` property and the `miterLimit` method.
+     *
      * @method Phaser.GameObjects.Graphics#strokeTriangle
      * @since 3.0.0
      *
@@ -60106,6 +60551,10 @@ var Graphics = new Class({
      *
      * Pass `closePath` to automatically close the path before it is stroked.
      *
+     * The joins between the lines come to a point, unless the miter limit
+     * says to cut them off. See the `defaultMiterLimit` property and the
+     * `miterLimit` method.
+     *
      * @method Phaser.GameObjects.Graphics#strokePoints
      * @since 3.0.0
      *
@@ -60200,7 +60649,7 @@ var Graphics = new Class({
      * @since 3.0.0
      *
      * @param {Phaser.Geom.Ellipse} ellipse - The ellipse to stroke.
-     * @param {number} [smoothness=32] - The number of points to draw the ellipse with.
+     * @param {number} [smoothness=32] - The number of points to draw the ellipse with. With 32 or more, the WebGL Renderer draws a true ellipse instead, as a single quad, unless the `render.sdfShapes` game config setting is off. Fewer than 32 draws a polygon with that many sides.
      *
      * @return {this} This Game Object.
      */
@@ -60223,7 +60672,7 @@ var Graphics = new Class({
      * @param {number} y - The y coordinate of the center of the ellipse.
      * @param {number} width - The width of the ellipse.
      * @param {number} height - The height of the ellipse.
-     * @param {number} [smoothness=32] - The number of points to draw the ellipse with.
+     * @param {number} [smoothness=32] - The number of points to draw the ellipse with. With 32 or more, the WebGL Renderer draws a true ellipse instead, as a single quad, unless the `render.sdfShapes` game config setting is off. Fewer than 32 draws a polygon with that many sides.
      *
      * @return {this} This Game Object.
      */
@@ -60245,7 +60694,7 @@ var Graphics = new Class({
      * @since 3.0.0
      *
      * @param {Phaser.Geom.Ellipse} ellipse - The ellipse to fill.
-     * @param {number} [smoothness=32] - The number of points to draw the ellipse with.
+     * @param {number} [smoothness=32] - The number of points to draw the ellipse with. With 32 or more, the WebGL Renderer draws a true ellipse instead, as a single quad, unless the `render.sdfShapes` game config setting is off. Fewer than 32 draws a polygon with that many sides.
      *
      * @return {this} This Game Object.
      */
@@ -60268,7 +60717,7 @@ var Graphics = new Class({
      * @param {number} y - The y coordinate of the center of the ellipse.
      * @param {number} width - The width of the ellipse.
      * @param {number} height - The height of the ellipse.
-     * @param {number} [smoothness=32] - The number of points to draw the ellipse with.
+     * @param {number} [smoothness=32] - The number of points to draw the ellipse with. With 32 or more, the WebGL Renderer draws a true ellipse instead, as a single quad, unless the `render.sdfShapes` game config setting is off. Fewer than 32 draws a polygon with that many sides.
      *
      * @return {this} This Game Object.
      */
@@ -60674,6 +61123,13 @@ var GraphicsCanvasRenderer = function (renderer, src, camera, parentMatrix, rend
     var green = 0;
     var blue = 0;
 
+    //  How long the point of a join may be. A path can be given its own.
+    //  The context was saved in SetTransform, so this is undone at the end.
+    var defaultMiterLimit = Math.max(src.defaultMiterLimit, 1);
+    var miterLimit;
+
+    ctx.miterLimit = defaultMiterLimit;
+
     //  Reset any currently active paths
     ctx.beginPath();
 
@@ -60707,6 +61163,13 @@ var GraphicsCanvasRenderer = function (renderer, src, camera, parentMatrix, rend
                 ctx.strokeStyle = 'rgba(' + red + ',' + green + ',' + blue + ',' + lineAlpha + ')';
                 ctx.lineWidth = lineWidth;
                 index += 3;
+                break;
+
+            case Commands.MITER_LIMIT:
+                //  Zero stands for the default of the Graphics object.
+                miterLimit = commandBuffer[index + 1];
+                ctx.miterLimit = (miterLimit > 0) ? Math.max(miterLimit, 1) : defaultMiterLimit;
+                index += 1;
                 break;
 
             case Commands.FILL_STYLE:
@@ -61029,22 +61492,507 @@ var Point = function (x, y, width)
     this.width = width;
 };
 
+//  The points of the paths being drawn.
+//  A Graphics object builds its paths again every time it renders,
+//  so the points are taken from this pool, rather than created each time.
+//  They are free to use again as soon as a new path begins.
+var pointPool = [];
+var pointPoolIndex = 0;
+
+var GetPoint = function (x, y, width)
+{
+    var point = pointPool[pointPoolIndex];
+
+    if (point)
+    {
+        point.x = x;
+        point.y = y;
+        point.width = width;
+    }
+    else
+    {
+        point = new Point(x, y, width);
+
+        pointPool[pointPoolIndex] = point;
+    }
+
+    pointPoolIndex++;
+
+    return point;
+};
+
 var Path = function (x, y, width)
 {
-    this.points = [];
-    this.points[0] = new Point(x, y, width);
+    this.points = [ GetPoint(x, y, width) ];
+};
 
-    this.addPoint = function (x, y, width)
+Path.prototype.addPoint = function (x, y, width)
+{
+    var point = this.points[this.points.length - 1];
+
+    if (point.x === x && point.y === y)
     {
-        var point = this.points[this.points.length - 1];
+        return;
+    }
 
-        if (point.x === x && point.y === y)
+    this.points.push(GetPoint(x, y, width));
+};
+
+var PI2 = Math.PI * 2;
+var HALF_PI = Math.PI / 2;
+var ITER_STEP = 0.01;
+
+//  The angle an arc turns through, from where it starts.
+var GetSweep = function (startAngle, endAngle, anticlockwise)
+{
+    endAngle -= startAngle;
+
+    if (anticlockwise)
+    {
+        if (endAngle < -PI2)
         {
-            return;
+            endAngle = -PI2;
+        }
+        else if (endAngle > 0)
+        {
+            endAngle = -PI2 + endAngle % PI2;
+        }
+    }
+    else if (endAngle > PI2)
+    {
+        endAngle = PI2;
+    }
+    else if (endAngle < 0)
+    {
+        endAngle = PI2 + endAngle % PI2;
+    }
+
+    return endAngle;
+};
+
+//  Adds the points of an arc to the last path, or starts a new path with them.
+var ArcTo = function (path, lastPath, x, y, radius, startAngle, sweep, overshoot, lineWidth)
+{
+    var iteration = 0;
+    var ta;
+
+    if (lastPath === null)
+    {
+        lastPath = new Path(x + Math.cos(startAngle) * radius, y + Math.sin(startAngle) * radius, lineWidth);
+        path.push(lastPath);
+        iteration += ITER_STEP;
+    }
+
+    while (iteration < 1 + overshoot)
+    {
+        ta = sweep * iteration + startAngle;
+
+        lastPath.addPoint(x + Math.cos(ta) * radius, y + Math.sin(ta) * radius, lineWidth);
+
+        iteration += ITER_STEP;
+    }
+
+    ta = sweep + startAngle;
+
+    lastPath.addPoint(x + Math.cos(ta) * radius, y + Math.sin(ta) * radius, lineWidth);
+
+    return lastPath;
+};
+
+//  Builds the points of the path made by a run of commands,
+//  which must hold nothing but MOVE_TO, LINE_TO and ARC.
+//  A shape which was recognised in the command list is drawn without its
+//  points. This makes them after all, if the path is added to afterwards.
+var BuildPath = function (commands, from, to, path, lineWidth)
+{
+    var lastPath = null;
+    var x, y, radius, startAngle, endAngle, anticlockwise;
+
+    for (var i = from; i < to; i++)
+    {
+        switch (commands[i])
+        {
+            case Commands.MOVE_TO:
+            {
+                x = commands[++i];
+                y = commands[++i];
+
+                lastPath = new Path(x, y, lineWidth);
+                path.push(lastPath);
+                break;
+            }
+
+            case Commands.LINE_TO:
+            {
+                x = commands[++i];
+                y = commands[++i];
+
+                if (lastPath !== null)
+                {
+                    lastPath.addPoint(x, y, lineWidth);
+                }
+                else
+                {
+                    lastPath = new Path(x, y, lineWidth);
+                    path.push(lastPath);
+                }
+                break;
+            }
+
+            case Commands.ARC:
+            {
+                x = commands[++i];
+                y = commands[++i];
+                radius = commands[++i];
+                startAngle = commands[++i];
+                endAngle = commands[++i];
+                anticlockwise = commands[++i];
+
+                lastPath = ArcTo(path, lastPath, x, y, radius, startAngle, GetSweep(startAngle, endAngle, anticlockwise), commands[++i], lineWidth);
+                break;
+            }
+        }
+    }
+
+    return lastPath;
+};
+
+var Near = function (a, b)
+{
+    return Math.abs(a - b) <= 0.000001 * (1 + Math.abs(a) + Math.abs(b));
+};
+
+//  The shapes which can be recognised in the command list.
+var SHAPE_NONE = 0;
+var SHAPE_CIRCLE = 1;
+var SHAPE_ROUNDED = 2;
+var SHAPE_ARC = 3;
+var SHAPE_ELLIPSE = 4;
+
+//  The shape which is waiting to be filled or stroked.
+//  `from` and `to` are the commands which make its path.
+//  `kind` is the kind of shape the Submitter is to draw: 1 is a box,
+//  which is also a circle, and 2 is an ellipse.
+//  An arc is kept as its angles instead. `start` is where it starts and
+//  `sweep` is how far it turns. `fromCenter` and `toCenter` say if the path
+//  comes from the center of the arc, or goes back to it, which makes it a
+//  slice. `closed` says if the path has been closed.
+var shape = {
+    type: SHAPE_NONE,
+    kind: 1,
+    from: 0,
+    to: 0,
+    lineWidth: 0,
+    split: false,
+    x: 0,
+    y: 0,
+    halfWidth: 0,
+    halfHeight: 0,
+    tl: 0,
+    tr: 0,
+    br: 0,
+    bl: 0,
+    start: 0,
+    sweep: 0,
+    fromCenter: false,
+    toCenter: false,
+    centerWidth: 0,
+    closed: false
+};
+
+//  Builds the points of the shape which is waiting to be drawn, because
+//  its path is being added to, or it is to be drawn in a way that needs them.
+//  The shape is no longer waiting after this. Returns the last path.
+var BuildShape = function (commands, path, lastPath)
+{
+    var type = shape.type;
+
+    shape.type = SHAPE_NONE;
+
+    if (type !== SHAPE_ARC)
+    {
+        return BuildPath(commands, shape.from, shape.to, path, shape.lineWidth);
+    }
+
+    //  The points of an arc carry on from the center, if the path began there.
+    lastPath = ArcTo(path, lastPath, shape.x, shape.y, shape.halfWidth, shape.start, shape.sweep, 0, shape.lineWidth);
+
+    if (shape.toCenter)
+    {
+        lastPath.addPoint(shape.x, shape.y, shape.centerWidth);
+    }
+
+    if (shape.closed)
+    {
+        lastPath.points.push(lastPath.points[0]);
+    }
+
+    return lastPath;
+};
+
+//  Draws the arc which is waiting to be drawn, as one quad.
+//  Kind 3 is the slice of the circle which the arc is the edge of, or the
+//  arc itself if it is stroked. Kind 4 is the circle on the arc's side of
+//  a straight line between its ends, which is an arc filled on its own.
+var BatchArc = function (shapeNode, currentContext, matrix, kind, halfStroke, tint, lighting, hardEdges)
+{
+    var middle = shape.start + shape.sweep / 2;
+    var half = Math.abs(shape.sweep) / 2;
+
+    shapeNode.batchShape(
+        currentContext,
+        matrix,
+        kind,
+        shape.x,
+        shape.y,
+        shape.halfWidth,
+        shape.halfWidth,
+        halfStroke,
+        Math.cos(middle),
+        Math.sin(middle),
+        Math.cos(half),
+        Math.sin(half),
+        tint.TL,
+        tint.TR,
+        tint.BL,
+        tint.BR,
+        lighting,
+        1, 0,
+        hardEdges
+    );
+};
+
+//  Are the commands after the BEGIN_PATH at `index` the path of a rectangle
+//  with rounded corners, exactly as `fillRoundedRect` writes it, or as
+//  `strokeRoundedRect` does, which begins a new path at every corner?
+//  Every value is checked, because a command and a coordinate are both just
+//  numbers. Returns the index of the command after the path, or 0.
+var MatchRoundedRect = function (commands, index, split, out)
+{
+    var skip = split ? 3 : 0;
+    var step = 11 + skip;
+    var first = index + 7 + skip;
+    var end = first + step * 3 + 8;
+
+    if (end > commands.length)
+    {
+        return 0;
+    }
+
+    var arc;
+
+    for (var i = 0; i < 4; i++)
+    {
+        arc = first + step * i;
+
+        //  Each corner is a line, then an arc which turns clockwise.
+        //  One which turns the other way is a corner which curves inwards.
+        if (commands[arc] !== Commands.ARC || commands[arc + 6] || commands[arc - 3 - skip] !== Commands.LINE_TO)
+        {
+            return 0;
         }
 
-        this.points.push(new Point(x, y, width));
-    };
+        if (split && (
+            commands[arc - 3] !== Commands.MOVE_TO ||
+            commands[arc - 2] !== commands[arc - 5] ||
+            commands[arc - 1] !== commands[arc - 4]
+        ))
+        {
+            return 0;
+        }
+    }
+
+    var a0 = first;
+    var a1 = first + step;
+    var a2 = a1 + step;
+    var a3 = a2 + step;
+
+    var tr = commands[a0 + 3];
+    var br = commands[a1 + 3];
+    var bl = commands[a2 + 3];
+    var tl = commands[a3 + 3];
+
+    var right = commands[a0 + 1] + tr;
+    var top = commands[a0 + 2] - tr;
+    var bottom = commands[a1 + 2] + br;
+    var left = commands[a2 + 1] - bl;
+
+    var width = right - left;
+    var height = bottom - top;
+    var maxRadius = Math.min(width, height) / 2 + 0.000001;
+
+    //  The corners can only be drawn if none of them reaches past the middle.
+    if (!(
+        width >= 0 && height >= 0 &&
+        tl >= 0 && tr >= 0 && br >= 0 && bl >= 0 &&
+        tl <= maxRadius && tr <= maxRadius && br <= maxRadius && bl <= maxRadius
+    ))
+    {
+        return 0;
+    }
+
+    if (
+        Near(commands[index + 2], left + tl) && Near(commands[index + 3], top) &&
+
+        Near(commands[a0 - 2 - skip], right - tr) && Near(commands[a0 - 1 - skip], top) &&
+        Near(commands[a0 + 4], -HALF_PI) && Near(commands[a0 + 5], 0) &&
+
+        Near(commands[a1 - 2 - skip], right) && Near(commands[a1 - 1 - skip], bottom - br) &&
+        Near(commands[a1 + 1], right - br) &&
+        Near(commands[a1 + 4], 0) && Near(commands[a1 + 5], HALF_PI) &&
+
+        Near(commands[a2 - 2 - skip], left + bl) && Near(commands[a2 - 1 - skip], bottom) &&
+        Near(commands[a2 + 2], bottom - bl) &&
+        Near(commands[a2 + 4], HALF_PI) && Near(commands[a2 + 5], Math.PI) &&
+
+        Near(commands[a3 - 2 - skip], left) && Near(commands[a3 - 1 - skip], top + tl) &&
+        Near(commands[a3 + 1], left + tl) && Near(commands[a3 + 2], top + tl) &&
+        Near(commands[a3 + 4], -Math.PI) && Near(commands[a3 + 5], -HALF_PI)
+    )
+    {
+        out.split = split;
+        out.x = left + width / 2;
+        out.y = top + height / 2;
+        out.halfWidth = width / 2;
+        out.halfHeight = height / 2;
+        out.tl = tl;
+        out.tr = tr;
+        out.br = br;
+        out.bl = bl;
+
+        return end;
+    }
+
+    return 0;
+};
+
+//  Are the commands after the BEGIN_PATH at `index` the path of an ellipse,
+//  as `fillEllipse` and `strokeEllipse` write it? That is a move to the
+//  right-hand end of the ellipse, a line to each of the points around it,
+//  which are spaced evenly by angle, and a last line back to the start.
+//  Every point is checked. An ellipse of fewer than 32 points was set to
+//  draw a polygon, so it isn't matched.
+//  Returns the index of the command after the path, or 0.
+var MatchEllipse = function (commands, index, out)
+{
+    var first = index + 4;
+    var length = commands.length;
+    var end = first;
+
+    while (end + 2 < length && commands[end] === Commands.LINE_TO)
+    {
+        end += 3;
+    }
+
+    var count = (end - first) / 3;
+
+    if (count < 32)
+    {
+        return 0;
+    }
+
+    var startX = commands[index + 2];
+    var startY = commands[index + 3];
+
+    //  The last line goes back to the start.
+    if (commands[end - 2] !== startX || commands[end - 1] !== startY)
+    {
+        return 0;
+    }
+
+    //  The first point is on the right, level with the center. The size is
+    //  worked out from the points half way and a quarter of the way round.
+    var step = PI2 / count;
+    var half = count >> 1;
+    var quarter = Math.round(count / 4);
+
+    var halfWidth = (startX - commands[first + half * 3 - 2]) / (1 - Math.cos(step * half));
+    var halfHeight = (commands[first + quarter * 3 - 1] - startY) / Math.sin(step * quarter);
+    var x = startX - halfWidth;
+
+    if (!(halfWidth !== 0 && halfHeight !== 0))
+    {
+        return 0;
+    }
+
+    var stepCos = Math.cos(step);
+    var stepSin = Math.sin(step);
+    var cos = 1;
+    var sin = 0;
+    var next;
+
+    for (var i = first + 1; i < end - 3; i += 3)
+    {
+        next = cos * stepCos - sin * stepSin;
+        sin = sin * stepCos + cos * stepSin;
+        cos = next;
+
+        if (!Near(commands[i], x + halfWidth * cos) || !Near(commands[i + 1], startY + halfHeight * sin))
+        {
+            return 0;
+        }
+    }
+
+    out.split = false;
+    out.x = x;
+    out.y = startY;
+    out.halfWidth = Math.abs(halfWidth);
+    out.halfHeight = Math.abs(halfHeight);
+
+    return end;
+};
+
+//  Are the commands from the BEGIN_PATH at `index` the four lines which
+//  `strokeRect` writes? If so, the rectangle is put in `out`.
+var MatchStrokeRect = function (commands, index, lineWidth, out)
+{
+    if (index + 32 > commands.length || !(lineWidth > 0))
+    {
+        return false;
+    }
+
+    for (var i = index; i < index + 32; i += 8)
+    {
+        if (
+            commands[i] !== Commands.BEGIN_PATH ||
+            commands[i + 1] !== Commands.MOVE_TO ||
+            commands[i + 4] !== Commands.LINE_TO ||
+            commands[i + 7] !== Commands.STROKE_PATH
+        )
+        {
+            return false;
+        }
+    }
+
+    var left = commands[index + 2];
+    var top = commands[index + 3];
+    var bottom = commands[index + 6];
+    var right = commands[index + 10];
+    var half = lineWidth / 2;
+
+    if (
+        right >= left && bottom >= top &&
+
+        //  The left side, then the right side.
+        commands[index + 5] === left &&
+        commands[index + 11] === top && commands[index + 13] === right && commands[index + 14] === bottom &&
+
+        //  The top, then the bottom. They reach out to the corners.
+        Near(commands[index + 18], left - half) && commands[index + 19] === top &&
+        Near(commands[index + 21], right + half) && commands[index + 22] === top &&
+        Near(commands[index + 26], left - half) && commands[index + 27] === bottom &&
+        Near(commands[index + 29], right + half) && commands[index + 30] === bottom
+    )
+    {
+        out.x = (left + right) / 2;
+        out.y = (top + bottom) / 2;
+        out.halfWidth = (right - left) / 2;
+        out.halfHeight = (bottom - top) / 2;
+
+        return true;
+    }
+
+    return false;
 };
 
 var matrixStack = [];
@@ -61084,6 +62032,13 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
     var defaultRenderNodes = src.defaultRenderNodes;
     var submitterNode = customRenderNodes.Submitter || defaultRenderNodes.Submitter;
     var lighting = src.lighting;
+    var hardEdges = src.hardEdges;
+
+    //  A Submitter which can draw shapes takes a circle, an ellipse, an arc,
+    //  a slice, a rectangle with rounded corners, a stroked rectangle or a
+    //  single line as one quad. Everything else is drawn as triangles, and so are
+    //  these when another node has been set to fill or stroke paths.
+    var shapeNode = (submitterNode.sdf && !customRenderNodes.FillPath && !customRenderNodes.StrokePath) ? submitterNode : null;
 
     var currentContext = drawingContext;
 
@@ -61105,18 +62060,20 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
 
     var lineWidth = 1;
 
-    var tx = 0;
-    var ty = 0;
-    var ta = 0;
-    var iterStep = 0.01;
-    var PI2 = Math.PI * 2;
+    //  How long the point of a join may be. A path can be given its own.
+    var miterLimit = src.defaultMiterLimit;
 
     var cmd;
+    var end, points, halfStroke;
 
     var path = [];
     var pathIndex = 0;
     var pathOpen = true;
     var lastPath = null;
+
+    pointPoolIndex = 0;
+
+    shape.type = SHAPE_NONE;
 
     var getTint = Utils.getTintAppendFloatAlpha;
 
@@ -61131,6 +62088,88 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                 path.length = 0;
                 lastPath = null;
                 pathOpen = true;
+
+                // Nothing refers to the points of the previous paths now.
+                pointPoolIndex = 0;
+
+                shape.type = SHAPE_NONE;
+
+                if (shapeNode && commands[cmdIndex + 1] === Commands.MOVE_TO)
+                {
+                    if (MatchStrokeRect(commands, cmdIndex, lineWidth, shape))
+                    {
+                        // The four lines of `strokeRect` are drawn as one shape,
+                        // so they don't overlap at the corners.
+                        calcMatrix.multiply(currentMatrix, renderMatrix);
+
+                        shapeNode.batchShape(
+                            currentContext,
+                            renderMatrix,
+                            1,
+                            shape.x,
+                            shape.y,
+                            shape.halfWidth,
+                            shape.halfHeight,
+                            lineWidth / 2,
+                            0, 0, 0, 0,
+                            strokeTint.TL,
+                            strokeTint.TR,
+                            strokeTint.BL,
+                            strokeTint.BR,
+                            lighting,
+                            1, 0,
+                            hardEdges
+                        );
+
+                        // Leave the path as the fourth line, as it would have been.
+                        cmdIndex += 24;
+                        lastPath = BuildPath(commands, cmdIndex + 1, cmdIndex + 7, path, lineWidth);
+                        cmdIndex += 7;
+                    }
+                    else
+                    {
+                        end = MatchRoundedRect(commands, cmdIndex, false, shape) || MatchRoundedRect(commands, cmdIndex, true, shape);
+
+                        if (end)
+                        {
+                            shape.type = SHAPE_ROUNDED;
+                            shape.kind = 1;
+                            shape.from = cmdIndex + 1;
+                            shape.to = end;
+                            shape.lineWidth = lineWidth;
+
+                            cmdIndex = end - 1;
+                        }
+                        else if (commands[cmdIndex + 4] === Commands.LINE_TO)
+                        {
+                            end = MatchEllipse(commands, cmdIndex, shape);
+
+                            if (end)
+                            {
+                                // An ellipse which is as wide as it is tall is a circle,
+                                // which is quicker to draw as a box with round corners.
+                                var round = Near(shape.halfWidth, shape.halfHeight);
+
+                                if (round)
+                                {
+                                    shape.halfHeight = shape.halfWidth;
+                                }
+
+                                shape.type = SHAPE_ELLIPSE;
+                                shape.kind = (round) ? 1 : 2;
+                                shape.from = cmdIndex + 1;
+                                shape.to = end;
+                                shape.lineWidth = lineWidth;
+                                shape.tl = shape.halfWidth;
+                                shape.tr = shape.halfWidth;
+                                shape.br = shape.halfWidth;
+                                shape.bl = shape.halfWidth;
+
+                                cmdIndex = end - 1;
+                            }
+                        }
+                    }
+                }
                 break;
             }
 
@@ -61138,7 +62177,12 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
             {
                 pathOpen = false;
 
-                if (lastPath && lastPath.points.length)
+                if (shape.type === SHAPE_ARC)
+                {
+                    // The arc has no points to join up yet.
+                    shape.closed = true;
+                }
+                else if (lastPath && lastPath.points.length)
                 {
                     lastPath.points.push(lastPath.points[0]);
                 }
@@ -61148,6 +62192,51 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
             case Commands.FILL_PATH:
             {
                 calcMatrix.multiply(currentMatrix, renderMatrix);
+
+                if (shape.type === SHAPE_ARC)
+                {
+                    // An arc with a line to or from its center is a slice.
+                    // On its own, it is filled as far as a straight line
+                    // between its ends.
+                    if (shape.sweep !== 0)
+                    {
+                        BatchArc(shapeNode, currentContext, renderMatrix, (shape.fromCenter || shape.toCenter) ? 3 : 4, 0, fillTint, lighting, hardEdges);
+                    }
+                    break;
+                }
+
+                if (shape.type !== SHAPE_NONE)
+                {
+                    if (!shape.split)
+                    {
+                        shapeNode.batchShape(
+                            currentContext,
+                            renderMatrix,
+                            shape.kind,
+                            shape.x,
+                            shape.y,
+                            shape.halfWidth,
+                            shape.halfHeight,
+                            0,
+                            shape.tl,
+                            shape.tr,
+                            shape.br,
+                            shape.bl,
+                            fillTint.TL,
+                            fillTint.TR,
+                            fillTint.BL,
+                            fillTint.BR,
+                            lighting,
+                            1, 0,
+                            hardEdges
+                        );
+                        break;
+                    }
+
+                    // The path of `strokeRoundedRect` is five separate
+                    // pieces, which don't fill as a rectangle.
+                    lastPath = BuildShape(commands, path, lastPath);
+                }
 
                 for (pathIndex = 0; pathIndex < path.length; pathIndex++)
                 {
@@ -61160,7 +62249,8 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                         fillTint.TR,
                         fillTint.BL,
                         pathDetailThreshold,
-                        lighting
+                        lighting,
+                        (shapeNode) ? fillTint.BR : undefined
                     );
                 }
                 break;
@@ -61170,12 +62260,96 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
             {
                 calcMatrix.multiply(currentMatrix, renderMatrix);
 
+                if (shape.type === SHAPE_ARC)
+                {
+                    if (shape.fromCenter || shape.toCenter || shape.closed)
+                    {
+                        // The straight lines of a slice, or of an arc which
+                        // has been closed, are stroked along with it.
+                        lastPath = BuildShape(commands, path, lastPath);
+                    }
+                    else
+                    {
+                        if (shape.sweep !== 0 && shape.lineWidth > 0)
+                        {
+                            BatchArc(shapeNode, currentContext, renderMatrix, 3, shape.lineWidth / 2, strokeTint, lighting, hardEdges);
+                        }
+                        break;
+                    }
+                }
+
+                if (shape.type !== SHAPE_NONE)
+                {
+                    halfStroke = shape.lineWidth / 2;
+
+                    if (halfStroke > 0)
+                    {
+                        shapeNode.batchShape(
+                            currentContext,
+                            renderMatrix,
+                            shape.kind,
+                            shape.x,
+                            shape.y,
+                            shape.halfWidth,
+                            shape.halfHeight,
+                            halfStroke,
+                            shape.tl,
+                            shape.tr,
+                            shape.br,
+                            shape.bl,
+                            strokeTint.TL,
+                            strokeTint.TR,
+                            strokeTint.BL,
+                            strokeTint.BR,
+                            lighting,
+                            1, 0,
+                            hardEdges
+                        );
+                    }
+                    break;
+                }
+
                 for (pathIndex = 0; pathIndex < path.length; pathIndex++)
                 {
+                    points = path[pathIndex].points;
+
+                    if (shapeNode && points.length === 2 && points[0].width === points[1].width)
+                    {
+                        // A single line is a long thin box, which lies along it.
+                        x = points[1].x - points[0].x;
+                        y = points[1].y - points[0].y;
+
+                        var lineLength = Math.sqrt(x * x + y * y);
+
+                        if (lineLength > 0 && points[0].width > 0)
+                        {
+                            shapeNode.batchShape(
+                                currentContext,
+                                renderMatrix,
+                                1,
+                                (points[0].x + points[1].x) / 2,
+                                (points[0].y + points[1].y) / 2,
+                                lineLength / 2,
+                                points[0].width / 2,
+                                0,
+                                0, 0, 0, 0,
+                                strokeTint.TL,
+                                strokeTint.TR,
+                                strokeTint.BL,
+                                strokeTint.BR,
+                                lighting,
+                                x / lineLength,
+                                y / lineLength,
+                                hardEdges
+                            );
+                        }
+                        continue;
+                    }
+
                     (customRenderNodes.StrokePath || defaultRenderNodes.StrokePath).run(
                         currentContext,
                         submitterNode,
-                        path[pathIndex].points,
+                        points,
                         lineWidth,
                         pathOpen,
                         renderMatrix,
@@ -61184,8 +62358,22 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                         strokeTint.BL,
                         strokeTint.BR,
                         pathDetailThreshold,
-                        lighting
+                        lighting,
+                        hardEdges,
+                        miterLimit
                     );
+                }
+                break;
+            }
+
+            case Commands.MITER_LIMIT:
+            {
+                //  Zero stands for the default of the Graphics object.
+                miterLimit = commands[++cmdIndex];
+
+                if (!(miterLimit > 0))
+                {
+                    miterLimit = src.defaultMiterLimit;
                 }
                 break;
             }
@@ -61242,7 +62430,6 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
 
             case Commands.ARC:
             {
-                var iteration = 0;
                 var x = commands[++cmdIndex];
                 var y = commands[++cmdIndex];
                 var radius = commands[++cmdIndex];
@@ -61251,51 +62438,59 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                 var anticlockwise = commands[++cmdIndex];
                 var overshoot = commands[++cmdIndex];
 
-                endAngle -= startAngle;
+                endAngle = GetSweep(startAngle, endAngle, anticlockwise);
 
-                if (anticlockwise)
+                if (shape.type !== SHAPE_NONE)
                 {
-                    if (endAngle < -PI2)
-                    {
-                        endAngle = -PI2;
-                    }
-                    else if (endAngle > 0)
-                    {
-                        endAngle = -PI2 + endAngle % PI2;
-                    }
+                    // The path is being added to, so it needs its points.
+                    lastPath = BuildShape(commands, path, lastPath);
                 }
-                else if (endAngle > PI2)
+                else if (shapeNode && path.length === 0 && radius > 0 && Math.abs(endAngle) >= PI2 - 0.000001)
                 {
-                    endAngle = PI2;
+                    // An arc which goes all the way round, on its own, is a circle.
+                    shape.type = SHAPE_CIRCLE;
+                    shape.kind = 1;
+                    shape.from = cmdIndex - 7;
+                    shape.to = cmdIndex + 1;
+                    shape.lineWidth = lineWidth;
+                    shape.split = false;
+                    shape.x = x;
+                    shape.y = y;
+                    shape.halfWidth = radius;
+                    shape.halfHeight = radius;
+                    shape.tl = radius;
+                    shape.tr = radius;
+                    shape.br = radius;
+                    shape.bl = radius;
+                    break;
                 }
-                else if (endAngle < 0)
+                else if (
+                    shapeNode && radius > 0 && overshoot === 0 && pathOpen &&
+                    (path.length === 0 || (
+                        path.length === 1 && lastPath.points.length === 1 &&
+                        lastPath.points[0].x === x && lastPath.points[0].y === y
+                    ))
+                )
                 {
-                    endAngle = PI2 + endAngle % PI2;
+                    // An arc on its own, or one which follows a move to its
+                    // center, as `slice` writes it, is a part of a circle.
+                    // An arc with an overshoot is left as the points it asks for.
+                    shape.type = SHAPE_ARC;
+                    shape.lineWidth = lineWidth;
+                    shape.split = false;
+                    shape.x = x;
+                    shape.y = y;
+                    shape.halfWidth = radius;
+                    shape.halfHeight = radius;
+                    shape.start = startAngle;
+                    shape.sweep = endAngle;
+                    shape.fromCenter = (path.length === 1);
+                    shape.toCenter = false;
+                    shape.closed = false;
+                    break;
                 }
 
-                if (lastPath === null)
-                {
-                    lastPath = new Path(x + Math.cos(startAngle) * radius, y + Math.sin(startAngle) * radius, lineWidth);
-                    path.push(lastPath);
-                    iteration += iterStep;
-                }
-
-                while (iteration < 1 + overshoot)
-                {
-                    ta = endAngle * iteration + startAngle;
-                    tx = x + Math.cos(ta) * radius;
-                    ty = y + Math.sin(ta) * radius;
-
-                    lastPath.addPoint(tx, ty, lineWidth);
-
-                    iteration += iterStep;
-                }
-
-                ta = endAngle + startAngle;
-                tx = x + Math.cos(ta) * radius;
-                ty = y + Math.sin(ta) * radius;
-
-                lastPath.addPoint(tx, ty, lineWidth);
+                lastPath = ArcTo(path, lastPath, x, y, radius, startAngle, endAngle, overshoot, lineWidth);
 
                 break;
             }
@@ -61376,7 +62571,10 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                     strokeTint.TR,
                     strokeTint.BL,
                     strokeTint.BR,
-                    lighting
+                    0,
+                    lighting,
+                    hardEdges,
+                    miterLimit
                 );
                 break;
             }
@@ -61385,6 +62583,20 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
             {
                 x = commands[++cmdIndex];
                 y = commands[++cmdIndex];
+
+                if (shape.type === SHAPE_ARC && !shape.toCenter && !shape.closed && x === shape.x && y === shape.y)
+                {
+                    // A line from the end of an arc to its center makes a slice of it.
+                    shape.toCenter = true;
+                    shape.centerWidth = lineWidth;
+                    break;
+                }
+
+                if (shape.type !== SHAPE_NONE)
+                {
+                    // The path is being added to, so it needs its points.
+                    lastPath = BuildShape(commands, path, lastPath);
+                }
 
                 if (lastPath !== null)
                 {
@@ -61400,6 +62612,12 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
 
             case Commands.MOVE_TO:
             {
+                if (shape.type !== SHAPE_NONE)
+                {
+                    // The path is being added to, so it needs its points.
+                    BuildShape(commands, path, lastPath);
+                }
+
                 lastPath = new Path(commands[++cmdIndex], commands[++cmdIndex], lineWidth);
                 path.push(lastPath);
                 break;
@@ -62401,15 +63619,17 @@ var Group = new Class({
 
         var gameObject;
 
-        var i;
         var total = 0;
-        var children = Array.from(this.children);
 
         if (forwards)
         {
-            for (i = 0; i < children.length; i++)
+            //  Iterate the Set directly, rather than copying it into an array
+            var iterator = this.children.values();
+            var next = iterator.next();
+
+            while (!next.done)
             {
-                gameObject = children[i];
+                gameObject = next.value;
 
                 if (gameObject.active === state)
                 {
@@ -62424,11 +63644,15 @@ var Group = new Class({
                 {
                     gameObject = null;
                 }
+
+                next = iterator.next();
             }
         }
         else
         {
-            for (i = children.length - 1; i >= 0; i--)
+            var children = Array.from(this.children);
+
+            for (var i = children.length - 1; i >= 0; i--)
             {
                 gameObject = children[i];
 
@@ -63105,7 +64329,17 @@ var Group = new Class({
      */
     shuffle: function ()
     {
-        Actions.Shuffle(Array.from(this.children));
+        var children = this.children;
+
+        //  The children are stored in a Set, so shuffle a copy of them, then add them back in the new order
+        var shuffled = Actions.Shuffle(Array.from(children));
+
+        children.clear();
+
+        for (var i = 0; i < shuffled.length; i++)
+        {
+            children.add(shuffled[i]);
+        }
 
         return this;
     },
@@ -63491,7 +64725,7 @@ var Image = __webpack_require__(/*! ./Image */ "./gameobjects/image/Image.js");
  * @method Phaser.GameObjects.GameObjectCreator#image
  * @since 3.0.0
  *
- * @param {Phaser.Types.GameObjects.GameObjectConfig} config - The configuration object this Game Object will use to create itself.
+ * @param {Phaser.Types.GameObjects.Image.ImageConfig} config - The configuration object this Game Object will use to create itself. The `key` property identifies the texture to use, and the optional `frame` property identifies a specific frame within that texture.
  * @param {boolean} [addToScene] - Add this Game Object to the Scene after creating it? If set this argument overrides the `add` property in the config object.
  *
  * @return {Phaser.GameObjects.Image} The Game Object that was created.
@@ -64879,14 +66113,23 @@ var LayerCanvasRenderer = function (renderer, layer, camera)
             renderer.setBlendMode(child.blendMode);
         }
 
+        //  Not every Game Object has an alpha, such as a StencilReference
+        var childHasAlpha = (child.setAlpha !== undefined);
+
         //  Set parent values
-        child.setAlpha(childAlpha * alpha);
+        if (childHasAlpha)
+        {
+            child.setAlpha(childAlpha * alpha);
+        }
 
         //  Render
         child.renderCanvas(renderer, child, camera);
 
         //  Restore original values
-        child.setAlpha(childAlpha);
+        if (childHasAlpha)
+        {
+            child.setAlpha(childAlpha);
+        }
     }
 
     if (layer.mask)
@@ -65129,13 +66372,22 @@ var LayerWebGLRenderer = function (renderer, layer, drawingContext, parentMatrix
             currentContext.use();
         }
 
-        child.setAlpha(childAlphaTopLeft * alpha, childAlphaTopRight * alpha, childAlphaBottomLeft * alpha, childAlphaBottomRight * alpha);
+        //  Not every Game Object has an alpha, such as a StencilReference
+        var childHasAlpha = (child.setAlpha !== undefined);
+
+        if (childHasAlpha)
+        {
+            child.setAlpha(childAlphaTopLeft * alpha, childAlphaTopRight * alpha, childAlphaBottomLeft * alpha, childAlphaBottomRight * alpha);
+        }
 
         //  Render
         child.renderWebGLStep(renderer, child, currentContext, undefined, undefined, children, i);
 
         //  Restore original values
-        child.setAlpha(childAlphaTopLeft, childAlphaTopRight, childAlphaBottomLeft, childAlphaBottomRight);
+        if (childHasAlpha)
+        {
+            child.setAlpha(childAlphaTopLeft, childAlphaTopRight, childAlphaBottomLeft, childAlphaBottomRight);
+        }
     }
 
     // Release any remaining context.
@@ -66331,7 +67583,10 @@ var Mesh2D = new Class({
         Mesh2DRender
     ],
 
-    initialize: function Mesh2D(scene, x, y, texture, vertices, indices, flipV) {
+    initialize:
+
+    function Mesh2D (scene, x, y, texture, vertices, indices, flipV)
+    {
         GameObject.call(this, scene, 'Mesh2D');
 
         this.setTexture(texture);
@@ -68327,6 +69582,32 @@ var NineSlice = new Class({
         this.updateVertices();
 
         return this.updateDisplayOrigin();
+    },
+
+    /**
+     * Sets the texture frame and refreshes the UV coordinates of this Nine Slice.
+     *
+     * The UV coordinates are updated even when `updateSize` is `false`.
+     *
+     * @method Phaser.GameObjects.NineSlice#setFrame
+     * @since 3.60.0
+     *
+     * @param {(string|number|Phaser.Textures.Frame)} frame - The name or index of the frame within the Texture, or a Frame instance.
+     * @param {boolean} [updateSize=true] - Should this call adjust the size of the Game Object?
+     * @param {boolean} [updateOrigin=true] - Should this call adjust the origin of the Game Object?
+     *
+     * @return {this} This Game Object instance.
+     */
+    setFrame: function (frame, updateSize, updateOrigin)
+    {
+        Components.Texture.setFrame.call(this, frame, updateSize, updateOrigin);
+
+        if (updateSize === false)
+        {
+            this.updateUVs();
+        }
+
+        return this;
     },
 
     /**
@@ -73819,8 +75100,8 @@ var ParticleProcessor = __webpack_require__(/*! ./ParticleProcessor */ "./gameob
  * @constructor
  * @since 3.0.0
  *
- * @param {(number|Phaser.Types.GameObjects.Particles.GravityWellConfig)} [x=0] - The x coordinate of the Gravity Well, in world space.
- * @param {number} [y=0] - The y coordinate of the Gravity Well, in world space.
+ * @param {(number|Phaser.Types.GameObjects.Particles.GravityWellConfig)} [x=0] - The x coordinate of the Gravity Well, relative to the Particle Emitter, as the particles are.
+ * @param {number} [y=0] - The y coordinate of the Gravity Well, relative to the Particle Emitter, as the particles are.
  * @param {number} [power=0] - The strength of the gravity force - larger numbers produce a stronger force.
  * @param {number} [epsilon=100] - The minimum distance for which the gravity force is calculated.
  * @param {number} [gravity=50] - The gravitational force of this Gravity Well.
@@ -75271,8 +76552,8 @@ var configOpMap = [
  *
  * ```js
  * x: {
- *   onEmit: (particle, key, t, value) => {
- *     return value;
+ *   onEmit: (particle, key) => {
+ *     return Phaser.Math.Between(100, 700);
  *   },
  *   onUpdate: (particle, key, t, value) => {
  *     return value;
@@ -75282,6 +76563,7 @@ var configOpMap = [
  *
  * You can provide either one or both functions. The `onEmit` is called at the
  * start of the particles life and defines the value of the property on birth.
+ * It is sent the `particle` and `key` only, so it must return a value of its own.
  *
  * The `onUpdate` function is called every time the Particle Emitter updates
  * until the particle dies. Both must return a value.
@@ -75290,8 +76572,8 @@ var configOpMap = [
  *
  * particle - A reference to the Particle instance.
  * key - The string based key of the property, i.e. 'x' or 'lifespan'.
- * t - The current normalized lifetime of the particle, between 0 (birth) and 1 (death).
- * value - The current property value. At a minimum you should return this.
+ * t - The current normalized lifetime of the particle, between 0 (birth) and 1 (death). `onUpdate` only.
+ * value - The current property value. At a minimum you should return this. `onUpdate` only.
  *
  * By using the above configuration options you have an unlimited amount of
  * control over how your particles behave.
@@ -77529,7 +78811,7 @@ var ParticleEmitter = new Class({
     setSortProperty: function (property, ascending)
     {
         if (property === undefined) { property = ''; }
-        if (ascending === undefined) { ascending = this.true; }
+        if (ascending === undefined) { ascending = true; }
 
         this.sortProperty = property;
         this.sortOrderAsc = ascending;
@@ -77562,13 +78844,10 @@ var ParticleEmitter = new Class({
      */
     setSortCallback: function (callback)
     {
-        if (this.sortProperty !== '')
+        //  No callback given, so reset to the default
+        if (callback === undefined)
         {
-            callback = this.depthSortCallback;
-        }
-        else
-        {
-            callback = null;
+            callback = (this.sortProperty !== '') ? this.depthSortCallback : null;
         }
 
         this.sortCallback = callback;
@@ -77586,6 +78865,13 @@ var ParticleEmitter = new Class({
      */
     depthSort: function ()
     {
+        //  The default callback is always set, even when there is no property to sort by.
+        //  In that case it has nothing to compare, so the order can't change. Don't sort at all.
+        if (this.sortProperty === '' && this.sortCallback === this.depthSortCallback)
+        {
+            return this;
+        }
+
         StableSort(this.alive, this.sortCallback.bind(this));
 
         return this;
@@ -77847,15 +79133,16 @@ var ParticleEmitter = new Class({
         var i = 0;
         var rip = [];
         var length = particles.length;
+        var particle;
 
         for (i = 0; i < length; i++)
         {
-            var particle = particles[i];
+            particle = particles[i];
 
             //  update returns `true` if the particle is now dead (lifeCurrent <= 0)
             if (particle.update(delta, step, processors))
             {
-                rip.push({ index: i, particle: particle });
+                rip.push(particle);
             }
         }
 
@@ -77864,26 +79151,46 @@ var ParticleEmitter = new Class({
 
         if (length > 0)
         {
+            //  Remove them all from the particles array in one pass, keeping the rest in order.
+            //  Removing them one at a time moves the rest of the array for each one,
+            //  which is slow when a lot of particles die in the same frame.
+            var total = particles.length;
+            var ripIndex = 0;
+            var write = 0;
+
+            for (i = 0; i < total; i++)
+            {
+                particle = particles[i];
+
+                if (ripIndex < length && particle === rip[ripIndex])
+                {
+                    ripIndex++;
+                }
+                else
+                {
+                    particles[write++] = particle;
+                }
+            }
+
+            particles.length = write;
+
             var deathCallback = this.deathCallback;
             var deathCallbackScope = this.deathCallbackScope;
 
             for (i = length - 1; i >= 0; i--)
             {
-                var entry = rip[i];
-
-                //  Remove from particles array
-                particles.splice(entry.index, 1);
+                particle = rip[i];
 
                 //  Add to dead array
-                dead.push(entry.particle);
+                dead.push(particle);
 
                 //  Callback
                 if (deathCallback)
                 {
-                    deathCallback.call(deathCallbackScope, entry.particle);
+                    deathCallback.call(deathCallbackScope, particle);
                 }
 
-                entry.particle.setPosition();
+                particle.setPosition();
             }
         }
 
@@ -79491,8 +80798,8 @@ var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
  * @constructor
  * @since 3.60.0
  *
- * @param {number} [x=0] - The x coordinate of the Particle Processor, in world space.
- * @param {number} [y=0] - The y coordinate of the Particle Processor, in world space.
+ * @param {number} [x=0] - The x coordinate of the Particle Processor, relative to the Particle Emitter, as the particles are.
+ * @param {number} [y=0] - The y coordinate of the Particle Processor, relative to the Particle Emitter, as the particles are.
  * @param {boolean} [active=true] - The active state of this Particle Processor.
  */
 var ParticleProcessor = new Class({
@@ -79517,7 +80824,7 @@ var ParticleProcessor = new Class({
         this.emitter;
 
         /**
-         * The x coordinate of the Particle Processor, in world space.
+         * The x coordinate of the Particle Processor, relative to the Particle Emitter, as the particles are.
          *
          * @name Phaser.GameObjects.Particles.ParticleProcessor#x
          * @type {number}
@@ -79526,7 +80833,7 @@ var ParticleProcessor = new Class({
         this.x = x;
 
         /**
-         * The y coordinate of the Particle Processor, in world space.
+         * The y coordinate of the Particle Processor, relative to the Particle Emitter, as the particles are.
          *
          * @name Phaser.GameObjects.Particles.ParticleProcessor#y
          * @type {number}
@@ -79606,7 +80913,7 @@ module.exports = ParticleProcessor;
  * Listen for it on a Particle Emitter instance using `ParticleEmitter.on('complete', listener)`.
  *
  * @event Phaser.GameObjects.Particles.Events#COMPLETE
- * @type {string}
+ * @type {'complete'}
  * @since 3.60.0
  *
  * @param {Phaser.GameObjects.Particles.ParticleEmitter} emitter - A reference to the Particle Emitter that just completed.
@@ -79638,7 +80945,7 @@ module.exports = 'complete';
  * If you wish to know when the final particle is killed, see the `COMPLETE` event.
  *
  * @event Phaser.GameObjects.Particles.Events#DEATH_ZONE
- * @type {string}
+ * @type {'deathzone'}
  * @since 3.60.0
  *
  * @param {Phaser.GameObjects.Particles.ParticleEmitter} emitter - A reference to the Particle Emitter that owns the Particle and Death Zone.
@@ -79670,7 +80977,7 @@ module.exports = 'deathzone';
  * Listen for it on a Particle Emitter instance using `ParticleEmitter.on('explode', listener)`.
  *
  * @event Phaser.GameObjects.Particles.Events#EXPLODE
- * @type {string}
+ * @type {'explode'}
  * @since 3.60.0
  *
  * @param {Phaser.GameObjects.Particles.ParticleEmitter} emitter - A reference to the Particle Emitter that just completed.
@@ -79701,7 +81008,7 @@ module.exports = 'explode';
  * Listen for it on a Particle Emitter instance using `ParticleEmitter.on('start', listener)`.
  *
  * @event Phaser.GameObjects.Particles.Events#START
- * @type {string}
+ * @type {'start'}
  * @since 3.60.0
  *
  * @param {Phaser.GameObjects.Particles.ParticleEmitter} emitter - A reference to the Particle Emitter that just completed.
@@ -79739,7 +81046,7 @@ module.exports = 'start';
  * If you wish to know when the final particle is killed, see the `COMPLETE` event.
  *
  * @event Phaser.GameObjects.Particles.Events#STOP
- * @type {string}
+ * @type {'stop'}
  * @since 3.60.0
  *
  * @param {Phaser.GameObjects.Particles.ParticleEmitter} emitter - A reference to the Particle Emitter that just completed.
@@ -81410,7 +82717,7 @@ var RenderTexture = new Class({
      *
      * You can pass in a string in which case it will look for a texture in the Texture
      * Manager matching that string, and draw the base frame. If you need to specify
-     * exactly which frame to draw then use the method `drawFrame` instead.
+     * exactly which frame to draw then use the method `stamp` instead.
      *
      * You can pass in the `x` and `y` coordinates to draw the objects at. The use of
      * the coordinates differ based on what objects are being drawn. If the object is
@@ -83407,6 +84714,7 @@ var ShaderQuad = __webpack_require__(/*! ../../renderer/webgl/renderNodes/Shader
 var DrawingContext = __webpack_require__(/*! ../../renderer/webgl/DrawingContext */ "./renderer/webgl/DrawingContext.js");
 var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
 var GetFastValue = __webpack_require__(/*! ../../utils/object/GetFastValue */ "./utils/object/GetFastValue.js");
+var ArrayRemove = __webpack_require__(/*! ../../utils/array/Remove */ "./utils/array/Remove.js");
 var Components = __webpack_require__(/*! ../components */ "./gameobjects/components/index.js");
 var GameObject = __webpack_require__(/*! ../GameObject */ "./gameobjects/GameObject.js");
 var ShaderRender = __webpack_require__(/*! ./ShaderRender */ "./gameobjects/shader/ShaderRender.js");
@@ -83985,6 +85293,25 @@ var Shader = new Class({
      */
     preDestroy: function ()
     {
+        var renderNode = this.renderNode;
+
+        if (renderNode)
+        {
+            var renderer = renderNode.renderer;
+            var programs = renderNode.programManager.programs;
+
+            //  The programs and index buffer are shared, only the VAOs and vertex buffer are owned by this Shader
+            for (var key in programs)
+            {
+                var vao = programs[key].vao;
+
+                ArrayRemove(renderer.glVAOWrappers, vao);
+                vao.destroy();
+            }
+
+            renderer.deleteBuffer(renderNode.vertexBufferLayout.buffer);
+        }
+
         this.renderNode = null;
 
         this.textures.length = 0;
@@ -84257,6 +85584,13 @@ module.exports = ShaderWebGLRenderer;
 
 var Utils = __webpack_require__(/*! ../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
 
+//  The vertices and colors of the path being drawn.
+//  They are used again for every Shape, so they are only as long
+//  as the longest path drawn so far, and may hold values from another Shape
+//  after the end of this one. The indexes never refer to those.
+var vertices = [];
+var colors = [];
+
 /**
  * Renders a filled path for the given Shape.
  *
@@ -84284,9 +85618,6 @@ var FillPathWebGL = function (drawingContext, submitter, calcMatrix, src, alpha,
 
     var length = path.length;
     var pathIndex, pointX, pointY, x, y;
-
-    var vertices = Array(length * 2);
-    var colors = Array(length);
 
     var verticesIndex = 0;
     var colorsIndex = 0;
@@ -84373,7 +85704,7 @@ module.exports = FillStyleCanvas;
  */
 
 /**
- * Sets the strokeStyle and lineWidth on the target context based on the given Shape.
+ * Sets the strokeStyle, lineWidth and miterLimit on the target context based on the given Shape.
  *
  * @method Phaser.GameObjects.Shape#LineStyleCanvas
  * @since 3.13.0
@@ -84395,6 +85726,9 @@ var LineStyleCanvas = function (ctx, src, altColor, altAlpha)
 
     ctx.strokeStyle = 'rgba(' + red + ',' + green + ',' + blue + ',' + strokeAlpha + ')';
     ctx.lineWidth = src.lineWidth;
+
+    //  The context ignores a limit which isn't a number above zero.
+    ctx.miterLimit = Math.max(src.miterLimit, 1);
 };
 
 module.exports = LineStyleCanvas;
@@ -84415,6 +85749,7 @@ module.exports = LineStyleCanvas;
  */
 
 var DefaultGraphicsNodes = __webpack_require__(/*! ../../renderer/webgl/renderNodes/defaults/DefaultGraphicsNodes */ "./renderer/webgl/renderNodes/defaults/DefaultGraphicsNodes.js");
+var DefaultGraphicsSDFNodes = __webpack_require__(/*! ../../renderer/webgl/renderNodes/defaults/DefaultGraphicsSDFNodes */ "./renderer/webgl/renderNodes/defaults/DefaultGraphicsSDFNodes.js");
 var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
 var Components = __webpack_require__(/*! ../components */ "./gameobjects/components/index.js");
 var GameObject = __webpack_require__(/*! ../GameObject */ "./gameobjects/GameObject.js");
@@ -84593,6 +85928,75 @@ var Shape = new Class({
         this.closePath = true;
 
         /**
+         * Should this Shape have hard edges, when it is drawn as a signed
+         * distance field?
+         *
+         * When the `render.sdfShapes` game config setting is on, which it is
+         * by default, an Arc, an Ellipse, a Line, a Rectangle which is
+         * rounded or stroked, and the stroke of a Curve, Polygon, Star or
+         * Triangle, are drawn with an edge which is smoothed across one
+         * pixel. Set this to `true` and every pixel is either inside the
+         * Shape or outside it. The Shape is still perfectly round.
+         *
+         * Use it when this Shape is a mask which needs a sharp edge, or for
+         * pixel art. A Shape which is drawn by a Stencil always has hard
+         * edges, so it isn't needed there.
+         *
+         * It has no effect on a Shape which is drawn with triangles,
+         * or in the Canvas Renderer.
+         *
+         * @name Phaser.GameObjects.Shape#hardEdges
+         * @type {boolean}
+         * @default false
+         * @webglOnly
+         * @since 4.3.0
+         */
+        this.hardEdges = false;
+
+        /**
+         * The miter limit of this Shape. It decides how the joins of its
+         * stroke are drawn.
+         *
+         * Where two lines of the stroke meet, their outside edges carry on
+         * until they meet too, which makes a point. This is a miter join.
+         * The sharper the turn, the longer the point. The miter limit is how
+         * long the point may be, from the inside corner of the join to its
+         * tip, as a multiple of the width of the line. A join whose point
+         * would be longer than that is cut off instead, straight across from
+         * one edge to the other, which is a bevel join.
+         *
+         * The default is 10, which is the default of the Canvas API. Every
+         * join has a point, unless the stroke turns back on itself at less
+         * than about 11 degrees. A value of 2 cuts off the joins which are
+         * sharper than 60 degrees.
+         *
+         * Set it to 1 and every join is cut off. This is how Phaser drew
+         * the strokes of Shapes in WebGL before version 4.3, so set it if
+         * you prefer that, or if your game was made to look right with it:
+         *
+         * ```javascript
+         * const star = this.add.star(400, 300, 5, 60, 120);
+         *
+         * star.setStrokeStyle(8, 0xffcc00);
+         * star.setMiterLimit(1);
+         * ```
+         *
+         * It applies to the stroke of a Curve, Polygon, Star or Triangle,
+         * and of an Arc or Ellipse which has straight lines in its path.
+         * A Rectangle always has square corners. A value below 1 is treated
+         * as 1.
+         *
+         * In WebGL, it has no effect when the `render.sdfShapes` game config
+         * setting is off. The joins are then always cut off.
+         *
+         * @name Phaser.GameObjects.Shape#miterLimit
+         * @type {number}
+         * @default 10
+         * @since 4.3.0
+         */
+        this.miterLimit = 10;
+
+        /**
          * Private internal value.
          * A Line used when parsing internal path data to avoid constant object re-creation.
          *
@@ -84651,7 +86055,9 @@ var Shape = new Class({
     _defaultRenderNodesMap: {
         get: function ()
         {
-            return DefaultGraphicsNodes;
+            var renderer = this.scene.sys.renderer;
+
+            return (renderer && renderer.config && renderer.config.sdfShapes) ? DefaultGraphicsSDFNodes : DefaultGraphicsNodes;
         }
     },
 
@@ -84728,6 +86134,51 @@ var Shape = new Class({
     },
 
     /**
+     * Sets whether this Shape has hard edges when it is drawn as a signed
+     * distance field, rather than edges which are smoothed across one pixel.
+     * See the `hardEdges` property for details.
+     *
+     * @method Phaser.GameObjects.Shape#setHardEdges
+     * @webglOnly
+     * @since 4.3.0
+     *
+     * @param {boolean} [value=true] - `true` for hard edges, `false` for smooth edges.
+     *
+     * @return {this} This Game Object instance.
+     */
+    setHardEdges: function (value)
+    {
+        if (value === undefined) { value = true; }
+
+        this.hardEdges = value;
+
+        return this;
+    },
+
+    /**
+     * Sets the miter limit of this Shape, which decides whether the joins
+     * of its stroke come to a point, or are cut off. 10 gives every join a
+     * point, unless it is very sharp, and is the default. 1 cuts every join
+     * off, which is how Phaser drew them in WebGL before version 4.3.
+     * See the `miterLimit` property for details.
+     *
+     * @method Phaser.GameObjects.Shape#setMiterLimit
+     * @since 4.3.0
+     *
+     * @param {number} [value=10] - The miter limit. A value below 1 is treated as 1.
+     *
+     * @return {this} This Game Object instance.
+     */
+    setMiterLimit: function (value)
+    {
+        if (value === undefined) { value = 10; }
+
+        this.miterLimit = value;
+
+        return this;
+    },
+
+    /**
      * Sets if this Shape path is closed during rendering when stroked.
      * Note that some Shapes are always closed when stroked (such as Ellipse shapes)
      *
@@ -84755,8 +86206,9 @@ var Shape = new Class({
      * `setDisplaySize` method, which is the same thing as changing the scale but allows you
      * to do so by giving pixel values.
      *
-     * If you have enabled this Game Object for input, changing the size will _not_ change the
-     * size of the hit area. To do this you should adjust the `input.hitArea` object directly.
+     * If you have enabled this Game Object for input, changing the size will also change the
+     * size of the default hit area. If you have assigned a custom input hit area, it will _not_
+     * change. To do this you should adjust the `input.hitArea` object directly.
      *
      * @method Phaser.GameObjects.Shape#setSize
      * @private
@@ -84771,6 +86223,14 @@ var Shape = new Class({
     {
         this.width = width;
         this.height = height;
+
+        var input = this.input;
+
+        if (input && !input.customHitArea)
+        {
+            input.hitArea.width = width;
+            input.hitArea.height = height;
+        }
 
         return this;
     },
@@ -84870,6 +86330,93 @@ module.exports = Shape;
 
 /***/ },
 
+/***/ "./gameobjects/shape/ShapeSDFWebGL.js"
+/*!********************************************!*\
+  !*** ./gameobjects/shape/ShapeSDFWebGL.js ***!
+  \********************************************/
+(module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var Utils = __webpack_require__(/*! ../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
+
+/**
+ * Fills and strokes a Shape as a signed distance field, in the WebGL
+ * renderer. The Shape is a box, which can have rounded corners, or an
+ * ellipse. It is drawn as one quad when it is filled, and another when
+ * it is stroked.
+ *
+ * This is only called if the Submitter node of the Shape can draw shapes,
+ * which is to say that its `sdf` property is `true`.
+ *
+ * @function ShapeSDFWebGL
+ * @since 4.3.0
+ * @private
+ *
+ * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The current drawing context.
+ * @param {Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape} submitter - The Submitter node to use.
+ * @param {Phaser.GameObjects.Components.TransformMatrix} calcMatrix - The transform matrix of the Shape.
+ * @param {Phaser.GameObjects.Shape} src - The Shape being rendered.
+ * @param {number} alpha - The alpha of the Shape.
+ * @param {number} kind - The kind of shape. 1 is a box, 2 is an ellipse.
+ * @param {number} x - The horizontal center of the shape, from the display origin of the Shape.
+ * @param {number} y - The vertical center of the shape, from the display origin of the Shape.
+ * @param {number} halfWidth - Half the width of the shape.
+ * @param {number} halfHeight - Half the height of the shape.
+ * @param {number} radius - The radius of the corners of a box.
+ */
+var ShapeSDFWebGL = function (drawingContext, submitter, calcMatrix, src, alpha, kind, x, y, halfWidth, halfHeight, radius)
+{
+    var tint;
+
+    if (src.isFilled)
+    {
+        tint = Utils.getTintAppendFloatAlpha(src.fillColor, src.fillAlpha * alpha);
+
+        submitter.batchShape(
+            drawingContext,
+            calcMatrix,
+            kind,
+            x, y,
+            halfWidth, halfHeight,
+            0,
+            radius, radius, radius, radius,
+            tint, tint, tint, tint,
+            src.lighting,
+            1, 0,
+            src.hardEdges
+        );
+    }
+
+    if (src.isStroked && src.lineWidth > 0)
+    {
+        tint = Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
+
+        submitter.batchShape(
+            drawingContext,
+            calcMatrix,
+            kind,
+            x, y,
+            halfWidth, halfHeight,
+            src.lineWidth / 2,
+            radius, radius, radius, radius,
+            tint, tint, tint, tint,
+            src.lighting,
+            1, 0,
+            src.hardEdges
+        );
+    }
+};
+
+module.exports = ShapeSDFWebGL;
+
+
+/***/ },
+
 /***/ "./gameobjects/shape/StrokePathWebGL.js"
 /*!**********************************************!*\
   !*** ./gameobjects/shape/StrokePathWebGL.js ***!
@@ -84883,6 +86430,10 @@ module.exports = Shape;
  */
 
 var Utils = __webpack_require__(/*! ../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
+
+//  The points of the path being drawn.
+//  They are used again for every Shape, rather than created for each one.
+var pointPool = [];
 
 /**
  * Renders a stroke outline around the given Shape.
@@ -84911,6 +86462,7 @@ var StrokePathWebGL = function (drawingContext, submitter, matrix, src, alpha, d
     var strokePath = src.customRenderNodes.StrokePath || src.defaultRenderNodes.StrokePath;
 
     var pointPath = [];
+    var pointCount = 0;
 
     // Don't add the last point to open paths.
     if (openPath)
@@ -84924,17 +86476,27 @@ var StrokePathWebGL = function (drawingContext, submitter, matrix, src, alpha, d
         var y = path[i + 1] - dy;
         if (i > 0)
         {
-            if (x === path[i - 2] && y === path[i - 1])
+            if (path[i] === path[i - 2] && path[i + 1] === path[i - 1])
             {
                 // Duplicate point, skip it
                 continue;
             }
         }
-        pointPath.push({
-            x: x,
-            y: y,
-            width: lineWidth
-        });
+
+        var point = pointPool[pointCount];
+
+        if (!point)
+        {
+            point = { x: 0, y: 0, width: 0 };
+
+            pointPool[pointCount] = point;
+        }
+
+        point.x = x;
+        point.y = y;
+        point.width = lineWidth;
+
+        pointPath[pointCount++] = point;
     }
 
     strokePath.run(
@@ -84946,7 +86508,9 @@ var StrokePathWebGL = function (drawingContext, submitter, matrix, src, alpha, d
         matrix,
         strokeTintColor, strokeTintColor, strokeTintColor, strokeTintColor,
         undefined,
-        src.lighting
+        src.lighting,
+        src.hardEdges,
+        src.miterLimit
     );
 };
 
@@ -84992,6 +86556,15 @@ var Shape = __webpack_require__(/*! ../Shape */ "./gameobjects/shape/Shape.js");
  * Arcs also have an `iterations` property and corresponding `setIterations` method. This allows
  * you to control how smooth the shape renders in WebGL, by controlling the number of iterations
  * that take place during construction.
+ *
+ * When the `render.sdfShapes` game config setting is on, which it is by default, an Arc is
+ * drawn by a shader, as a single quad, and is perfectly round at any size. The `iterations`
+ * property then has no effect, unless it is more than 0.03125. That gives a circle fewer than
+ * 32 sides, such as a hexagon, so it is drawn as that polygon, with triangles.
+ *
+ * An Arc which is not a complete circle is filled as far as a straight line between its two
+ * ends. When it is stroked, that line is stroked as well, and the stroke is drawn as a path
+ * of many short lines. Call `setClosePath(false)` to stroke the arc alone, as a single quad.
  *
  * @class Arc
  * @extends Phaser.GameObjects.Shape
@@ -85579,8 +87152,11 @@ module.exports = {
  * @license      {@link https://opensource.org/licenses/MIT|MIT License}
  */
 
+var DegToRad = __webpack_require__(/*! ../../../math/DegToRad */ "./math/DegToRad.js");
+var Utils = __webpack_require__(/*! ../../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
 var GetCalcMatrix = __webpack_require__(/*! ../../GetCalcMatrix */ "./gameobjects/GetCalcMatrix.js");
 var FillPathWebGL = __webpack_require__(/*! ../FillPathWebGL */ "./gameobjects/shape/FillPathWebGL.js");
+var ShapeSDFWebGL = __webpack_require__(/*! ../ShapeSDFWebGL */ "./gameobjects/shape/ShapeSDFWebGL.js");
 var StrokePathWebGL = __webpack_require__(/*! ../StrokePathWebGL */ "./gameobjects/shape/StrokePathWebGL.js");
 
 /**
@@ -85610,6 +87186,98 @@ var ArcWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
     var alpha = src.alpha;
 
     var submitter = src.customRenderNodes.Submitter || src.defaultRenderNodes.Submitter;
+
+    if (submitter && submitter.sdf && !src.customRenderNodes.StrokePath)
+    {
+        // The Submitter can draw a circle, or a part of one, as a single quad.
+        // If `iterations` asks for fewer than 32 sides, it was set to
+        // draw a polygon, such as a hexagon, so that is what is drawn.
+        var radius = src.geom.radius;
+        var sweep = src._endAngle - src._startAngle;
+
+        if (src._anticlockwise)
+        {
+            sweep = (sweep > 0) ? -360 + sweep % 360 : Math.max(sweep, -360);
+        }
+        else
+        {
+            sweep = (sweep < 0) ? 360 + sweep % 360 : Math.min(sweep, 360);
+        }
+
+        if (radius > 0 && src._iterations <= 0.03125)
+        {
+            if (Math.abs(sweep) >= 359.9999)
+            {
+                // An arc which goes all the way round is a circle.
+                ShapeSDFWebGL(drawingContext, submitter, calcMatrix, src, alpha, 1, radius - dx, radius - dy, radius, radius, radius);
+
+                return;
+            }
+
+            var stroked = src.isStroked && src.lineWidth > 0;
+            var strokeArc = stroked && !src.closePath;
+
+            if (sweep !== 0 && (src.isFilled || strokeArc))
+            {
+                var middle = DegToRad(src._startAngle + sweep / 2);
+                var half = DegToRad(Math.abs(sweep) / 2);
+                var middleX = Math.cos(middle);
+                var middleY = Math.sin(middle);
+                var halfCos = Math.cos(half);
+                var halfSin = Math.sin(half);
+                var tint;
+
+                if (src.isFilled)
+                {
+                    // The arc is filled as far as a straight line between its ends.
+                    tint = Utils.getTintAppendFloatAlpha(src.fillColor, src.fillAlpha * alpha);
+
+                    submitter.batchShape(
+                        drawingContext,
+                        calcMatrix,
+                        4,
+                        radius - dx, radius - dy,
+                        radius, radius,
+                        0,
+                        middleX, middleY, halfCos, halfSin,
+                        tint, tint, tint, tint,
+                        src.lighting,
+                        1, 0,
+                        src.hardEdges
+                    );
+                }
+
+                if (strokeArc)
+                {
+                    // The path is open, so the stroke is the arc alone.
+                    tint = Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
+
+                    submitter.batchShape(
+                        drawingContext,
+                        calcMatrix,
+                        3,
+                        radius - dx, radius - dy,
+                        radius, radius,
+                        src.lineWidth / 2,
+                        middleX, middleY, halfCos, halfSin,
+                        tint, tint, tint, tint,
+                        src.lighting,
+                        1, 0,
+                        src.hardEdges
+                    );
+                }
+            }
+
+            if (stroked && !strokeArc)
+            {
+                // A closed path has the straight line stroked as well,
+                // and it is joined to the arc with triangles.
+                StrokePathWebGL(drawingContext, submitter, calcMatrix, src, alpha, dx, dy);
+            }
+
+            return;
+        }
+    }
 
     if (src.isFilled)
     {
@@ -86093,6 +87761,11 @@ var Shape = __webpack_require__(/*! ../Shape */ "./gameobjects/shape/Shape.js");
  * used to approximate the curve. Increase the default value for smoother shapes, or decrease it for
  * more jagged, lower-polygon results.
  *
+ * When the `render.sdfShapes` game config setting is on, which it is by default, an Ellipse is
+ * drawn by a shader, as a single quad, and is perfectly smooth at any size. The `smoothness`
+ * property then has no effect, unless it is less than 32. That is taken to mean a polygon,
+ * such as a hexagon, so it is drawn as that polygon, with triangles.
+ *
  * @class Ellipse
  * @extends Phaser.GameObjects.Shape
  * @memberof Phaser.GameObjects
@@ -86180,6 +87853,10 @@ var Ellipse = new Class({
      * Sets the size of the ellipse by changing the underlying geometry data, rather than scaling the object.
      * This call can be chained.
      *
+     * If you have enabled this Ellipse for input, this also changes the size of the default hit area.
+     * If you have assigned a custom input hit area, it will _not_ change. To do this you should adjust
+     * the `input.hitArea` object directly.
+     *
      * @method Phaser.GameObjects.Ellipse#setSize
      * @since 3.13.0
      *
@@ -86196,6 +87873,14 @@ var Ellipse = new Class({
         this.geom.setSize(width, height);
 
         this.updateDisplayOrigin();
+
+        var input = this.input;
+
+        if (input && !input.customHitArea)
+        {
+            input.hitArea.width = width;
+            input.hitArea.height = height;
+        }
 
         return this.updateData();
     },
@@ -86449,6 +88134,7 @@ module.exports = {
 
 var FillPathWebGL = __webpack_require__(/*! ../FillPathWebGL */ "./gameobjects/shape/FillPathWebGL.js");
 var GetCalcMatrix = __webpack_require__(/*! ../../GetCalcMatrix */ "./gameobjects/GetCalcMatrix.js");
+var ShapeSDFWebGL = __webpack_require__(/*! ../ShapeSDFWebGL */ "./gameobjects/shape/ShapeSDFWebGL.js");
 var StrokePathWebGL = __webpack_require__(/*! ../StrokePathWebGL */ "./gameobjects/shape/StrokePathWebGL.js");
 
 /**
@@ -86478,6 +88164,30 @@ var EllipseWebGLRenderer = function (renderer, src, drawingContext, parentMatrix
     var alpha = src.alpha;
 
     var submitter = src.customRenderNodes.Submitter || src.defaultRenderNodes.Submitter;
+
+    if (submitter && submitter.sdf && !src.customRenderNodes.StrokePath)
+    {
+        var geom = src.geom;
+        var halfWidth = geom.width / 2;
+        var halfHeight = geom.height / 2;
+
+        // If `smoothness` asks for fewer than 32 sides, it was set to
+        // draw a polygon, such as a hexagon, so that is what is drawn.
+        if (halfWidth > 0 && halfHeight > 0 && src._smoothness >= 32)
+        {
+            // An ellipse which is as wide as it is tall is a circle,
+            // which is quicker to draw as a box with round corners.
+            ShapeSDFWebGL(
+                drawingContext, submitter, calcMatrix, src, alpha,
+                (halfWidth === halfHeight) ? 1 : 2,
+                geom.x - dx, geom.y - dy,
+                halfWidth, halfHeight,
+                halfWidth
+            );
+
+            return;
+        }
+    }
 
     if (src.isFilled)
     {
@@ -87021,14 +88731,14 @@ var Grid = __webpack_require__(/*! ./Grid */ "./gameobjects/shape/grid/Grid.js")
  * @param {number} [cellHeight=32] - The height of one cell in the grid.
  * @param {number} [fillColor] - The color the grid cells will be filled with, i.e. 0xff0000 for red.
  * @param {number} [fillAlpha] - The alpha the grid cells will be filled with. You can also set the alpha of the overall Shape using its `alpha` property.
- * @param {number} [outlineFillColor] - The color of the lines between the grid cells.
- * @param {number} [outlineFillAlpha] - The alpha of the lines between the grid cells.
+ * @param {number} [strokeFillColor] - The color of the lines between the grid cells. See the `setStrokeStyle` method.
+ * @param {number} [strokeFillAlpha] - The alpha of the lines between the grid cells.
  *
  * @return {Phaser.GameObjects.Grid} The Game Object that was created.
  */
-GameObjectFactory.register('grid', function (x, y, width, height, cellWidth, cellHeight, fillColor, fillAlpha, outlineFillColor, outlineFillAlpha)
+GameObjectFactory.register('grid', function (x, y, width, height, cellWidth, cellHeight, fillColor, fillAlpha, strokeFillColor, strokeFillAlpha)
 {
-    return this.displayList.add(new Grid(this.scene, x, y, width, height, cellWidth, cellHeight, fillColor, fillAlpha, outlineFillColor, outlineFillAlpha));
+    return this.displayList.add(new Grid(this.scene, x, y, width, height, cellWidth, cellHeight, fillColor, fillAlpha, strokeFillColor, strokeFillAlpha));
 });
 
 
@@ -88883,9 +90593,42 @@ var LineWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
         tempPath[1].y = src.geom.y2 - dy;
         tempPath[1].width = src._endWidth;
 
+        var submitter = src.customRenderNodes.Submitter || src.defaultRenderNodes.Submitter;
+
+        if (submitter && submitter.sdf && !src.customRenderNodes.StrokePath && src._startWidth === src._endWidth)
+        {
+            // A line which is the same width all the way along is a long
+            // thin box, which the Submitter can draw as a single quad.
+            var lineX = tempPath[1].x - tempPath[0].x;
+            var lineY = tempPath[1].y - tempPath[0].y;
+            var lineLength = Math.sqrt(lineX * lineX + lineY * lineY);
+
+            if (lineLength > 0 && src._startWidth > 0)
+            {
+                submitter.batchShape(
+                    drawingContext,
+                    calcMatrix,
+                    1,
+                    (tempPath[0].x + tempPath[1].x) / 2,
+                    (tempPath[0].y + tempPath[1].y) / 2,
+                    lineLength / 2,
+                    src._startWidth / 2,
+                    0,
+                    0, 0, 0, 0,
+                    color, color, color, color,
+                    src.lighting,
+                    lineX / lineLength,
+                    lineY / lineLength,
+                    src.hardEdges
+                );
+            }
+
+            return;
+        }
+
         (src.customRenderNodes.StrokePath || src.defaultRenderNodes.StrokePath).run(
             drawingContext,
-            src.customRenderNodes.Submitter || src.defaultRenderNodes.Submitter,
+            submitter,
             tempPath,
             1,
             true,
@@ -89739,6 +91482,9 @@ var RectangleCanvasRenderer = function (renderer, src, camera, parentMatrix)
         if (src.isStroked)
         {
             LineStyleCanvas(ctx, src);
+
+            //  A Rectangle always has square corners, as it does in WebGL.
+            ctx.miterLimit = 10;
             
             ctx.beginPath();
 
@@ -89870,6 +91616,7 @@ module.exports = {
 
 var FillPathWebGL = __webpack_require__(/*! ../FillPathWebGL */ "./gameobjects/shape/FillPathWebGL.js");
 var GetCalcMatrix = __webpack_require__(/*! ../../GetCalcMatrix */ "./gameobjects/GetCalcMatrix.js");
+var ShapeSDFWebGL = __webpack_require__(/*! ../ShapeSDFWebGL */ "./gameobjects/shape/ShapeSDFWebGL.js");
 var StrokePathWebGL = __webpack_require__(/*! ../StrokePathWebGL */ "./gameobjects/shape/StrokePathWebGL.js");
 var Utils = __webpack_require__(/*! ../../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
 
@@ -89902,6 +91649,21 @@ var RectangleWebGLRenderer = function (renderer, src, drawingContext, parentMatr
     var defaultRenderNodes = src.defaultRenderNodes;
     var submitter = customRenderNodes.Submitter || defaultRenderNodes.Submitter;
 
+    // A Submitter which can draw shapes takes the rounded corners and the
+    // stroke as one quad each. A plain fill is still two triangles,
+    // so that rectangles which touch have no gap between them.
+    var sdf = (submitter && submitter.sdf && !customRenderNodes.StrokePath && src.width >= 0 && src.height >= 0);
+    var halfWidth = src.width / 2;
+    var halfHeight = src.height / 2;
+    var radius = (src.isRounded) ? Math.min(src.radius, halfWidth, halfHeight) : 0;
+
+    if (sdf && (src.isRounded || !src.isFilled))
+    {
+        ShapeSDFWebGL(drawingContext, submitter, calcMatrix, src, alpha, 1, halfWidth - dx, halfHeight - dy, halfWidth, halfHeight, radius);
+
+        return;
+    }
+
     if (src.isFilled)
     {
         if (src.isRounded)
@@ -89929,7 +91691,34 @@ var RectangleWebGLRenderer = function (renderer, src, drawingContext, parentMatr
 
     if (src.isStroked)
     {
-        StrokePathWebGL(drawingContext, submitter, calcMatrix, src, alpha, dx, dy);
+        if (sdf)
+        {
+            if (src.lineWidth > 0)
+            {
+                var strokeTintColor = Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
+
+                submitter.batchShape(
+                    drawingContext,
+                    calcMatrix,
+                    1,
+                    halfWidth - dx, halfHeight - dy,
+                    halfWidth, halfHeight,
+                    src.lineWidth / 2,
+                    0, 0, 0, 0,
+                    strokeTintColor,
+                    strokeTintColor,
+                    strokeTintColor,
+                    strokeTintColor,
+                    src.lighting,
+                    1, 0,
+                    src.hardEdges
+                );
+            }
+        }
+        else
+        {
+            StrokePathWebGL(drawingContext, submitter, calcMatrix, src, alpha, dx, dy);
+        }
     }
 };
 
@@ -94030,7 +95819,10 @@ var Stencil = new Class({
         StencilModifier
     ],
 
-    initialize: function Stencil (scene, x, y, children, options) {
+    initialize:
+
+    function Stencil (scene, x, y, children, options)
+    {
         Container.call(this, scene, x, y, children);
 
         if (options)
@@ -94481,7 +96273,10 @@ var StencilReference = new Class({
         Render
     ],
 
-    initialize: function StencilReference(scene, targetStencil, options) {
+    initialize:
+
+    function StencilReference (scene, targetStencil, options)
+    {
         GameObject.call(this, scene, 'StencilReference');
 
         /**
@@ -94542,12 +96337,17 @@ var StencilReference = new Class({
      * @default Phaser.BlendModes.SKIP_CHECK
      */
     blendMode: {
-        get: function() {
+
+        get: function ()
+        {
             return BlendModes.SKIP_CHECK;
         },
-        set: function(value) {
-            // Do nothing
+
+        set: function (value)
+        {
+            //  Do nothing
         }
+
     },
 
     /**
@@ -94555,7 +96355,7 @@ var StencilReference = new Class({
      * @method Phaser.GameObjects.StencilReference#preDestroy
      * @since 4.2.0
      */
-    preDestroy: function()
+    preDestroy: function ()
     {
         this.targetStencil = null;
     }
@@ -97150,8 +98950,8 @@ var TextStyle = new Class({
         this.fixedHeight;
 
         /**
-         * The resolution the text is rendered to its internal canvas at.
-         * The default is 0, which means it will use the resolution set in the Game Config.
+         * The resolution the text is rendered to its internal canvas at, relative to 1.
+         * The default is 0, which the Text object treats as 1.
          *
          * @name Phaser.GameObjects.TextStyle#resolution
          * @type {number}
@@ -114693,7 +116493,6 @@ var InputManager = new Class({
      * Please read about the differences between browsers when it comes to the file formats and sizes they support:
      *
      * https://developer.mozilla.org/en-US/docs/Web/CSS/cursor
-     * https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_User_Interface/Using_URL_values_for_the_cursor_property
      *
      * It's up to you to pick a suitable cursor format that works across the range of browsers you need to support.
      *
@@ -115324,9 +117123,10 @@ var InputManager = new Class({
         p1.x = p0.x;
         p1.y = p0.y;
 
-        //  Translate coordinates
-        var x = this.scaleManager.transformX(pageX);
-        var y = this.scaleManager.transformY(pageY);
+        //  Translate coordinates using transformXY to handle CSS transforms (rotation, skew)
+        var transformed = this.scaleManager.transformXY(pageX, pageY, this._tempPoint);
+        var x = transformed.x;
+        var y = transformed.y;
 
         var a = pointer.smoothFactor;
 
@@ -116051,6 +117851,14 @@ var InputPlugin = new Class({
             var total = 0;
 
             var pointer = pointers[i];
+
+            //  Skip inactive touch pointers, and the mouse pointer if it has never received
+            //  an event and is still at 0x0, such as on a touch device. Otherwise, they can
+            //  emit over and out events for Game Objects at 0x0 without any input.
+            if (!pointer.active || (pointer.moveTime === 0 && pointer.downTime === 0 && pointer.x === 0 && pointer.y === 0))
+            {
+                continue;
+            }
 
             //  Always reset this array
             this._tempZones = [];
@@ -118439,7 +120247,6 @@ var InputPlugin = new Class({
      * Please read about the differences between browsers when it comes to the file formats and sizes they support:
      *
      * https://developer.mozilla.org/en-US/docs/Web/CSS/cursor
-     * https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_User_Interface/Using_URL_values_for_the_cursor_property
      *
      * It's up to you to pick a suitable cursor format that works across the range of browsers you need to support.
      *
@@ -119252,6 +121059,10 @@ var Pointer = new Class({
          * If you wish to use this value _outside_ of an input event handler then you should update it first by calling
          * the `Pointer.updateWorldPoint` method.
          *
+         * Pointers are shared by all Scenes, and each Scene updates this value using its own Camera when it processes
+         * the Pointer. So, if you have more than one Scene, such as a UI Scene, this value may come from a Camera in
+         * another Scene. Use `updateWorldPoint` or `positionToCamera` with your Camera to be sure.
+         *
          * @name Phaser.Input.Pointer#worldX
          * @type {number}
          * @default 0
@@ -119264,6 +121075,10 @@ var Pointer = new Class({
          *
          * If you wish to use this value _outside_ of an input event handler then you should update it first by calling
          * the `Pointer.updateWorldPoint` method.
+         *
+         * Pointers are shared by all Scenes, and each Scene updates this value using its own Camera when it processes
+         * the Pointer. So, if you have more than one Scene, such as a UI Scene, this value may come from a Camera in
+         * another Scene. Use `updateWorldPoint` or `positionToCamera` with your Camera to be sure.
          *
          * @name Phaser.Input.Pointer#worldY
          * @type {number}
@@ -119416,6 +121231,11 @@ var Pointer = new Class({
         /**
          * The pointerId property of the Pointer as set by the DOM event when this Pointer is started.
          * The browser can and will recycle this value.
+         *
+         * This is only set for touch input, if the browser provides it. It is `null` for the mouse,
+         * because Phaser uses mouse events for it, which don't have a pointerId. If you need the id
+         * for the mouse, such as to call `setPointerCapture`, listen for the DOM `pointerdown` event
+         * on the canvas and use its `pointerId` instead.
          *
          * @name Phaser.Input.Pointer#pointerId
          * @type {number}
@@ -119951,7 +121771,7 @@ var Pointer = new Class({
      */
     leftButtonReleased: function ()
     {
-        return this.buttons === 0 ? (this.button === 0 && !this.isDown) : this.button === 0;
+        return this.buttons === 0 ? (this.button === 0 && !this.isDown) : (this.button === 0 && !this.leftButtonDown());
     },
 
     /**
@@ -119964,7 +121784,7 @@ var Pointer = new Class({
      */
     rightButtonReleased: function ()
     {
-        return this.buttons === 0 ? (this.button === 2 && !this.isDown) : this.button === 2;
+        return this.buttons === 0 ? (this.button === 2 && !this.isDown) : (this.button === 2 && !this.rightButtonDown());
     },
 
     /**
@@ -119977,7 +121797,7 @@ var Pointer = new Class({
      */
     middleButtonReleased: function ()
     {
-        return this.buttons === 0 ? (this.button === 1 && !this.isDown) : this.button === 1;
+        return this.buttons === 0 ? (this.button === 1 && !this.isDown) : (this.button === 1 && !this.middleButtonDown());
     },
 
     /**
@@ -119990,7 +121810,7 @@ var Pointer = new Class({
      */
     backButtonReleased: function ()
     {
-        return this.buttons === 0 ? (this.button === 3 && !this.isDown) : this.button === 3;
+        return this.buttons === 0 ? (this.button === 3 && !this.isDown) : (this.button === 3 && !this.backButtonDown());
     },
 
     /**
@@ -120003,7 +121823,7 @@ var Pointer = new Class({
      */
     forwardButtonReleased: function ()
     {
-        return this.buttons === 0 ? (this.button === 4 && !this.isDown) : this.button === 4;
+        return this.buttons === 0 ? (this.button === 4 && !this.isDown) : (this.button === 4 && !this.forwardButtonDown());
     },
 
     /**
@@ -120435,7 +122255,7 @@ module.exports = INPUT_CONST;
  * This internal event is dispatched by the Input Plugin when it boots, signalling to all of its systems to create themselves.
  *
  * @event Phaser.Input.Events#BOOT
- * @type {string}
+ * @type {'boot'}
  * @since 3.0.0
  */
 module.exports = 'boot';
@@ -120461,7 +122281,7 @@ module.exports = 'boot';
  * This internal event is dispatched by the Input Plugin when it is destroyed, signalling to all of its systems to destroy themselves.
  *
  * @event Phaser.Input.Events#DESTROY
- * @type {string}
+ * @type {'destroy'}
  * @since 3.0.0
  */
 module.exports = 'destroy';
@@ -120491,7 +122311,7 @@ module.exports = 'destroy';
  * To listen for this event from a _specific_ Game Object, use the [GAMEOBJECT_DRAG_END]{@linkcode Phaser.Input.Events#event:GAMEOBJECT_DRAG_END} event instead.
  *
  * @event Phaser.Input.Events#DRAG_END
- * @type {string}
+ * @type {'dragend'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -120527,7 +122347,7 @@ module.exports = 'dragend';
  * To listen for this event from a _specific_ Game Object, use the [GAMEOBJECT_DRAG_ENTER]{@linkcode Phaser.Input.Events#event:GAMEOBJECT_DRAG_ENTER} event instead.
  *
  * @event Phaser.Input.Events#DRAG_ENTER
- * @type {string}
+ * @type {'dragenter'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -120563,7 +122383,7 @@ module.exports = 'dragenter';
  * To listen for this event from a _specific_ Game Object, use the [GAMEOBJECT_DRAG]{@linkcode Phaser.Input.Events#event:GAMEOBJECT_DRAG} event instead.
  *
  * @event Phaser.Input.Events#DRAG
- * @type {string}
+ * @type {'drag'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -120600,7 +122420,7 @@ module.exports = 'drag';
  * To listen for this event from a _specific_ Game Object, use the [GAMEOBJECT_DRAG_LEAVE]{@linkcode Phaser.Input.Events#event:GAMEOBJECT_DRAG_LEAVE} event instead.
  *
  * @event Phaser.Input.Events#DRAG_LEAVE
- * @type {string}
+ * @type {'dragleave'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -120639,7 +122459,7 @@ module.exports = 'dragleave';
  * To listen for this event from a _specific_ Game Object, use the [GAMEOBJECT_DRAG_OVER]{@linkcode Phaser.Input.Events#event:GAMEOBJECT_DRAG_OVER} event instead.
  *
  * @event Phaser.Input.Events#DRAG_OVER
- * @type {string}
+ * @type {'dragover'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -120675,7 +122495,7 @@ module.exports = 'dragover';
  * To listen for this event from a _specific_ Game Object, use the [GAMEOBJECT_DRAG_START]{@linkcode Phaser.Input.Events#event:GAMEOBJECT_DRAG_START} event instead.
  *
  * @event Phaser.Input.Events#DRAG_START
- * @type {string}
+ * @type {'dragstart'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -120708,7 +122528,7 @@ module.exports = 'dragstart';
  * To listen for this event from a _specific_ Game Object, use the [GAMEOBJECT_DROP]{@linkcode Phaser.Input.Events#event:GAMEOBJECT_DROP} event instead.
  *
  * @event Phaser.Input.Events#DROP
- * @type {string}
+ * @type {'drop'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -120754,7 +122574,7 @@ module.exports = 'drop';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_DOWN
- * @type {string}
+ * @type {'gameobjectdown'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -120790,7 +122610,7 @@ module.exports = 'gameobjectdown';
  * See [GameObject.setInteractive](Phaser.GameObjects.GameObject#setInteractive) for more details.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_DRAG_END
- * @type {string}
+ * @type {'dragend'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -120827,7 +122647,7 @@ module.exports = 'dragend';
  * See [GameObject.setInteractive]{@link Phaser.GameObjects.GameObject#setInteractive} for more details.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_DRAG_ENTER
- * @type {string}
+ * @type {'dragenter'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -120862,7 +122682,7 @@ module.exports = 'dragenter';
  * See [GameObject.setInteractive]{@link Phaser.GameObjects.GameObject#setInteractive} for more details.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_DRAG
- * @type {string}
+ * @type {'drag'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -120898,7 +122718,7 @@ module.exports = 'drag';
  * See [GameObject.setInteractive]{@link Phaser.GameObjects.GameObject#setInteractive} for more details.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_DRAG_LEAVE
- * @type {string}
+ * @type {'dragleave'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -120936,7 +122756,7 @@ module.exports = 'dragleave';
  * See [GameObject.setInteractive]{@link Phaser.GameObjects.GameObject#setInteractive} for more details.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_DRAG_OVER
- * @type {string}
+ * @type {'dragover'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -120974,7 +122794,7 @@ module.exports = 'dragover';
  * For example, `gameObject.input.dragStartX`, `dragStartY` and so on.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_DRAG_START
- * @type {string}
+ * @type {'dragstart'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121010,7 +122830,7 @@ module.exports = 'dragstart';
  * See [GameObject.setInteractive]{@link Phaser.GameObjects.GameObject#setInteractive} for more details.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_DROP
- * @type {string}
+ * @type {'drop'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121055,7 +122875,7 @@ module.exports = 'drop';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_MOVE
- * @type {string}
+ * @type {'gameobjectmove'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121104,7 +122924,7 @@ module.exports = 'gameobjectmove';
  * please listen for the [GAME_OUT]{@linkcode Phaser.Input.Events#event:GAME_OUT} event.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_OUT
- * @type {string}
+ * @type {'gameobjectout'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121150,7 +122970,7 @@ module.exports = 'gameobjectout';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_OVER
- * @type {string}
+ * @type {'gameobjectover'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121195,7 +123015,7 @@ module.exports = 'gameobjectover';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_POINTER_DOWN
- * @type {string}
+ * @type {'pointerdown'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121241,7 +123061,7 @@ module.exports = 'pointerdown';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_POINTER_MOVE
- * @type {string}
+ * @type {'pointermove'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121290,7 +123110,7 @@ module.exports = 'pointermove';
  * please listen for the [GAME_OUT]{@linkcode Phaser.Input.Events#event:GAME_OUT} event.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_POINTER_OUT
- * @type {string}
+ * @type {'pointerout'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121334,7 +123154,7 @@ module.exports = 'pointerout';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_POINTER_OVER
- * @type {string}
+ * @type {'pointerover'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121380,7 +123200,7 @@ module.exports = 'pointerover';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_POINTER_UP
- * @type {string}
+ * @type {'pointerup'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121426,7 +123246,7 @@ module.exports = 'pointerup';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_POINTER_WHEEL
- * @type {string}
+ * @type {'wheel'}
  * @since 3.18.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121474,7 +123294,7 @@ module.exports = 'wheel';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_UP
- * @type {string}
+ * @type {'gameobjectup'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121520,7 +123340,7 @@ module.exports = 'gameobjectup';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#GAMEOBJECT_WHEEL
- * @type {string}
+ * @type {'gameobjectwheel'}
  * @since 3.18.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121556,7 +123376,7 @@ module.exports = 'gameobjectwheel';
  * Listen to this event from within a Scene using: `this.input.on('gameout', listener)`.
  *
  * @event Phaser.Input.Events#GAME_OUT
- * @type {string}
+ * @type {'gameout'}
  * @since 3.16.1
  *
  * @param {number} time - The current time. Either a High Resolution Timer value if it comes from Request Animation Frame, or Date.now if using SetTimeout.
@@ -121588,7 +123408,7 @@ module.exports = 'gameout';
  * Listen to this event from within a Scene using: `this.input.on('gameover', listener)`.
  *
  * @event Phaser.Input.Events#GAME_OVER
- * @type {string}
+ * @type {'gameover'}
  * @since 3.16.1
  *
  * @param {number} time - The current time. Either a High Resolution Timer value if it comes from Request Animation Frame, or Date.now if using SetTimeout.
@@ -121617,7 +123437,7 @@ module.exports = 'gameover';
  * This internal event is dispatched by the Input Manager when it boots.
  *
  * @event Phaser.Input.Events#MANAGER_BOOT
- * @type {string}
+ * @type {'boot'}
  * @since 3.0.0
  */
 module.exports = 'boot';
@@ -121644,7 +123464,7 @@ module.exports = 'boot';
  * and it wants the Input Plugins to update themselves.
  *
  * @event Phaser.Input.Events#MANAGER_PROCESS
- * @type {string}
+ * @type {'process'}
  * @since 3.0.0
  *
  * @param {number} time - The current time. Either a High Resolution Timer value if it comes from Request Animation Frame, or Date.now if using SetTimeout.
@@ -121673,7 +123493,7 @@ module.exports = 'process';
  * This internal event is dispatched by the Input Manager as part of its update step.
  *
  * @event Phaser.Input.Events#MANAGER_UPDATE
- * @type {string}
+ * @type {'update'}
  * @since 3.0.0
  */
 module.exports = 'update';
@@ -121699,7 +123519,7 @@ module.exports = 'update';
  * This event is dispatched by the Input Manager when it is processing a native Pointer Lock Change DOM Event.
  *
  * @event Phaser.Input.Events#POINTERLOCK_CHANGE
- * @type {string}
+ * @type {'pointerlockchange'}
  * @since 3.0.0
  *
  * @param {Event} event - The native DOM Event.
@@ -121739,7 +123559,7 @@ module.exports = 'pointerlockchange';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#POINTER_DOWN
- * @type {string}
+ * @type {'pointerdown'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121779,7 +123599,7 @@ module.exports = 'pointerdown';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#POINTER_DOWN_OUTSIDE
- * @type {string}
+ * @type {'pointerdownoutside'}
  * @since 3.16.1
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121818,7 +123638,7 @@ module.exports = 'pointerdownoutside';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#POINTER_MOVE
- * @type {string}
+ * @type {'pointermove'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121861,7 +123681,7 @@ module.exports = 'pointermove';
  * please listen for the [GAME_OUT]{@linkcode Phaser.Input.Events#event:GAME_OUT} event.
  *
  * @event Phaser.Input.Events#POINTER_OUT
- * @type {string}
+ * @type {'pointerout'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121901,7 +123721,7 @@ module.exports = 'pointerout';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#POINTER_OVER
- * @type {string}
+ * @type {'pointerover'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121941,7 +123761,7 @@ module.exports = 'pointerover';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#POINTER_UP
- * @type {string}
+ * @type {'pointerup'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -121981,7 +123801,7 @@ module.exports = 'pointerup';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#POINTER_UP_OUTSIDE
- * @type {string}
+ * @type {'pointerupoutside'}
  * @since 3.16.1
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -122020,7 +123840,7 @@ module.exports = 'pointerupoutside';
  * the propagation of this event.
  *
  * @event Phaser.Input.Events#POINTER_WHEEL
- * @type {string}
+ * @type {'wheel'}
  * @since 3.18.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
@@ -122053,7 +123873,7 @@ module.exports = 'wheel';
  * This hook is designed specifically for input plugins, but can also be listened to from user-land code.
  *
  * @event Phaser.Input.Events#PRE_UPDATE
- * @type {string}
+ * @type {'preupdate'}
  * @since 3.0.0
  */
 module.exports = 'preupdate';
@@ -122079,7 +123899,7 @@ module.exports = 'preupdate';
  * This internal event is dispatched by the Input Plugin when it shuts down, signalling to all of its systems to shut themselves down.
  *
  * @event Phaser.Input.Events#SHUTDOWN
- * @type {string}
+ * @type {'shutdown'}
  * @since 3.0.0
  */
 module.exports = 'shutdown';
@@ -122106,7 +123926,7 @@ module.exports = 'shutdown';
  * signalling to all of its internal systems to start.
  *
  * @event Phaser.Input.Events#START
- * @type {string}
+ * @type {'start'}
  * @since 3.0.0
  */
 module.exports = 'start';
@@ -122133,7 +123953,7 @@ module.exports = 'start';
  * This hook is designed specifically for input plugins, but can also be listened to from user-land code.
  *
  * @event Phaser.Input.Events#UPDATE
- * @type {string}
+ * @type {'update'}
  * @since 3.0.0
  *
  * @param {number} time - The current time. Either a High Resolution Timer value if it comes from Request Animation Frame, or Date.now if using SetTimeout.
@@ -124636,7 +126456,7 @@ module.exports = {
  * You can also listen for a DOWN event from a Gamepad instance. See the [GAMEPAD_BUTTON_DOWN]{@linkcode Phaser.Input.Gamepad.Events#event:GAMEPAD_BUTTON_DOWN} event for details.
  *
  * @event Phaser.Input.Gamepad.Events#BUTTON_DOWN
- * @type {string}
+ * @type {'down'}
  * @since 3.10.0
  *
  * @param {Phaser.Input.Gamepad} pad - A reference to the Gamepad on which the button was pressed.
@@ -124670,7 +126490,7 @@ module.exports = 'down';
  * You can also listen for an UP event from a Gamepad instance. See the [GAMEPAD_BUTTON_UP]{@linkcode Phaser.Input.Gamepad.Events#event:GAMEPAD_BUTTON_UP} event for details.
  *
  * @event Phaser.Input.Gamepad.Events#BUTTON_UP
- * @type {string}
+ * @type {'up'}
  * @since 3.10.0
  *
  * @param {Phaser.Input.Gamepad} pad - A reference to the Gamepad on which the button was released.
@@ -124707,7 +126527,7 @@ module.exports = 'up';
  * already connected.
  *
  * @event Phaser.Input.Gamepad.Events#CONNECTED
- * @type {string}
+ * @type {'connected'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Gamepad} pad - A reference to the Gamepad which was connected.
@@ -124738,7 +126558,7 @@ module.exports = 'connected';
  * Listen to this event from within a Scene using: `this.input.gamepad.once('disconnected', listener)`.
  *
  * @event Phaser.Input.Gamepad.Events#DISCONNECTED
- * @type {string}
+ * @type {'disconnected'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Gamepad} pad - A reference to the Gamepad which was disconnected.
@@ -124774,7 +126594,7 @@ module.exports = 'disconnected';
  * You can also listen for a DOWN event from the Gamepad Plugin. See the [BUTTON_DOWN]{@linkcode Phaser.Input.Gamepad.Events#event:BUTTON_DOWN} event for details.
  *
  * @event Phaser.Input.Gamepad.Events#GAMEPAD_BUTTON_DOWN
- * @type {string}
+ * @type {'down'}
  * @since 3.10.0
  *
  * @param {number} index - The index of the button that was pressed.
@@ -124811,7 +126631,7 @@ module.exports = 'down';
  * You can also listen for an UP event from the Gamepad Plugin. See the [BUTTON_UP]{@linkcode Phaser.Input.Gamepad.Events#event:BUTTON_UP} event for details.
  *
  * @event Phaser.Input.Gamepad.Events#GAMEPAD_BUTTON_UP
- * @type {string}
+ * @type {'up'}
  * @since 3.10.0
  *
  * @param {number} index - The index of the button that was released.
@@ -126838,7 +128658,7 @@ module.exports = ResetKeyCombo;
  * There are others. So, please check your extensions if you find you have specific keys that don't work.
  *
  * @event Phaser.Input.Keyboard.Events#ANY_KEY_DOWN
- * @type {string}
+ * @type {'keydown'}
  * @since 3.0.0
  *
  * @param {KeyboardEvent} event - The native DOM Keyboard Event. You can inspect this to learn more about the key that was pressed, any modifiers, etc.
@@ -126872,7 +128692,7 @@ module.exports = 'keydown';
  * Finally, you can create Key objects, which you can also listen for events from. See [Keyboard.Events.UP]{@linkcode Phaser.Input.Keyboard.Events#event:UP} for details.
  *
  * @event Phaser.Input.Keyboard.Events#ANY_KEY_UP
- * @type {string}
+ * @type {'keyup'}
  * @since 3.0.0
  *
  * @param {KeyboardEvent} event - The native DOM Keyboard Event. You can inspect this to learn more about the key that was released, any modifiers, etc.
@@ -126910,7 +128730,7 @@ module.exports = 'keyup';
  * ```
  *
  * @event Phaser.Input.Keyboard.Events#COMBO_MATCH
- * @type {string}
+ * @type {'keycombomatch'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Keyboard.KeyCombo} keycombo - The Key Combo object that was matched.
@@ -126949,7 +128769,7 @@ module.exports = 'keycombomatch';
  * You can also create a generic 'global' listener. See [Keyboard.Events.ANY_KEY_DOWN]{@linkcode Phaser.Input.Keyboard.Events#event:ANY_KEY_DOWN} for details.
  *
  * @event Phaser.Input.Keyboard.Events#DOWN
- * @type {string}
+ * @type {'down'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Keyboard.Key} key - The Key object that was pressed.
@@ -127069,7 +128889,7 @@ module.exports = 'keyup-';
  * You can also create a generic 'global' listener. See [Keyboard.Events.ANY_KEY_UP]{@linkcode Phaser.Input.Keyboard.Events#event:ANY_KEY_UP} for details.
  *
  * @event Phaser.Input.Keyboard.Events#UP
- * @type {string}
+ * @type {'up'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Keyboard.Key} key - The Key object that was released.
@@ -129217,6 +131037,7 @@ var MouseManager = new Class({
         target.removeEventListener('mouseup', this.onMouseUp);
         target.removeEventListener('mouseover', this.onMouseOver);
         target.removeEventListener('mouseout', this.onMouseOut);
+        target.removeEventListener('wheel', this.onMouseWheel);
 
         if (window)
         {
@@ -129272,13 +131093,11 @@ module.exports = MouseManager;
  * @namespace Phaser.Input.Mouse
  */
 
-/* eslint-disable */
 module.exports = {
 
     MouseManager: __webpack_require__(/*! ./MouseManager */ "./input/mouse/MouseManager.js")
 
 };
-/* eslint-enable */
 
 
 /***/ },
@@ -129710,13 +131529,11 @@ module.exports = TouchManager;
  * @namespace Phaser.Input.Touch
  */
 
-/* eslint-disable */
 module.exports = {
 
     TouchManager: __webpack_require__(/*! ./TouchManager */ "./input/touch/TouchManager.js")
 
 };
-/* eslint-enable */
 
 
 /***/ },
@@ -129861,6 +131678,10 @@ var File = new Class({
          */
         this.xhrSettings = XHRSettings(GetFastValue(fileConfig, 'responseType', undefined));
 
+        //  Preserve unspecified credentials so they can inherit from the Loader settings.
+        this.xhrSettings.user = undefined;
+        this.xhrSettings.password = undefined;
+
         if (GetFastValue(fileConfig, 'xhrSettings', false))
         {
             this.xhrSettings = MergeXHRSettings(this.xhrSettings, GetFastValue(fileConfig, 'xhrSettings', {}));
@@ -129977,11 +131798,11 @@ var File = new Class({
 
         /**
          * The counter for the number of times to retry loading this file before it fails.
-         * 
-         * You can set this property value in the FileConfig object. If not present,
-         * this property is read from the `LoaderPlugin.maxRetries` property when
-         * this File instance is created.
-         * 
+         *
+         * You can set this property value via `maxRetries` in the FileConfig object, or in the
+         * XHRSettings object for the file. If not present, this property is read from the
+         * `LoaderPlugin.maxRetries` property when this File instance is created.
+         *
          * You can set this value via the Game Config, or you can adjust the `LoaderPlugin` property
          * at any point after the Loader has started. However, it will not apply to files
          * that have already been added to the Loader, only those added after this value
@@ -129989,10 +131810,23 @@ var File = new Class({
          *
          * @name Phaser.Loader.File#retryAttempts
          * @type {number}
-         * @default 2
+         * @default 5
          * @since 3.85.0
          */
-        this.retryAttempts = GetFastValue(fileConfig, 'maxRetries', loader.maxRetries);
+        this.retryAttempts = GetFastValue(fileConfig, 'maxRetries', GetFastValue(this.xhrSettings, 'maxRetries', loader.maxRetries));
+
+        /**
+         * The number of times loading this file has failed and been retried.
+         *
+         * Each retry waits twice as long as the previous one before it starts, beginning
+         * with 100ms, up to a maximum of 5 seconds.
+         *
+         * @name Phaser.Loader.File#retries
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.retries = 0;
     },
 
     /**
@@ -130092,7 +131926,7 @@ var File = new Class({
 
         this.resetXHR();
 
-        this.loader.nextFile(this, success);
+        this.loader.nextFile(this, success, event);
     },
 
     /**
@@ -130121,25 +131955,45 @@ var File = new Class({
      * `retryAttempts` and retries the load, or signals failure to the Loader via `nextFile`
      * if no retry attempts remain.
      *
+     * Each retry waits twice as long as the previous one before it starts, beginning
+     * with 100ms, up to a maximum of 5 seconds.
+     *
      * @method Phaser.Loader.File#onError
+     * @fires Phaser.Loader.Events#FILE_LOAD_RETRY
      * @since 3.0.0
      *
      * @param {XMLHttpRequest} xhr - The XMLHttpRequest that caused this onerror event.
      * @param {ProgressEvent} event - The DOM ProgressEvent that resulted from this error.
      */
-    onError: function ()
+    onError: function (xhr, event)
     {
         this.resetXHR();
 
         if (this.retryAttempts > 0)
         {
-            this.retryAttempts--;
+            var delay = Math.min(Math.pow(2, this.retries) * 100, 5000);
 
-            this.load();
+            this.retryAttempts--;
+            this.retries++;
+
+            this.loader.emit(Events.FILE_LOAD_RETRY, this, event, this.retries);
+
+            var _this = this;
+
+            setTimeout(function ()
+            {
+                //  The Loader may have been reset or destroyed, or this File destroyed, while we were waiting
+                var loader = _this.loader;
+
+                if (loader && loader.inflight && loader.inflight.has(_this))
+                {
+                    _this.load();
+                }
+            }, delay);
         }
         else
         {
-            this.loader.nextFile(this, false);
+            this.loader.nextFile(this, false, event);
         }
     },
 
@@ -130840,10 +132694,10 @@ var LoaderPlugin = new Class({
 
         /**
          * The number of times to retry loading a single file before it fails.
-         * 
-         * This property is read by the `File` object when it is created and set to
-         * the internal property of the same name. It's not used by the Loader itself.
-         * 
+         *
+         * This property is read by the `File` object when it is created and used to set
+         * its `retryAttempts` property. It's not used by the Loader itself.
+         *
          * You can set this value via the Game Config, or you can adjust this property
          * at any point after the Loader has started. However, it will not apply to files
          * that have already been added to the Loader, only those added after this value
@@ -130851,7 +132705,7 @@ var LoaderPlugin = new Class({
          *
          * @name Phaser.Loader.LoaderPlugin#maxRetries
          * @type {number}
-         * @default 2
+         * @default 5
          * @since 3.85.0
          */
         this.maxRetries = GetFastValue(sceneConfig, 'maxRetries', gameConfig.loaderMaxRetries);
@@ -131210,18 +133064,21 @@ var LoaderPlugin = new Class({
         var cacheMap = {
             animation: 'json',
             aseprite: 'json',
+            atlasPCT: 'atlas',
             audio: 'audio',
             audioSprite: 'audio',
             binary: 'binary',
             bitmapFont: 'bitmapFont',
             css: null,
+            font: null,
             glsl: 'shader',
             html: 'html',
             json: 'json',
-            obj: 'obj',
             plugin: null,
+            sceneFile: null,
             scenePlugin: null,
             script: null,
+            scripts: null,
             spine: 'json',
             text: 'text',
             tilemapCSV: 'tilemap',
@@ -131282,7 +133139,7 @@ var LoaderPlugin = new Class({
                         animationManager.remove(fileKey);
                     }
 
-                    if (type === 'aseprite' || type === 'atlas' || type === 'atlasXML' || type === 'htmlTexture' || type === 'image' || type === 'multiatlas' || type === 'spritesheet' || type === 'svg' || type === 'texture' || type === 'unityAtlas')
+                    if (type === 'aseprite' || type === 'atlas' || type === 'atlasPCT' || type === 'atlasXML' || type === 'htmlTexture' || type === 'image' || type === 'multiatlas' || type === 'spritesheet' || type === 'svg' || type === 'texture' || type === 'unityAtlas')
                     {
                         textureManager.remove(fileKey);
 
@@ -131522,8 +133379,9 @@ var LoaderPlugin = new Class({
      *
      * @param {Phaser.Loader.File} file - The File that just finished loading, or errored during load.
      * @param {boolean} success - `true` if the file loaded successfully, otherwise `false`.
+     * @param {Event | string} [event] - The Event that resulted from an error, if loading was not successful.
      */
-    nextFile: function (file, success)
+    nextFile: function (file, success, event)
     {
         //  Has the game been destroyed during load? If so, bail out now.
         if (!this.inflight)
@@ -131551,7 +133409,7 @@ var LoaderPlugin = new Class({
 
             this._deleteQueue.add(file);
 
-            this.emit(Events.FILE_LOAD_ERROR, file);
+            this.emit(Events.FILE_LOAD_ERROR, file, event);
 
             this.fileProcessComplete(file);
         }
@@ -132554,7 +134412,7 @@ module.exports = FILE_CONST;
  * If you add lots of files to a Loader from a `preload` method, it will dispatch this event for each one of them.
  *
  * @event Phaser.Loader.Events#ADD
- * @type {string}
+ * @type {'addfile'}
  * @since 3.0.0
  *
  * @param {string} key - The unique key of the file that was added to the Loader.
@@ -132588,7 +134446,7 @@ module.exports = 'addfile';
  * Listen to it from a Scene using: `this.load.on('complete', listener)`.
  *
  * @event Phaser.Loader.Events#COMPLETE
- * @type {string}
+ * @type {'complete'}
  * @since 3.0.0
  *
  * @param {Phaser.Loader.LoaderPlugin} loader - A reference to the Loader Plugin that dispatched this event.
@@ -132624,7 +134482,7 @@ module.exports = 'complete';
  * You can also listen for the completion of a specific file. See the [FILE_KEY_COMPLETE]{@linkcode Phaser.Loader.Events#event:FILE_KEY_COMPLETE} event.
  *
  * @event Phaser.Loader.Events#FILE_COMPLETE
- * @type {string}
+ * @type {'filecomplete'}
  * @since 3.0.0
  *
  * @param {string} key - The key of the file that just loaded and finished processing.
@@ -132712,15 +134570,16 @@ module.exports = 'filecomplete-';
 /**
  * The File Load Error Event.
  *
- * This event is dispatched by the Loader Plugin when a file fails to load.
+ * This event is dispatched by the Loader Plugin when a file fails to load without retry.
  *
  * Listen to it from a Scene using: `this.load.on('loaderror', listener)`.
  *
  * @event Phaser.Loader.Events#FILE_LOAD_ERROR
- * @type {string}
+ * @type {'loaderror'}
  * @since 3.0.0
  *
  * @param {Phaser.Loader.File} file - A reference to the File which errored during load.
+ * @param {Event | string} event - The Event that resulted from this error.
  */
 module.exports = 'loaderror';
 
@@ -132748,12 +134607,45 @@ module.exports = 'loaderror';
  * Listen to it from a Scene using: `this.load.on('load', listener)`.
  *
  * @event Phaser.Loader.Events#FILE_LOAD
- * @type {string}
+ * @type {'load'}
  * @since 3.0.0
  *
  * @param {Phaser.Loader.File} file - A reference to the File which just finished loading.
  */
 module.exports = 'load';
+
+
+/***/ },
+
+/***/ "./loader/events/FILE_LOAD_RETRY_EVENT.js"
+/*!************************************************!*\
+  !*** ./loader/events/FILE_LOAD_RETRY_EVENT.js ***!
+  \************************************************/
+(module) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @author       Pavle Goloskokovic <pgoloskokovic@gmail.com> (http://prunegames.com)
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+/**
+ * The File Load Retry Event.
+ *
+ * This event is dispatched by the Loader Plugin when a file fails to load but will retry loading.
+ *
+ * Listen to it from a Scene using: `this.load.on('loadretry', listener)`.
+ *
+ * @event Phaser.Loader.Events#FILE_LOAD_RETRY
+ * @type {string}
+ * @since 4.3.0
+ *
+ * @param {Phaser.Loader.File} file - A reference to the File which errored during load, and is retrying.
+ * @param {ProgressEvent} event - The DOM ProgressEvent that resulted from this error.
+ * @param {number} retries - The number of times loading has failed and was retried.
+ */
+module.exports = 'loadretry';
 
 
 /***/ },
@@ -132779,7 +134671,7 @@ module.exports = 'load';
  * Listen to it from a Scene using: `this.load.on('fileprogress', listener)`.
  *
  * @event Phaser.Loader.Events#FILE_PROGRESS
- * @type {string}
+ * @type {'fileprogress'}
  * @since 3.0.0
  *
  * @param {Phaser.Loader.File} file - A reference to the File for which progress has been updated.
@@ -132814,7 +134706,7 @@ module.exports = 'fileprogress';
  * Listen to it from a Scene using: `this.load.on('postprocess', listener)`.
  *
  * @event Phaser.Loader.Events#POST_PROCESS
- * @type {string}
+ * @type {'postprocess'}
  * @since 3.0.0
  *
  * @param {Phaser.Loader.LoaderPlugin} loader - A reference to the Loader Plugin that dispatched this event.
@@ -132844,7 +134736,7 @@ module.exports = 'postprocess';
  * Listen to it from a Scene using: `this.load.on('progress', listener)`.
  *
  * @event Phaser.Loader.Events#PROGRESS
- * @type {string}
+ * @type {'progress'}
  * @since 3.0.0
  *
  * @param {number} progress - The current progress of the load. A value between 0 and 1.
@@ -132876,7 +134768,7 @@ module.exports = 'progress';
  * Listen to it from a Scene using: `this.load.on('start', listener)`.
  *
  * @event Phaser.Loader.Events#START
- * @type {string}
+ * @type {'start'}
  * @since 3.0.0
  *
  * @param {Phaser.Loader.LoaderPlugin} loader - A reference to the Loader Plugin that dispatched this event.
@@ -132908,6 +134800,7 @@ module.exports = {
     COMPLETE: __webpack_require__(/*! ./COMPLETE_EVENT */ "./loader/events/COMPLETE_EVENT.js"),
     FILE_COMPLETE: __webpack_require__(/*! ./FILE_COMPLETE_EVENT */ "./loader/events/FILE_COMPLETE_EVENT.js"),
     FILE_KEY_COMPLETE: __webpack_require__(/*! ./FILE_KEY_COMPLETE_EVENT */ "./loader/events/FILE_KEY_COMPLETE_EVENT.js"),
+    FILE_LOAD_RETRY: __webpack_require__(/*! ./FILE_LOAD_RETRY_EVENT */ "./loader/events/FILE_LOAD_RETRY_EVENT.js"),
     FILE_LOAD_ERROR: __webpack_require__(/*! ./FILE_LOAD_ERROR_EVENT */ "./loader/events/FILE_LOAD_ERROR_EVENT.js"),
     FILE_LOAD: __webpack_require__(/*! ./FILE_LOAD_EVENT */ "./loader/events/FILE_LOAD_EVENT.js"),
     FILE_PROGRESS: __webpack_require__(/*! ./FILE_PROGRESS_EVENT */ "./loader/events/FILE_PROGRESS_EVENT.js"),
@@ -135619,8 +137512,8 @@ var CompressedTextureFile = new Class({
  * Compressed textures will appear darker than normal textures. This is because
  * the Web uses sRGB colorspace, but compressed textures are sampled as linear
  * colorspace. You must adjust your textures to be lighter before compression.
- * See https://imagemagick.org/Usage/color_basics/#srgb for more details.
- * You can do this with ImageMagick (https://imagemagick.org/index.php) using
+ * See https://usage.imagemagick.org/color_basics/#srgb for more details.
+ * You can do this with ImageMagick (https://imagemagick.org/) using
  * the following command:
  *
  * `magick input.png -set colorspace RGB -colorspace sRGB output.png`
@@ -136316,8 +138209,10 @@ var HTML5AudioFile = new Class({
      *
      * @method Phaser.Loader.FileTypes.HTML5AudioFile#onError
      * @since 3.0.0
+     *
+     * @param {Event | string} event - The Event that resulted from this error.
      */
-    onError: function ()
+    onError: function (event)
     {
         for (var i = 0; i < this.data.length; i++)
         {
@@ -136327,7 +138222,7 @@ var HTML5AudioFile = new Class({
             audio.onerror = null;
         }
 
-        this.loader.nextFile(this, false);
+        this.loader.nextFile(this, false, event);
     },
 
     /**
@@ -137069,9 +138964,9 @@ var ImageFile = new Class({
             _this.loader.nextFile(_this, true);
         };
 
-        this.data.onerror = function ()
+        this.data.onerror = function (event)
         {
-            _this.loader.nextFile(_this, false);
+            _this.loader.nextFile(_this, false, event);
         };
 
         this.data.src = this.src;
@@ -154950,7 +156845,7 @@ var RandomDataGenerator = new Class({
 
         for (b = a = ''; a++ < 36; b += ~a % 5 | a * 3 & 4 ? (a ^ 15 ? 8 ^ this.frac() * (a ^ 20 ? 16 : 4) : 4).toString(16) : '-')
         {
-            // eslint-disable-next-line no-empty
+            // noop
         }
 
         return b;
@@ -154963,10 +156858,10 @@ var RandomDataGenerator = new Class({
      * @since 3.0.0
      *
      * @generic T
-     * @genericUse {T[]} - [array]
+     * @genericUse {ArrayLike<T>} - [array]
      * @genericUse {T} - [$return]
      *
-     * @param {T[]} array - The array to pick a random element from.
+     * @param {ArrayLike<T>} array - The array (or array-like object) to pick a random element from.
      *
      * @return {T} A random member of the array.
      */
@@ -154992,14 +156887,20 @@ var RandomDataGenerator = new Class({
     /**
      * Returns a random element from within the given array, favoring the earlier entries.
      *
+     * The index is calculated as `floor(u * u * (n - 0.5) + 0.5)`, where `u` is a
+     * uniform random value from 0 (inclusive) to 1 (exclusive) and `n` is the array length.
+     * Squaring `u` biases the selection toward the start of the array; the weights
+     * do not decrease linearly. For an array of four elements, the probabilities are
+     * approximately 37.8%, 27.7%, 19.1% and 15.5%, in index order.
+     *
      * @method Phaser.Math.RandomDataGenerator#weightedPick
      * @since 3.0.0
      *
      * @generic T
-     * @genericUse {T[]} - [array]
+     * @genericUse {ArrayLike<T>} - [array]
      * @genericUse {T} - [$return]
      *
-     * @param {T[]} array - The array to pick a random element from.
+     * @param {ArrayLike<T>} array - The array (or array-like object) to pick a random element from.
      *
      * @return {T} A random member of the array.
      */
@@ -157705,7 +159606,13 @@ var Body = new Class({
 
         if (this.allowRotation && gameObject)
         {
-            gameObject.angle += this.deltaZ();
+            var dz = this.deltaZ();
+
+            //  Setting the angle wraps it, which is expensive, so skip it if the body didn't rotate
+            if (dz !== 0)
+            {
+                gameObject.angle += dz;
+            }
         }
 
         this._tx = dx;
@@ -162006,7 +163913,18 @@ var StaticBody = new Class({
             this.updateFromGameObject();
         }
 
-        this.enable = enable;
+        //  world.disable removed this body from the World, so add it back again.
+        //  Otherwise, it was left in the static tree, but not in the World.
+        if (enable)
+        {
+            world.add(this);
+        }
+        else
+        {
+            world.staticTree.remove(this);
+
+            this.enable = false;
+        }
 
         return this;
     },
@@ -163170,13 +165088,38 @@ var World = new Class({
         this.useTree = GetValue(config, 'useTree', true);
 
         /**
-         * The spatial index of Dynamic Bodies.
+         * The spatial index of Dynamic Bodies. Use the `tree` property to access it.
          *
-         * @name Phaser.Physics.Arcade.World#tree
+         * @name Phaser.Physics.Arcade.World#_dynamicTree
          * @type {Phaser.Structs.RTree}
-         * @since 3.0.0
+         * @private
+         * @since 4.3.0
          */
-        this.tree = new RTree(this.maxEntries);
+        this._dynamicTree = new RTree(this.maxEntries);
+
+        /**
+         * Does the dynamic tree need to be rebuilt before it is next used?
+         *
+         * This is set at the start of each step, if `useTree` is enabled, and when
+         * Dynamic Bodies are destroyed. The tree is then rebuilt by `updateTree`
+         * the next time the `tree` property is read.
+         *
+         * @name Phaser.Physics.Arcade.World#_treeDirty
+         * @type {boolean}
+         * @private
+         * @since 4.3.0
+         */
+        this._treeDirty = false;
+
+        /**
+         * A reusable array of the enabled Dynamic Bodies, used when rebuilding the dynamic tree.
+         *
+         * @name Phaser.Physics.Arcade.World#_treeItems
+         * @type {Phaser.Physics.Arcade.Body[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._treeItems = [];
 
         /**
          * The spatial index of Static Bodies.
@@ -163375,6 +165318,9 @@ var World = new Class({
         {
             this.staticBodies.add(body);
 
+            //  Remove it first, in case it's already in the tree, such as when enableBody
+            //  is called on an enabled body, so it's never in the tree more than once
+            this.staticTree.remove(body);
             this.staticTree.insert(body);
         }
 
@@ -163471,7 +165417,12 @@ var World = new Class({
     {
         if (body.physicsType === CONST.DYNAMIC_BODY)
         {
-            this.tree.remove(body);
+            //  If the tree is waiting to be rebuilt, it won't include this body anyway
+            if (!this._treeDirty)
+            {
+                this._dynamicTree.remove(body);
+            }
+
             this.bodies.delete(body);
         }
         else if (body.physicsType === CONST.STATIC_BODY)
@@ -163738,6 +165689,66 @@ var World = new Class({
     },
 
     /**
+     * The spatial index of Dynamic Bodies.
+     *
+     * If `useTree` is enabled, this is rebuilt from all of the enabled Dynamic Bodies
+     * the first time it is read in each physics step. Steps where nothing uses it,
+     * such as when the only colliders are against Static Bodies or Tilemap Layers,
+     * don't have to build it at all.
+     *
+     * @name Phaser.Physics.Arcade.World#tree
+     * @type {Phaser.Structs.RTree}
+     * @since 3.0.0
+     */
+    tree: {
+
+        get: function ()
+        {
+            if (this._treeDirty)
+            {
+                this.updateTree();
+            }
+
+            return this._dynamicTree;
+        },
+
+        set: function (value)
+        {
+            this._dynamicTree = value;
+        }
+
+    },
+
+    /**
+     * Rebuilds the dynamic tree from all of the enabled Dynamic Bodies in this World.
+     *
+     * This is called automatically the first time the `tree` property is read in each
+     * physics step, if `useTree` is enabled, so you don't normally need to call it yourself.
+     *
+     * @method Phaser.Physics.Arcade.World#updateTree
+     * @since 4.3.0
+     */
+    updateTree: function ()
+    {
+        this._treeDirty = false;
+
+        var items = this._treeItems;
+
+        this.bodies.forEach(function (body)
+        {
+            if (body.enable)
+            {
+                items.push(body);
+            }
+        });
+
+        this._dynamicTree.clear();
+        this._dynamicTree.load(items);
+
+        items.length = 0;
+    },
+
+    /**
      * Advances the simulation based on the elapsed time and fps rate.
      *
      * This is called automatically by your Scene and does not need to be invoked directly.
@@ -163788,12 +165799,8 @@ var World = new Class({
             this._elapsed -= msPerFrame;
             this.stepsLastFrame = 1;
 
-            //  Optionally populate our dynamic collision tree
-            if (this.useTree)
-            {
-                this.tree.clear();
-                this.tree.load(Array.from(bodies));
-            }
+            //  Optionally populate our dynamic collision tree, the next time it's used
+            this._treeDirty = this.useTree;
 
             //  Process any colliders
             var colliders = this.colliders.update();
@@ -163842,12 +165849,8 @@ var World = new Class({
             }
         });
 
-        //  Optionally populate our dynamic collision tree
-        if (this.useTree)
-        {
-            this.tree.clear();
-            this.tree.load(Array.from(bodies));
-        }
+        //  Optionally populate our dynamic collision tree, the next time it's used
+        this._treeDirty = this.useTree;
 
         //  Process any colliders
         var colliders = this.colliders.update();
@@ -163933,14 +165936,16 @@ var World = new Class({
 
         if (pending.size > 0)
         {
-            var dynamicTree = this.tree;
             var staticTree = this.staticTree;
+
+            //  Dynamic Bodies may have moved since the tree was built, so they can't always be found
+            //  in it to be removed. Instead, the tree is rebuilt without them the next time it's used.
+            this._treeDirty = this.useTree;
 
             pending.forEach(function (body)
             {
                 if (body.physicsType === CONST.DYNAMIC_BODY)
                 {
-                    dynamicTree.remove(body);
                     dynamic.delete(body);
                 }
                 else if (body.physicsType === CONST.STATIC_BODY)
@@ -164631,6 +166636,16 @@ var World = new Class({
         var i;
         var j;
 
+        //  A Physics Group colliding with itself can use the tree, rather than checking every pair of its children
+        if (object2 === undefined && this.useTree && object1.isParent && object1.physicsType === CONST.DYNAMIC_BODY)
+        {
+            this._total = 0;
+
+            this.collideGroupVsSelf(object1, collideCallback, processCallback, callbackContext, overlapOnly);
+
+            return (this._total > 0);
+        }
+
         if (object1.isParent && (object1.physicsType === undefined || object2 === undefined || object1 === object2))
         {
             object1 = Array.from(object1.children);
@@ -164841,6 +166856,81 @@ var World = new Class({
         }
 
         return true;
+    },
+
+    /**
+     * Internal handler for a Physics Group colliding with itself, using the dynamic tree.
+     * Please use Phaser.Physics.Arcade.World#collide instead.
+     *
+     * Each child is checked against the children it overlaps in the tree, rather than
+     * against every other child. Each pair is only checked once, with the earlier child
+     * in the Group first, as it would be without the tree.
+     *
+     * @method Phaser.Physics.Arcade.World#collideGroupVsSelf
+     * @private
+     * @since 4.3.0
+     *
+     * @param {Phaser.Physics.Arcade.Group} group - The Group to check for collisions between its children.
+     * @param {Phaser.Types.Physics.Arcade.ArcadePhysicsCallback} collideCallback - The callback to invoke when two children collide.
+     * @param {Phaser.Types.Physics.Arcade.ArcadePhysicsCallback} processCallback - The callback to invoke when two children collide. Must return a boolean.
+     * @param {any} callbackContext - The scope in which to call the callbacks.
+     * @param {boolean} overlapOnly - Whether this is a collision or overlap check.
+     */
+    collideGroupVsSelf: function (group, collideCallback, processCallback, callbackContext, overlapOnly)
+    {
+        var children = group.getChildren();
+        var tree = this.tree;
+        var minMax = this.treeMinMax;
+
+        //  The bodies that have already been checked against everything they overlap.
+        //  This is local, so a collide call from inside a callback can't change it.
+        var checked = new Set();
+
+        for (var i = 0; i < children.length; i++)
+        {
+            var sprite = children[i];
+            var bodyA = sprite.body;
+
+            if (!bodyA)
+            {
+                continue;
+            }
+
+            checked.add(bodyA);
+
+            if (!bodyA.enable || bodyA.checkCollision.none)
+            {
+                continue;
+            }
+
+            minMax.minX = bodyA.left;
+            minMax.minY = bodyA.top;
+            minMax.maxX = bodyA.right;
+            minMax.maxY = bodyA.bottom;
+
+            var results = tree.search(minMax);
+
+            for (var j = 0; j < results.length; j++)
+            {
+                var bodyB = results[j];
+
+                //  Skip pairs that have already been checked, bodyB itself, and bodies that aren't collidable or in the Group
+                if (checked.has(bodyB) || !bodyB.enable || bodyB.checkCollision.none || !group.contains(bodyB.gameObject) || !this.canCollide(bodyA, bodyB))
+                {
+                    continue;
+                }
+
+                if (this.separate(bodyA, bodyB, processCallback, callbackContext, overlapOnly))
+                {
+                    if (collideCallback)
+                    {
+                        collideCallback.call(callbackContext, sprite, bodyB.gameObject);
+                    }
+
+                    this._total++;
+                }
+            }
+        }
     },
 
     /**
@@ -165290,7 +167380,8 @@ var World = new Class({
      */
     shutdown: function ()
     {
-        this.tree.clear();
+        this._dynamicTree.clear();
+        this._treeDirty = false;
         this.staticTree.clear();
         this.bodies.clear();
         this.staticBodies.clear();
@@ -166628,13 +168719,12 @@ var OverlapRect = function (world, x, y, width, height, includeDynamic, includeS
             isCircle: false
         };
 
-        var intersects = world.intersects;
-
         for (var i = 0; i < bodies.length; i++)
         {
             var target = bodies[i];
 
-            if (intersects(target, fakeBody))
+            //  Called on the World, as intersects uses `this` for circular bodies
+            if (world.intersects(target, fakeBody))
             {
                 dynamicBodies.push(target);
             }
@@ -167116,7 +169206,7 @@ module.exports = CONST;
  * Please note that 'collide' and 'overlap' are two different things in Arcade Physics.
  *
  * @event Phaser.Physics.Arcade.Events#COLLIDE
- * @type {string}
+ * @type {'collide'}
  * @since 3.0.0
  *
  * @param {Phaser.GameObjects.GameObject} gameObject1 - The first Game Object involved in the collision. This is the parent of `body1`.
@@ -167154,7 +169244,7 @@ module.exports = 'collide';
  * Please note that 'collide' and 'overlap' are two different things in Arcade Physics.
  *
  * @event Phaser.Physics.Arcade.Events#OVERLAP
- * @type {string}
+ * @type {'overlap'}
  * @since 3.0.0
  *
  * @param {Phaser.GameObjects.GameObject} gameObject1 - The first Game Object involved in the overlap. This is the parent of `body1`.
@@ -167187,7 +169277,7 @@ module.exports = 'overlap';
  * Listen to it from a Scene using: `this.physics.world.on('pause', listener)`.
  *
  * @event Phaser.Physics.Arcade.Events#PAUSE
- * @type {string}
+ * @type {'pause'}
  * @since 3.0.0
  */
 module.exports = 'pause';
@@ -167215,7 +169305,7 @@ module.exports = 'pause';
  * Listen to it from a Scene using: `this.physics.world.on('resume', listener)`.
  *
  * @event Phaser.Physics.Arcade.Events#RESUME
- * @type {string}
+ * @type {'resume'}
  * @since 3.0.0
  */
 module.exports = 'resume';
@@ -167248,7 +169338,7 @@ module.exports = 'resume';
  * Please note that 'collide' and 'overlap' are two different things in Arcade Physics.
  *
  * @event Phaser.Physics.Arcade.Events#TILE_COLLIDE
- * @type {string}
+ * @type {'tilecollide'}
  * @since 3.16.1
  *
  * @param {Phaser.GameObjects.GameObject} gameObject - The Game Object involved in the collision. This is the parent of `body`.
@@ -167285,7 +169375,7 @@ module.exports = 'tilecollide';
  * Please note that 'collide' and 'overlap' are two different things in Arcade Physics.
  *
  * @event Phaser.Physics.Arcade.Events#TILE_OVERLAP
- * @type {string}
+ * @type {'tileoverlap'}
  * @since 3.16.1
  *
  * @param {Phaser.GameObjects.GameObject} gameObject - The Game Object involved in the overlap. This is the parent of `body`.
@@ -167320,7 +169410,7 @@ module.exports = 'tileoverlap';
  * Listen to it from a Scene using: `this.physics.world.on('worldbounds', listener)`.
  *
  * @event Phaser.Physics.Arcade.Events#WORLD_BOUNDS
- * @type {string}
+ * @type {'worldbounds'}
  * @since 3.0.0
  *
  * @param {Phaser.Physics.Arcade.Body} body - The Arcade Physics Body that hit the world bounds.
@@ -167357,7 +169447,7 @@ module.exports = 'worldbounds';
  * Listen to it from a Scene using: `this.physics.world.on('worldstep', listener)`.
  *
  * @event Phaser.Physics.Arcade.Events#WORLD_STEP
- * @type {string}
+ * @type {'worldstep'}
  * @since 3.18.0
  *
  * @param {number} delta - The delta time amount of this step, in seconds.
@@ -167521,8 +169611,9 @@ module.exports = ProcessTileCallbacks;
  *
  * @param {Phaser.Physics.Arcade.Body} body - The Body object to separate.
  * @param {number} x - The x-axis separation distance, in pixels. A negative value indicates the body is blocked on the left; a positive value indicates it is blocked on the right.
+ * @param {number} [newX] - The new horizontal position of the body, if known, such as the edge of the tile. This is set exactly, rather than subtracting the separation distance, which can leave the body a tiny fraction away from the edge.
  */
-var ProcessTileSeparationX = function (body, x)
+var ProcessTileSeparationX = function (body, x, newX)
 {
     if (x < 0)
     {
@@ -167535,7 +169626,15 @@ var ProcessTileSeparationX = function (body, x)
         body.blocked.right = true;
     }
 
-    body.position.x -= x;
+    if (newX === undefined)
+    {
+        body.position.x -= x;
+    }
+    else
+    {
+        body.position.x = newX;
+    }
+
     body.updateCenter();
 
     if (body.bounce.x === 0)
@@ -167577,8 +169676,9 @@ module.exports = ProcessTileSeparationX;
  *
  * @param {Phaser.Physics.Arcade.Body} body - The Body object to separate.
  * @param {number} y - The vertical separation amount, in pixels. A negative value indicates the body was blocked from above; a positive value indicates it was blocked from below.
+ * @param {number} [newY] - The new vertical position of the body, if known, such as the edge of the tile. This is set exactly, rather than subtracting the separation amount, which can leave the body a tiny fraction away from the edge.
  */
-var ProcessTileSeparationY = function (body, y)
+var ProcessTileSeparationY = function (body, y, newY)
 {
     if (y < 0)
     {
@@ -167591,7 +169691,15 @@ var ProcessTileSeparationY = function (body, y)
         body.blocked.down = true;
     }
 
-    body.position.y -= y;
+    if (newY === undefined)
+    {
+        body.position.y -= y;
+    }
+    else
+    {
+        body.position.y = newY;
+    }
+
     body.updateCenter();
 
     if (body.bounce.y === 0)
@@ -167823,7 +169931,8 @@ var TileCheckX = function (body, tile, tileLeft, tileRight, tileBias, isLayer)
         }
         else
         {
-            ProcessTileSeparationX(body, ox);
+            //  Move the body exactly to the edge of the tile, so it doesn't end up a tiny fraction away from it
+            ProcessTileSeparationX(body, ox, (ox < 0) ? tileRight : tileLeft - body.width);
         }
     }
 
@@ -167919,7 +170028,8 @@ var TileCheckY = function (body, tile, tileTop, tileBottom, tileBias, isLayer)
         }
         else
         {
-            ProcessTileSeparationY(body, oy);
+            //  Move the body exactly to the edge of the tile, so it doesn't end up a tiny fraction away from it
+            ProcessTileSeparationY(body, oy, (oy < 0) ? tileBottom : tileTop - body.height);
         }
     }
 
@@ -170125,8 +172235,11 @@ var MatterPhysics = new Class({
          */
         this._tempVec2 = Vector.create();
 
-        Resolver._restingThresh = GetValue(this.config, 'restingThresh', 4);
-        Resolver._restingThreshTangent = GetValue(this.config, 'restingThreshTangent', 6);
+        //  These match the Matter defaults. Before Phaser 4.3 they were 4 and 6, which were set when Matter
+        //  compared them against the squared velocity. Matter 0.19 changed this to the velocity itself, so the
+        //  old values treated far more impacts as resting contacts, which stopped bodies bouncing too early.
+        Resolver._restingThresh = GetValue(this.config, 'restingThresh', 2);
+        Resolver._restingThreshTangent = GetValue(this.config, 'restingThreshTangent', Math.sqrt(6));
         Resolver._positionDampen = GetValue(this.config, 'positionDampen', 0.9);
         Resolver._positionWarming = GetValue(this.config, 'positionWarming', 0.8);
         Resolver._frictionNormalMultiplier = GetValue(this.config, 'frictionNormalMultiplier', 5);
@@ -170228,7 +172341,9 @@ var MatterPhysics = new Class({
 
     /**
      * Sets the Matter Engine to run at fixed timestep of 60Hz and enables `autoUpdate`.
-     * If you have set a custom `getDelta` function then this will override it.
+     *
+     * This sets the `delta` of the Matter Runner, used by `World.update`, to 1000 / 60 ms,
+     * which is the same as setting `runner: { fps: 60 }` in the Matter config.
      *
      * @method Phaser.Physics.Matter.MatterPhysics#set60Hz
      * @since 3.4.0
@@ -170237,6 +172352,7 @@ var MatterPhysics = new Class({
      */
     set60Hz: function ()
     {
+        this.world.runner.delta = 1000 / 60;
         this.world.getDelta = this.world.update60Hz;
         this.world.autoUpdate = true;
 
@@ -170245,7 +172361,9 @@ var MatterPhysics = new Class({
 
     /**
      * Sets the Matter Engine to run at fixed timestep of 30Hz and enables `autoUpdate`.
-     * If you have set a custom `getDelta` function then this will override it.
+     *
+     * This sets the `delta` of the Matter Runner, used by `World.update`, to 1000 / 30 ms,
+     * which is the same as setting `runner: { fps: 30 }` in the Matter config.
      *
      * @method Phaser.Physics.Matter.MatterPhysics#set30Hz
      * @since 3.4.0
@@ -170254,6 +172372,7 @@ var MatterPhysics = new Class({
      */
     set30Hz: function ()
     {
+        this.world.runner.delta = 1000 / 30;
         this.world.getDelta = this.world.update30Hz;
         this.world.autoUpdate = true;
 
@@ -172415,6 +174534,9 @@ var World = new Class({
          * Adjusting these values can help performance in certain situations, depending on the physics requirements
          * of your game.
          *
+         * Note: This function is no longer called by `World.update`, which uses the Matter Runner to step the
+         * Engine. To change the timestep, set `runner.fps` in the Matter config, or `World.runner.delta`.
+         *
          * @name Phaser.Physics.Matter.World#getDelta
          * @type {function}
          * @since 3.4.0
@@ -172921,46 +175043,53 @@ var World = new Class({
             var bodyA;
             var bodyB;
 
-            if (pairs.length > 0)
+            for (var i = 0; i < pairs.length; i++)
             {
-                pairs.map(function (pair)
+                var pair = pairs[i];
+
+                bodyA = pair.bodyA;
+                bodyB = pair.bodyB;
+
+                if (bodyA.gameObject)
                 {
-                    bodyA = pair.bodyA;
-                    bodyB = pair.bodyB;
+                    bodyA.gameObject.emit('collide', bodyA, bodyB, pair);
+                }
 
-                    if (bodyA.gameObject)
-                    {
-                        bodyA.gameObject.emit('collide', bodyA, bodyB, pair);
-                    }
+                if (bodyB.gameObject)
+                {
+                    bodyB.gameObject.emit('collide', bodyB, bodyA, pair);
+                }
 
-                    if (bodyB.gameObject)
-                    {
-                        bodyB.gameObject.emit('collide', bodyB, bodyA, pair);
-                    }
-
+                //  Only create the event data if the body is listening for this event
+                if (bodyA.events && bodyA.events.onCollide)
+                {
                     MatterEvents.trigger(bodyA, 'onCollide', { pair: pair });
+                }
+
+                if (bodyB.events && bodyB.events.onCollide)
+                {
                     MatterEvents.trigger(bodyB, 'onCollide', { pair: pair });
+                }
 
-                    if (bodyA.onCollideCallback)
-                    {
-                        bodyA.onCollideCallback(pair);
-                    }
+                if (bodyA.onCollideCallback)
+                {
+                    bodyA.onCollideCallback(pair);
+                }
 
-                    if (bodyB.onCollideCallback)
-                    {
-                        bodyB.onCollideCallback(pair);
-                    }
+                if (bodyB.onCollideCallback)
+                {
+                    bodyB.onCollideCallback(pair);
+                }
 
-                    if (bodyA.onCollideWith[bodyB.id])
-                    {
-                        bodyA.onCollideWith[bodyB.id](bodyB, pair);
-                    }
+                if (bodyA.onCollideWith[bodyB.id])
+                {
+                    bodyA.onCollideWith[bodyB.id](bodyB, pair);
+                }
 
-                    if (bodyB.onCollideWith[bodyA.id])
-                    {
-                        bodyB.onCollideWith[bodyA.id](bodyA, pair);
-                    }
-                });
+                if (bodyB.onCollideWith[bodyA.id])
+                {
+                    bodyB.onCollideWith[bodyA.id](bodyA, pair);
+                }
             }
 
             _this.emit(Events.COLLISION_START, event, bodyA, bodyB);
@@ -172972,36 +175101,43 @@ var World = new Class({
             var bodyA;
             var bodyB;
 
-            if (pairs.length > 0)
+            for (var i = 0; i < pairs.length; i++)
             {
-                pairs.map(function (pair)
+                var pair = pairs[i];
+
+                bodyA = pair.bodyA;
+                bodyB = pair.bodyB;
+
+                if (bodyA.gameObject)
                 {
-                    bodyA = pair.bodyA;
-                    bodyB = pair.bodyB;
+                    bodyA.gameObject.emit('collideActive', bodyA, bodyB, pair);
+                }
 
-                    if (bodyA.gameObject)
-                    {
-                        bodyA.gameObject.emit('collideActive', bodyA, bodyB, pair);
-                    }
+                if (bodyB.gameObject)
+                {
+                    bodyB.gameObject.emit('collideActive', bodyB, bodyA, pair);
+                }
 
-                    if (bodyB.gameObject)
-                    {
-                        bodyB.gameObject.emit('collideActive', bodyB, bodyA, pair);
-                    }
-
+                //  Only create the event data if the body is listening for this event
+                if (bodyA.events && bodyA.events.onCollideActive)
+                {
                     MatterEvents.trigger(bodyA, 'onCollideActive', { pair: pair });
+                }
+
+                if (bodyB.events && bodyB.events.onCollideActive)
+                {
                     MatterEvents.trigger(bodyB, 'onCollideActive', { pair: pair });
+                }
 
-                    if (bodyA.onCollideActiveCallback)
-                    {
-                        bodyA.onCollideActiveCallback(pair);
-                    }
+                if (bodyA.onCollideActiveCallback)
+                {
+                    bodyA.onCollideActiveCallback(pair);
+                }
 
-                    if (bodyB.onCollideActiveCallback)
-                    {
-                        bodyB.onCollideActiveCallback(pair);
-                    }
-                });
+                if (bodyB.onCollideActiveCallback)
+                {
+                    bodyB.onCollideActiveCallback(pair);
+                }
             }
 
             _this.emit(Events.COLLISION_ACTIVE, event, bodyA, bodyB);
@@ -173013,36 +175149,43 @@ var World = new Class({
             var bodyA;
             var bodyB;
 
-            if (pairs.length > 0)
+            for (var i = 0; i < pairs.length; i++)
             {
-                pairs.map(function (pair)
+                var pair = pairs[i];
+
+                bodyA = pair.bodyA;
+                bodyB = pair.bodyB;
+
+                if (bodyA.gameObject)
                 {
-                    bodyA = pair.bodyA;
-                    bodyB = pair.bodyB;
+                    bodyA.gameObject.emit('collideEnd', bodyA, bodyB, pair);
+                }
 
-                    if (bodyA.gameObject)
-                    {
-                        bodyA.gameObject.emit('collideEnd', bodyA, bodyB, pair);
-                    }
+                if (bodyB.gameObject)
+                {
+                    bodyB.gameObject.emit('collideEnd', bodyB, bodyA, pair);
+                }
 
-                    if (bodyB.gameObject)
-                    {
-                        bodyB.gameObject.emit('collideEnd', bodyB, bodyA, pair);
-                    }
-
+                //  Only create the event data if the body is listening for this event
+                if (bodyA.events && bodyA.events.onCollideEnd)
+                {
                     MatterEvents.trigger(bodyA, 'onCollideEnd', { pair: pair });
+                }
+
+                if (bodyB.events && bodyB.events.onCollideEnd)
+                {
                     MatterEvents.trigger(bodyB, 'onCollideEnd', { pair: pair });
+                }
 
-                    if (bodyA.onCollideEndCallback)
-                    {
-                        bodyA.onCollideEndCallback(pair);
-                    }
+                if (bodyA.onCollideEndCallback)
+                {
+                    bodyA.onCollideEndCallback(pair);
+                }
 
-                    if (bodyB.onCollideEndCallback)
-                    {
-                        bodyB.onCollideEndCallback(pair);
-                    }
-                });
+                if (bodyB.onCollideEndCallback)
+                {
+                    bodyB.onCollideEndCallback(pair);
+                }
             }
 
             _this.emit(Events.COLLISION_END, event, bodyA, bodyB);
@@ -173481,11 +175624,14 @@ var World = new Class({
             runner.frameDeltaHistory.push(frameDelta);
             runner.frameDeltaHistory = runner.frameDeltaHistory.slice(-runner.frameDeltaHistorySize);
 
-            // sort frame delta history
-            var deltaHistorySorted = runner.frameDeltaHistory.slice(0).sort();
+            // sort frame delta history, as numbers rather than strings
+            var deltaHistorySorted = runner.frameDeltaHistory.slice(0).sort(function (a, b)
+            {
+                return a - b;
+            });
 
-            // sample a central window to limit outliers
-            var deltaHistoryWindow = runner.frameDeltaHistory.slice(
+            // sample a central window of the sorted history to limit outliers
+            var deltaHistoryWindow = deltaHistorySorted.slice(
                 deltaHistorySorted.length * MatterRunner._smoothingLowerBound,
                 deltaHistorySorted.length * MatterRunner._smoothingUpperBound
             );
@@ -175155,7 +177301,7 @@ var Body = __webpack_require__(/*! ../lib/body/Body */ "./physics/matter-js/lib/
 var Vector2 = __webpack_require__(/*! ../../../math/Vector2 */ "./math/Vector2.js");
 
 /**
- * Allows accessing the mass, density, and center of mass of a Matter-enabled Game Object. Should be used as a mixin and not directly.
+ * Allows accessing the mass, density, inertia, and center of mass of a Matter-enabled Game Object. Should be used as a mixin and not directly.
  *
  * @namespace Phaser.Physics.Matter.Components.Mass
  * @since 3.0.0
@@ -175192,6 +177338,28 @@ var Mass = {
     setDensity: function (value)
     {
         Body.setDensity(this.body, value);
+
+        return this;
+    },
+
+    /**
+     * Sets the moment of inertia of the Game Object's Matter Body. This is how hard it is to
+     * rotate the Body: the higher the value, the less it rotates when forces are applied to it.
+     *
+     * Matter calculates the inertia from the shape and mass of a Body when it is created, and
+     * changes it when you change the mass or density. A value of `Infinity` stops the Body from
+     * rotating, which is what `setFixedRotation` does.
+     *
+     * @method Phaser.Physics.Matter.Components.Mass#setInertia
+     * @since 4.3.0
+     *
+     * @param {number} value - The new moment of inertia of the body.
+     *
+     * @return {this} This Game Object instance.
+     */
+    setInertia: function (value)
+    {
+        Body.setInertia(this.body, value);
 
         return this;
     },
@@ -175823,6 +177991,7 @@ module.exports = Static;
  */
 
 var Body = __webpack_require__(/*! ../lib/body/Body */ "./physics/matter-js/lib/body/Body.js");
+var Vertices = __webpack_require__(/*! ../lib/geometry/Vertices */ "./physics/matter-js/lib/geometry/Vertices.js");
 var MATH_CONST = __webpack_require__(/*! ../../../math/const */ "./math/const.js");
 var WrapAngle = __webpack_require__(/*! ../../../math/angle/Wrap */ "./math/angle/Wrap.js");
 var WrapAngleDegrees = __webpack_require__(/*! ../../../math/angle/WrapDegrees */ "./math/angle/WrapDegrees.js");
@@ -176084,16 +178253,59 @@ var Transform = {
 
     /**
      * Setting fixed rotation sets the Body inertia to Infinity, which stops it
-     * from being able to rotate when forces are applied to it.
+     * from being able to rotate when forces are applied to it. Its angular velocity
+     * is also set to zero, so a Body that is already rotating stops straight away.
+     *
+     * Call this method with `false` to let the Body rotate again. Its inertia is then
+     * calculated from its shape and mass, as Matter does when a Body is created. If you
+     * had given the Body a custom inertia, call `setInertia` again to restore it.
      *
      * @method Phaser.Physics.Matter.Components.Transform#setFixedRotation
      * @since 3.0.0
      *
+     * @param {boolean} [value=true] - `true` to stop the Body from rotating, or `false` to let it rotate again.
+     *
      * @return {this} This Game Object instance.
      */
-    setFixedRotation: function ()
+    setFixedRotation: function (value)
     {
-        Body.setInertia(this.body, Infinity);
+        if (value === undefined) { value = true; }
+
+        var body = this.body;
+
+        if (value)
+        {
+            Body.setInertia(body, Infinity);
+
+            //  Matter keeps the angular velocity of a Body with infinite inertia, so stop any rotation
+            Body.setAngularVelocity(body, 0);
+        }
+        else if (body.inertia === Infinity && !body.isStatic)
+        {
+            var inertia;
+
+            if (body.parts.length > 1)
+            {
+                //  A compound Body gets its inertia from its parts
+                inertia = Body._totalProperties(body).inertia;
+            }
+            else
+            {
+                //  The inertia is calculated with the vertices centered on the Body position
+                var vertices = body.vertices;
+                var position = body.position;
+                var centered = [];
+
+                for (var i = 0; i < vertices.length; i++)
+                {
+                    centered.push({ x: vertices[i].x - position.x, y: vertices[i].y - position.y });
+                }
+
+                inertia = Body._inertiaScale * Vertices.inertia(centered, body.mass);
+            }
+
+            Body.setInertia(body, inertia);
+        }
 
         return this;
     },
@@ -176387,7 +178599,7 @@ module.exports = {
  * Listen to it from a Scene using: `this.matter.world.on('afteradd', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#AFTER_ADD
- * @type {string}
+ * @type {'afteradd'}
  * @since 3.22.0
  *
  * @param {Phaser.Physics.Matter.Events.AfterAddEvent} event - The Add Event object.
@@ -176426,7 +178638,7 @@ module.exports = 'afteradd';
  * Listen to it from a Scene using: `this.matter.world.on('afterremove', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#AFTER_REMOVE
- * @type {string}
+ * @type {'afterremove'}
  * @since 3.22.0
  *
  * @param {Phaser.Physics.Matter.Events.AfterRemoveEvent} event - The Remove Event object.
@@ -176464,7 +178676,7 @@ module.exports = 'afterremove';
  * Listen to it from a Scene using: `this.matter.world.on('afterupdate', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#AFTER_UPDATE
- * @type {string}
+ * @type {'afterupdate'}
  * @since 3.0.0
  *
  * @param {Phaser.Physics.Matter.Events.AfterUpdateEvent} event - The Update Event object.
@@ -176503,7 +178715,7 @@ module.exports = 'afterupdate';
  * Listen to it from a Scene using: `this.matter.world.on('beforeadd', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#BEFORE_ADD
- * @type {string}
+ * @type {'beforeadd'}
  * @since 3.22.0
  *
  * @param {Phaser.Physics.Matter.Events.BeforeAddEvent} event - The Add Event object.
@@ -176542,7 +178754,7 @@ module.exports = 'beforeadd';
  * Listen to it from a Scene using: `this.matter.world.on('beforeremove', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#BEFORE_REMOVE
- * @type {string}
+ * @type {'beforeremove'}
  * @since 3.22.0
  *
  * @param {Phaser.Physics.Matter.Events.BeforeRemoveEvent} event - The Remove Event object.
@@ -176580,7 +178792,7 @@ module.exports = 'beforeremove';
  * Listen to it from a Scene using: `this.matter.world.on('beforeupdate', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#BEFORE_UPDATE
- * @type {string}
+ * @type {'beforeupdate'}
  * @since 3.0.0
  *
  * @param {Phaser.Physics.Matter.Events.BeforeUpdateEvent} event - The Update Event object.
@@ -176620,7 +178832,7 @@ module.exports = 'beforeupdate';
  * Listen to it from a Scene using: `this.matter.world.on('collisionactive', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#COLLISION_ACTIVE
- * @type {string}
+ * @type {'collisionactive'}
  * @since 3.0.0
  *
  * @param {Phaser.Physics.Matter.Events.CollisionActiveEvent} event - The Collision Event object.
@@ -176662,7 +178874,7 @@ module.exports = 'collisionactive';
  * Listen to it from a Scene using: `this.matter.world.on('collisionend', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#COLLISION_END
- * @type {string}
+ * @type {'collisionend'}
  * @since 3.0.0
  *
  * @param {Phaser.Physics.Matter.Events.CollisionEndEvent} event - The Collision Event object.
@@ -176704,7 +178916,7 @@ module.exports = 'collisionend';
  * Listen to it from a Scene using: `this.matter.world.on('collisionstart', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#COLLISION_START
- * @type {string}
+ * @type {'collisionstart'}
  * @since 3.0.0
  *
  * @param {Phaser.Physics.Matter.Events.CollisionStartEvent} event - The Collision Event object.
@@ -176737,7 +178949,7 @@ module.exports = 'collisionstart';
  * Listen to it from a Scene using: `this.matter.world.on('dragend', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#DRAG_END
- * @type {string}
+ * @type {'dragend'}
  * @since 3.16.2
  *
  * @param {MatterJS.BodyType} body - The Body that has stopped being dragged. This is a Matter Body, not a Phaser Game Object.
@@ -176769,7 +178981,7 @@ module.exports = 'dragend';
  * Listen to it from a Scene using: `this.matter.world.on('drag', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#DRAG
- * @type {string}
+ * @type {'drag'}
  * @since 3.16.2
  *
  * @param {MatterJS.BodyType} body - The Body that is being dragged. This is a Matter Body, not a Phaser Game Object.
@@ -176801,7 +179013,7 @@ module.exports = 'drag';
  * Listen to it from a Scene using: `this.matter.world.on('dragstart', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#DRAG_START
- * @type {string}
+ * @type {'dragstart'}
  * @since 3.16.2
  *
  * @param {MatterJS.BodyType} body - The Body that has started being dragged. This is a Matter Body, not a Phaser Game Object.
@@ -176833,7 +179045,7 @@ module.exports = 'dragstart';
  * Listen to it from a Scene using: `this.matter.world.on('pause', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#PAUSE
- * @type {string}
+ * @type {'pause'}
  * @since 3.0.0
  */
 module.exports = 'pause';
@@ -176861,7 +179073,7 @@ module.exports = 'pause';
  * Listen to it from a Scene using: `this.matter.world.on('resume', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#RESUME
- * @type {string}
+ * @type {'resume'}
  * @since 3.0.0
  */
 module.exports = 'resume';
@@ -176896,7 +179108,7 @@ module.exports = 'resume';
  * Listen to it from a Scene using: `this.matter.world.on('sleepend', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#SLEEP_END
- * @type {string}
+ * @type {'sleepend'}
  * @since 3.0.0
  *
  * @param {Phaser.Physics.Matter.Events.SleepEndEvent} event - The Sleep Event object.
@@ -176934,7 +179146,7 @@ module.exports = 'sleepend';
  * Listen to it from a Scene using: `this.matter.world.on('sleepstart', listener)`.
  *
  * @event Phaser.Physics.Matter.Events#SLEEP_START
- * @type {string}
+ * @type {'sleepstart'}
  * @since 3.0.0
  *
  * @param {Phaser.Physics.Matter.Events.SleepStartEvent} event - The Sleep Event object.
@@ -177363,6 +179575,10 @@ var Axes = __webpack_require__(/*! ../geometry/Axes */ "./physics/matter-js/lib/
                 part.positionPrev.x = part.position.x;
                 part.positionPrev.y = part.position.y;
                 part.anglePrev = part.angle;
+                // zero the cached velocity so a resting body reads as stopped,
+                // as Engine no longer recomputes its velocity each step
+                part.velocity.x = 0;
+                part.velocity.y = 0;
                 part.angularVelocity = 0;
                 part.speed = 0;
                 part.angularSpeed = 0;
@@ -177770,8 +179986,7 @@ var Axes = __webpack_require__(/*! ../geometry/Axes */ "./physics/matter-js/lib/
      * @param {vector} [point]
      */
     Body.scale = function(body, scaleX, scaleY, point) {
-        var totalArea = 0,
-            totalInertia = 0;
+        var totalArea = 0;
 
         point = point || body.position;
 
@@ -177798,7 +180013,6 @@ var Axes = __webpack_require__(/*! ../geometry/Axes */ "./physics/matter-js/lib/
 
             if (i > 0) {
                 totalArea += part.area;
-                totalInertia += part.inertia;
             }
 
             // scale position
@@ -177815,7 +180029,8 @@ var Axes = __webpack_require__(/*! ../geometry/Axes */ "./physics/matter-js/lib/
 
             if (!body.isStatic) {
                 Body.setMass(body, body.density * totalArea);
-                Body.setInertia(body, totalInertia);
+                // includes the distance of each part from the centre of mass, as Body._totalProperties does
+                Body.setInertia(body, Body._totalProperties(body).inertia);
             }
         }
 
@@ -177865,10 +180080,6 @@ var Axes = __webpack_require__(/*! ../geometry/Axes */ "./physics/matter-js/lib/
         body.angularVelocity = ((body.angle - body.anglePrev) * frictionAir * correction) + (body.torque / body.inertia) * deltaTimeSquared;
         body.anglePrev = body.angle;
         body.angle += body.angularVelocity;
-
-        // track speed and acceleration
-        body.speed = Vector.magnitude(body.velocity);
-        body.angularSpeed = Math.abs(body.angularVelocity);
 
         // transform the body geometry
         for (var i = 0; i < body.parts.length; i++) {
@@ -177950,11 +180161,18 @@ var Axes = __webpack_require__(/*! ../geometry/Axes */ "./physics/matter-js/lib/
 
             properties.mass += mass;
             properties.area += part.area;
-            properties.inertia += part.inertia;
             properties.centre = Vector.add(properties.centre, Vector.mult(part.position, mass));
         }
 
         properties.centre = Vector.div(properties.centre, properties.mass);
+
+        // calculate the total moment of inertia of all parts, including the distance
+        // of each part from the centre of mass (the parallel axis theorem)
+        for (i = body.parts.length === 1 ? 0 : 1; i < body.parts.length; i++) {
+            part = body.parts[i];
+            properties.inertia += part.inertia + part.mass * Math.pow(
+                Vector.magnitude(Vector.sub(part.position, properties.centre)), 2);
+        }
 
         return properties;
     };
@@ -181521,6 +183739,11 @@ module.exports = Common;
 
             if (source) {
                 for (var prop in source) {
+                    // skip keys that would change the prototype of the object, such as from untrusted JSON
+                    if (prop === '__proto__' || prop === 'constructor' || prop === 'prototype') {
+                        continue;
+                    }
+
                     if (deepClone && source[prop] && source[prop].constructor === Object) {
                         if (!obj[prop] || obj[prop].constructor === Object) {
                             obj[prop] = obj[prop] || {};
@@ -182395,9 +184618,9 @@ var Body = __webpack_require__(/*! ../body/Body */ "./physics/matter-js/lib/body
             if (body.ignoreGravity || body.isStatic || body.isSleeping)
                 continue;
 
-            // add the resultant force of gravity
-            body.force.y += body.mass * gravity.y * gravityScale;
-            body.force.x += body.mass * gravity.x * gravityScale;
+            // add the resultant force of gravity, scaled by the Phaser gravityScale of the body
+            body.force.y += body.mass * gravity.y * gravityScale * body.gravityScale.y;
+            body.force.x += body.mass * gravity.x * gravityScale * body.gravityScale.x;
         }
     };
 
@@ -182431,7 +184654,16 @@ var Body = __webpack_require__(/*! ../body/Body */ "./physics/matter-js/lib/body
         var bodiesLength = bodies.length;
 
         for (var i = 0; i < bodiesLength; i++) {
-            Body.updateVelocities(bodies[i]);
+            var body = bodies[i];
+
+            // a static body doesn't move, so its velocity was zeroed when it was made static
+            // (see Body.setStatic), and doesn't need to be recalculated. Sleeping bodies are
+            // still updated, as their velocity is used by the Resolver in the step they fall asleep
+            if (body.isStatic) {
+                continue;
+            }
+
+            Body.updateVelocities(body);
         }
     };
 
@@ -182780,6 +185012,11 @@ var Common = __webpack_require__(/*! ./Common */ "./physics/matter-js/lib/core/C
      * @param {function} callback
      */
     Events.off = function(object, eventNames, callback) {
+        // nothing to remove if no events have been added to the object, such as a new body
+        if (!object.events) {
+            return;
+        }
+
         if (!eventNames) {
             object.events = {};
             return;
@@ -183420,10 +185657,11 @@ var Common = __webpack_require__(/*! ./Common */ "./physics/matter-js/lib/core/C
             // optimistically filter delta over a few frames, to improve stability
             runner.frameDeltaHistory.push(frameDelta);
             runner.frameDeltaHistory = runner.frameDeltaHistory.slice(-runner.frameDeltaHistorySize);
-            var deltaHistorySorted = runner.frameDeltaHistory.slice(0).sort();
+            // sort as numbers, rather than strings
+            var deltaHistorySorted = runner.frameDeltaHistory.slice(0).sort(function(a, b) { return a - b; });
 
-            // limit delta
-            var deltaHistoryWindow = runner.frameDeltaHistory.slice(
+            // limit delta, using a central window of the sorted history
+            var deltaHistoryWindow = deltaHistorySorted.slice(
                 deltaHistorySorted.length * Runner._smoothingLowerBound,
                 deltaHistorySorted.length * Runner._smoothingUpperBound
             );
@@ -186894,7 +189132,6 @@ var GameObjectFactory = __webpack_require__(/*! ../gameobjects/GameObjectFactory
 var GetFastValue = __webpack_require__(/*! ../utils/object/GetFastValue */ "./utils/object/GetFastValue.js");
 var PluginCache = __webpack_require__(/*! ./PluginCache */ "./plugins/PluginCache.js");
 var Remove = __webpack_require__(/*! ../utils/array/Remove */ "./utils/array/Remove.js");
-var CONST = __webpack_require__(/*! ../const */ "./const.js");
 
 /**
  * @classdesc
@@ -186995,7 +189232,7 @@ var PluginManager = new Class({
          */
         this._pendingScene = [];
 
-        if (game.isBooted || game.config.renderType === CONST.HEADLESS)
+        if (game.isBooted)
         {
             this.boot();
         }
@@ -188523,7 +190760,20 @@ module.exports = {
      * @const
      * @since 4.2.0
      */
-    MULTIPLY_TWO: 7
+    MULTIPLY_TWO: 7,
+
+    /**
+     * Double color multiply-and-add tint mode.
+     * The tint color is multiplied with the texture color,
+     * then the result is added to the second tint color.
+     * This imitates tinting in Flash.
+     *
+     * @name Phaser.TintModes.MULTIPLY_ADD
+     * @type {number}
+     * @const
+     * @since 4.3.0
+     */
+    MULTIPLY_ADD: 8
 };
 
 
@@ -189641,7 +191891,7 @@ module.exports = SetTransform;
  * it is safe to continue.
  *
  * @event Phaser.Renderer.Events#LOSE_WEBGL
- * @type {string}
+ * @type {'losewebgl'}
  * @since 3.80.0
  *
  * @param {Phaser.Renderer.WebGL.WebGLRenderer} renderer - the renderer that owns the WebGL context
@@ -189670,7 +191920,7 @@ module.exports = 'losewebgl';
  * has completed, but before any pending snapshots have been taken.
  *
  * @event Phaser.Renderer.Events#POST_RENDER
- * @type {string}
+ * @type {'postrender'}
  * @since 3.50.0
  */
 module.exports = 'postrender';
@@ -189696,17 +191946,17 @@ module.exports = 'postrender';
  * This event is dispatched by the Phaser Renderer. It happens at the start of the render step, before
  * the WebGL gl.clear function has been called. This allows you to toggle the `config.clearBeforeRender` property
  * as required, to have fine-grained control over when the canvas is cleared during rendering.
- * 
+ *
  * Listen to it from within a Scene using: `this.renderer.events.on('prerenderclear', listener)`.
- * 
+ *
  * It's very important to understand that this event is called _before_ the scissor and mask stacks are cleared.
  * This means you should not use this event to modify the scissor or mask. Instead, use the `prerender` event for that.
- * 
+ *
  * If using the Canvas Renderer, this event is dispatched before the canvas is cleared, but after the context globalAlpha
  * and transform have been reset.
  *
  * @event Phaser.Renderer.Events#PRE_RENDER_CLEAR
- * @type {string}
+ * @type {'prerenderclear'}
  * @since 3.85.0
  */
 module.exports = 'prerenderclear';
@@ -189734,7 +191984,7 @@ module.exports = 'prerenderclear';
  * reset ready for the render.
  *
  * @event Phaser.Renderer.Events#PRE_RENDER
- * @type {string}
+ * @type {'prerender'}
  * @since 3.50.0
  */
 module.exports = 'prerender';
@@ -189762,7 +192012,7 @@ module.exports = 'prerender';
  * It is dispatched before any of the children in the Scene have been rendered.
  *
  * @event Phaser.Renderer.Events#RENDER
- * @type {string}
+ * @type {'render'}
  * @since 3.50.0
  *
  * @param {Phaser.Scene} scene - The Scene being rendered.
@@ -189792,7 +192042,7 @@ module.exports = 'render';
  * of the Scale Manager resizing.
  *
  * @event Phaser.Renderer.Events#RESIZE
- * @type {string}
+ * @type {'resize'}
  * @since 3.50.0
  *
  * @param {number} width - The new width of the renderer.
@@ -189836,7 +192086,7 @@ module.exports = 'resize';
  * re-creating any resources of your own.
  *
  * @event Phaser.Renderer.Events#RESTORE_WEBGL
- * @type {string}
+ * @type {'restorewebgl'}
  * @since 3.80.0
  *
  * @param {Phaser.Renderer.WebGL.WebGLRenderer} renderer - the renderer that owns the WebGL context
@@ -189874,7 +192124,7 @@ module.exports = 'restorewebgl';
  * The primary consumer of this event is batch render nodes.
  *
  * @event Phaser.Renderer.Events#SET_PARALLEL_TEXTURE_UNITS
- * @type {string}
+ * @type {'setparalleltextureunits'}
  * @since 4.0.0
  *
  * @param {number} units - The number of texture units advised.
@@ -190310,7 +192560,7 @@ var DrawingContext = new Class({
          * @type {Phaser.Types.Renderer.WebGL.WebGLGlobalParameters}
          * @since 4.0.0
          */
-        this.state = {
+        this.state = options.copyFrom ? null : {
             bindings:
             {
                 framebuffer: null
@@ -190340,7 +192590,13 @@ var DrawingContext = new Class({
          */
         this.blendMode = -1;
 
-        this.setBlendMode(options.blendMode || 0);
+        // A copy takes its state, including the blend mode, from its source below.
+        // Contexts are copied whenever the blend mode changes during a render,
+        // so the default state isn't built just to be thrown away.
+        if (!options.copyFrom)
+        {
+            this.setBlendMode(options.blendMode || 0);
+        }
 
         /**
          * The alpha strategy to use when rendering.
@@ -190596,7 +192852,7 @@ var DrawingContext = new Class({
             },
             blend: {
                 color: blend.color && blend.color.slice(),
-                enable: blend.enable,
+                enabled: blend.enabled,
                 equation: blend.equation,
                 func: blend.func
             },
@@ -190696,7 +192952,7 @@ var DrawingContext = new Class({
         var blend = this.state.blend;
         var blendModeData = this.renderer.blendModes[blendMode];
 
-        blend.enable = blendModeData.enable;
+        blend.enabled = blendModeData.enabled;
         blend.equation = blendModeData.equation;
         blend.func = blendModeData.func;
 
@@ -191422,6 +193678,25 @@ var ProgramManager = new Class({
          * @since 4.0.0
          */
         this.uniforms = {};
+
+        /**
+         * The program suite most recently returned by `getCurrentProgramSuite`,
+         * and the configuration it was returned for. If the configuration
+         * hasn't changed, the suite is returned again without building its key.
+         *
+         * @name Phaser.Renderer.WebGL.ProgramManager#_lastSuite
+         * @type {object}
+         * @private
+         * @since 4.3.0
+         */
+        this._lastSuite = {
+            suite: null,
+            key: '',
+            baseName: '',
+            additions: [],
+            disabled: [],
+            features: []
+        };
     },
 
     /**
@@ -191447,8 +193722,52 @@ var ProgramManager = new Class({
         var config = this.currentConfig;
         var renderer = this.renderer;
         var factory = renderer.shaderProgramFactory;
+        var additions = config.additions;
+        var features = config.features;
+        var i;
 
-        var key = factory.getKey(config.base, config.additions, config.features);
+        // Building the key is expensive, and this runs for every draw call.
+        // If the configuration is the same as last time, so is the suite.
+        var last = this._lastSuite;
+        var lastSuite = last.suite;
+
+        if (
+            lastSuite &&
+            last.baseName === config.base.name &&
+            last.additions.length === additions.length &&
+            last.features.length === features.length &&
+            this.programs[last.key] === lastSuite
+        )
+        {
+            var same = true;
+            var lastAdditions = last.additions;
+            var lastDisabled = last.disabled;
+            var lastFeatures = last.features;
+
+            for (i = 0; i < additions.length; i++)
+            {
+                if (lastAdditions[i] !== additions[i] || lastDisabled[i] !== !!additions[i].disable)
+                {
+                    same = false;
+                    break;
+                }
+            }
+
+            for (i = 0; same && i < features.length; i++)
+            {
+                if (lastFeatures[i] !== features[i])
+                {
+                    same = false;
+                }
+            }
+
+            if (same)
+            {
+                return lastSuite;
+            }
+        }
+
+        var key = factory.getKey(config.base, additions, features);
 
         if (!this.programs[key])
         {
@@ -191473,7 +193792,33 @@ var ProgramManager = new Class({
             }
         }
 
-        return this.programs[key] || null;
+        var suite = this.programs[key] || null;
+
+        // Remember this configuration.
+        // `getKey` sorts the features, so they are read after it.
+        last.suite = suite;
+
+        if (suite)
+        {
+            last.key = key;
+            last.baseName = config.base.name;
+            last.additions.length = additions.length;
+            last.disabled.length = additions.length;
+            last.features.length = features.length;
+
+            for (i = 0; i < additions.length; i++)
+            {
+                last.additions[i] = additions[i];
+                last.disabled[i] = !!additions[i].disable;
+            }
+
+            for (i = 0; i < features.length; i++)
+            {
+                last.features[i] = features[i];
+            }
+        }
+
+        return suite;
     },
 
     /**
@@ -191620,14 +193965,20 @@ var ProgramManager = new Class({
      */
     getAdditionsByTag: function (tag)
     {
-        return this.currentConfig.additions.filter(function (addition)
+        var additions = this.currentConfig.additions;
+        var output = [];
+
+        for (var i = 0; i < additions.length; i++)
         {
-            if (!addition.tags)
+            var addition = additions[i];
+
+            if (addition.tags && addition.tags.indexOf(tag) !== -1)
             {
-                return false;
+                output.push(addition);
             }
-            return addition.tags.includes(tag);
-        });
+        }
+
+        return output;
     },
 
     /**
@@ -191640,10 +193991,17 @@ var ProgramManager = new Class({
      */
     getAdditionIndex: function (name)
     {
-        return this.currentConfig.additions.findIndex(function (addition)
+        var additions = this.currentConfig.additions;
+
+        for (var i = 0; i < additions.length; i++)
         {
-            return addition.name === name;
-        });
+            if (additions[i].name === name)
+            {
+                return i;
+            }
+        }
+
+        return -1;
     },
 
     /**
@@ -191671,10 +194029,7 @@ var ProgramManager = new Class({
      */
     replaceAddition: function (name, addition)
     {
-        var index = this.currentConfig.additions.findIndex(function (a)
-        {
-            return a.name === name;
-        });
+        var index = this.getAdditionIndex(name);
 
         if (index !== -1)
         {
@@ -191990,6 +194345,44 @@ module.exports = ShaderProgramFactory;
 
 var TransformMatrix = __webpack_require__(/*! ../../gameobjects/components/TransformMatrix */ "./gameobjects/components/TransformMatrix.js");
 
+//  The names of the uniforms of each light, so they aren't built again for every batch.
+var lightUniformNames = [];
+
+//  A matrix used when working out the positions of the lights.
+var lightMatrix = new TransformMatrix();
+
+/**
+ * Returns the names of the uniforms of the light at the given index.
+ *
+ * @ignore
+ *
+ * @param {number} index - The index of the light.
+ *
+ * @return {object} The names of the `position`, `color`, `intensity`, `radius`, `direction` and `cone` uniforms.
+ */
+var getLightUniformNames = function (index)
+{
+    var names = lightUniformNames[index];
+
+    if (!names)
+    {
+        var lightName = 'uLights[' + index + '].';
+
+        names = {
+            position: lightName + 'position',
+            color: lightName + 'color',
+            intensity: lightName + 'intensity',
+            radius: lightName + 'radius',
+            direction: lightName + 'direction',
+            cone: lightName + 'cone'
+        };
+
+        lightUniformNames[index] = names;
+    }
+
+    return names;
+};
+
 /**
  * @namespace Phaser.Renderer.WebGL.Utils
  * @since 3.0.0
@@ -192193,14 +194586,14 @@ module.exports = {
                 lightsCount
             );
 
-            var camMatrix = new TransformMatrix();
+            var camMatrix = lightMatrix;
 
             for (var i = 0; i < lightsCount; i++)
             {
                 var light = lights[i].light;
                 var color = light.color;
 
-                var lightName = 'uLights[' + i + '].';
+                var names = getLightUniformNames(i);
 
                 camMatrix.copyWithScrollFactorFrom(
                     camera.matrixCombined,
@@ -192217,7 +194610,7 @@ module.exports = {
                 var lightY = height - vec.y;
 
                 programManager.setUniform(
-                    lightName + 'position',
+                    names.position,
                     [
                         lightX,
                         lightY,
@@ -192225,7 +194618,7 @@ module.exports = {
                     ]
                 );
                 programManager.setUniform(
-                    lightName + 'color',
+                    names.color,
                     [
                         color.r,
                         color.g,
@@ -192233,11 +194626,11 @@ module.exports = {
                     ]
                 );
                 programManager.setUniform(
-                    lightName + 'intensity',
+                    names.intensity,
                     light.intensity
                 );
                 programManager.setUniform(
-                    lightName + 'radius',
+                    names.radius,
                     light.radius
                 );
 
@@ -192265,14 +194658,14 @@ module.exports = {
                     }
 
                     programManager.setUniform(
-                        lightName + 'direction',
+                        names.direction,
                         [
                             dirX,
                             dirY
                         ]
                     );
                     programManager.setUniform(
-                        lightName + 'cone',
+                        names.cone,
                         [
                             Math.cos(light.coneOuterAngle * 0.5),
                             Math.cos(light.coneInnerAngle * 0.5),
@@ -192283,14 +194676,14 @@ module.exports = {
                 else
                 {
                     programManager.setUniform(
-                        lightName + 'direction',
+                        names.direction,
                         [
                             1,
                             0
                         ]
                     );
                     programManager.setUniform(
-                        lightName + 'cone',
+                        names.cone,
                         [
                             -1,
                             1,
@@ -192327,14 +194720,14 @@ module.exports = {
 
             for (i = 0; i < lightsCount; i++)
             {
-                lightName = 'uLights[' + i + '].';
+                names = getLightUniformNames(i);
 
-                programManager.removeUniform(lightName + 'position');
-                programManager.removeUniform(lightName + 'color');
-                programManager.removeUniform(lightName + 'intensity');
-                programManager.removeUniform(lightName + 'radius');
-                programManager.removeUniform(lightName + 'direction');
-                programManager.removeUniform(lightName + 'cone');
+                programManager.removeUniform(names.position);
+                programManager.removeUniform(names.color);
+                programManager.removeUniform(names.intensity);
+                programManager.removeUniform(names.radius);
+                programManager.removeUniform(names.direction);
+                programManager.removeUniform(names.cone);
             }
         }
     }
@@ -192465,6 +194858,7 @@ var WebGLRenderer = new Class({
             contextCreation: contextCreationConfig,
             roundPixels: gameConfig.roundPixels,
             pathDetailThreshold: gameConfig.pathDetailThreshold,
+            sdfShapes: gameConfig.sdfShapes,
             maxTextures: gameConfig.maxTextures,
             maxTextureSize: gameConfig.maxTextureSize,
             batchSize: gameConfig.batchSize,
@@ -193924,7 +196318,7 @@ var WebGLRenderer = new Class({
     {
         var index = this.blendModes.push(WebGLBlendParametersFactory.createCombined(this, true, undefined, equation, func[0], func[1])) - 1;
 
-        return index - 1;
+        return index;
     },
 
     /**
@@ -195450,7 +197844,7 @@ var Class = __webpack_require__(/*! ../../../utils/Class */ "./utils/Class.js");
 var ProgramManager = __webpack_require__(/*! ../ProgramManager */ "./renderer/webgl/ProgramManager.js");
 var WebGLVertexBufferLayoutWrapper = __webpack_require__(/*! ../wrappers/WebGLVertexBufferLayoutWrapper */ "./renderer/webgl/wrappers/WebGLVertexBufferLayoutWrapper.js");
 var RenderNode = __webpack_require__(/*! ./RenderNode */ "./renderer/webgl/renderNodes/RenderNode.js");
-var Renderer = __webpack_require__(/*! ../../../renderer */ "./renderer/index.js");
+var RendererEvents = __webpack_require__(/*! ../../events */ "./renderer/events/index.js");
 
 /**
  * @classdesc
@@ -195571,7 +197965,7 @@ var BatchHandler = new Class({
 
         // Listen for changes to the number of draw calls per batch.
         this.manager.on(
-            Renderer.Events.SET_PARALLEL_TEXTURE_UNITS,
+            RendererEvents.SET_PARALLEL_TEXTURE_UNITS,
             this.updateTextureCount,
             this
         );
@@ -195709,7 +198103,7 @@ var BatchHandler = new Class({
 
         // Set the dimension-related uniforms and listen for resize events.
         this.resize(renderer.width, renderer.height);
-        renderer.on(Renderer.Events.RESIZE, this.resize, this);
+        renderer.on(RendererEvents.RESIZE, this.resize, this);
     },
 
     /**
@@ -196227,7 +198621,6 @@ var MakeGetTexture = __webpack_require__(/*! ../shaders/additionMakers/MakeGetTe
 var MakeOutInverseRotation = __webpack_require__(/*! ../shaders/additionMakers/MakeOutInverseRotation */ "./renderer/webgl/shaders/additionMakers/MakeOutInverseRotation.js");
 var MakeRotationDatum = __webpack_require__(/*! ../shaders/additionMakers/MakeRotationDatum */ "./renderer/webgl/shaders/additionMakers/MakeRotationDatum.js");
 var MakeSmoothPixelArt = __webpack_require__(/*! ../shaders/additionMakers/MakeSmoothPixelArt */ "./renderer/webgl/shaders/additionMakers/MakeSmoothPixelArt.js");
-var Utils = __webpack_require__(/*! ../Utils.js */ "./renderer/webgl/Utils.js");
 var BatchHandler = __webpack_require__(/*! ./BatchHandler */ "./renderer/webgl/renderNodes/BatchHandler.js");
 
 var getTint = Utils.getTintAppendFloatAlpha;
@@ -196311,6 +198704,52 @@ var BatchHandlerQuad = new Class({
          * @since 4.0.0
          */
         this._lightVector = new Vector2();
+
+        /**
+         * A persistent array holding the resolution of the drawing context,
+         * so that a new array isn't created every time the batch runs.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerQuad#_resolution
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._resolution = [ 0, 0 ];
+
+        /**
+         * A persistent array holding the dimensions of the textures in the
+         * current batch entry, so that a new array isn't created for every entry.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerQuad#_textureResolutions
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._textureResolutions = [];
+
+        /**
+         * The shader additions for each texture count, indexed by the count.
+         * Each element is an array of the `TEXTURE` addition and the `TexCount`
+         * addition. They are created the first time a count is used,
+         * so that they aren't created again for every batch entry.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerQuad#_textureCountAdditions
+         * @type {Array.<Phaser.Types.Renderer.WebGL.ShaderAdditionConfig[]>}
+         * @private
+         * @since 4.3.0
+         */
+        this._textureCountAdditions = [];
+
+        /**
+         * A pool of batch entry objects which have been drawn,
+         * and are waiting to be used again.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerQuad#_batchEntryPool
+         * @type {Phaser.Types.Renderer.WebGL.WebGLTextureBatchEntry[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._batchEntryPool = [];
     },
 
     /**
@@ -196484,9 +198923,13 @@ var BatchHandlerQuad = new Class({
         var renderOptions = this.renderOptions;
 
         // Standard uniforms.
+        var resolution = this._resolution;
+        resolution[0] = drawingContext.width;
+        resolution[1] = drawingContext.height;
+
         programManager.setUniform(
             'uResolution',
-            [ drawingContext.width, drawingContext.height ]
+            resolution
         );
 
         drawingContext.renderer.setProjectionMatrixFromDrawingContext(drawingContext);
@@ -196505,8 +198948,8 @@ var BatchHandlerQuad = new Class({
                 1,
                 this._lightVector,
                 renderOptions.selfShadow,
-                renderOptions.selfShadowThreshold,
-                renderOptions.selfShadowPenumbra
+                renderOptions.selfShadowPenumbra,
+                renderOptions.selfShadowThreshold
             );
         }
     },
@@ -196528,29 +198971,24 @@ var BatchHandlerQuad = new Class({
     {
         var programManager = this.programManager;
 
-        if (this.renderOptions.multiTexturing)
+        // In the shader, this is an array of vec2s.
+        // But we must compose it as a flat array,
+        // not an array of arrays.
+        var dims = this._textureResolutions;
+        var count = this.renderOptions.multiTexturing ? textures.length : 1;
+
+        dims.length = count * 2;
+
+        for (var i = 0; i < count; i++)
         {
-            // In the shader, this is an array of vec2s.
-            // But we must compose it as a flat array,
-            // not an array of arrays.
-            var dims = [];
-            for (var i = 0; i < textures.length; i++)
-            {
-                dims.push(textures[i].width, textures[i].height);
-            }
-            programManager.setUniform(
-                'uMainResolution[0]',
-                dims
-            );
-        }
-        else
-        {
-            programManager.setUniform(
-                'uMainResolution[0]',
-                [ textures[0].width, textures[0].height ]
-            );
+            dims[i * 2] = textures[i].width;
+            dims[i * 2 + 1] = textures[i].height;
         }
 
+        programManager.setUniform(
+            'uMainResolution[0]',
+            dims
+        );
     },
 
     /**
@@ -196566,8 +199004,6 @@ var BatchHandlerQuad = new Class({
      */
     finalizeTextureCount: function (count)
     {
-        var programManager = this.programManager;
-
         if (this.renderOptions.lighting)
         {
             // The normal map is included in the textures array,
@@ -196576,22 +199012,59 @@ var BatchHandlerQuad = new Class({
             count = 1;
         }
 
-        var textureAddition = programManager.getAdditionsByTag('TEXTURE')[0];
-        if (textureAddition)
+        // The additions for each count are created once and kept.
+        var cache = this._textureCountAdditions;
+        var cached = cache[count];
+
+        if (!cached)
         {
-            programManager.replaceAddition(
-                textureAddition.name,
-                MakeGetTexture(count)
-            );
+            cached = [ MakeGetTexture(count), MakeDefineTexCount(count) ];
+            cache[count] = cached;
         }
 
-        var texCountAddition = programManager.getAdditionsByTag('TexCount')[0];
-        if (texCountAddition)
+        var textureAddition = cached[0];
+        var texCountAddition = cached[1];
+
+        // Replace the first addition with each tag.
+        var additions = this.programManager.currentConfig.additions;
+        var foundTexture = false;
+        var foundTexCount = false;
+
+        for (var i = 0; i < additions.length; i++)
         {
-            programManager.replaceAddition(
-                texCountAddition.name,
-                MakeDefineTexCount(count)
-            );
+            var addition = additions[i];
+
+            if (addition === textureAddition)
+            {
+                foundTexture = true;
+            }
+            else if (addition === texCountAddition)
+            {
+                foundTexCount = true;
+            }
+            else
+            {
+                var tags = addition.tags;
+
+                if (tags)
+                {
+                    if (!foundTexture && tags.indexOf('TEXTURE') !== -1)
+                    {
+                        additions[i] = textureAddition;
+                        foundTexture = true;
+                    }
+                    else if (!foundTexCount && tags.indexOf('TexCount') !== -1)
+                    {
+                        additions[i] = texCountAddition;
+                        foundTexCount = true;
+                    }
+                }
+            }
+
+            if (foundTexture && foundTexCount)
+            {
+                break;
+            }
         }
     },
 
@@ -196810,33 +199283,56 @@ var BatchHandlerQuad = new Class({
         var indicesPerInstance = this.indicesPerInstance;
         var renderer = this.manager.renderer;
         var vertexBuffer = this.vertexBufferLayout.buffer;
+        var batchEntries = this.batchEntries;
+        var batchEntryPool = this._batchEntryPool;
+        var texRes = this.renderOptions.texRes;
 
         // Update vertex buffers.
         // Because we frequently aren't filling the entire buffer,
         // we need to update the buffer with the correct size.
         vertexBuffer.update(this.instanceCount * this.bytesPerInstance);
 
-        var subBatches = this.batchEntries.length;
+        // These uniforms depend on the drawing context, not on the entry,
+        // so they are set once for the whole batch.
+        this.setupUniforms(drawingContext);
+
+        var subBatches = batchEntries.length;
+        var programSuite = null;
+        var lastUnit = -1;
+        var lastProgram = null;
+
         for (var i = 0; i < subBatches; i++)
         {
-            var entry = this.batchEntries[i];
+            var entry = batchEntries[i];
 
-            this.finalizeTextureCount(entry.unit);
+            // Only look for another shader program
+            // if the number of textures has changed.
+            if (entry.unit !== lastUnit || !programSuite)
+            {
+                this.finalizeTextureCount(entry.unit);
 
-            var programSuite = programManager.getCurrentProgramSuite();
+                programSuite = programManager.getCurrentProgramSuite();
+
+                lastUnit = entry.unit;
+            }
 
             if (programSuite)
             {
                 var program = programSuite.program;
                 var vao = programSuite.vao;
 
-                this.setupUniforms(drawingContext);
-                programManager.applyUniforms(program);
-
-                if (this.renderOptions.texRes)
+                if (texRes)
                 {
                     this.setupTextureUniforms(entry.texture);
+                }
+
+                // The uniforms only need to be applied when the program changes,
+                // or when the texture uniforms may have changed.
+                if (texRes || program !== lastProgram)
+                {
                     programManager.applyUniforms(program);
+
+                    lastProgram = program;
                 }
 
                 renderer.drawElements(
@@ -196849,12 +199345,16 @@ var BatchHandlerQuad = new Class({
                     this.topology
                 );
             }
+
+            // Recycle the entry.
+            entry.texture.length = 0;
+            batchEntryPool.push(entry);
         }
 
         // Reset batch accumulation.
         this.instanceCount = 0;
         this.currentBatchEntry.start = 0;
-        this.batchEntries.length = 0;
+        batchEntries.length = 0;
 
         this.onRunEnd(drawingContext);
     },
@@ -197004,6 +199504,108 @@ var BatchHandlerQuad = new Class({
     },
 
     /**
+     * Add a quad to the batch, taking its vertices, texture coordinates
+     * and tint colors from lists and objects, rather than from arguments.
+     *
+     * This draws exactly what `batch` draws. The difference is in how it is called.
+     * `batch` takes 24 arguments, most of which are numbers that JavaScript
+     * has to store on the heap to pass to it, so every quad creates garbage.
+     * This method reads them from typed arrays and writes them to the batch directly.
+     * `SubmitterQuad` uses it for every quad, unless the batch handler has
+     * a `batch` method of its own.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.BatchHandlerQuad#batchQuad
+     * @since 4.3.0
+     * @param {Phaser.Renderer.WebGL.DrawingContext} currentContext - The current drawing context.
+     * @param {Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper} glTexture - The texture to render.
+     * @param {Float32Array} quad - The x and y coordinates of the corners of the quad, in the order top-left, bottom-left, bottom-right, top-right. This is the order `TransformMatrix.setQuad` uses.
+     * @param {object} uvSource - An object with `u0`, `v0`, `u1` and `v1` properties, the texture coordinates of the left, top, right and bottom of the quad (0-1). A Frame is such an object.
+     * @param {Uint32Array} tints - Eight colors. The first four are the tint colors, in the order top-left, bottom-left, top-right, bottom-right. The last four are the secondary tint colors, in the same order, with the tint mode in their top 8 bits.
+     * @param {Phaser.Types.Renderer.WebGL.RenderNodes.BatchHandlerQuadRenderOptions} renderOptions - Optional render features.
+     */
+    batchQuad: function (currentContext, glTexture, quad, uvSource, tints, renderOptions)
+    {
+        if (this.instanceCount === 0)
+        {
+            this.manager.setCurrentBatchNode(this, currentContext);
+        }
+
+        // Check render options and run the batch if they differ.
+        renderOptions.alphaStrategy = currentContext.alphaStrategy;
+        this.updateRenderOptions(renderOptions);
+        if (this._renderOptionsChanged)
+        {
+            this.run(currentContext);
+            this.updateShaderConfig();
+        }
+
+        // Process textures and get relevant data.
+        var textureDatum = this.batchTextures(glTexture, renderOptions);
+
+        // `batch` is given the position and size of the texture coordinates,
+        // and adds them together. Do the same here, so the results are identical.
+        var u0 = uvSource.u0;
+        var v0 = uvSource.v0;
+        var u1 = u0 + (uvSource.u1 - u0);
+        var v1 = v0 + (uvSource.v1 - v0);
+
+        // Update the vertex buffer.
+        var vertexOffset32 = this.instanceCount * this.floatsPerInstance;
+        var vertexBuffer = this.vertexBufferLayout.buffer;
+        var vertexViewF32 = vertexBuffer.viewF32;
+        var vertexViewU32 = vertexBuffer.viewU32;
+
+        // Bottom-left
+        vertexViewF32[vertexOffset32++] = quad[2];
+        vertexViewF32[vertexOffset32++] = quad[3];
+        vertexViewF32[vertexOffset32++] = u0;
+        vertexViewF32[vertexOffset32++] = v1;
+        vertexViewF32[vertexOffset32++] = textureDatum;
+        vertexViewU32[vertexOffset32++] = tints[5];
+        vertexViewU32[vertexOffset32++] = tints[1];
+
+        // Top-left
+        vertexViewF32[vertexOffset32++] = quad[0];
+        vertexViewF32[vertexOffset32++] = quad[1];
+        vertexViewF32[vertexOffset32++] = u0;
+        vertexViewF32[vertexOffset32++] = v0;
+        vertexViewF32[vertexOffset32++] = textureDatum;
+        vertexViewU32[vertexOffset32++] = tints[4];
+        vertexViewU32[vertexOffset32++] = tints[0];
+
+        // Bottom-right
+        vertexViewF32[vertexOffset32++] = quad[4];
+        vertexViewF32[vertexOffset32++] = quad[5];
+        vertexViewF32[vertexOffset32++] = u1;
+        vertexViewF32[vertexOffset32++] = v1;
+        vertexViewF32[vertexOffset32++] = textureDatum;
+        vertexViewU32[vertexOffset32++] = tints[7];
+        vertexViewU32[vertexOffset32++] = tints[3];
+
+        // Top-right
+        vertexViewF32[vertexOffset32++] = quad[6];
+        vertexViewF32[vertexOffset32++] = quad[7];
+        vertexViewF32[vertexOffset32++] = u1;
+        vertexViewF32[vertexOffset32++] = v0;
+        vertexViewF32[vertexOffset32++] = textureDatum;
+        vertexViewU32[vertexOffset32++] = tints[6];
+        vertexViewU32[vertexOffset32++] = tints[2];
+
+        // Increment the instance count.
+        this.instanceCount++;
+        this.currentBatchEntry.count++;
+
+        // Check whether the batch should be rendered immediately.
+        // This guarantees that none of the arrays are full above.
+        if (this.instanceCount === this.instancesPerBatch)
+        {
+            this.run(currentContext);
+
+            // Now the batch is empty.
+        }
+    },
+
+    /**
      * Add a quad to the batch, using explicit UV coordinates.
      * This is intended for compatibility with mesh rendering.
      *
@@ -197047,7 +199649,7 @@ var BatchHandlerQuad = new Class({
      * @param {number} [tint2BR] - The secondary tint color for the bottom-right corner.
      * @param {...*} [args] - Additional arguments for subclasses.
      */
-    batchWithUV: function(
+    batchWithUV: function (
         currentContext,
         glTexture,
         x0, y0,
@@ -197265,12 +199867,26 @@ var BatchHandlerQuad = new Class({
             texture[i].batchUnit = -1;
         }
 
-        this.currentBatchEntry = {
-            start: this.instanceCount,
-            count: 0,
-            unit: 0,
-            texture: []
-        };
+        // Use an entry which has already been drawn, if there is one.
+        var entry = this._batchEntryPool.pop();
+
+        if (entry)
+        {
+            entry.start = this.instanceCount;
+            entry.count = 0;
+            entry.unit = 0;
+        }
+        else
+        {
+            entry = {
+                start: this.instanceCount,
+                count: 0,
+                unit: 0,
+                texture: []
+            };
+        }
+
+        this.currentBatchEntry = entry;
     }
 });
 
@@ -197333,6 +199949,901 @@ var BatchHandlerQuadSingle = new Class({
 });
 
 module.exports = BatchHandlerQuadSingle;
+
+
+/***/ },
+
+/***/ "./renderer/webgl/renderNodes/BatchHandlerShape.js"
+/*!*********************************************************!*\
+  !*** ./renderer/webgl/renderNodes/BatchHandlerShape.js ***!
+  \*********************************************************/
+(module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var Class = __webpack_require__(/*! ../../../utils/Class */ "./utils/Class.js");
+var MakeApplyAlphaDiscard = __webpack_require__(/*! ../shaders/additionMakers/MakeApplyAlphaDiscard */ "./renderer/webgl/shaders/additionMakers/MakeApplyAlphaDiscard.js");
+var MakeApplyLighting = __webpack_require__(/*! ../shaders/additionMakers/MakeApplyLighting */ "./renderer/webgl/shaders/additionMakers/MakeApplyLighting.js");
+var MakeDefineLights = __webpack_require__(/*! ../shaders/additionMakers/MakeDefineLights */ "./renderer/webgl/shaders/additionMakers/MakeDefineLights.js");
+var MakeFlatNormal = __webpack_require__(/*! ../shaders/additionMakers/MakeFlatNormal */ "./renderer/webgl/shaders/additionMakers/MakeFlatNormal.js");
+var ShaderSourceFS = __webpack_require__(/*! ../shaders/Shape-frag */ "./renderer/webgl/shaders/Shape-frag.js");
+var ShaderSourceVS = __webpack_require__(/*! ../shaders/Shape-vert */ "./renderer/webgl/shaders/Shape-vert.js");
+var BatchHandlerTriFlat = __webpack_require__(/*! ./BatchHandlerTriFlat */ "./renderer/webgl/renderNodes/BatchHandlerTriFlat.js");
+
+//  Blends the tints of four corners, for a point between them.
+//  `u` runs from 0 at the left to 1 at the right, and `v` from 0 at the top
+//  to 1 at the bottom. A tint is four bytes, and each is blended on its own.
+var BlendTints = function (tintTL, tintTR, tintBL, tintBR, u, v)
+{
+    var result = 0;
+
+    for (var shift = 0; shift < 32; shift += 8)
+    {
+        var top = ((tintTL >>> shift) & 0xff) * (1 - u) + ((tintTR >>> shift) & 0xff) * u;
+        var bottom = ((tintBL >>> shift) & 0xff) * (1 - u) + ((tintBR >>> shift) & 0xff) * u;
+
+        result |= (Math.round(top + (bottom - top) * v) & 0xff) << shift;
+    }
+
+    return result >>> 0;
+};
+
+//  The number of floats in a vertex.
+var VERTEX_SIZE = 26;
+
+/**
+ * @classdesc
+ * A render node that draws flat-shaded shapes in batches, using the
+ * WebGL renderer. It is used to render untextured geometry such as
+ * Graphics objects and Shapes.
+ *
+ * It draws three sorts of thing in the same batch. The first is shapes,
+ * submitted via the `batchShape` method. A shape is a rectangle, a rectangle
+ * with rounded corners, a circle, an ellipse, a straight line, an arc,
+ * a slice of a circle or a circle cut off by a straight line. It is drawn
+ * as a single quad, and the fragment shader works out which pixels of the
+ * quad are inside the shape, using a signed distance field. So a circle is
+ * two triangles whatever its size, its edge is always perfectly round, and
+ * it is smoothed, no matter how far the camera zooms in.
+ *
+ * A shape can be filled or stroked. When it is stroked, the whole stroke is
+ * drawn by one quad, so it never overlaps itself.
+ *
+ * The second is stroked paths, submitted via the `batchStroke` method.
+ * Each line of a path is a single quad. The fragment shader works out the
+ * join at each end of it, and which of the two lines at a join each pixel
+ * belongs to. So the lines never overlap each other, and a path which you
+ * can see through is the same all the way along.
+ *
+ * The third is triangles, submitted via the `batch` method, in exactly the
+ * same way as `BatchHandlerTriFlat`. A vertex of a shape is many times the
+ * size of a vertex of a plain triangle, so triangles only go into this batch
+ * if it already has shapes waiting in it, which saves drawing the shapes
+ * early. Otherwise they are passed on to `BatchHandlerTriFlat`. So a
+ * Graphics object which draws nothing but paths costs what it always has,
+ * and one which mixes paths with circles is still drawn in one go.
+ *
+ * Optionally supports dynamic lighting, in the same way as
+ * `BatchHandlerTriFlat`.
+ *
+ * @class BatchHandlerShape
+ * @extends Phaser.Renderer.WebGL.RenderNodes.BatchHandlerTriFlat
+ * @memberof Phaser.Renderer.WebGL.RenderNodes
+ * @constructor
+ * @since 4.3.0
+ * @param {Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager} manager - The manager that owns this RenderNode.
+ * @param {Phaser.Types.Renderer.WebGL.RenderNodes.BatchHandlerConfig} [config] - The configuration object for this handler.
+ */
+var BatchHandlerShape = new Class({
+    Extends: BatchHandlerTriFlat,
+
+    initialize: function BatchHandlerShape (manager, config)
+    {
+        BatchHandlerTriFlat.call(this, manager, config);
+
+        var gl = manager.renderer.gl;
+        var precision = (gl.getShaderPrecisionFormat) ? gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT) : null;
+
+        /**
+         * Can this node draw shapes with `batchShape`?
+         *
+         * The distance to the edge of a shape is worked out in the
+         * fragment shader, and that needs high precision floats there.
+         * A few old mobile GPUs don't have them. When this is `false`,
+         * the Game Objects which use this node draw their shapes
+         * as triangles instead.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#sdf
+         * @type {boolean}
+         * @since 4.3.0
+         */
+        this.sdf = !!(precision && precision.precision > 0);
+
+        /**
+         * The node which draws triangles when this node has no shapes waiting.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#triangleNode
+         * @type {Phaser.Renderer.WebGL.RenderNodes.BatchHandlerTriFlat}
+         * @since 4.3.0
+         */
+        this.triangleNode = manager.getNode('BatchHandlerTriFlat');
+
+        /**
+         * What `batchStroke` has worked out about each point of the path it
+         * is drawing. This is used again for every path, so that it doesn't
+         * become garbage.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#_strokeData
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._strokeData = [];
+
+        /**
+         * The values of the `uFragToContext` uniform, which takes the
+         * position of a pixel in the framebuffer to its position in the
+         * drawing context.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#_fragToContext
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._fragToContext = [ 1, 1, 0, 0 ];
+    },
+
+    defaultConfig: {
+        name: 'BatchHandlerShape',
+        verticesPerInstance: 3,
+        indicesPerInstance: 3,
+        topology: 0x0004, // gl.TRIANGLES
+        shaderName: 'SHAPE',
+        vertexSource: ShaderSourceVS,
+        fragmentSource: ShaderSourceFS,
+        shaderAdditions: [
+            MakeDefineLights(true),
+            MakeFlatNormal(true),
+            MakeApplyLighting(true),
+            MakeApplyAlphaDiscard(true)
+        ],
+        indexBufferDynamic: true,
+        vertexBufferLayout: {
+            usage: 'DYNAMIC_DRAW',
+            layout: [
+                {
+                    name: 'inPosition',
+                    size: 2
+                },
+                {
+                    name: 'inLocal',
+                    size: 4
+                },
+                {
+                    name: 'inShape',
+                    size: 4
+                },
+                {
+                    name: 'inRadii',
+                    size: 4
+                },
+                {
+                    name: 'inTint',
+                    size: 4,
+                    type: 'UNSIGNED_BYTE',
+                    normalized: true
+                },
+                {
+                    name: 'inLineA',
+                    size: 4
+                },
+                {
+                    name: 'inLineB',
+                    size: 4
+                },
+                {
+                    name: 'inMetric',
+                    size: 3
+                }
+            ]
+        }
+    },
+
+    /**
+     * Update the uniforms for the current shader program.
+     *
+     * This method is called automatically when the batch is run.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#setupUniforms
+     * @since 4.3.0
+     * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The current drawing context.
+     */
+    setupUniforms: function (drawingContext)
+    {
+        BatchHandlerTriFlat.prototype.setupUniforms.call(this, drawingContext);
+
+        // The edge of a shape is smoothed across one pixel.
+        // When the game asked for a canvas which isn't antialiased, which is
+        // how triangles get their smooth edges, it is as good as hard.
+        // It is also hard when the shape is being written to the stencil
+        // buffer, or pixels are being kept or thrown away by their alpha,
+        // as both are in a Stencil. A pixel is either in or out there,
+        // so the edge is a clean cut, not a line of noise.
+        var stencil = drawingContext.state.stencil;
+        var keep = 0x1E00; // gl.KEEP
+        var writesStencil = !!stencil && stencil.enabled && stencil.writeMask !== 0 &&
+            (stencil.op.zpass !== keep || stencil.op.fail !== keep || stencil.op.zfail !== keep);
+        var smooth = drawingContext.renderer.config.contextCreation.antialias &&
+            drawingContext.alphaStrategy === 'keep' &&
+            !writesStencil;
+
+        this.programManager.setUniform('uEdgeSoftness', smooth ? 1 : 0.001);
+
+        // The lines of a stroked path work out which of them a pixel belongs
+        // to from where the pixel is, which the shader is told as a position
+        // in the framebuffer. This takes it back to the drawing context.
+        var projection = drawingContext.renderer.projectionMatrix.val;
+        var fragToContext = this._fragToContext;
+
+        fragToContext[0] = 2 / (drawingContext.width * projection[0]);
+        fragToContext[1] = 2 / (drawingContext.height * projection[5]);
+        fragToContext[2] = (-1 - projection[12]) / projection[0];
+        fragToContext[3] = (-1 - projection[13]) / projection[5];
+
+        this.programManager.setUniform('uFragToContext', fragToContext);
+    },
+
+    /**
+     * Add triangles to the batch, if it has shapes waiting in it.
+     * Otherwise, they are passed on to `BatchHandlerTriFlat`.
+     *
+     * The data is composed of vertices and indexed triangles.
+     * Each triangle is defined by three indices into the vertices array.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#batch
+     * @since 4.3.0
+     * @param {Phaser.Renderer.WebGL.DrawingContext} currentContext - The current drawing context.
+     * @param {number[]} indexes - The index data. Each triangle is defined by three indices into the vertices array, so the length of this should be a multiple of 3.
+     * @param {number[]} vertices - The vertices data. Each vertex is defined by an x-coordinate and a y-coordinate.
+     * @param {number[]} colors - The color data. Each vertex has a color as a Uint32 value.
+     * @param {object|false} lighting - The lighting configuration for the next draw call, or `false` if lighting is disabled.
+     */
+    batch: function (currentContext, indexes, vertices, colors, lighting)
+    {
+        if (this.instanceCount === 0)
+        {
+            // There are no shapes waiting here, so there is nothing to gain
+            // from giving these triangles the larger vertex.
+            this.triangleNode.batch(currentContext, indexes, vertices, colors, lighting);
+
+            return;
+        }
+
+        // Check render options and run the batch if they differ.
+        this.updateRenderOptions(lighting, currentContext.alphaStrategy);
+        if (this._renderOptionsChanged)
+        {
+            this.run(currentContext);
+            this.updateShaderConfig();
+        }
+
+        var instanceCompletion = 0;
+        var instancesPerBatch = this.instancesPerBatch;
+
+        // Buffer data
+        var stride = this.vertexBufferLayout.layout.stride;
+        var verticesPerInstance = this.verticesPerInstance;
+
+        var indexBuffer = this.indexBuffer;
+        var indexView16 = indexBuffer.viewU16;
+        var indexLength = indexView16.length;
+        var indexOffset16 = this.instanceCount * this.indicesPerInstance;
+
+        var vertexBuffer = this.vertexBufferLayout.buffer;
+        var vertexViewF32 = vertexBuffer.viewF32;
+        var vertexViewU32 = vertexBuffer.viewU32;
+        var floatsPerVertex = stride / vertexViewF32.BYTES_PER_ELEMENT;
+        var vertexOffset32 = this.vertexCount * floatsPerVertex;
+
+        // Track vertex usage.
+        // A vertex is written to the vertex buffer the first time an index
+        // refers to it. After that, the triangles share it.
+        var passes = this._vertexPasses;
+        var slots = this._vertexSlots;
+        var passID = ++this._passID;
+        var vertexCount = this.vertexCount;
+        var instanceCount = this.instanceCount;
+        var length = indexes.length;
+
+        for (var i = 0; i < length; i++)
+        {
+            var index = indexes[i];
+
+            if (passes[index] !== passID)
+            {
+                var vertexIndex = index * 2;
+
+                // Update the vertex buffer.
+                // A triangle is kind 0, which the shader fills all the way
+                // across without reading the rest of the vertex,
+                // so the rest of it is left as it was.
+                vertexViewF32[vertexOffset32] = vertices[vertexIndex];
+                vertexViewF32[vertexOffset32 + 1] = vertices[vertexIndex + 1];
+                vertexViewF32[vertexOffset32 + 9] = 0;
+                vertexViewU32[vertexOffset32 + 14] = colors[index];
+
+                vertexOffset32 += floatsPerVertex;
+
+                // Assign the vertex to the current pass,
+                // and record where it was stored.
+                passes[index] = passID;
+                slots[index] = vertexCount;
+
+                vertexCount++;
+            }
+
+            // Update the index buffer.
+            // There is always at least one index per vertex,
+            // so we can assume that the vertex buffer is large enough.
+            indexView16[indexOffset16++] = slots[index];
+
+            // Check whether the instance is complete.
+            instanceCompletion++;
+            if (instanceCompletion === verticesPerInstance)
+            {
+                instanceCount++;
+                instanceCompletion = 0;
+
+                // Check whether the batch should be rendered immediately.
+                // This guarantees that none of the arrays are full above.
+                if (
+                    // The instance count has been reached.
+                    instanceCount === instancesPerBatch ||
+
+                    // Another triangle would exceed the index buffer size.
+                    indexOffset16 + verticesPerInstance >= indexLength
+                )
+                {
+                    this.vertexCount = vertexCount;
+                    this.instanceCount = instanceCount;
+
+                    this.run(currentContext);
+
+                    // Now the batch is empty.
+                    // Vertices written before now can't be shared any more.
+                    passID = ++this._passID;
+                    vertexCount = 0;
+                    instanceCount = 0;
+                    indexOffset16 = 0;
+                    vertexOffset32 = 0;
+                }
+            }
+        }
+
+        this.vertexCount = vertexCount;
+        this.instanceCount = instanceCount;
+    },
+
+    /**
+     * Add a shape to the batch.
+     *
+     * The shape is a box, an ellipse or a part of a circle. It is given by
+     * its center and half its size, in the space of the `matrix`. A box can
+     * have a radius on each corner, so it is also how a circle is drawn
+     * (a square, with radii of half its size) and how a straight line is
+     * drawn (a long thin box, turned by `axisX` and `axisY` to lie along
+     * the line).
+     *
+     * A part of a circle is given by the circle, and by the arc which is the
+     * part of its edge to keep. Kind 3 is the circle inside the wedge which
+     * the arc makes with the center: a slice of pie when it is filled, and
+     * the arc alone, with square ends, when it is stroked. Kind 4 is the
+     * circle on the arc's side of a straight line between the two ends of
+     * the arc, and can only be filled. For both, `halfWidth` and `halfHeight`
+     * are the radius of the circle. The four radius parameters aren't radii.
+     * `radiusTL` and `radiusTR` are the x and y of the direction from the
+     * center to the middle of the arc, which must have a length of 1.
+     * `radiusBR` and `radiusBL` are the cosine and the sine of half the
+     * angle of the arc.
+     *
+     * The shape is filled if `halfStroke` is zero. Otherwise, a line of
+     * twice that width is drawn around its edge, half of it inside the edge
+     * and half of it outside.
+     *
+     * The four tints are those of the corners of the bounds of the shape,
+     * so a gradient runs smoothly across the whole of it.
+     *
+     * The shape is drawn as one quad, a pixel bigger on every side than the
+     * shape as it appears on screen, to leave room to smooth its edge.
+     *
+     * The edge is smoothed across one pixel, unless `hardEdges` is set.
+     * Then every pixel is either inside the shape or outside it,
+     * which is what a mask with a sharp edge needs.
+     *
+     * Only call this if the `sdf` property of this node is `true`.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#batchShape
+     * @since 4.3.0
+     * @param {Phaser.Renderer.WebGL.DrawingContext} currentContext - The current drawing context.
+     * @param {Phaser.GameObjects.Components.TransformMatrix} matrix - The matrix which takes the shape to the screen.
+     * @param {number} kind - The kind of shape. 1 is a box, 2 is an ellipse, 3 is a slice of a circle or an arc, 4 is a circle cut off by a straight line.
+     * @param {number} x - The horizontal center of the shape.
+     * @param {number} y - The vertical center of the shape.
+     * @param {number} halfWidth - Half the width of the shape.
+     * @param {number} halfHeight - Half the height of the shape.
+     * @param {number} halfStroke - Half the width of the line to stroke the shape with, or 0 to fill it.
+     * @param {number} radiusTL - The radius of the top-left corner of a box. An ellipse doesn't use the radii. For a part of a circle, the x of the direction to the middle of its arc.
+     * @param {number} radiusTR - The radius of the top-right corner of a box. For a part of a circle, the y of the direction to the middle of its arc.
+     * @param {number} radiusBR - The radius of the bottom-right corner of a box. For a part of a circle, the cosine of half the angle of its arc.
+     * @param {number} radiusBL - The radius of the bottom-left corner of a box. For a part of a circle, the sine of half the angle of its arc.
+     * @param {number} tintTL - The tint of the top-left corner, as a Uint32 value.
+     * @param {number} tintTR - The tint of the top-right corner, as a Uint32 value.
+     * @param {number} tintBL - The tint of the bottom-left corner, as a Uint32 value.
+     * @param {number} tintBR - The tint of the bottom-right corner, as a Uint32 value.
+     * @param {object|false} lighting - The lighting configuration for the next draw call, or `false` if lighting is disabled.
+     * @param {number} [axisX=1] - The horizontal part of the direction the width of the shape lies along. The direction must have a length of 1.
+     * @param {number} [axisY=0] - The vertical part of the direction the width of the shape lies along.
+     * @param {boolean} [hardEdges=false] - Give the shape a hard edge, rather than smoothing it across one pixel?
+     */
+    batchShape: function (currentContext, matrix, kind, x, y, halfWidth, halfHeight, halfStroke, radiusTL, radiusTR, radiusBR, radiusBL, tintTL, tintTR, tintBL, tintBR, lighting, axisX, axisY, hardEdges)
+    {
+        if (axisX === undefined)
+        {
+            axisX = 1;
+            axisY = 0;
+        }
+
+        var m = matrix.matrix;
+        var a = m[0];
+        var b = m[1];
+        var c = m[2];
+        var d = m[3];
+
+        // The two axes of the shape, as they lie on the screen.
+        var xAxisX = a * axisX + c * axisY;
+        var xAxisY = b * axisX + d * axisY;
+        var yAxisX = c * axisX - a * axisY;
+        var yAxisY = d * axisX - b * axisY;
+
+        // How far one pixel reaches across the shape, measured square on to
+        // the edges which face along each axis.
+        var area = Math.abs(xAxisX * yAxisY - xAxisY * yAxisX);
+        var pixelX = Math.sqrt(yAxisX * yAxisX + yAxisY * yAxisY) / area;
+        var pixelY = Math.sqrt(xAxisX * xAxisX + xAxisY * xAxisY) / area;
+
+        // A shape which has been scaled to nothing can't be seen.
+        // This also stops a matrix with a bad value in it.
+        if (!(area > 0 && pixelX < Infinity && pixelY < Infinity))
+        {
+            return;
+        }
+
+        if (this.instanceCount === 0)
+        {
+            this.manager.setCurrentBatchNode(this, currentContext);
+        }
+
+        // Check render options and run the batch if they differ.
+        this.updateRenderOptions(lighting, currentContext.alphaStrategy);
+        if (this._renderOptionsChanged)
+        {
+            this.run(currentContext);
+            this.updateShaderConfig();
+        }
+
+        // The quad is two triangles, so there must be room for both.
+        var instanceCount = this.instanceCount;
+        if (
+            instanceCount + 2 > this.instancesPerBatch ||
+            (instanceCount + 2) * this.indicesPerInstance >= this.indexBuffer.viewU16.length
+        )
+        {
+            this.run(currentContext);
+            instanceCount = 0;
+        }
+
+        if (kind < 3)
+        {
+            // A radius can't be longer than half the shorter side.
+            var maxRadius = Math.min(halfWidth, halfHeight);
+            if (radiusTL > maxRadius) { radiusTL = maxRadius; }
+            if (radiusTR > maxRadius) { radiusTR = maxRadius; }
+            if (radiusBR > maxRadius) { radiusBR = maxRadius; }
+            if (radiusBL > maxRadius) { radiusBL = maxRadius; }
+        }
+
+        var centerX = a * x + c * y + m[4];
+        var centerY = b * x + d * y + m[5];
+
+        // The quad reaches a pixel past the outside of the shape.
+        var extentX = halfWidth + halfStroke + pixelX;
+        var extentY = halfHeight + halfStroke + pixelY;
+
+        // The shader smooths the edge across the size of a pixel it is given.
+        // Tell it a pixel is a thousandth of the size, and the edge is hard.
+        if (hardEdges)
+        {
+            pixelX *= 0.001;
+            pixelY *= 0.001;
+        }
+
+        var vertexBuffer = this.vertexBufferLayout.buffer;
+        var vertexViewF32 = vertexBuffer.viewF32;
+        var vertexViewU32 = vertexBuffer.viewU32;
+        var vertexCount = this.vertexCount;
+        var offset = vertexCount * VERTEX_SIZE;
+
+        // The corners go top-left, bottom-left, bottom-right, top-right.
+        for (var i = 0; i < 4; i++)
+        {
+            var localX = (i < 2) ? -extentX : extentX;
+            var localY = (i === 0 || i === 3) ? -extentY : extentY;
+
+            vertexViewF32[offset] = centerX + xAxisX * localX + yAxisX * localY;
+            vertexViewF32[offset + 1] = centerY + xAxisY * localX + yAxisY * localY;
+            vertexViewF32[offset + 2] = localX;
+            vertexViewF32[offset + 3] = localY;
+            vertexViewF32[offset + 4] = pixelX;
+            vertexViewF32[offset + 5] = pixelY;
+            vertexViewF32[offset + 6] = halfWidth;
+            vertexViewF32[offset + 7] = halfHeight;
+            vertexViewF32[offset + 8] = halfStroke;
+            vertexViewF32[offset + 9] = kind;
+            vertexViewF32[offset + 10] = radiusTL;
+            vertexViewF32[offset + 11] = radiusTR;
+            vertexViewF32[offset + 12] = radiusBR;
+            vertexViewF32[offset + 13] = radiusBL;
+            vertexViewU32[offset + 14] = (i === 0) ? tintTL : ((i === 1) ? tintBL : ((i === 2) ? tintBR : tintTR));
+
+            offset += VERTEX_SIZE;
+        }
+
+        var indexView16 = this.indexBuffer.viewU16;
+        var indexOffset16 = instanceCount * this.indicesPerInstance;
+
+        indexView16[indexOffset16] = vertexCount;
+        indexView16[indexOffset16 + 1] = vertexCount + 1;
+        indexView16[indexOffset16 + 2] = vertexCount + 2;
+        indexView16[indexOffset16 + 3] = vertexCount + 2;
+        indexView16[indexOffset16 + 4] = vertexCount + 3;
+        indexView16[indexOffset16 + 5] = vertexCount;
+
+        this.vertexCount = vertexCount + 4;
+        this.instanceCount = instanceCount + 2;
+
+        // Draw the batch now if there is no room for another triangle,
+        // which is what `batch` relies on.
+        if (
+            this.instanceCount >= this.instancesPerBatch ||
+            indexOffset16 + 6 + this.verticesPerInstance >= indexView16.length
+        )
+        {
+            this.run(currentContext);
+        }
+    },
+
+    /**
+     * Add a stroked path to the batch. Each line of the path is one quad,
+     * and the fragment shader draws the line and the joins at its ends.
+     *
+     * Where two lines meet, their outside edges carry on until they meet too,
+     * which makes a point. This is a miter join, and it is what the Canvas
+     * Renderer draws. The sharper the turn, the longer the point is, so when
+     * it would be longer than `miterLimit` times half the width of the line,
+     * it is cut off, straight across from one edge to the other. This is a
+     * bevel join. A path which isn't closed is cut off square at both ends.
+     *
+     * A pixel is drawn by the line it is nearest to, and never by two, so
+     * the path doesn't overlap itself where its lines join. It does overlap
+     * where it crosses itself, or where it turns back on itself within the
+     * width of the line.
+     *
+     * The tints are those of the corners of the bounds of the path, and
+     * blend smoothly across the whole of it.
+     *
+     * Only call this if the `sdf` property of this node is `true`.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#batchStroke
+     * @since 4.3.0
+     * @param {Phaser.Renderer.WebGL.DrawingContext} currentContext - The current drawing context.
+     * @param {Phaser.GameObjects.Components.TransformMatrix} matrix - The matrix which takes the path to the screen.
+     * @param {number[]} points - The points of the path, as pairs of x and y values. No point may be in the same place as the one after it.
+     * @param {number} count - The number of points in the path.
+     * @param {boolean} closed - Is the last point joined to the first by a line? The first point must not be given again at the end.
+     * @param {number} halfWidth - Half the width of the line.
+     * @param {number} miterLimit - A join comes to a point if the point is no further from the join than this many times `halfWidth`. Otherwise it is cut off. 10 is the limit the Canvas Renderer uses. 1 cuts off every join.
+     * @param {number} tintTL - The tint of the top-left corner of the bounds of the path, as a Uint32 value.
+     * @param {number} tintTR - The tint of the top-right corner, as a Uint32 value.
+     * @param {number} tintBL - The tint of the bottom-left corner, as a Uint32 value.
+     * @param {number} tintBR - The tint of the bottom-right corner, as a Uint32 value.
+     * @param {object|false} lighting - The lighting configuration for the next draw call, or `false` if lighting is disabled.
+     * @param {boolean} [hardEdges=false] - Give the path a hard edge, rather than smoothing it across one pixel?
+     */
+    batchStroke: function (currentContext, matrix, points, count, closed, halfWidth, miterLimit, tintTL, tintTR, tintBL, tintBR, lighting, hardEdges)
+    {
+        if (closed && count < 3)
+        {
+            // Two points make one line, there and back.
+            closed = false;
+        }
+
+        if (count < 2 || !(halfWidth > 0))
+        {
+            return;
+        }
+
+        var m = matrix.matrix;
+        var a = m[0];
+        var b = m[1];
+        var c = m[2];
+        var d = m[3];
+        var e = m[4];
+        var f = m[5];
+
+        var determinant = a * d - b * c;
+        var area = Math.abs(determinant);
+
+        // A path which has been scaled to nothing can't be seen.
+        // This also stops a matrix with a bad value in it.
+        if (!(area > 0 && area < Infinity))
+        {
+            return;
+        }
+
+        // The lines at a join decide which of them is nearer to a pixel.
+        // They measure that on the screen, but it has to be the distance
+        // along the path, or a path which has been stretched would be
+        // shared out differently from the way it is drawn.
+        // This turns the one into the other.
+        var area2 = area * area;
+        var metricX = (d * d + b * b) / area2;
+        var metricY = -(c * d + a * b) / area2;
+        var metricZ = (c * c + a * a) / area2;
+
+        var segments = (closed) ? count : count - 1;
+        var flat = (tintTL === tintTR && tintTL === tintBL && tintTL === tintBR);
+
+        // Each point has nine values: where it is on the screen, the
+        // direction and the length of the line which starts at it, the cosine
+        // and sine of half the angle the path turns through at it, the kind
+        // of join there, and its tint.
+        var data = this._strokeData;
+        var i, offset, other, x, y, dx, dy, length;
+        var minX = Infinity;
+        var minY = Infinity;
+        var maxX = -Infinity;
+        var maxY = -Infinity;
+
+        for (i = 0; i < count; i++)
+        {
+            offset = i * 9;
+            x = points[i * 2];
+            y = points[i * 2 + 1];
+
+            data[offset] = a * x + c * y + e;
+            data[offset + 1] = b * x + d * y + f;
+
+            if (i < segments)
+            {
+                other = ((i + 1) % count) * 2;
+                dx = points[other] - x;
+                dy = points[other + 1] - y;
+                length = Math.sqrt(dx * dx + dy * dy);
+
+                data[offset + 2] = dx / length;
+                data[offset + 3] = dy / length;
+                data[offset + 4] = length;
+            }
+
+            if (!flat)
+            {
+                if (x < minX) { minX = x; }
+                if (x > maxX) { maxX = x; }
+                if (y < minY) { minY = y; }
+                if (y > maxY) { maxY = y; }
+            }
+        }
+
+        var boundsWidth = maxX - minX;
+        var boundsHeight = maxY - minY;
+
+        for (i = 0; i < count; i++)
+        {
+            offset = i * 9;
+
+            if (!flat)
+            {
+                data[offset + 8] = BlendTints(
+                    tintTL, tintTR, tintBL, tintBR,
+                    (boundsWidth > 0) ? (points[i * 2] - minX) / boundsWidth : 0,
+                    (boundsHeight > 0) ? (points[i * 2 + 1] - minY) / boundsHeight : 0
+                );
+            }
+
+            if (!closed && (i === 0 || i === count - 1))
+            {
+                // The path ends here.
+                data[offset + 5] = 1;
+                data[offset + 6] = 0;
+                data[offset + 7] = 0;
+
+                continue;
+            }
+
+            // The line which ends at this point.
+            other = ((i === 0) ? count - 1 : i - 1) * 9;
+
+            var cosTurn = data[other + 2] * data[offset + 2] + data[other + 3] * data[offset + 3];
+            var sinTurn = data[other + 2] * data[offset + 3] - data[other + 3] * data[offset + 2];
+            var cosHalf = Math.sqrt(Math.max(0, (1 + cosTurn) / 2));
+            var sinHalf = Math.sqrt(Math.max(0, (1 - cosTurn) / 2));
+
+            data[offset + 5] = cosHalf;
+            data[offset + 6] = (sinTurn < 0) ? -sinHalf : sinHalf;
+
+            // The point of a join is 1 / cosHalf times the half width from it.
+            data[offset + 7] = (cosHalf * miterLimit >= 1) ? 1 : 2;
+        }
+
+        if (this.instanceCount === 0)
+        {
+            this.manager.setCurrentBatchNode(this, currentContext);
+        }
+
+        // Check render options and run the batch if they differ.
+        this.updateRenderOptions(lighting, currentContext.alphaStrategy);
+        if (this._renderOptionsChanged)
+        {
+            this.run(currentContext);
+            this.updateShaderConfig();
+        }
+
+        var instancesPerBatch = this.instancesPerBatch;
+        var indicesPerInstance = this.indicesPerInstance;
+        var verticesPerInstance = this.verticesPerInstance;
+        var indexView16 = this.indexBuffer.viewU16;
+        var indexLength = indexView16.length;
+        var vertexBuffer = this.vertexBufferLayout.buffer;
+        var vertexViewF32 = vertexBuffer.viewF32;
+        var vertexViewU32 = vertexBuffer.viewU32;
+        var softness = (hardEdges) ? 0.001 : 1;
+
+        for (i = 0; i < segments; i++)
+        {
+            var start = i * 9;
+            var end = ((i + 1) % count) * 9;
+            var before = ((i === 0) ? count - 1 : i - 1) * 9;
+            var after = ((i + 2) % count) * 9;
+
+            var directionX = data[start + 2];
+            var directionY = data[start + 3];
+            var halfLength = data[start + 4] / 2;
+
+            // The line, and the direction across it, as they lie on the screen.
+            var xAxisX = a * directionX + c * directionY;
+            var xAxisY = b * directionX + d * directionY;
+            var yAxisX = c * directionX - a * directionY;
+            var yAxisY = d * directionX - b * directionY;
+
+            // How far one pixel reaches along the line, and across it.
+            var pixelX = Math.sqrt(yAxisX * yAxisX + yAxisY * yAxisY) / area;
+            var pixelY = Math.sqrt(xAxisX * xAxisX + xAxisY * xAxisY) / area;
+
+            // How far the join at each end reaches past the end of the line.
+            var startJoin = data[start + 7];
+            var endJoin = data[end + 7];
+            var startReach = 0;
+            var endReach = 0;
+
+            if (startJoin === 1)
+            {
+                startReach = halfWidth * Math.abs(data[start + 6]) / data[start + 5];
+            }
+            else if (startJoin === 2)
+            {
+                startReach = halfWidth * 2 * Math.abs(data[start + 6]) * data[start + 5];
+            }
+
+            if (endJoin === 1)
+            {
+                endReach = halfWidth * Math.abs(data[end + 6]) / data[end + 5];
+            }
+            else if (endJoin === 2)
+            {
+                endReach = halfWidth * 2 * Math.abs(data[end + 6]) * data[end + 5];
+            }
+
+            // The quad reaches a pixel past the outside of the line and its joins.
+            var left = -(halfLength + startReach + pixelX);
+            var right = halfLength + endReach + pixelX;
+            var extentY = halfWidth + pixelY;
+
+            var centerX = (data[start] + data[end]) / 2;
+            var centerY = (data[start + 1] + data[end + 1]) / 2;
+
+            // The quad is two triangles, so there must be room for both.
+            if (
+                this.instanceCount + 2 > instancesPerBatch ||
+                (this.instanceCount + 2) * indicesPerInstance >= indexLength
+            )
+            {
+                this.run(currentContext);
+            }
+
+            var vertexCount = this.vertexCount;
+            var instanceCount = this.instanceCount;
+
+            offset = vertexCount * VERTEX_SIZE;
+
+            // The corners go top-left, bottom-left, bottom-right, top-right.
+            for (var corner = 0; corner < 4; corner++)
+            {
+                var localX = (corner < 2) ? left : right;
+                var localY = (corner === 0 || corner === 3) ? -extentY : extentY;
+
+                vertexViewF32[offset] = centerX + xAxisX * localX + yAxisX * localY;
+                vertexViewF32[offset + 1] = centerY + xAxisY * localX + yAxisY * localY;
+                vertexViewF32[offset + 2] = localX;
+                vertexViewF32[offset + 3] = localY;
+                vertexViewF32[offset + 4] = pixelX * softness;
+                vertexViewF32[offset + 5] = pixelY * softness;
+                vertexViewF32[offset + 6] = halfLength;
+                vertexViewF32[offset + 7] = halfWidth;
+                vertexViewF32[offset + 8] = startJoin + endJoin * 4;
+                vertexViewF32[offset + 9] = 5;
+                vertexViewF32[offset + 10] = data[start + 5];
+                vertexViewF32[offset + 11] = data[start + 6];
+                vertexViewF32[offset + 12] = data[end + 5];
+                vertexViewF32[offset + 13] = data[end + 6];
+                vertexViewU32[offset + 14] = (flat) ? tintTL : ((corner < 2) ? data[start + 8] : data[end + 8]);
+
+                // The two lines at a join must be given exactly the same
+                // points, so these are copied, and never worked out again.
+                vertexViewF32[offset + 15] = data[before];
+                vertexViewF32[offset + 16] = data[before + 1];
+                vertexViewF32[offset + 17] = data[start];
+                vertexViewF32[offset + 18] = data[start + 1];
+                vertexViewF32[offset + 19] = data[end];
+                vertexViewF32[offset + 20] = data[end + 1];
+                vertexViewF32[offset + 21] = data[after];
+                vertexViewF32[offset + 22] = data[after + 1];
+                vertexViewF32[offset + 23] = metricX;
+                vertexViewF32[offset + 24] = metricY;
+                vertexViewF32[offset + 25] = metricZ;
+
+                offset += VERTEX_SIZE;
+            }
+
+            var indexOffset16 = instanceCount * indicesPerInstance;
+
+            indexView16[indexOffset16] = vertexCount;
+            indexView16[indexOffset16 + 1] = vertexCount + 1;
+            indexView16[indexOffset16 + 2] = vertexCount + 2;
+            indexView16[indexOffset16 + 3] = vertexCount + 2;
+            indexView16[indexOffset16 + 4] = vertexCount + 3;
+            indexView16[indexOffset16 + 5] = vertexCount;
+
+            this.vertexCount = vertexCount + 4;
+            this.instanceCount = instanceCount + 2;
+
+            // Draw the batch now if there is no room for another triangle,
+            // which is what `batch` relies on.
+            if (
+                this.instanceCount >= instancesPerBatch ||
+                indexOffset16 + 6 + verticesPerInstance >= indexLength
+            )
+            {
+                this.run(currentContext);
+            }
+        }
+    }
+});
+
+module.exports = BatchHandlerShape;
 
 
 /***/ },
@@ -198401,13 +201912,48 @@ var BatchHandlerTriFlat = new Class({
          * @since 4.0.0
          */
         this._renderOptionsChanged = false;
+
+        /**
+         * A counter which is increased for every call to `batch`,
+         * and every time the batch is drawn part way through a call.
+         * It identifies the vertices which have already been written
+         * to the vertex buffer, and so can be shared between triangles.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerTriFlat#_passID
+         * @type {number}
+         * @private
+         * @since 4.3.0
+         */
+        this._passID = 0;
+
+        /**
+         * The pass in which each vertex was last written to the vertex buffer,
+         * indexed by its position in the `vertices` given to `batch`.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerTriFlat#_vertexPasses
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._vertexPasses = [];
+
+        /**
+         * Where each vertex was last written in the vertex buffer,
+         * indexed by its position in the `vertices` given to `batch`.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerTriFlat#_vertexSlots
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._vertexSlots = [];
     },
 
     defaultConfig: {
         name: 'BatchHandlerTriFlat',
         verticesPerInstance: 3,
         indicesPerInstance: 3,
-        topology: 0x0004,  // gl.TRIANGLES
+        topology: 0x0004, // gl.TRIANGLES
         shaderName: 'FLAT',
         vertexSource: ShaderSourceVS,
         fragmentSource: ShaderSourceFS,
@@ -198505,6 +202051,11 @@ var BatchHandlerTriFlat = new Class({
         var newRenderOptions = this.nextRenderOptions;
         var oldRenderOptions = this.renderOptions;
         var changed = false;
+
+        // Callers which don't use lighting may leave it undefined.
+        // That must not count as a change from `false`,
+        // or the batch is drawn early for no reason.
+        lighting = !!lighting;
 
         if (alphaStrategy !== oldRenderOptions.alphaStrategy)
         {
@@ -198671,7 +202222,6 @@ var BatchHandlerTriFlat = new Class({
             this.updateShaderConfig();
         }
 
-        var passID = 0;
         var instanceCompletion = 0;
         var instancesPerBatch = this.instancesPerBatch;
 
@@ -198681,75 +202231,86 @@ var BatchHandlerTriFlat = new Class({
 
         var indexBuffer = this.indexBuffer;
         var indexView16 = indexBuffer.viewU16;
+        var indexLength = indexView16.length;
         var indexOffset16 = this.instanceCount * this.indicesPerInstance;
 
         var vertexBuffer = this.vertexBufferLayout.buffer;
         var vertexViewF32 = vertexBuffer.viewF32;
         var vertexViewU32 = vertexBuffer.viewU32;
-        var vertexOffset32 = this.vertexCount * stride / vertexViewF32.BYTES_PER_ELEMENT;
+        var floatsPerVertex = stride / vertexViewF32.BYTES_PER_ELEMENT;
+        var vertexOffset32 = this.vertexCount * floatsPerVertex;
 
         // Track vertex usage.
-        var passes = [];
-        var passOffset = 0;
-        var vertexIndices = [];
-        var vertexIndicesOffset = 0;
+        // A vertex is written to the vertex buffer the first time an index
+        // refers to it. After that, the triangles share it.
+        var passes = this._vertexPasses;
+        var slots = this._vertexSlots;
+        var passID = ++this._passID;
+        var vertexCount = this.vertexCount;
+        var instanceCount = this.instanceCount;
+        var length = indexes.length;
 
-        for (var i = 0; i < indexes.length; i++)
+        for (var i = 0; i < length; i++)
         {
             var index = indexes[i];
-            var vertexIndex = index * 2;
 
-            if (passes[i] !== passID)
+            if (passes[index] !== passID)
             {
+                var vertexIndex = index * 2;
+
                 // Update the vertex buffer.
                 vertexViewF32[vertexOffset32++] = vertices[vertexIndex];
                 vertexViewF32[vertexOffset32++] = vertices[vertexIndex + 1];
                 vertexViewU32[vertexOffset32++] = colors[index];
 
-                // Assign the vertex to the current pass.
-                passes[passOffset++] = passID;
+                // Assign the vertex to the current pass,
+                // and record where it was stored.
+                passes[index] = passID;
+                slots[index] = vertexCount;
 
-                // Record the index where the vertex was stored.
-                vertexIndices[vertexIndicesOffset++] = this.vertexCount;
-
-                this.vertexCount++;
+                vertexCount++;
             }
-            var id = vertexIndices[vertexIndicesOffset - 1];
 
             // Update the index buffer.
             // There is always at least one index per vertex,
             // so we can assume that the vertex buffer is large enough.
-            indexView16[indexOffset16++] = id;
+            indexView16[indexOffset16++] = slots[index];
 
             // Check whether the instance is complete.
             instanceCompletion++;
             if (instanceCompletion === verticesPerInstance)
             {
-                this.instanceCount++;
+                instanceCount++;
                 instanceCompletion = 0;
-            }
 
-            // Check whether the batch should be rendered immediately.
-            // This guarantees that none of the arrays are full above.
-            if (
-                // The instance count has been reached.
-                this.instanceCount === instancesPerBatch ||
+                // Check whether the batch should be rendered immediately.
+                // This guarantees that none of the arrays are full above.
+                if (
+                    // The instance count has been reached.
+                    instanceCount === instancesPerBatch ||
 
-                // This triangle is complete, and another would exceed the index buffer size.
-                (instanceCompletion === 0 && indexOffset16 + verticesPerInstance >= indexView16.length)
-            )
-            {
-                passID++;
-                this.run(currentContext);
+                    // Another triangle would exceed the index buffer size.
+                    indexOffset16 + verticesPerInstance >= indexLength
+                )
+                {
+                    this.vertexCount = vertexCount;
+                    this.instanceCount = instanceCount;
 
-                indexOffset16 = this.instanceCount * this.indicesPerInstance;
-                vertexOffset32 = this.vertexCount * stride / vertexViewF32.BYTES_PER_ELEMENT;
-                passOffset = 0;
-                vertexIndicesOffset = 0;
+                    this.run(currentContext);
 
-                // Now the batch is empty.
+                    // Now the batch is empty.
+                    // Vertices written before now can't be shared any more.
+                    passID = ++this._passID;
+                    vertexCount = 0;
+                    instanceCount = 0;
+                    indexOffset16 = 0;
+                    vertexOffset32 = 0;
+                }
             }
         }
+
+        this.vertexCount = vertexCount;
+        this.instanceCount = instanceCount;
     }
 });
 
@@ -198988,9 +202549,6 @@ var Camera = new Class({
         {
             var index, filter, padding, renderNode, tint;
 
-            // // Mipmap.
-            // currentContext.texture.needsMipmapRegeneration = true;
-
             // Set up render options.
             var renderOptions = {
                 alphaStrategy: baseContext.alphaStrategy,
@@ -199015,9 +202573,6 @@ var Camera = new Class({
                     coverageInternal.width + padding.width,
                     coverageInternal.height + padding.height
                 );
-
-                // // Mipmap.
-                // currentContext.texture.needsMipmapRegeneration = true;
             }
             var outputContext = currentContext;
 
@@ -199096,9 +202651,6 @@ var Camera = new Class({
                     quad[6] = Math.round(quad[6]);
                     quad[7] = Math.round(quad[7]);
                 }
-
-                // // Mipmap.
-                // outputContext.texture.needsMipmapRegeneration = true;
 
                 this.batchHandlerQuadSingleNode.batch(
                     currentContext,
@@ -199179,9 +202731,6 @@ var Camera = new Class({
                     padding.y = -padding.y;
                     padding.width = -padding.width;
                     padding.height = -padding.height;
-
-                    // // Mipmap.
-                    // currentContext.texture.needsMipmapRegeneration = true;
                 }
 
                 if (!skipDrawOut)
@@ -199290,6 +202839,10 @@ var DrawLine = new Class({
      * tapered shape. Eight values are appended (four x/y pairs) in the order
      * TL, BL, BR, TR, relative to the line's direction.
      *
+     * If `offset` is given, the eight values are written to `vertices`
+     * starting at that index instead, replacing whatever is there.
+     * This lets the same list be used again and again.
+     *
      * @method Phaser.Renderer.WebGL.RenderNodes.DrawLine#run
      * @since 4.0.0
      * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The context currently in use.
@@ -199301,8 +202854,9 @@ var DrawLine = new Class({
      * @param {number} aLineWidth - The width of the line at the start.
      * @param {number} bLineWidth - The width of the line at the end.
      * @param {number[]} vertices - The list to which the vertices are assigned.
+     * @param {number} [offset] - The index in `vertices` to write the first value to. If not given, the values are added to the end of `vertices`. Added in 4.3.0.
      */
-    run: function (drawingContext, currentMatrix, ax, ay, bx, by, aLineWidth, bLineWidth, vertices)
+    run: function (drawingContext, currentMatrix, ax, ay, bx, by, aLineWidth, bLineWidth, vertices, offset)
     {
         this.onRunBegin(drawingContext);
 
@@ -199327,7 +202881,10 @@ var DrawLine = new Class({
         var lx3 = ax + al0;
         var ly3 = ay + al1;
 
-        var offset = vertices.length;
+        if (offset === undefined)
+        {
+            offset = vertices.length;
+        }
 
         if (currentMatrix)
         {
@@ -199888,6 +203445,24 @@ var RenderNode = __webpack_require__(/*! ./RenderNode */ "./renderer/webgl/rende
  * @extends Phaser.Renderer.WebGL.RenderNodes.RenderNode
  * @param {Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager} manager - The manager that owns this RenderNode.
  */
+//  Blends the tints of four corners, for a point between them.
+//  `u` runs from 0 at the left to 1 at the right, and `v` from 0 at the top
+//  to 1 at the bottom. A tint is four bytes, and each is blended on its own.
+var BlendTints = function (tintTL, tintTR, tintBL, tintBR, u, v)
+{
+    var result = 0;
+
+    for (var shift = 0; shift < 32; shift += 8)
+    {
+        var top = ((tintTL >>> shift) & 0xff) * (1 - u) + ((tintTR >>> shift) & 0xff) * u;
+        var bottom = ((tintBL >>> shift) & 0xff) * (1 - u) + ((tintBR >>> shift) & 0xff) * u;
+
+        result |= (Math.round(top + (bottom - top) * v) & 0xff) << shift;
+    }
+
+    return result >>> 0;
+};
+
 var FillPath = new Class({
     Extends: RenderNode,
 
@@ -199910,8 +203485,9 @@ var FillPath = new Class({
      * @param {number} tintBL - The bottom-left tint color.
      * @param {number} detail - The level of detail to use when filling the path, in pixels. Any interior point whose x and y distances from the previous accepted point are both within this threshold is skipped. The first and last points are always kept. A value of 0 disables simplification and keeps all points.
      * @param {boolean} lighting - Whether to apply lighting effects to the path.
+     * @param {number} [tintBR] - The bottom-right tint color. When this is given, the four tints are those of the corners of the bounds of the path, and blend smoothly across the whole of it. When it is left out, the first three tints are given to the corners of each triangle in turn.
      */
-    run: function (drawingContext, currentMatrix, submitterNode, path, tintTL, tintTR, tintBL, detail, lighting)
+    run: function (drawingContext, currentMatrix, submitterNode, path, tintTL, tintTR, tintBL, detail, lighting, tintBR)
     {
         this.onRunBegin(drawingContext);
 
@@ -199927,9 +203503,28 @@ var FillPath = new Class({
         var colors = [];
         var colorsIndex = 0;
 
+        var flat = (tintTL === tintTR && tintTL === tintBL && (tintBR === undefined || tintTL === tintBR));
+
+        // A gradient across the bounds of the path needs to know
+        // where the bounds are, and where each point is within them.
+        var bounded = (!flat && tintBR !== undefined);
+        var locals = (bounded) ? [] : null;
+        var minX = Infinity;
+        var minY = Infinity;
+        var maxX = -Infinity;
+        var maxY = -Infinity;
+
         for (pathIndex = 0; pathIndex < length; pathIndex++)
         {
             point = path[pathIndex];
+
+            if (bounded)
+            {
+                if (point.x < minX) { minX = point.x; }
+                if (point.x > maxX) { maxX = point.x; }
+                if (point.y < minY) { minY = point.y; }
+                if (point.y > maxY) { maxY = point.y; }
+            }
 
             // Transform the point.
             x = currentMatrix.getX(point.x, point.y);
@@ -199947,13 +203542,38 @@ var FillPath = new Class({
                 continue;
             }
 
+            if (bounded)
+            {
+                locals[polygonCacheIndex] = point.x;
+                locals[polygonCacheIndex + 1] = point.y;
+            }
+
             polygonCache[polygonCacheIndex++] = x;
             polygonCache[polygonCacheIndex++] = y;
         }
 
         polygonIndexArray = Earcut(polygonCache);
 
-        if (tintTL === tintTR && tintTL === tintBL)
+        if (bounded)
+        {
+            // Each point takes the color of where it is in the bounds,
+            // so the triangles can share them.
+
+            var boundsWidth = maxX - minX;
+            var boundsHeight = maxY - minY;
+
+            for (index = 0; index < polygonCache.length; index += 2)
+            {
+                colors[colorsIndex++] = BlendTints(
+                    tintTL, tintTR, tintBL, tintBR,
+                    (boundsWidth > 0) ? (locals[index] - minX) / boundsWidth : 0,
+                    (boundsHeight > 0) ? (locals[index + 1] - minY) / boundsHeight : 0
+                );
+            }
+
+            submitterNode.batch(drawingContext, polygonIndexArray, polygonCache, colors, lighting);
+        }
+        else if (flat)
         {
             // If the tint colors are all the same,
             // then we can share vertices between the triangles.
@@ -200100,6 +203720,17 @@ var FillRect = new Class({
             0, 1, 2,
             2, 3, 0
         ];
+
+        /**
+         * The tint colors of the rectangle being drawn.
+         * This is used again for every rectangle.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.FillRect#_colors
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._colors = [ 0, 0, 0, 0 ];
     },
 
     /**
@@ -200139,13 +203770,18 @@ var FillRect = new Class({
 
         var quad = currentMatrix.setQuad(x, y, x + width, y + height);
 
+        var colors = this._colors;
+
+        colors[0] = tintTL;
+        colors[1] = tintBL;
+        colors[2] = tintBR;
+        colors[3] = tintTR;
+
         submitterNode.batch(
             drawingContext,
             this._indexedTriangles,
             quad,
-            [
-                tintTL, tintBL, tintBR, tintTR
-            ],
+            colors,
             lighting
         );
 
@@ -200209,6 +203845,28 @@ var FillTri = new Class({
         this._indexedTriangles = [
             0, 1, 2
         ];
+
+        /**
+         * The vertices of the triangle being drawn.
+         * This is used again for every triangle.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.FillTri#_vertices
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._vertices = [ 0, 0, 0, 0, 0, 0 ];
+
+        /**
+         * The tint colors of the triangle being drawn.
+         * This is used again for every triangle.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.FillTri#_colors
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._colors = [ 0, 0, 0 ];
     },
 
     /**
@@ -200238,48 +203896,39 @@ var FillTri = new Class({
     {
         this.onRunBegin(drawingContext);
 
+        var vertices = this._vertices;
+        var colors = this._colors;
+
         if (currentMatrix)
         {
-            submitterNode.batch(
-                drawingContext,
-                this._indexedTriangles,
-                [
-                    currentMatrix.getX(xA, yA),
-                    currentMatrix.getY(xA, yA),
-                    currentMatrix.getX(xB, yB),
-                    currentMatrix.getY(xB, yB),
-                    currentMatrix.getX(xC, yC),
-                    currentMatrix.getY(xC, yC)
-                ],
-                [
-                    tintA,
-                    tintB,
-                    tintC
-                ],
-                lighting
-            );
+            vertices[0] = currentMatrix.getX(xA, yA);
+            vertices[1] = currentMatrix.getY(xA, yA);
+            vertices[2] = currentMatrix.getX(xB, yB);
+            vertices[3] = currentMatrix.getY(xB, yB);
+            vertices[4] = currentMatrix.getX(xC, yC);
+            vertices[5] = currentMatrix.getY(xC, yC);
         }
         else
         {
-            submitterNode.batch(
-                drawingContext,
-                this._indexedTriangles,
-                [
-                    xA,
-                    yA,
-                    xB,
-                    yB,
-                    xC,
-                    yC
-                ],
-                [
-                    tintA,
-                    tintB,
-                    tintC
-                ],
-                lighting
-            );
+            vertices[0] = xA;
+            vertices[1] = yA;
+            vertices[2] = xB;
+            vertices[3] = yB;
+            vertices[4] = xC;
+            vertices[5] = yC;
         }
+
+        colors[0] = tintA;
+        colors[1] = tintB;
+        colors[2] = tintC;
+
+        submitterNode.batch(
+            drawingContext,
+            this._indexedTriangles,
+            vertices,
+            colors,
+            lighting
+        );
 
         this.onRunEnd(drawingContext);
     }
@@ -200691,6 +204340,7 @@ var BaseFilterShader = __webpack_require__(/*! ./filters/BaseFilterShader */ "./
 var BatchHandlerPointLight = __webpack_require__(/*! ./BatchHandlerPointLight */ "./renderer/webgl/renderNodes/BatchHandlerPointLight.js");
 var BatchHandlerQuad = __webpack_require__(/*! ./BatchHandlerQuad */ "./renderer/webgl/renderNodes/BatchHandlerQuad.js");
 var BatchHandlerQuadSingle = __webpack_require__(/*! ./BatchHandlerQuadSingle */ "./renderer/webgl/renderNodes/BatchHandlerQuadSingle.js");
+var BatchHandlerShape = __webpack_require__(/*! ./BatchHandlerShape */ "./renderer/webgl/renderNodes/BatchHandlerShape.js");
 var BatchHandlerStrip = __webpack_require__(/*! ./BatchHandlerStrip */ "./renderer/webgl/renderNodes/BatchHandlerStrip.js");
 var BatchHandlerTileSprite = __webpack_require__(/*! ./BatchHandlerTileSprite */ "./renderer/webgl/renderNodes/BatchHandlerTileSprite.js");
 var BatchHandlerTri = __webpack_require__(/*! ./BatchHandlerTri */ "./renderer/webgl/renderNodes/BatchHandlerTri.js");
@@ -200851,6 +204501,7 @@ var RenderNodeManager = new Class({
             BatchHandlerPointLight: BatchHandlerPointLight,
             BatchHandlerQuad: BatchHandlerQuad,
             BatchHandlerQuadSingle: BatchHandlerQuadSingle,
+            BatchHandlerShape: BatchHandlerShape,
             BatchHandlerStrip: BatchHandlerStrip,
             BatchHandlerTileSprite: BatchHandlerTileSprite,
             BatchHandlerTri: BatchHandlerTri,
@@ -201686,11 +205337,22 @@ var RenderNode = __webpack_require__(/*! ./RenderNode */ "./renderer/webgl/rende
  * A RenderNode which renders a stroke path as a series of connected line
  * segments, optionally closing the path by connecting the last segment back
  * to the first. It is used by the WebGL renderer to draw stroked shapes, such
- * as those created by the Graphics Game Object. Each segment is rendered as a
- * quad (two triangles), and adjacent segments are joined with an additional
- * connecting quad when the stroke width exceeds two pixels. A level-of-detail
- * mechanism allows intermediate points that are too close together in screen
- * space to be skipped, reducing overdraw on dense paths.
+ * as those created by the Graphics Game Object.
+ *
+ * When the Submitter node is a `BatchHandlerShape`, which it is unless the
+ * `render.sdfShapes` game config setting is off, each segment is a quad, and
+ * the fragment shader draws the line and the joins at its ends. The joins
+ * come to a point, as they do in the Canvas Renderer, unless the point would
+ * be longer than the miter limit allows. No pixel is drawn by two
+ * segments, so a path which you can see through doesn't overlap itself where
+ * its segments join.
+ *
+ * Otherwise, and for a path whose points have different widths, each segment
+ * is rendered as a quad (two triangles), and adjacent segments are joined
+ * with an additional connecting quad when the stroke width exceeds two pixels.
+ *
+ * A level-of-detail mechanism allows intermediate points that are too close
+ * together in screen space to be skipped, reducing overdraw on dense paths.
  *
  * @class StrokePath
  * @memberof Phaser.Renderer.WebGL.RenderNodes
@@ -201714,6 +205376,318 @@ var StrokePath = new Class({
          * @since 4.0.0
          */
         this.drawLineNode = this.manager.getNode('DrawLine');
+
+        /**
+         * The vertices of the path being drawn.
+         * This is used again for every path, so it is only as long as
+         * the longest path drawn so far, and may hold values from another path
+         * after the end of this one. The indices never refer to those.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.StrokePath#_vertices
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._vertices = [];
+
+        /**
+         * The colors of the vertices of the path being drawn.
+         * This is used again for every path, in the same way as `_vertices`.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.StrokePath#_colors
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._colors = [];
+
+        /**
+         * The lists of indices which have been created for paths so far.
+         * The indices of a path depend only on how many line segments it has,
+         * and how they are connected, so paths of the same length share a list.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.StrokePath#_indices
+         * @type {Array.<number[]>}
+         * @private
+         * @since 4.3.0
+         */
+        this._indices = [];
+
+        /**
+         * The longest path, in line segments, whose indices are kept in `_indices`.
+         * The indices of a longer path are created each time it is drawn.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.StrokePath#_maxSharedSegments
+         * @type {number}
+         * @private
+         * @since 4.3.0
+         * @default 128
+         */
+        this._maxSharedSegments = 128;
+
+        /**
+         * How long the point of a join may be, before it is cut off, when
+         * the `run` method isn't given a miter limit.
+         *
+         * Graphics and Shape Game Objects always give `run` their own. To
+         * change their joins, set the `defaultMiterLimit` property of a
+         * Graphics object, or the `miterLimit` property of a Shape.
+         *
+         * Where two segments meet, their outside edges carry on until they
+         * meet too, which makes a point. The sharper the turn, the longer the
+         * point. When it would reach further from the join than this many
+         * times half the width of the line, the join is cut off instead,
+         * straight across from one edge to the other.
+         *
+         * The default of 10 is what the Canvas Renderer uses, and cuts off
+         * a join which turns back on itself at less than about 11 degrees.
+         * A value of 1 cuts off every join.
+         *
+         * This is only used when the Submitter node is a `BatchHandlerShape`.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.StrokePath#miterLimit
+         * @type {number}
+         * @since 4.3.0
+         * @default 10
+         */
+        this.miterLimit = 10;
+
+        /**
+         * The points of the path being drawn, as pairs of x and y values,
+         * once those which are too close together have been left out.
+         * This is used again for every path, in the same way as `_vertices`.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.StrokePath#_points
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._points = [];
+    },
+
+    /**
+     * Draws the path with the `batchStroke` method of a `BatchHandlerShape`,
+     * if it can be. Every point must have the same width, and a path which
+     * is closed must end where it started.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.StrokePath#runShape
+     * @private
+     * @since 4.3.0
+     * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The context currently in use.
+     * @param {Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape} submitterNode - The Submitter node to use.
+     * @param {Phaser.Types.GameObjects.Graphics.WidePoint[]} path - The points that define the line segments.
+     * @param {boolean} open - Is the path open?
+     * @param {Phaser.GameObjects.Components.TransformMatrix} currentMatrix - The current transform matrix.
+     * @param {number} tintTL - The top-left tint color.
+     * @param {number} tintTR - The top-right tint color.
+     * @param {number} tintBL - The bottom-left tint color.
+     * @param {number} tintBR - The bottom-right tint color.
+     * @param {number} detail - The minimum distance, in screen-space pixels, between consecutive path points.
+     * @param {boolean} lighting - Whether to apply lighting effects to the stroke.
+     * @param {boolean} hardEdges - Give the stroke a hard edge?
+     * @param {number} miterLimit - How long the point of a join may be, before it is cut off.
+     * @return {boolean} `true` if the path was drawn, or `false` if it must be drawn with triangles.
+     */
+    runShape: function (drawingContext, submitterNode, path, open, currentMatrix, tintTL, tintTR, tintBL, tintBR, detail, lighting, hardEdges, miterLimit)
+    {
+        var length = path.length;
+
+        if (length < 2)
+        {
+            return true;
+        }
+
+        var width = path[0].width;
+        var i;
+
+        for (i = 1; i < length; i++)
+        {
+            if (path[i].width !== width)
+            {
+                return false;
+            }
+        }
+
+        if (!open && (path[0].x !== path[length - 1].x || path[0].y !== path[length - 1].y))
+        {
+            return false;
+        }
+
+        var points = this._points;
+        var count = 0;
+        var detailSquared = detail * detail;
+        var tooShort = width * width * 0.000001;
+        var x = 0;
+        var y = 0;
+        var dx, dy;
+
+        for (i = 0; i < length; i++)
+        {
+            var point = path[i];
+
+            if (count > 0)
+            {
+                dx = point.x - x;
+                dy = point.y - y;
+
+                if (dx * dx + dy * dy <= tooShort)
+                {
+                    // A line with no length has no direction, and one which
+                    // is a tiny part of its own width can't be seen, but
+                    // would still turn the joins at its ends. Shapes have
+                    // these where two points should be in the same place,
+                    // and the sums which made them didn't quite agree.
+                    continue;
+                }
+
+                if (detailSquared && i < length - 1)
+                {
+                    var tdx = currentMatrix.getX(dx, dy) - currentMatrix.tx;
+                    var tdy = currentMatrix.getY(dx, dy) - currentMatrix.ty;
+
+                    if (tdx * tdx + tdy * tdy <= detailSquared)
+                    {
+                        // Skip this point if it's too close to the last one
+                        // drawn, and is not the last point in the path.
+                        continue;
+                    }
+                }
+            }
+
+            x = point.x;
+            y = point.y;
+
+            points[count * 2] = x;
+            points[count * 2 + 1] = y;
+
+            count++;
+        }
+
+        if (!open)
+        {
+            // The path ends where it started, and the line which
+            // closes it is drawn back to the first point.
+            while (count > 1)
+            {
+                dx = points[count * 2 - 2] - points[0];
+                dy = points[count * 2 - 1] - points[1];
+
+                if (dx * dx + dy * dy > tooShort)
+                {
+                    break;
+                }
+
+                count--;
+            }
+        }
+
+        submitterNode.batchStroke(
+            drawingContext,
+            currentMatrix,
+            points,
+            count,
+            !open,
+            width / 2,
+            miterLimit,
+            tintTL, tintTR, tintBL, tintBR,
+            lighting,
+            hardEdges
+        );
+
+        return true;
+    },
+
+    /**
+     * Returns the indices of the triangles of a path with the given number of
+     * line segments. Each segment is a quad, made of two triangles. If the
+     * segments are connected, another quad joins each segment to the one before it.
+     *
+     * The list is kept and returned again for paths of up to 128 segments,
+     * so it must not be modified.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.StrokePath#getIndices
+     * @private
+     * @since 4.3.0
+     * @param {number} segments - The number of line segments in the path.
+     * @param {boolean} connect - Whether each segment is joined to the previous one by a quad.
+     * @param {boolean} connectLoop - Whether the last segment is also joined to the first. Only used if `connect` is `true`.
+     * @return {number[]} The indices of the triangles.
+     */
+    getIndices: function (segments, connect, connectLoop)
+    {
+        connectLoop = connect && connectLoop;
+
+        var shared = (segments <= this._maxSharedSegments);
+        var key = segments * 4 + (connect ? 1 : 0) + (connectLoop ? 2 : 0);
+        var indices;
+
+        if (shared)
+        {
+            indices = this._indices[key];
+
+            if (indices)
+            {
+                return indices;
+            }
+        }
+
+        indices = [];
+
+        var indexOffset = 0;
+
+        for (var i = 0; i < segments; i++)
+        {
+            // Each segment has 4 vertices.
+            var vertexCount = (i + 1) * 4;
+
+            // Draw two triangles.
+            // The vertices are in the order: TL, BL, BR, TR
+            indices[indexOffset++] = vertexCount - 4;
+            indices[indexOffset++] = vertexCount - 3;
+            indices[indexOffset++] = vertexCount - 2;
+            indices[indexOffset++] = vertexCount - 2;
+            indices[indexOffset++] = vertexCount - 1;
+            indices[indexOffset++] = vertexCount - 4;
+
+            if (connect && i > 0)
+            {
+                // Draw a quad connecting to the previous line segment.
+                // The vertices are in the order:
+                // - TL
+                // - BL
+                // - Previous BR
+                // - Previous TR
+                indices[indexOffset++] = vertexCount - 4;
+                indices[indexOffset++] = vertexCount - 3;
+                indices[indexOffset++] = vertexCount - 6;
+                indices[indexOffset++] = vertexCount - 6;
+                indices[indexOffset++] = vertexCount - 5;
+                indices[indexOffset++] = vertexCount - 4;
+
+                if (connectLoop && i === segments - 1)
+                {
+                    // Connect the last line segment to the first.
+                    // The vertices are in the order:
+                    // - BR
+                    // - TR
+                    // - First TL
+                    // - First BL
+                    indices[indexOffset++] = vertexCount - 2;
+                    indices[indexOffset++] = vertexCount - 1;
+                    indices[indexOffset++] = 0;
+                    indices[indexOffset++] = 0;
+                    indices[indexOffset++] = 1;
+                    indices[indexOffset++] = vertexCount - 2;
+                }
+            }
+        }
+
+        if (shared)
+        {
+            this._indices[key] = indices;
+        }
+
+        return indices;
     },
 
     /**
@@ -201727,16 +205701,27 @@ var StrokePath = new Class({
      * @param {number} lineWidth - The width of the stroke.
      * @param {boolean} open - If `true`, the path is open and the last segment will not be connected back to the first. If `false`, the path is closed and a connecting quad is drawn between the last and first segments.
      * @param {Phaser.GameObjects.Components.TransformMatrix} currentMatrix - The current transform matrix.
-     * @param {number} tintTL - The top-left tint color.
+     * @param {number} tintTL - The top-left tint color. When the Submitter node is a `BatchHandlerShape`, the four tints are those of the corners of the bounds of the path, and blend smoothly across the whole of it. Otherwise they are those of the corners of each segment.
      * @param {number} tintTR - The top-right tint color.
      * @param {number} tintBL - The bottom-left tint color.
      * @param {number} tintBR - The bottom-right tint color.
      * @param {number} detail - The minimum distance, in screen-space pixels, between consecutive path points. Any intermediate point closer than this distance to the current point is skipped, reducing overdraw on dense paths. The final point of each segment is always preserved. Set to `0` to disable LOD and render every point.
      * @param {boolean} lighting - Whether to apply lighting effects to the stroke.
+     * @param {boolean} [hardEdges=false] - Give the stroke a hard edge, rather than smoothing it across one pixel? Only used when the Submitter node is a `BatchHandlerShape`.
+     * @param {number} [miterLimit] - How long the point of a join may be, before it is cut off. 10 gives joins a point, and 1 cuts every join off. The default is the `miterLimit` property of this node. Only used when the Submitter node is a `BatchHandlerShape`.
      */
-    run: function (drawingContext, submitterNode, path, lineWidth, open, currentMatrix, tintTL, tintTR, tintBL, tintBR, detail, lighting)
+    run: function (drawingContext, submitterNode, path, lineWidth, open, currentMatrix, tintTL, tintTR, tintBL, tintBR, detail, lighting, hardEdges, miterLimit)
     {
         this.onRunBegin(drawingContext);
+
+        if (miterLimit === undefined) { miterLimit = this.miterLimit; }
+
+        if (submitterNode.sdf && this.runShape(drawingContext, submitterNode, path, open, currentMatrix, tintTL, tintTR, tintBL, tintBR, detail, lighting, hardEdges, miterLimit))
+        {
+            this.onRunEnd(drawingContext);
+
+            return;
+        }
 
         var drawLineNode = this.drawLineNode;
 
@@ -201759,24 +205744,23 @@ var StrokePath = new Class({
             }
         }
 
-        var indices = [];
-        var indexOffset = 0;
-
-        var vertices = [];
+        // The vertices and colors are written to lists which are used
+        // again for every path, so that they don't become garbage.
+        var vertices = this._vertices;
         var vertexOffset = 0;
-        var vertexCount;
 
-        var colors = [];
+        var colors = this._colors;
         var colorOffset = 0;
+
+        var segments = 0;
 
         var dx, dy, tdx, tdy;
         var detailSquared = detail * detail;
 
-        var first, last, iterate;
+        var last, iterate;
 
         for (var i = 0; i < pathLength; i += iterate)
         {
-            first = i === 0;
             last = i === pathLength - 1;
             iterate = 1;
 
@@ -201814,60 +205798,24 @@ var StrokePath = new Class({
                 nextPoint.y,
                 point.width / 2,
                 nextPoint.width / 2,
-                vertices
+                vertices,
+                vertexOffset
             );
 
             // The previous operation added 4 vertices.
             vertexOffset += 8;
-
-            vertexCount = vertexOffset / 2;
 
             colors[colorOffset++] = tintTL;
             colors[colorOffset++] = tintBL;
             colors[colorOffset++] = tintBR;
             colors[colorOffset++] = tintTR;
 
-            // Draw two triangles.
-            // The vertices are in the order: TL, BL, BR, TR
-            indices[indexOffset++] = vertexCount - 4;
-            indices[indexOffset++] = vertexCount - 3;
-            indices[indexOffset++] = vertexCount - 2;
-            indices[indexOffset++] = vertexCount - 2;
-            indices[indexOffset++] = vertexCount - 1;
-            indices[indexOffset++] = vertexCount - 4;
-
-            if (connect && !first)
-            {
-                // Draw a quad connecting to the previous line segment.
-                // The vertices are in the order:
-                // - TL
-                // - BL
-                // - Previous BR
-                // - Previous TR
-                indices[indexOffset++] = vertexCount - 4;
-                indices[indexOffset++] = vertexCount - 3;
-                indices[indexOffset++] = vertexCount - 6;
-                indices[indexOffset++] = vertexCount - 6;
-                indices[indexOffset++] = vertexCount - 5;
-                indices[indexOffset++] = vertexCount - 4;
-
-                if (connectLoop && last)
-                {
-                    // Connect the last line segment to the first.
-                    // The vertices are in the order:
-                    // - BR
-                    // - TR
-                    // - First TL
-                    // - First BL
-                    indices[indexOffset++] = vertexCount - 2;
-                    indices[indexOffset++] = vertexCount - 1;
-                    indices[indexOffset++] = 0;
-                    indices[indexOffset++] = 0;
-                    indices[indexOffset++] = 1;
-                    indices[indexOffset++] = vertexCount - 2;
-                }
-            }
+            segments++;
         }
+
+        // The last segment drawn always ends at the last point of the path,
+        // so the indices depend only on the number of segments.
+        var indices = this.getIndices(segments, connect, connectLoop);
 
         submitterNode.batch(drawingContext, indices, vertices, colors, lighting);
 
@@ -202035,6 +205983,43 @@ var DefaultGraphicsNodes = new Map([
 ]);
 
 module.exports = DefaultGraphicsNodes;
+
+
+/***/ },
+
+/***/ "./renderer/webgl/renderNodes/defaults/DefaultGraphicsSDFNodes.js"
+/*!************************************************************************!*\
+  !*** ./renderer/webgl/renderNodes/defaults/DefaultGraphicsSDFNodes.js ***!
+  \************************************************************************/
+(module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var Map = __webpack_require__(/*! ../../../../structs/Map */ "./structs/Map.js");
+
+/**
+ * The default render nodes for a Graphics object or a Shape, when the
+ * `sdfShapes` property of the game render config is set.
+ * They are the same as `DefaultGraphicsNodes`, except for the Submitter,
+ * which can draw shapes as signed distance fields.
+ *
+ * @name Phaser.Renderer.WebGL.RenderNodes.Defaults.DefaultGraphicsSDFNodes
+ * @type {Phaser.Structs.Map<string, string>}
+ * @since 4.3.0
+ */
+var DefaultGraphicsSDFNodes = new Map([
+    [ 'Submitter', 'BatchHandlerShape' ],
+    [ 'FillPath', 'FillPath' ],
+    [ 'FillRect', 'FillRect' ],
+    [ 'FillTri', 'FillTri' ],
+    [ 'StrokePath', 'StrokePath' ]
+]);
+
+module.exports = DefaultGraphicsSDFNodes;
 
 
 /***/ },
@@ -202323,6 +206308,7 @@ var Defaults = {
     DefaultBitmapTextNodes: __webpack_require__(/*! ./DefaultBitmapTextNodes */ "./renderer/webgl/renderNodes/defaults/DefaultBitmapTextNodes.js"),
     DefaultBlitterNodes: __webpack_require__(/*! ./DefaultBlitterNodes */ "./renderer/webgl/renderNodes/defaults/DefaultBlitterNodes.js"),
     DefaultGraphicsNodes: __webpack_require__(/*! ./DefaultGraphicsNodes */ "./renderer/webgl/renderNodes/defaults/DefaultGraphicsNodes.js"),
+    DefaultGraphicsSDFNodes: __webpack_require__(/*! ./DefaultGraphicsSDFNodes */ "./renderer/webgl/renderNodes/defaults/DefaultGraphicsSDFNodes.js"),
     DefaultImageNodes: __webpack_require__(/*! ./DefaultImageNodes */ "./renderer/webgl/renderNodes/defaults/DefaultImageNodes.js"),
     DefaultParticleEmitterNodes: __webpack_require__(/*! ./DefaultParticleEmitterNodes */ "./renderer/webgl/renderNodes/defaults/DefaultParticleEmitterNodes.js"),
     DefaultPointLightNodes: __webpack_require__(/*! ./DefaultPointLightNodes */ "./renderer/webgl/renderNodes/defaults/DefaultPointLightNodes.js"),
@@ -205355,6 +209341,7 @@ var RenderNodes = {
     BatchHandlerPointLight: __webpack_require__(/*! ./BatchHandlerPointLight */ "./renderer/webgl/renderNodes/BatchHandlerPointLight.js"),
     BatchHandlerQuad: __webpack_require__(/*! ./BatchHandlerQuad */ "./renderer/webgl/renderNodes/BatchHandlerQuad.js"),
     BatchHandlerQuadSingle: __webpack_require__(/*! ./BatchHandlerQuadSingle */ "./renderer/webgl/renderNodes/BatchHandlerQuadSingle.js"),
+    BatchHandlerShape: __webpack_require__(/*! ./BatchHandlerShape */ "./renderer/webgl/renderNodes/BatchHandlerShape.js"),
     BatchHandlerStrip: __webpack_require__(/*! ./BatchHandlerStrip */ "./renderer/webgl/renderNodes/BatchHandlerStrip.js"),
     BatchHandlerTileSprite: __webpack_require__(/*! ./BatchHandlerTileSprite */ "./renderer/webgl/renderNodes/BatchHandlerTileSprite.js"),
     BatchHandlerTri: __webpack_require__(/*! ./BatchHandlerTri */ "./renderer/webgl/renderNodes/BatchHandlerTri.js"),
@@ -205678,11 +209665,12 @@ var SubmitterMeshToQuad = new Class({
             drawingContext,
             gameObject.texture.source[texturePage].glTexture,
 
-            // Combined quad in order TL, BL, TR, BR:
-            xA, yA, xB, yB, xC, yC, xD, yD,
+            // batchWithUV takes TL, BL, TR, BR and writes BL, TL, BR, TR.
+            // Submit B, A, D, C to write A, B, C, D and keep B and C as the shared edge.
+            xB, yB, xA, yA, xD, yD, xC, yC,
 
             // Texture coordinates in order TL, BL, TR, BR:
-            uA, vA, uB, vB, uC, vC, uD, vD,
+            uB, vB, uA, vA, uD, vD, uC, vC,
 
             tintEffect,
 
@@ -205693,7 +209681,7 @@ var SubmitterMeshToQuad = new Class({
             this._renderOptions,
 
             // Secondary tint colors in order TL, BL, TR, BR:
-            tint2, tint2, tint2, tint2,
+            tint2, tint2, tint2, tint2
         );
     }
 });
@@ -205718,6 +209706,7 @@ module.exports = SubmitterMeshToQuad;
 var Class = __webpack_require__(/*! ../../../../utils/Class */ "./utils/Class.js");
 var Merge = __webpack_require__(/*! ../../../../utils/object/Merge */ "./utils/object/Merge.js");
 var Utils = __webpack_require__(/*! ../../Utils.js */ "./renderer/webgl/Utils.js");
+var BatchHandlerQuad = __webpack_require__(/*! ../BatchHandlerQuad */ "./renderer/webgl/renderNodes/BatchHandlerQuad.js");
 var RenderNode = __webpack_require__(/*! ../RenderNode */ "./renderer/webgl/renderNodes/RenderNode.js");
 
 var getTint = Utils.getTintAppendFloatAlpha;
@@ -205792,6 +209781,22 @@ var SubmitterQuad = new Class({
                 diffuseFlatThreshold: 0
             }
         };
+
+        /**
+         * The tint colors of the quad being submitted.
+         * This is used again for every quad, to pass them to the batch handler
+         * without creating garbage.
+         *
+         * The first four are the tint colors, in the order top-left, bottom-left,
+         * top-right, bottom-right. The last four are the secondary tint colors,
+         * in the same order, with the tint mode in their top 8 bits.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.SubmitterQuad#_tints
+         * @type {Uint32Array}
+         * @since 4.3.0
+         * @private
+         */
+        this._tints = new Uint32Array(8);
     },
 
     /**
@@ -205882,43 +209887,91 @@ var SubmitterQuad = new Class({
 
         var quad = transformerNode.quad;
         var uvSource = texturerNode.uvSource;
-        var u0 = uvSource.u0;
-        var v0 = uvSource.v0;
-        var u1 = uvSource.u1;
-        var v1 = uvSource.v1;
 
         this.setRenderOptions(gameObject, normalMap, normalMapRotation);
 
-        (
-            gameObject.customRenderNodes[this.batchHandler] ||
-            gameObject.defaultRenderNodes[this.batchHandler]
-        ).batch(
-            drawingContext,
+        var batchHandler = gameObject.customRenderNodes[this.batchHandler] ||
+            gameObject.defaultRenderNodes[this.batchHandler];
 
-            // Use `frame.source.glTexture` instead of `frame.glTexture`
-            // to avoid unnecessary getter function calls.
-            texturerNode.frame.source.glTexture,
+        if (batchHandler.batch === BatchHandlerQuad.prototype.batch)
+        {
+            // The batch handler has the standard `batch` method,
+            // so `batchQuad` can be used in its place. It draws the same thing,
+            // but the numbers below are not passed as arguments,
+            // so they don't become garbage.
+            var tints = this._tints;
 
-            // Transformed quad in order TL, BL, TR, BR:
-            quad[0], quad[1],
-            quad[2], quad[3],
-            quad[6], quad[7],
-            quad[4], quad[5],
+            tints[0] = tintTopLeft;
+            tints[1] = tintBottomLeft;
+            tints[2] = tintTopRight;
+            tints[3] = tintBottomRight;
 
-            // Texture coordinates in X, Y, Width, Height:
-            u0, v0, u1 - u0, v1 - v0,
+            // Pack tint mode with secondary tint colors.
+            // Assign default secondary tint colors if not provided.
+            if (tint2TopLeft === undefined)
+            {
+                var tint2 = tintEffect << 24;
 
-            tintEffect,
+                tints[4] = tint2;
+                tints[5] = tint2;
+                tints[6] = tint2;
+                tints[7] = tint2;
+            }
+            else
+            {
+                tints[4] = getTint(tint2TopLeft, tintEffect / 255);
+                tints[5] = getTint(tint2BottomLeft, tintEffect / 255);
+                tints[6] = getTint(tint2TopRight, tintEffect / 255);
+                tints[7] = getTint(tint2BottomRight, tintEffect / 255);
+            }
 
-            // Tint colors in order TL, BL, TR, BR:
-            tintTopLeft, tintBottomLeft, tintTopRight, tintBottomRight,
+            batchHandler.batchQuad(
+                drawingContext,
 
-            // Extra render options:
-            this._renderOptions,
+                // Use `frame.source.glTexture` instead of `frame.glTexture`
+                // to avoid unnecessary getter function calls.
+                texturerNode.frame.source.glTexture,
+                quad,
+                uvSource,
+                tints,
+                this._renderOptions
+            );
+        }
+        else
+        {
+            var u0 = uvSource.u0;
+            var v0 = uvSource.v0;
+            var u1 = uvSource.u1;
+            var v1 = uvSource.v1;
 
-            // Secondary tint colors in order TL, BL, TR, BR:
-            tint2TopLeft, tint2BottomLeft, tint2TopRight, tint2BottomRight
-        );
+            batchHandler.batch(
+                drawingContext,
+
+                // Use `frame.source.glTexture` instead of `frame.glTexture`
+                // to avoid unnecessary getter function calls.
+                texturerNode.frame.source.glTexture,
+
+                // Transformed quad in order TL, BL, TR, BR:
+                quad[0], quad[1],
+                quad[2], quad[3],
+                quad[6], quad[7],
+                quad[4], quad[5],
+
+                // Texture coordinates in X, Y, Width, Height:
+                u0, v0, u1 - u0, v1 - v0,
+
+                tintEffect,
+
+                // Tint colors in order TL, BL, TR, BR:
+                tintTopLeft, tintBottomLeft, tintTopRight, tintBottomRight,
+
+                // Extra render options:
+                this._renderOptions,
+
+                // Secondary tint colors in order TL, BL, TR, BR:
+                tint2TopLeft, tint2BottomLeft, tint2TopRight, tint2BottomRight
+            );
+        }
 
         this.onRunEnd(drawingContext);
     },
@@ -206510,8 +210563,8 @@ var SubmitterSpriteGPULayer = new Class({
             2,
             this._lightVector,
             layer.selfShadow.enabled,
-            layer.selfShadow.diffuseFlatThreshold,
-            layer.selfShadow.penumbra
+            layer.selfShadow.penumbra,
+            layer.selfShadow.diffuseFlatThreshold
         );
     },
 
@@ -206750,6 +210803,50 @@ var SubmitterTile = new Class({
         SubmitterQuad.call(this, manager, config);
 
         this._renderOptions.clampFrame = true;
+
+        /**
+         * The layer whose render options were set by `setupLayer`,
+         * or `null` if no layer is set up.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.SubmitterTile#_layer
+         * @type {?Phaser.GameObjects.GameObject}
+         * @private
+         * @since 4.3.0
+         */
+        this._layer = null;
+    },
+
+    /**
+     * Prepares this node to render the tiles of a layer.
+     *
+     * Sets the render options once for the layer, so that `run` can skip
+     * `setRenderOptions` for every tile of that layer. Tiles rendered with
+     * a normal map or normal map rotation still set their own options.
+     *
+     * Call `endLayer` when the layer has been rendered.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.SubmitterTile#setupLayer
+     * @since 4.3.0
+     * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The current drawing context.
+     * @param {Phaser.GameObjects.GameObject} gameObject - The tilemap layer about to be rendered.
+     */
+    setupLayer: function (drawingContext, gameObject)
+    {
+        this.setRenderOptions(gameObject);
+
+        this._layer = gameObject;
+    },
+
+    /**
+     * Clears the layer prepared by `setupLayer`,
+     * so that `run` sets the render options again on every call.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.SubmitterTile#endLayer
+     * @since 4.3.0
+     */
+    endLayer: function ()
+    {
+        this._layer = null;
     },
 
     /**
@@ -206847,7 +210944,10 @@ var SubmitterTile = new Class({
         var u1 = uvSource.u1;
         var v1 = uvSource.v1;
 
-        this.setRenderOptions(gameObject, normalMap, normalMapRotation);
+        if (this._layer !== gameObject || normalMap || normalMapRotation !== undefined)
+        {
+            this.setRenderOptions(gameObject, normalMap, normalMapRotation);
+        }
 
         (
             gameObject.customRenderNodes[this.batchHandler] ||
@@ -207439,8 +211539,8 @@ var SubmitterTilemapGPULayer = new Class({
             3,
             this._lightVector,
             tilemapLayer.selfShadow.enabled,
-            tilemapLayer.selfShadow.diffuseFlatThreshold,
-            tilemapLayer.selfShadow.penumbra
+            tilemapLayer.selfShadow.penumbra,
+            tilemapLayer.selfShadow.diffuseFlatThreshold
         );
     },
 
@@ -207553,6 +211653,16 @@ var SubmitterTilemapGPULayer = new Class({
         {
             programManager.removeFeature('BORDERFILTER');
         }
+
+        // Only compile tile rotation into the shader if the layer needs it.
+        if (gameObject._hasSwappedAxes)
+        {
+            programManager.addFeature('TILEROTATION');
+        }
+        else
+        {
+            programManager.removeFeature('TILEROTATION');
+        }
     },
 
     /**
@@ -207610,14 +211720,8 @@ var SubmitterTilemapGPULayer = new Class({
         // Multiply by the Sprite matrix
         calcMatrix.multiply(spriteMatrix);
 
-        // Compute output quad.
-        calcMatrix.setQuad(
-            x,
-            y,
-            x + width,
-            y + height,
-            quad
-        );
+        // The matrix already positions the layer. Transform its local bounds.
+        calcMatrix.setQuad(0, 0, width, height, quad);
 
         // Populate vertex buffer.
         var stride = this.vertexBufferLayout.layout.stride;
@@ -208400,6 +212504,7 @@ module.exports = TransformerStamp;
  */
 
 var Class = __webpack_require__(/*! ../../../../utils/Class */ "./utils/Class.js");
+var TransformMatrix = __webpack_require__(/*! ../../../../gameobjects/components/TransformMatrix.js */ "./gameobjects/components/TransformMatrix.js");
 var TransformerImage = __webpack_require__(/*! ./TransformerImage */ "./renderer/webgl/renderNodes/transformer/TransformerImage.js");
 
 /**
@@ -208430,6 +212535,75 @@ var TransformerTile = new Class({
     initialize: function TransformerTile (manager, config)
     {
         TransformerImage.call(this, manager, config);
+
+        /**
+         * The camera view matrix, with scroll factor and parent matrix applied,
+         * for the layer set up by `setupLayer`. It is copied for each tile
+         * of that layer instead of being recomputed.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.TransformerTile#_layerMatrix
+         * @type {Phaser.GameObjects.Components.TransformMatrix}
+         * @private
+         * @since 4.3.0
+         */
+        this._layerMatrix = new TransformMatrix();
+
+        /**
+         * The layer whose matrix is cached in `_layerMatrix`,
+         * or `null` if no layer is set up.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.TransformerTile#_layer
+         * @type {?Phaser.GameObjects.GameObject}
+         * @private
+         * @since 4.3.0
+         */
+        this._layer = null;
+    },
+
+    /**
+     * Prepares this node to render the tiles of a layer.
+     *
+     * Computes the camera view matrix, scroll factor and parent matrix
+     * once for the layer, so that `run` can reuse it for every tile
+     * of that layer instead of recomputing it.
+     *
+     * Call `endLayer` when the layer has been rendered.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.TransformerTile#setupLayer
+     * @since 4.3.0
+     * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The current drawing context.
+     * @param {Phaser.GameObjects.GameObject} gameObject - The tilemap layer about to be rendered.
+     * @param {Phaser.GameObjects.Components.TransformMatrix} [parentMatrix] - This transform matrix is defined if the game object is nested.
+     */
+    setupLayer: function (drawingContext, gameObject, parentMatrix)
+    {
+        var camera = drawingContext.camera;
+        var layerMatrix = this._layerMatrix;
+
+        layerMatrix.copyWithScrollFactorFrom(
+            camera.getViewMatrix(!drawingContext.useCanvas),
+            camera.scrollX, camera.scrollY,
+            gameObject.scrollFactorX, gameObject.scrollFactorY
+        );
+
+        if (parentMatrix)
+        {
+            layerMatrix.multiply(parentMatrix);
+        }
+
+        this._layer = gameObject;
+    },
+
+    /**
+     * Clears the layer prepared by `setupLayer`,
+     * so that `run` computes the full matrix again.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.TransformerTile#endLayer
+     * @since 4.3.0
+     */
+    endLayer: function ()
+    {
+        this._layer = null;
     },
 
     defaultConfig: {
@@ -208463,16 +212637,23 @@ var TransformerTile = new Class({
         var calcMatrix = this._calcMatrix;
         var spriteMatrix = this._spriteMatrix;
 
-        // Get view matrix.
-        calcMatrix.copyWithScrollFactorFrom(
-            camera.getViewMatrix(!drawingContext.useCanvas),
-            camera.scrollX, camera.scrollY,
-            gameObject.scrollFactorX, gameObject.scrollFactorY
-        );
-
-        if (parentMatrix)
+        if (this._layer === gameObject)
         {
-            calcMatrix.multiply(parentMatrix);
+            calcMatrix.copyFrom(this._layerMatrix);
+        }
+        else
+        {
+            // Get view matrix.
+            calcMatrix.copyWithScrollFactorFrom(
+                camera.getViewMatrix(!drawingContext.useCanvas),
+                camera.scrollX, camera.scrollY,
+                gameObject.scrollFactorX, gameObject.scrollFactorY
+            );
+
+            if (parentMatrix)
+            {
+                calcMatrix.multiply(parentMatrix);
+            }
         }
 
         var frameWidth = texturerNode.frameWidth;
@@ -208509,19 +212690,27 @@ var TransformerTile = new Class({
         if (element.flipY)
         {
             height *= -1;
-            x += frameHeight;
+            y += frameHeight;
         }
 
-        spriteMatrix.applyITRS(
-            srcX,
-            srcY,
-            element.rotation,
-            sx,
-            sy
-        );
+        if (element.rotation === 0)
+        {
+            calcMatrix.translate(srcX, srcY);
+            calcMatrix.scale(sx, sy);
+        }
+        else
+        {
+            spriteMatrix.applyITRS(
+                srcX,
+                srcY,
+                element.rotation,
+                sx,
+                sy
+            );
 
-        // Multiply by the Sprite matrix
-        calcMatrix.multiply(spriteMatrix);
+            // Multiply by the Sprite matrix
+            calcMatrix.multiply(spriteMatrix);
+        }
 
         calcMatrix.setQuad(
             x,
@@ -208977,6 +213166,10 @@ module.exports = [
 module.exports = [
     'vec4 applyTint(vec4 texture)',
     '{',
+    '    if (texture.a <= 0.0)',
+    '    {',
+    '        return vec4(0.0);',
+    '    }',
     '    float tintMode = outTintEffect.a;',
     '    vec3 unpremultTexture = texture.rgb / texture.a;',
     '    float alpha = texture.a * outTint.a;',
@@ -209009,6 +213202,9 @@ module.exports = [
     '    }',
     '    else if (tintMode == 7.0) {',
     '        color = (1.0 - color) * outTintEffect.bgr + outTint.bgr * color;',
+    '    }',
+    '    else if (tintMode == 8.0) {',
+    '        color = color * outTint.bgr + outTintEffect.bgr;',
     '    }',
     '    return vec4(color * alpha, alpha);',
     '}',
@@ -209130,7 +213326,7 @@ module.exports = [
     '    vec3 finalColor = vec3(0.0);',
     '    vec2 res = vec2(min(uResolution.x, uResolution.y)) * uCamera.w;',
     '    #ifdef FEATURE_SELFSHADOW',
-    '    vec3 unpremultipliedColor = fragColor.rgb / fragColor.a;',
+    '    vec3 unpremultipliedColor = (fragColor.a > 0.0) ? fragColor.rgb / fragColor.a : vec3(0.0);',
     '    float occlusionThreshold = 1.0 - ((unpremultipliedColor.r + unpremultipliedColor.g + unpremultipliedColor.b) / uDiffuseFlatThreshold);',
     '    #endif',
     '    for (int index = 0; index < kMaxLights; ++index)',
@@ -209165,7 +213361,7 @@ module.exports = [
     '    }',
     '    vec4 colorOutput = vec4(uAmbientLightColor + finalColor, 1.0);',
     '    return colorOutput;',
-    '}'
+    '}',
 ].join('\n');
 
 
@@ -209978,7 +214174,7 @@ module.exports = [
     'void main()',
     '{',
     '    vec4 color = texture2D(uMainSampler, outTexCoord);',
-    '    vec3 unpremultipliedColor = color.rgb / color.a;',
+    '    vec3 unpremultipliedColor = (color.a > 0.0) ? color.rgb / color.a : vec3(0.0);',
     '    float isolate = uIsolateThresholdFeather.x;',
     '    float threshold = uIsolateThresholdFeather.y;',
     '    float feather = uIsolateThresholdFeather.z;',
@@ -210508,7 +214704,7 @@ module.exports = [
     '    #if TEXTURE_COUNT == 1',
     '    float texId = 0.0;',
     '    #else',
-    '    float texId = outTexDatum;',
+    '    float texId = floor(outTexDatum + 0.5);',
     '    #endif',
     '    #pragma phaserTemplate(texIdProcess)',
     '    vec2 texRes = vec2(0.0);',
@@ -210540,12 +214736,13 @@ module.exports = [
     '    #if TEXTURE_COUNT == 1',
     '    return texture2D(uMainSampler[0], texCoord);',
     '    #else',
-    '    if (outTexDatum == 0.0) return texture2D(uMainSampler[0], texCoord);',
-    '    #define ELSE_TEX_CASE(INDEX) else if (outTexDatum == float(INDEX)) return texture2D(uMainSampler[INDEX], texCoord);',
+    '    float texId = floor(outTexDatum + 0.5);',
+    '    if (texId == 0.0) return texture2D(uMainSampler[0], texCoord);',
+    '    #define ELSE_TEX_CASE(INDEX) else if (texId == float(INDEX)) return texture2D(uMainSampler[INDEX], texCoord);',
     '    #pragma phaserTemplate(texIdProcess)',
     '    else return vec4(0.0, 0.0, 0.0, 0.0);',
     '    #endif',
-    '}'
+    '}',
 ].join('\n');
 
 
@@ -211898,6 +216095,313 @@ module.exports = [
 
 /***/ },
 
+/***/ "./renderer/webgl/shaders/Shape-frag.js"
+/*!**********************************************!*\
+  !*** ./renderer/webgl/shaders/Shape-frag.js ***!
+  \**********************************************/
+(module) {
+
+module.exports = [
+    '#pragma phaserTemplate(shaderName)',
+    '#pragma phaserTemplate(extensions)',
+    '#pragma phaserTemplate(features)',
+    '#ifdef GL_FRAGMENT_PRECISION_HIGH',
+    'precision highp float;',
+    '#else',
+    'precision mediump float;',
+    '#endif',
+    '#pragma phaserTemplate(fragmentDefine)',
+    'uniform vec2 uResolution;',
+    'uniform float uEdgeSoftness;',
+    'uniform vec4 uFragToContext;',
+    'varying vec4 outTint;',
+    'varying vec4 outLocal;',
+    'varying vec4 outShape;',
+    'varying vec4 outRadii;',
+    'varying vec4 outLineA;',
+    'varying vec4 outLineB;',
+    'varying vec3 outMetric;',
+    '#pragma phaserTemplate(outVariables)',
+    '#pragma phaserTemplate(fragmentHeader)',
+    'float coverage (float dist, float pixel)',
+    '{',
+    '    return clamp(0.5 - dist / pixel, 0.0, 1.0);',
+    '}',
+    'float boxDistance (vec2 p, vec2 halfSize, vec4 radii, out vec2 normal)',
+    '{',
+    '    vec2 side = (p.x > 0.0) ? radii.yz : radii.xw;',
+    '    float radius = (p.y > 0.0) ? side.y : side.x;',
+    '    vec2 q = abs(p) - halfSize + radius;',
+    '    if (radius > 0.0 && q.x > 0.0 && q.y > 0.0)',
+    '    {',
+    '        float len = length(q);',
+    '        normal = q / len;',
+    '        return len - radius;',
+    '    }',
+    '    if (q.x > q.y)',
+    '    {',
+    '        normal = vec2(1.0, 0.0);',
+    '        return q.x - radius;',
+    '    }',
+    '    normal = vec2(0.0, 1.0);',
+    '    return q.y - radius;',
+    '}',
+    'float ellipseDistance (vec2 p, vec2 radii, float reach, out vec2 normal, out vec2 far)',
+    '{',
+    '    float least = (length(p / radii) - 1.0) * min(radii.x, radii.y);',
+    '    if (abs(least) > reach)',
+    '    {',
+    '        normal = vec2(1.0, 0.0);',
+    '        far = vec2(least, 1.0);',
+    '        return least;',
+    '    }',
+    '    vec2 pa = abs(p);',
+    '    vec2 radii2 = radii * radii;',
+    '    vec2 k = vec2(radii2.x - radii2.y, radii2.y - radii2.x) / radii;',
+    '    bool wide = (radii.x > radii.y);',
+    '    vec2 s = min(pa / radii, 1.0);',
+    '    vec2 t = (wide) ? vec2(s.x, sqrt(1.0 - s.x * s.x)) : vec2(sqrt(1.0 - s.y * s.y), s.y);',
+    '    for (int i = 0; i < 3; i++)',
+    '    {',
+    '        vec2 e = k * t * t * t;',
+    '        vec2 r = radii * t - e;',
+    '        vec2 q = pa - e;',
+    '        vec2 next = clamp((q * (length(r) / max(length(q), 0.000001)) + e) / radii, 0.0, 1.0);',
+    '        float len = length(next);',
+    '        t = (len > 0.0) ? next / len : t;',
+    '    }',
+    '    vec2 nearest = radii * t;',
+    '    vec2 gradient = t / radii;',
+    '    normal = gradient / length(gradient);',
+    '    vec2 flip = (wide) ? vec2(1.0, -1.0) : vec2(-1.0, 1.0);',
+    '    vec2 farNormal = normal * flip;',
+    '    far = vec2(dot(pa - nearest * flip, farNormal), dot(normal, farNormal));',
+    '    return dot(pa - nearest, normal);',
+    '}',
+    'float corner (float a, float b, float facing)',
+    '{',
+    '    float both = a * b;',
+    '    return (facing < 0.0) ? mix(both, max(a + b - 1.0, 0.0), -facing) : mix(both, min(a, b), facing);',
+    '}',
+    'float wedgeCoverage (vec2 p, vec4 wedge, vec2 pixel)',
+    '{',
+    '    vec2 mid = wedge.xy;',
+    '    vec2 edge = wedge.zw;',
+    '    bool reflex = (edge.x < 0.0);',
+    '    if (reflex)',
+    '    {',
+    '        mid = -mid;',
+    '        edge.x = -edge.x;',
+    '    }',
+    '    vec2 across = vec2(-mid.y, mid.x) * edge.x;',
+    '    vec2 along = mid * -edge.y;',
+    '    vec2 normal1 = along + across;',
+    '    vec2 normal2 = along - across;',
+    '    float both = corner(',
+    '        coverage(dot(p, normal1), length(normal1 * pixel)),',
+    '        coverage(dot(p, normal2), length(normal2 * pixel)),',
+    '        edge.y * edge.y - edge.x * edge.x',
+    '    );',
+    '    return (reflex) ? 1.0 - both : both;',
+    '}',
+    'float lineCoverage (vec2 p, vec2 pixel, float halfLength, float halfWidth, vec2 turn, float join)',
+    '{',
+    '    float past = abs(p.x) - halfLength;',
+    '    if (join < 0.5)',
+    '    {',
+    '        float across = abs(p.y);',
+    '        return (coverage(across - halfWidth, pixel.y) - coverage(across + halfWidth, pixel.y)) * coverage(past, pixel.x);',
+    '    }',
+    '    float cosTurn = turn.x * turn.x - turn.y * turn.y;',
+    '    float sinTurn = 2.0 * turn.x * turn.y;',
+    '    float side = (turn.y > 0.0) ? -1.0 : 1.0;',
+    '    float own = side * p.y;',
+    '    float other = side * (p.y * cosTurn - past * sinTurn);',
+    '    float pixelOther = length(vec2(sinTurn, cosTurn) * pixel);',
+    '    float outer = corner(',
+    '        coverage(own - halfWidth, pixel.y),',
+    '        coverage(other - halfWidth, pixelOther),',
+    '        cosTurn',
+    '    );',
+    '    if (join > 1.5)',
+    '    {',
+    '        float bevel = past * abs(turn.y) + own * turn.x - halfWidth * turn.x;',
+    '        outer = corner(outer, coverage(bevel, length(turn.yx * pixel)), turn.x);',
+    '    }',
+    '    float out1 = coverage(own + halfWidth, pixel.y);',
+    '    float inner = (out1 < 1.0) ? corner(out1, coverage(other + halfWidth, pixelOther), cosTurn) : 1.0;',
+    '    return max(outer - inner, 0.0);',
+    '}',
+    'bool lineBefore (vec2 pos, vec2 from, vec2 joint, vec2 to, vec3 metric)',
+    '{',
+    '    vec2 p = pos - joint;',
+    '    vec2 a = from - joint;',
+    '    vec2 b = to - joint;',
+    '    vec2 mp = vec2(metric.x * p.x + metric.y * p.y, metric.y * p.x + metric.z * p.y);',
+    '    float alongA = dot(a, mp);',
+    '    float alongB = dot(b, mp);',
+    '    float lengthA = dot(a, vec2(metric.x * a.x + metric.y * a.y, metric.y * a.x + metric.z * a.y));',
+    '    float lengthB = dot(b, vec2(metric.x * b.x + metric.y * b.y, metric.y * b.x + metric.z * b.y));',
+    '    if (alongA <= 0.0 && alongB <= 0.0)',
+    '    {',
+    '        return (alongA * alongA * lengthB <= alongB * alongB * lengthA);',
+    '    }',
+    '    float ha = clamp(alongA / lengthA, 0.0, 1.0);',
+    '    float hb = clamp(alongB / lengthB, 0.0, 1.0);',
+    '    return (ha * (ha * lengthA - 2.0 * alongA) <= hb * (hb * lengthB - 2.0 * alongB));',
+    '}',
+    'void main ()',
+    '{',
+    '    float inside = 1.0;',
+    '    if (outShape.w > 4.5)',
+    '    {',
+    '        vec2 p = outLocal.xy;',
+    '        float endJoin = floor((outShape.z + 0.5) / 4.0);',
+    '        float startJoin = outShape.z - endJoin * 4.0;',
+    '        bool atEnd = (p.x > 0.0);',
+    '        inside = lineCoverage(',
+    '            p,',
+    '            outLocal.zw * uEdgeSoftness,',
+    '            outShape.x,',
+    '            outShape.y,',
+    '            (atEnd) ? outRadii.zw : outRadii.xy,',
+    '            (atEnd) ? endJoin : startJoin',
+    '        );',
+    '        if (inside > 0.0)',
+    '        {',
+    '            vec2 pos = gl_FragCoord.xy * uFragToContext.xy + uFragToContext.zw;',
+    '            if (endJoin > 0.5 && !lineBefore(pos, outLineA.zw, outLineB.xy, outLineB.zw, outMetric))',
+    '            {',
+    '                inside = 0.0;',
+    '            }',
+    '            else if (startJoin > 0.5 && lineBefore(pos, outLineA.xy, outLineA.zw, outLineB.xy, outMetric))',
+    '            {',
+    '                inside = 0.0;',
+    '            }',
+    '        }',
+    '        if (inside <= 0.0)',
+    '        {',
+    '            discard;',
+    '        }',
+    '    }',
+    '    else if (outShape.w > 0.5)',
+    '    {',
+    '        vec2 p = outLocal.xy;',
+    '        vec2 pixel = outLocal.zw * uEdgeSoftness;',
+    '        vec2 halfSize = outShape.xy;',
+    '        float halfStroke = outShape.z;',
+    '        vec2 normal;',
+    '        vec2 far;',
+    '        float dist;',
+    '        if (outShape.w < 1.5)',
+    '        {',
+    '            dist = boxDistance(p, halfSize, outRadii, normal);',
+    '        }',
+    '        else if (outShape.w < 2.5)',
+    '        {',
+    '            dist = ellipseDistance(p, halfSize, halfStroke + 2.0 * max(pixel.x, pixel.y), normal, far);',
+    '        }',
+    '        else',
+    '        {',
+    '            float len = length(p);',
+    '            normal = (len > 0.0) ? p / len : vec2(1.0, 0.0);',
+    '            dist = len - halfSize.x;',
+    '        }',
+    '        float pixelAcross = length(normal * pixel);',
+    '        if (halfStroke > 0.0)',
+    '        {',
+    '            inside = coverage(dist - halfStroke, pixelAcross) - coverage(dist + halfStroke, pixelAcross);',
+    '        }',
+    '        else',
+    '        {',
+    '            inside = coverage(dist, pixelAcross);',
+    '        }',
+    '        if (outShape.w > 3.5)',
+    '        {',
+    '            inside = corner(',
+    '                inside,',
+    '                coverage(halfSize.x * outRadii.z - dot(p, outRadii.xy), length(outRadii.xy * pixel)),',
+    '                -outRadii.z',
+    '            );',
+    '        }',
+    '        else if (outShape.w > 2.5)',
+    '        {',
+    '            inside *= wedgeCoverage(p, outRadii, pixel);',
+    '        }',
+    '        else if (outShape.w > 1.5 && halfStroke <= 0.0)',
+    '        {',
+    '            inside = corner(inside, coverage(far.x, pixelAcross), far.y);',
+    '        }',
+    '        vec2 pa = abs(p);',
+    '        vec2 outer = halfSize + halfStroke;',
+    '        vec2 span = clamp(0.5 - (pa - outer) / pixel, 0.0, 1.0) - clamp(0.5 - (pa + outer) / pixel, 0.0, 1.0);',
+    '        inside = min(inside, span.x * span.y);',
+    '        if (inside <= 0.0)',
+    '        {',
+    '            discard;',
+    '        }',
+    '    }',
+    '    vec4 fragColor = outTint * inside;',
+    '    #pragma phaserTemplate(fragmentProcess)',
+    '    gl_FragColor = fragColor;',
+    '}',
+].join('\n');
+
+
+/***/ },
+
+/***/ "./renderer/webgl/shaders/Shape-vert.js"
+/*!**********************************************!*\
+  !*** ./renderer/webgl/shaders/Shape-vert.js ***!
+  \**********************************************/
+(module) {
+
+module.exports = [
+    '#pragma phaserTemplate(shaderName)',
+    '#pragma phaserTemplate(extensions)',
+    '#pragma phaserTemplate(features)',
+    '#ifdef GL_FRAGMENT_PRECISION_HIGH',
+    'precision highp float;',
+    '#else',
+    'precision mediump float;',
+    '#endif',
+    '#pragma phaserTemplate(vertexDefine)',
+    'uniform mat4 uProjectionMatrix;',
+    'uniform vec2 uResolution;',
+    'attribute vec2 inPosition;',
+    'attribute vec4 inLocal;',
+    'attribute vec4 inShape;',
+    'attribute vec4 inRadii;',
+    'attribute vec4 inTint;',
+    'attribute vec4 inLineA;',
+    'attribute vec4 inLineB;',
+    'attribute vec3 inMetric;',
+    'varying vec4 outTint;',
+    'varying vec4 outLocal;',
+    'varying vec4 outShape;',
+    'varying vec4 outRadii;',
+    'varying vec4 outLineA;',
+    'varying vec4 outLineB;',
+    'varying vec3 outMetric;',
+    '#pragma phaserTemplate(outVariables)',
+    '#pragma phaserTemplate(vertexHeader)',
+    'void main ()',
+    '{',
+    '    gl_Position = uProjectionMatrix * vec4(inPosition, 1.0, 1.0);',
+    '    outTint = vec4(inTint.bgr * inTint.a, inTint.a);',
+    '    outLocal = inLocal;',
+    '    outShape = inShape;',
+    '    outRadii = inRadii;',
+    '    outLineA = inLineA;',
+    '    outLineB = inLineB;',
+    '    outMetric = inMetric;',
+    '    #pragma phaserTemplate(vertexProcess)',
+    '}',
+].join('\n');
+
+
+/***/ },
+
 /***/ "./renderer/webgl/shaders/SimpleTexture-vert.js"
 /*!******************************************************!*\
   !*** ./renderer/webgl/shaders/SimpleTexture-vert.js ***!
@@ -212534,15 +217038,17 @@ module.exports = [
     '#pragma phaserTemplate(features)',
     '#ifdef GL_FRAGMENT_PRECISION_HIGH',
     'precision highp float;',
+    '#define DATA_PRECISION highp',
     '#else',
     'precision mediump float;',
+    '#define DATA_PRECISION mediump',
     '#endif',
     '/* Redefine MAX_ANIM_FRAMES to support animations with different frame numbers. */',
     '#define MAX_ANIM_FRAMES 0',
     '#pragma phaserTemplate(fragmentDefine)',
     'uniform vec2 uResolution;',
     'uniform sampler2D uMainSampler;',
-    'uniform sampler2D uLayerSampler;',
+    'uniform DATA_PRECISION sampler2D uLayerSampler;',
     'uniform vec2 uMainResolution;',
     'uniform vec2 uLayerResolution;',
     'uniform float uTileColumns;',
@@ -212550,7 +217056,7 @@ module.exports = [
     'uniform float uAlpha;',
     'uniform float uTime;',
     '#if MAX_ANIM_FRAMES > 0',
-    'uniform sampler2D uAnimSampler;',
+    'uniform DATA_PRECISION sampler2D uAnimSampler;',
     'uniform vec2 uAnimResolution;',
     '#endif',
     'varying vec2 outTexCoord;',
@@ -212560,9 +217066,19 @@ module.exports = [
     '{',
     '    return uMainResolution;',
     '}',
+    'vec4 texelBytes (vec4 texel)',
+    '{',
+    '    return floor(texel * 255.0 + 0.5);',
+    '}',
     'float floatTexel (vec4 texel)',
     '{',
-    '    return texel.r * 255.0 + (texel.g * 255.0 * 256.0) + (texel.b * 255.0 * 256.0 * 256.0) + (texel.a * 255.0 * 256.0 * 256.0 * 256.0);',
+    '    vec4 bytes = texelBytes(texel);',
+    '    return bytes.r + (bytes.g * 256.0) + (bytes.b * 256.0 * 256.0) + (bytes.a * 256.0 * 256.0 * 256.0);',
+    '}',
+    'vec2 indexToGrid (float index, float width)',
+    '{',
+    '    float row = floor((index + 0.5) / width);',
+    '    return vec2(index - row * width, row);',
     '}',
     'struct Tile',
     '{',
@@ -212579,7 +217095,7 @@ module.exports = [
     '    vec2 tile = floor(texelCoord);',
     '    vec2 uv = fract(texelCoord);',
     '    uv.y = 1.0 - uv.y;',
-    '    vec4 texel = texture2D(uLayerSampler, (tile + 0.5) / uLayerResolution) * 255.0;',
+    '    vec4 texel = texelBytes(texture2D(uLayerSampler, (tile + 0.5) / uLayerResolution));',
     '    float flags = texel.a;',
     '    /* Check for empty tile flag in bit 28. */',
     '    if (flags == 16.0)',
@@ -212601,6 +217117,13 @@ module.exports = [
     '    /* Bit 29 is animation. */',
     '    bool animated = mod(flags, 64.0) > 31.0;',
     '    #endif',
+    '    #ifdef FEATURE_TILEROTATION',
+    '    /* Bit 24 swaps the axes. Combined with the flip flags, this rotates the tile by 90 or 270 degrees. */',
+    '    if (mod(flags, 2.0) > 0.5)',
+    '    {',
+    '        uv = uv.yx;',
+    '    }',
+    '    #endif',
     '    if (flipX)',
     '    {',
     '        uv.x = 1.0 - uv.x;',
@@ -212621,18 +217144,16 @@ module.exports = [
     '}',
     'vec2 getFrameCorner (float index)',
     '{',
-    '    float x = mod(index, uTileColumns);',
-    '    float y = floor(index / uTileColumns);',
-    '    vec2 xy = vec2(x, y);',
+    '    vec2 xy = indexToGrid(index, uTileColumns);',
     '    return xy * outTileStride + uTileWidthHeightMarginSpacing.zz;',
     '}',
     '#if MAX_ANIM_FRAMES > 0',
     'float animationIndex (float index)',
     '{',
     '    float animTextureWidth = uAnimResolution.x;',
-    '    vec2 index2D = vec2(mod(index, animTextureWidth), floor(index / animTextureWidth));',
+    '    vec2 index2D = indexToGrid(index, animTextureWidth);',
     '    vec4 animDurationTexel = texture2D(uAnimSampler, (index2D + 0.5) / uAnimResolution);',
-    '    index2D = vec2(mod(index + 1.0, animTextureWidth), floor((index + 1.0) / animTextureWidth));',
+    '    index2D = indexToGrid(index + 1.0, animTextureWidth);',
     '    vec4 animIndexTexel = texture2D(uAnimSampler, (index2D + 0.5) / uAnimResolution);',
     '    float animDuration = floatTexel(animDurationTexel);',
     '    float animIndex = floatTexel(animIndexTexel);',
@@ -212640,7 +217161,7 @@ module.exports = [
     '    float animTimeAccum = 0.0;',
     '    for (int i = 0; i < MAX_ANIM_FRAMES; i++)',
     '    {',
-    '        index2D = vec2(mod(animIndex, animTextureWidth), floor(animIndex / animTextureWidth));',
+    '        index2D = indexToGrid(animIndex, animTextureWidth);',
     '        animDurationTexel = texture2D(uAnimSampler, (index2D + 0.5) / uAnimResolution);',
     '        float frameDuration = floatTexel(animDurationTexel);',
     '        animTimeAccum += frameDuration;',
@@ -212651,7 +217172,7 @@ module.exports = [
     '        animIndex += 2.0;',
     '    }',
     '    animIndex += 1.0;',
-    '    index2D = vec2(mod(animIndex, animTextureWidth), floor(animIndex / animTextureWidth));',
+    '    index2D = indexToGrid(animIndex, animTextureWidth);',
     '    animIndexTexel = texture2D(uAnimSampler, (index2D + 0.5) / uAnimResolution);',
     '    float animFrameIndex = floatTexel(animIndexTexel);',
     '    return animFrameIndex;',
@@ -212671,7 +217192,15 @@ module.exports = [
     '    }',
     '    #endif',
     '    vec2 frameCorner = getFrameCorner(index);',
+    '    #ifdef FEATURE_BORDERFILTER',
     '    return frameCorner + tile.uv;',
+    '    #else',
+    '    return clamp(',
+    '        frameCorner + tile.uv,',
+    '        frameCorner + 0.5,',
+    '        frameCorner + uTileWidthHeightMarginSpacing.xy - 0.5',
+    '    );',
+    '    #endif',
     '}',
     '#pragma phaserTemplate(fragmentHeader)',
     'struct Samples {',
@@ -212683,7 +217212,8 @@ module.exports = [
     '    Samples samples;',
     '    samples.color = texture2D(',
     '        uMainSampler,',
-    '        vec2(texCoord.x, 1.0 - texCoord.y)',
+    '        vec2(texCoord.x, 1.0 - texCoord.y),',
+    '        -16.0',
     '    );',
     '    #pragma phaserTemplate(getSamples)',
     '    return samples;',
@@ -212756,6 +217286,10 @@ module.exports = [
     '{',
     '    vec2 layerTexCoord = outTexCoord;',
     '    Tile tile = getLayerData(layerTexCoord);',
+    '    if (tile.empty)',
+    '    {',
+    '        discard;',
+    '    }',
     '    Samples samples = getFinalSamples(tile, layerTexCoord);',
     '    vec4 fragColor = samples.color;',
     '    #pragma phaserTemplate(declareSamples)',
@@ -212797,7 +217331,7 @@ module.exports = [
     '{',
     '    gl_Position = uProjectionMatrix * vec4(inPosition, 1.0, 1.0);',
     '    outTexCoord = inTexCoord;',
-    '    outTileStride = uTileWidthHeightMarginSpacing.xy + uTileWidthHeightMarginSpacing.zz;',
+    '    outTileStride = uTileWidthHeightMarginSpacing.xy + uTileWidthHeightMarginSpacing.ww;',
     '    #pragma phaserTemplate(vertexProcess)',
     '}',
 ].join('\n');
@@ -213499,7 +218033,8 @@ var MakeSampleNormal = function (disable)
         name: 'SampleNormal',
         additions: {
             defineSamples: 'vec4 normal;',
-            getSamples: 'samples.normal = texture2D(uNormSampler, texCoord);',
+            //  Always sample the base level, as the color sample does, to avoid lines between tiles with mipmaps
+            getSamples: 'samples.normal = texture2D(uNormSampler, texCoord, -16.0);',
             mixSamples: 'samples.normal = mix(samples1.normal, samples2.normal, alpha);',
             declareSamples: 'vec3 normal = normalize(samples.normal.rgb * 2.0 - 1.0);'
         },
@@ -213753,6 +218288,8 @@ module.exports = {
     Ramp: __webpack_require__(/*! ./Ramp-glsl.js */ "./renderer/webgl/shaders/Ramp-glsl.js"),
     ShaderQuadFrag: __webpack_require__(/*! ./ShaderQuad-frag.js */ "./renderer/webgl/shaders/ShaderQuad-frag.js"),
     ShaderQuadVert: __webpack_require__(/*! ./ShaderQuad-vert.js */ "./renderer/webgl/shaders/ShaderQuad-vert.js"),
+    ShapeFrag: __webpack_require__(/*! ./Shape-frag.js */ "./renderer/webgl/shaders/Shape-frag.js"),
+    ShapeVert: __webpack_require__(/*! ./Shape-vert.js */ "./renderer/webgl/shaders/Shape-vert.js"),
     SimpleTextureVert: __webpack_require__(/*! ./SimpleTexture-vert.js */ "./renderer/webgl/shaders/SimpleTexture-vert.js"),
     SpriteGPULayerFrag: __webpack_require__(/*! ./SpriteGPULayer-frag.js */ "./renderer/webgl/shaders/SpriteGPULayer-frag.js"),
     SpriteGPULayerVert: __webpack_require__(/*! ./SpriteGPULayer-vert.js */ "./renderer/webgl/shaders/SpriteGPULayer-vert.js"),
@@ -213903,6 +218440,65 @@ var WebGLBufferWrapper = new Class({
          */
         this.bufferUsage = bufferUsage;
 
+        /**
+         * The size in bytes of the data store currently allocated on the GPU.
+         *
+         * This can be smaller than `dataBuffer.byteLength` after a partial
+         * update of a dynamic buffer, which respecifies the store at the
+         * uploaded size. Any later update that needs the full store
+         * restores it first.
+         *
+         * @name Phaser.Renderer.WebGL.Wrappers.WebGLBufferWrapper#_gpuByteLength
+         * @type {number}
+         * @private
+         * @since 4.3.0
+         */
+        this._gpuByteLength = 0;
+
+        /**
+         * The state object used to bind this buffer.
+         * It is kept, so that a new one isn't created for every bind.
+         *
+         * @name Phaser.Renderer.WebGL.Wrappers.WebGLBufferWrapper#_bindState
+         * @type {object}
+         * @private
+         * @since 4.3.0
+         */
+        this._bindState = { bindings: {} };
+
+        /**
+         * The state object used to unbind this buffer.
+         *
+         * @name Phaser.Renderer.WebGL.Wrappers.WebGLBufferWrapper#_unbindState
+         * @type {object}
+         * @private
+         * @since 4.3.0
+         */
+        this._unbindState = { bindings: {} };
+
+        if (bufferType === renderer.gl.ELEMENT_ARRAY_BUFFER)
+        {
+            this._bindState.bindings.elementArrayBuffer = this;
+            this._unbindState.bindings.elementArrayBuffer = null;
+        }
+        else
+        {
+            this._bindState.bindings.arrayBuffer = this;
+            this._unbindState.bindings.arrayBuffer = null;
+        }
+
+        /**
+         * The view of the start of the data buffer most recently sent to the GPU
+         * by `update`. A batch often sends the same number of bytes many times
+         * in a row, so the view is kept and used again.
+         *
+         * @name Phaser.Renderer.WebGL.Wrappers.WebGLBufferWrapper#_updateView
+         * @type {?Uint8Array}
+         * @private
+         * @since 4.3.0
+         */
+        this._updateView = null;
+
         this.createViews();
 
         this.createResource();
@@ -213928,6 +218524,7 @@ var WebGLBufferWrapper = new Class({
 
         this.bind();
         gl.bufferData(bufferType, this.dataBuffer, this.bufferUsage);
+        this._gpuByteLength = this.dataBuffer.byteLength;
         this.bind(true);
     },
 
@@ -213943,19 +218540,15 @@ var WebGLBufferWrapper = new Class({
     {
         var gl = this.renderer.gl;
         var bufferType = this.bufferType;
-        var buffer = unbind ? null : this;
+        var state = unbind ? this._unbindState : this._bindState;
 
         if (bufferType === gl.ARRAY_BUFFER)
         {
-            this.renderer.glWrapper.updateBindingsArrayBuffer({
-                bindings: { arrayBuffer: buffer }
-            });
+            this.renderer.glWrapper.updateBindingsArrayBuffer(state);
         }
         else if (bufferType === gl.ELEMENT_ARRAY_BUFFER)
         {
-            this.renderer.glWrapper.updateBindingsElementArrayBuffer({
-                bindings: { elementArrayBuffer: buffer }
-            });
+            this.renderer.glWrapper.updateBindingsElementArrayBuffer(state);
         }
     },
 
@@ -213963,6 +218556,13 @@ var WebGLBufferWrapper = new Class({
      * Updates the data in this WebGLBufferWrapper.
      * The dataBuffer must contain the new data to be uploaded to the GPU.
      * The specified range of data is uploaded from the local dataBuffer to the WebGLBuffer on the GPU.
+     *
+     * If the buffer is not `STATIC_DRAW` and `bytes` is given with no offset,
+     * the GPU data store is respecified at exactly `bytes` in size with
+     * `bufferData`, rather than partially overwritten with `bufferSubData`.
+     * This lets the driver discard the previous contents instead of copying
+     * or synchronizing on a buffer still in use by earlier draw calls,
+     * which matters when a batch is flushed many times per frame.
      *
      * @method Phaser.Renderer.WebGL.Wrappers.WebGLBufferWrapper#update
      * @since 4.0.0
@@ -213980,7 +218580,26 @@ var WebGLBufferWrapper = new Class({
             offset = 0;
         }
 
-        if (bytes === undefined)
+        if (bytes !== undefined && offset === 0 && this.bufferUsage !== gl.STATIC_DRAW)
+        {
+            var view = this._updateView;
+
+            if (!view || view.byteLength !== bytes || view.buffer !== this.dataBuffer)
+            {
+                view = this.viewU8.subarray(0, bytes);
+
+                this._updateView = view;
+            }
+
+            gl.bufferData(this.bufferType, view, this.bufferUsage);
+            this._gpuByteLength = bytes;
+        }
+        else if (this._gpuByteLength !== this.dataBuffer.byteLength)
+        {
+            gl.bufferData(this.bufferType, this.dataBuffer, this.bufferUsage);
+            this._gpuByteLength = this.dataBuffer.byteLength;
+        }
+        else if (bytes === undefined)
         {
             gl.bufferSubData(
                 this.bufferType,
@@ -214018,6 +218637,7 @@ var WebGLBufferWrapper = new Class({
 
         this.bind();
         gl.bufferData(this.bufferType, this.dataBuffer, this.bufferUsage);
+        this._gpuByteLength = bytes;
     },
 
     /**
@@ -214068,6 +218688,9 @@ var WebGLBufferWrapper = new Class({
         this.viewU8 = null;
         this.viewU16 = null;
         this.viewU32 = null;
+        this._updateView = null;
+        this._bindState = null;
+        this._unbindState = null;
         this.renderer = null;
     }
 });
@@ -215932,9 +220555,22 @@ var WebGLProgramWrapper = new Class({
     {
         this.renderer.glWrapper.updateBindingsProgram(this.glState);
 
-        this.uniformRequests.each(this._processUniformRequest.bind(this));
+        var uniformRequests = this.uniformRequests;
 
-        this.uniformRequests.clear();
+        if (uniformRequests.size > 0)
+        {
+            var entries = uniformRequests.entries;
+
+            for (var name in entries)
+            {
+                this._processUniformRequest(name, entries[name]);
+            }
+
+            // This runs for every draw call. Starting again with an empty object
+            // is much faster than deleting each of the requests.
+            uniformRequests.entries = {};
+            uniformRequests.size = 0;
+        }
     },
 
     /**
@@ -215971,10 +220607,17 @@ var WebGLProgramWrapper = new Class({
             var different = false;
             for (var i = 0; i < uniformValue.length; i++)
             {
-                if (isDifferent(uniformValue[i], value[i]))
+                var previous = uniformValue[i];
+
+                // The stored values are in a typed array, so a value changes
+                // when it is stored: a float loses precision, for example.
+                // Compare the stored values, or a value like 0.1 would
+                // never match, and would be sent to WebGL every time.
+                uniformValue[i] = value[i];
+
+                if (isDifferent(previous, uniformValue[i]))
                 {
                     different = true;
-                    uniformValue[i] = value[i];
                 }
             }
             if (!different) { return; }
@@ -216398,6 +221041,17 @@ var WebGLTextureUnitsWrapper = new Class({
          */
         this.unitIndices = [];
 
+        /**
+         * The state object used to set the active texture unit.
+         * It is kept, so that a new one isn't created for every bind.
+         *
+         * @name Phaser.Renderer.WebGL.Wrappers.WebGLTextureUnitsWrapper#_activeTextureState
+         * @type {object}
+         * @private
+         * @since 4.3.0
+         */
+        this._activeTextureState = { bindings: { activeTexture: 0 } };
+
         this.init();
     },
 
@@ -216426,12 +221080,11 @@ var WebGLTextureUnitsWrapper = new Class({
         {
             // Leave the units undefined, so they can be set to null.
             this.units[unit] = undefined;
-            this.renderer.glWrapper.updateBindingsActiveTexture({
-                bindings:
-                {
-                    activeTexture: unit
-                }
-            });
+            var state = this._activeTextureState;
+
+            state.bindings.activeTexture = unit;
+
+            this.renderer.glWrapper.updateBindingsActiveTexture(state);
             gl.bindTexture(gl.TEXTURE_2D, tempTexture);
 
             // Enumerate the texture units.
@@ -216460,12 +221113,11 @@ var WebGLTextureUnitsWrapper = new Class({
         var needsBind = this.units[unit] !== texture;
         if (force || (forceActive !== false) || needsBind)
         {
-            this.renderer.glWrapper.updateBindingsActiveTexture({
-                bindings:
-                {
-                    activeTexture: unit
-                }
-            }, force);
+            var state = this._activeTextureState;
+
+            state.bindings.activeTexture = unit;
+
+            this.renderer.glWrapper.updateBindingsActiveTexture(state, force);
         }
         if (!needsBind && !force) { return; }
         this.units[unit] = texture;
@@ -217798,6 +222450,18 @@ var ScaleManager = new Class({
         this.displayScale = new Vector2(1, 1);
 
         /**
+         * The cached inverse of any CSS transforms applied to the canvas or its ancestors.
+         * Used to correctly convert pointer coordinates when the canvas has been CSS rotated or skewed.
+         * `null` if no CSS transforms are detected or DOMMatrix is unavailable.
+         *
+         * @name Phaser.Scale.ScaleManager#_cssTransformInverse
+         * @type {?DOMMatrix}
+         * @private
+         * @since 4.3.0
+         */
+        this._cssTransformInverse = null;
+
+        /**
          * If set, the canvas sizes will be automatically passed through Math.floor.
          * This results in rounded pixel display values, which is important for performance on legacy
          * and low powered devices, but at the cost of not achieving a 'perfect' fit in some browser windows.
@@ -218218,8 +222882,10 @@ var ScaleManager = new Class({
         {
             var canvasBounds = this.canvasBounds;
             var canvasRect = this.canvas.getBoundingClientRect();
+            var canvasX = canvasRect.left + (window.pageXOffset || 0) - (document.documentElement.clientLeft || 0);
+            var canvasY = canvasRect.top + (window.pageYOffset || 0) - (document.documentElement.clientTop || 0);
 
-            if (canvasRect.x !== canvasBounds.x || canvasRect.y !== canvasBounds.y)
+            if (canvasX !== canvasBounds.x || canvasY !== canvasBounds.y)
             {
                 return true;
             }
@@ -218782,6 +223448,8 @@ var ScaleManager = new Class({
         bounds.y = clientRect.top + (window.pageYOffset || 0) - (document.documentElement.clientTop || 0);
         bounds.width = clientRect.width;
         bounds.height = clientRect.height;
+
+        this._cssTransformInverse = this.getInverseCSSTransform();
     },
 
     /**
@@ -218812,6 +223480,198 @@ var ScaleManager = new Class({
     transformY: function (pageY)
     {
         return (pageY - this.canvasBounds.top) * this.displayScale.y;
+    },
+
+    /**
+     * Transforms page coordinates into the scaled coordinate space of the Scale Manager,
+     * accounting for any CSS transforms (rotation, skew) applied to the canvas or its ancestors.
+     *
+     * Unlike the separate `transformX` and `transformY` methods, this handles coordinate
+     * coupling caused by CSS rotations where the X and Y axes are no longer independent.
+     *
+     * Only 2D CSS transforms are supported. 3D rotations and `perspective` cannot be
+     * inverted to a flat 2D mapping and will not produce correct results.
+     *
+     * @method Phaser.Scale.ScaleManager#transformXY
+     * @since 4.3.0
+     *
+     * @param {number} pageX - The DOM pageX value.
+     * @param {number} pageY - The DOM pageY value.
+     * @param {Phaser.Types.Math.Vector2Like} output - An object with `x` and `y` properties to store the result.
+     *
+     * @return {Phaser.Types.Math.Vector2Like} The output object with translated `x` and `y` values.
+     */
+    transformXY: function (pageX, pageY, output)
+    {
+        var inv = this._cssTransformInverse;
+
+        if (inv)
+        {
+            //  CSS transforms couple the X and Y axes, so we transform as a single point.
+            //  Get the center of the canvas AABB in page coordinates.
+            var bounds = this.canvasBounds;
+            var centerX = bounds.x + bounds.width / 2;
+            var centerY = bounds.y + bounds.height / 2;
+
+            //  Offset from canvas center in screen space
+            var dx = pageX - centerX;
+            var dy = pageY - centerY;
+
+            //  Apply inverse rotation/scale to get canvas-local offset from center
+            var lx = inv.a * dx + inv.c * dy;
+            var ly = inv.b * dx + inv.d * dy;
+
+            //  Convert from center-relative to top-left-relative canvas-local coordinates,
+            //  then scale to game coordinates using the canvas CSS dimensions
+            var canvasW = this.canvas.clientWidth || this.canvas.width;
+            var canvasH = this.canvas.clientHeight || this.canvas.height;
+
+            output.x = (lx + canvasW / 2) * (this.baseSize.width / canvasW);
+            output.y = (ly + canvasH / 2) * (this.baseSize.height / canvasH);
+        }
+        else
+        {
+            //  No CSS transforms, use the simple offset + scale path
+            output.x = (pageX - this.canvasBounds.left) * this.displayScale.x;
+            output.y = (pageY - this.canvasBounds.top) * this.displayScale.y;
+        }
+
+        return output;
+    },
+
+    /**
+     * Computes the inverse of the accumulated CSS transform matrix applied to the canvas
+     * and its ancestor elements. Returns `null` if no CSS transforms are present or if
+     * `DOMMatrix` is not available.
+     *
+     * This walks up the DOM tree from the canvas element, composing any CSS `transform`
+     * values found along the way, as well as the individual `rotate` and `scale`
+     * properties, then extracts the linear (rotation/scale/skew) portion and returns
+     * its inverse. Translation, including the `translate` property, is excluded because
+     * canvas positioning is already handled by `getBoundingClientRect()`.
+     *
+     * Only 2D transforms are supported: 3D rotations and `perspective` cannot be
+     * inverted to a flat 2D mapping.
+     *
+     * @method Phaser.Scale.ScaleManager#getInverseCSSTransform
+     * @since 4.3.0
+     *
+     * @return {?DOMMatrix} The inverse CSS transform matrix, or `null` if none is needed.
+     */
+    getInverseCSSTransform: function ()
+    {
+        if (typeof DOMMatrix === 'undefined')
+        {
+            return null;
+        }
+
+        var hasTransform = false;
+        var matrix = new DOMMatrix();
+        var el = this.canvas;
+
+        while (el && el instanceof HTMLElement)
+        {
+            var local = this.getElementCSSMatrix(el);
+
+            if (!local.isIdentity)
+            {
+                //  Pre-multiply: ancestor transforms apply on the outside
+                matrix = local.multiply(matrix);
+                hasTransform = true;
+            }
+
+            el = el.parentElement;
+        }
+
+        if (!hasTransform || matrix.isIdentity)
+        {
+            return null;
+        }
+
+        //  Zero the translation since canvas position is already handled by canvasBounds
+        matrix.e = 0;
+        matrix.f = 0;
+
+        var inverse = matrix.inverse();
+
+        //  A degenerate transform (e.g. `scale(0)`) cannot be inverted and yields NaNs
+        if (!isFinite(inverse.a + inverse.b + inverse.c + inverse.d))
+        {
+            return null;
+        }
+
+        return inverse;
+    },
+
+    /**
+     * Builds the CSS transformation matrix for a single element, composing the
+     * individual `rotate` and `scale` properties with the `transform` property in
+     * the order defined by the CSS Transforms Level 2 specification (rotate, then
+     * scale, then transform).
+     *
+     * The `translate` property is intentionally ignored: only the linear part of
+     * the composed matrix is used by `getInverseCSSTransform`, and translation
+     * anywhere in the chain never affects the linear part.
+     *
+     * @method Phaser.Scale.ScaleManager#getElementCSSMatrix
+     * @since 4.3.0
+     *
+     * @param {HTMLElement} el - The element to read the computed transform styles from.
+     *
+     * @return {DOMMatrix} The composed transformation matrix for the element.
+     */
+    getElementCSSMatrix: function (el)
+    {
+        var style = window.getComputedStyle(el);
+
+        var transform = style.transform;
+        var matrix = (transform && transform !== 'none') ? new DOMMatrix(transform) : new DOMMatrix();
+
+        var scale = style.scale;
+
+        if (scale && scale !== 'none')
+        {
+            var s = scale.split(' ');
+            var sx = parseFloat(s[0]);
+            var sy = (s.length > 1) ? parseFloat(s[1]) : sx;
+            var sz = (s.length > 2) ? parseFloat(s[2]) : 1;
+
+            matrix = new DOMMatrix().scaleSelf(sx, sy, sz).multiply(matrix);
+        }
+
+        var rotate = style.rotate;
+
+        if (rotate && rotate !== 'none')
+        {
+            var r = rotate.split(' ');
+            var angle = parseFloat(r[r.length - 1]);
+            var rm = new DOMMatrix();
+
+            if (r.length === 1)
+            {
+                rm.rotateSelf(angle);
+            }
+            else if (r[0] === 'x')
+            {
+                rm.rotateAxisAngleSelf(1, 0, 0, angle);
+            }
+            else if (r[0] === 'y')
+            {
+                rm.rotateAxisAngleSelf(0, 1, 0, angle);
+            }
+            else if (r[0] === 'z')
+            {
+                rm.rotateAxisAngleSelf(0, 0, 1, angle);
+            }
+            else
+            {
+                rm.rotateAxisAngleSelf(parseFloat(r[0]), parseFloat(r[1]), parseFloat(r[2]), angle);
+            }
+
+            matrix = rm.multiply(matrix);
+        }
+
+        return matrix;
     },
 
     /**
@@ -219069,8 +223929,13 @@ var ScaleManager = new Class({
         {
             _this.updateBounds();
 
+            //  Recalculate the parent container size and force a resize
+            _this.getParentBounds();
+            _this.refresh();
+
             _this.dirty = true;
         };
+
 
         //  Only dispatched on mobile devices
         if (screen.orientation && screen.orientation.addEventListener)
@@ -219132,14 +223997,18 @@ var ScaleManager = new Class({
     },
 
     /**
-     * Triggered when a fullscreenerror event is dispatched by the DOM.
+     * Triggered when a fullscreenerror event is dispatched by the DOM, such as when
+     * `startFullscreen` isn't called from a user input event.
      *
      * @method Phaser.Scale.ScaleManager#onFullScreenError
+     * @fires Phaser.Scale.Events#FULLSCREEN_FAILED
      * @since 3.16.0
+     *
+     * @param {Event} event - The DOM fullscreenerror event.
      */
-    onFullScreenError: function ()
+    onFullScreenError: function (event)
     {
-        this.removeFullscreenTarget();
+        this.fullscreenErrorHandler(event);
     },
 
     /**
@@ -219840,7 +224709,7 @@ module.exports = CONST;
  * The Scale Manager has successfully entered fullscreen mode.
  *
  * @event Phaser.Scale.Events#ENTER_FULLSCREEN
- * @type {string}
+ * @type {'enterfullscreen'}
  * @since 3.16.1
  */
 module.exports = 'enterfullscreen';
@@ -219864,7 +224733,7 @@ module.exports = 'enterfullscreen';
  * The Scale Manager tried to enter fullscreen mode but failed.
  *
  * @event Phaser.Scale.Events#FULLSCREEN_FAILED
- * @type {string}
+ * @type {'fullscreenfailed'}
  * @since 3.17.0
  */
 module.exports = 'fullscreenfailed';
@@ -219888,7 +224757,7 @@ module.exports = 'fullscreenfailed';
  * The Scale Manager tried to enter fullscreen mode, but it is unsupported by the browser.
  *
  * @event Phaser.Scale.Events#FULLSCREEN_UNSUPPORTED
- * @type {string}
+ * @type {'fullscreenunsupported'}
  * @since 3.16.1
  */
 module.exports = 'fullscreenunsupported';
@@ -219913,7 +224782,7 @@ module.exports = 'fullscreenunsupported';
  * or via a user gestured, such as pressing the ESC key.
  *
  * @event Phaser.Scale.Events#LEAVE_FULLSCREEN
- * @type {string}
+ * @type {'leavefullscreen'}
  * @since 3.16.1
  */
 module.exports = 'leavefullscreen';
@@ -219939,7 +224808,7 @@ module.exports = 'leavefullscreen';
  * This event is dispatched whenever the Scale Manager detects an orientation change event from the browser.
  *
  * @event Phaser.Scale.Events#ORIENTATION_CHANGE
- * @type {string}
+ * @type {'orientationchange'}
  * @since 3.16.1
  *
  * @param {string} orientation - The new orientation value. Either `Phaser.Scale.Orientation.LANDSCAPE` or `Phaser.Scale.Orientation.PORTRAIT`.
@@ -219970,7 +224839,7 @@ module.exports = 'orientationchange';
  * scaling your own game content.
  *
  * @event Phaser.Scale.Events#RESIZE
- * @type {string}
+ * @type {'resize'}
  * @since 3.16.1
  *
  * @param {Phaser.Structs.Size} gameSize - A reference to the Game Size component. This is the un-scaled size of your game canvas.
@@ -224556,7 +229425,7 @@ module.exports = CONST;
  * Listen for it from a Scene using `this.events.on('addedtoscene', listener)`.
  *
  * @event Phaser.Scenes.Events#ADDED_TO_SCENE
- * @type {string}
+ * @type {'addedtoscene'}
  * @since 3.50.0
  *
  * @param {Phaser.GameObjects.GameObject} gameObject - The Game Object that was added to the Scene.
@@ -224587,7 +229456,7 @@ module.exports = 'addedtoscene';
  * Listen to it from a Scene using `this.events.on('boot', listener)`.
  *
  * @event Phaser.Scenes.Events#BOOT
- * @type {string}
+ * @type {'boot'}
  * @since 3.0.0
  *
  * @param {Phaser.Scenes.Systems} sys - A reference to the Scene Systems class of the Scene that emitted this event.
@@ -224621,7 +229490,7 @@ module.exports = 'boot';
  * Listen to it from a Scene using `this.events.on('create', listener)`.
  *
  * @event Phaser.Scenes.Events#CREATE
- * @type {string}
+ * @type {'create'}
  * @since 3.17.0
  *
  * @param {Phaser.Scene} scene - A reference to the Scene that emitted this event.
@@ -224653,7 +229522,7 @@ module.exports = 'create';
  * You should destroy any resources that may be in use by your Scene in this event handler.
  *
  * @event Phaser.Scenes.Events#DESTROY
- * @type {string}
+ * @type {'destroy'}
  * @since 3.0.0
  *
  * @param {Phaser.Scenes.Systems} sys - A reference to the Scene Systems class of the Scene that emitted this event.
@@ -224684,7 +229553,7 @@ module.exports = 'destroy';
  * Listen to it from a Scene using `this.events.on('pause', listener)`.
  *
  * @event Phaser.Scenes.Events#PAUSE
- * @type {string}
+ * @type {'pause'}
  * @since 3.0.0
  *
  * @param {Phaser.Scenes.Systems} sys - A reference to the Scene Systems class of the Scene that emitted this event.
@@ -224726,7 +229595,7 @@ module.exports = 'pause';
  * A Scene will only run its step if it is active.
  *
  * @event Phaser.Scenes.Events#POST_UPDATE
- * @type {string}
+ * @type {'postupdate'}
  * @since 3.0.0
  *
  * @param {number} time - The current time. Either a High Resolution Timer value if it comes from Request Animation Frame, or Date.now if using SetTimeout.
@@ -224770,7 +229639,7 @@ module.exports = 'postupdate';
  * This event is dispatched after the Scene Display List is sorted and before the Scene is rendered.
  *
  * @event Phaser.Scenes.Events#PRE_RENDER
- * @type {string}
+ * @type {'prerender'}
  * @since 3.53.0
  *
  * @param {(Phaser.Renderer.Canvas.CanvasRenderer|Phaser.Renderer.WebGL.WebGLRenderer)} renderer - The renderer that rendered the Scene.
@@ -224811,7 +229680,7 @@ module.exports = 'prerender';
  * A Scene will only run its step if it is active.
  *
  * @event Phaser.Scenes.Events#PRE_UPDATE
- * @type {string}
+ * @type {'preupdate'}
  * @since 3.0.0
  *
  * @param {number} time - The current time. Either a High Resolution Timer value if it comes from Request Animation Frame, or Date.now if using SetTimeout.
@@ -224844,7 +229713,7 @@ module.exports = 'preupdate';
  * Listen to it from a Scene using `this.events.on('ready', listener)`.
  *
  * @event Phaser.Scenes.Events#READY
- * @type {string}
+ * @type {'ready'}
  * @since 3.0.0
  *
  * @param {Phaser.Scenes.Systems} sys - A reference to the Scene Systems class of the Scene that emitted this event.
@@ -224875,7 +229744,7 @@ module.exports = 'ready';
  * Listen for it from a Scene using `this.events.on('removedfromscene', listener)`.
  *
  * @event Phaser.Scenes.Events#REMOVED_FROM_SCENE
- * @type {string}
+ * @type {'removedfromscene'}
  * @since 3.50.0
  *
  * @param {Phaser.GameObjects.GameObject} gameObject - The Game Object that was removed from the Scene.
@@ -224919,7 +229788,7 @@ module.exports = 'removedfromscene';
  * By the time this event is dispatched, the Scene will have already been rendered.
  *
  * @event Phaser.Scenes.Events#RENDER
- * @type {string}
+ * @type {'render'}
  * @since 3.0.0
  *
  * @param {(Phaser.Renderer.Canvas.CanvasRenderer|Phaser.Renderer.WebGL.WebGLRenderer)} renderer - The renderer that rendered the Scene.
@@ -224950,7 +229819,7 @@ module.exports = 'render';
  * Listen to it from a Scene using `this.events.on('resume', listener)`.
  *
  * @event Phaser.Scenes.Events#RESUME
- * @type {string}
+ * @type {'resume'}
  * @since 3.0.0
  *
  * @param {Phaser.Scenes.Systems} sys - A reference to the Scene Systems class of the Scene that emitted this event.
@@ -224985,7 +229854,7 @@ module.exports = 'resume';
  * currently active. Use the [DESTROY]{@linkcode Phaser.Scenes.Events#event:DESTROY} event to completely clear resources.
  *
  * @event Phaser.Scenes.Events#SHUTDOWN
- * @type {string}
+ * @type {'shutdown'}
  * @since 3.0.0
  *
  * @param {Phaser.Scenes.Systems} sys - A reference to the Scene Systems class of the Scene that emitted this event.
@@ -225017,7 +229886,7 @@ module.exports = 'shutdown';
  * Listen to it from a Scene using `this.events.on('sleep', listener)`.
  *
  * @event Phaser.Scenes.Events#SLEEP
- * @type {string}
+ * @type {'sleep'}
  * @since 3.0.0
  *
  * @param {Phaser.Scenes.Systems} sys - A reference to the Scene Systems class of the Scene that emitted this event.
@@ -225048,7 +229917,7 @@ module.exports = 'sleep';
  * Listen to it from a Scene using `this.events.on('start', listener)`.
  *
  * @event Phaser.Scenes.Events#START
- * @type {string}
+ * @type {'start'}
  * @since 3.0.0
  *
  * @param {Phaser.Scenes.Systems} sys - A reference to the Scene Systems class of the Scene that emitted this event.
@@ -225089,7 +229958,7 @@ module.exports = 'start';
  * 5. [TRANSITION_COMPLETE]{@linkcode Phaser.Scenes.Events#event:TRANSITION_COMPLETE} - the Target Scene will emit this event when the transition finishes.
  *
  * @event Phaser.Scenes.Events#TRANSITION_COMPLETE
- * @type {string}
+ * @type {'transitioncomplete'}
  * @since 3.5.0
  *
  * @param {Phaser.Scene} scene -The Scene on which the transitioned completed.
@@ -225130,7 +229999,7 @@ module.exports = 'transitioncomplete';
  * 5. [TRANSITION_COMPLETE]{@linkcode Phaser.Scenes.Events#event:TRANSITION_COMPLETE} - the Target Scene will emit this event when the transition finishes.
  *
  * @event Phaser.Scenes.Events#TRANSITION_INIT
- * @type {string}
+ * @type {'transitioninit'}
  * @since 3.5.0
  *
  * @param {Phaser.Scene} from - A reference to the Scene that is being transitioned from.
@@ -225169,7 +230038,7 @@ module.exports = 'transitioninit';
  * 5. [TRANSITION_COMPLETE]{@linkcode Phaser.Scenes.Events#event:TRANSITION_COMPLETE} - the Target Scene will emit this event when the transition finishes.
  *
  * @event Phaser.Scenes.Events#TRANSITION_OUT
- * @type {string}
+ * @type {'transitionout'}
  * @since 3.5.0
  *
  * @param {Phaser.Scene} target - A reference to the Scene that is being transitioned to.
@@ -225214,7 +230083,7 @@ module.exports = 'transitionout';
  * 5. [TRANSITION_COMPLETE]{@linkcode Phaser.Scenes.Events#event:TRANSITION_COMPLETE} - the Target Scene will emit this event when the transition finishes.
  *
  * @event Phaser.Scenes.Events#TRANSITION_START
- * @type {string}
+ * @type {'transitionstart'}
  * @since 3.5.0
  *
  * @param {Phaser.Scene} from - A reference to the Scene that is being transitioned from.
@@ -225254,7 +230123,7 @@ module.exports = 'transitionstart';
  * 5. [TRANSITION_COMPLETE]{@linkcode Phaser.Scenes.Events#event:TRANSITION_COMPLETE} - the Target Scene will emit this event when the transition finishes.
  *
  * @event Phaser.Scenes.Events#TRANSITION_WAKE
- * @type {string}
+ * @type {'transitionwake'}
  * @since 3.5.0
  *
  * @param {Phaser.Scene} from - A reference to the Scene that is being transitioned from.
@@ -225296,7 +230165,7 @@ module.exports = 'transitionwake';
  * A Scene will only run its step if it is active.
  *
  * @event Phaser.Scenes.Events#UPDATE
- * @type {string}
+ * @type {'update'}
  * @since 3.0.0
  *
  * @param {number} time - The current time. Either a High Resolution Timer value if it comes from Request Animation Frame, or Date.now if using SetTimeout.
@@ -225328,7 +230197,7 @@ module.exports = 'update';
  * Listen to it from a Scene using `this.events.on('wake', listener)`.
  *
  * @event Phaser.Scenes.Events#WAKE
- * @type {string}
+ * @type {'wake'}
  * @since 3.0.0
  *
  * @param {Phaser.Scenes.Systems} sys - A reference to the Scene Systems class of the Scene that emitted this event.
@@ -225680,7 +230549,6 @@ var BaseSound = new Class({
 
         if (!this.markers[marker.name])
         {
-            // eslint-disable-next-line no-console
             console.warn('Audio Marker: ' + marker.name + ' missing in Sound: ' + this.key);
 
             return false;
@@ -225754,7 +230622,6 @@ var BaseSound = new Class({
         {
             if (!this.markers[markerName])
             {
-                // eslint-disable-next-line no-console
                 console.warn('Marker: ' + markerName + ' missing in Sound: ' + this.key);
 
                 return false;
@@ -226883,7 +231750,7 @@ module.exports = SoundManagerCreator;
  * ```
  *
  * @event Phaser.Sound.Events#COMPLETE
- * @type {string}
+ * @type {'complete'}
  * @since 3.16.1
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -226922,7 +231789,7 @@ module.exports = 'complete';
  * ```
  *
  * @event Phaser.Sound.Events#DECODED_ALL
- * @type {string}
+ * @type {'decodedall'}
  * @since 3.18.0
  */
 module.exports = 'decodedall';
@@ -226955,7 +231822,7 @@ module.exports = 'decodedall';
  * ```
  *
  * @event Phaser.Sound.Events#DECODED
- * @type {string}
+ * @type {'decoded'}
  * @since 3.18.0
  *
  * @param {string} key - The key of the audio file that was decoded and added to the audio cache.
@@ -226992,7 +231859,7 @@ module.exports = 'decoded';
  * ```
  *
  * @event Phaser.Sound.Events#DESTROY
- * @type {string}
+ * @type {'destroy'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -227029,7 +231896,7 @@ module.exports = 'destroy';
  * ```
  *
  * @event Phaser.Sound.Events#DETUNE
- * @type {string}
+ * @type {'detune'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -227062,7 +231929,7 @@ module.exports = 'detune';
  * Listen to it from a Scene using: `this.sound.on('detune', listener)`.
  *
  * @event Phaser.Sound.Events#GLOBAL_DETUNE
- * @type {string}
+ * @type {'detune'}
  * @since 3.0.0
  *
  * @param {Phaser.Sound.BaseSoundManager} soundManager - A reference to the sound manager that emitted the event.
@@ -227094,7 +231961,7 @@ module.exports = 'detune';
  * Listen to it from a Scene using: `this.sound.on('mute', listener)`.
  *
  * @event Phaser.Sound.Events#GLOBAL_MUTE
- * @type {string}
+ * @type {'mute'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSoundManager|Phaser.Sound.HTML5AudioSoundManager)} soundManager - A reference to the Sound Manager that emitted the event.
@@ -227127,7 +231994,7 @@ module.exports = 'mute';
  * Listen to it from a Scene using: `this.sound.on('rate', listener)`.
  *
  * @event Phaser.Sound.Events#GLOBAL_RATE
- * @type {string}
+ * @type {'rate'}
  * @since 3.0.0
  *
  * @param {Phaser.Sound.BaseSoundManager} soundManager - A reference to the sound manager that emitted the event.
@@ -227159,7 +232026,7 @@ module.exports = 'rate';
  * Listen to it from a Scene using: `this.sound.on('volume', listener)`.
  *
  * @event Phaser.Sound.Events#GLOBAL_VOLUME
- * @type {string}
+ * @type {'volume'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSoundManager|Phaser.Sound.HTML5AudioSoundManager)} soundManager - A reference to the sound manager that emitted the event.
@@ -227199,7 +232066,7 @@ module.exports = 'volume';
  * This is not to be confused with the [LOOP]{@linkcode Phaser.Sound.Events#event:LOOP} event, which only emits when the loop state of a Sound is changed.
  *
  * @event Phaser.Sound.Events#LOOPED
- * @type {string}
+ * @type {'looped'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -227237,7 +232104,7 @@ module.exports = 'looped';
  * This is not to be confused with the [LOOPED]{@linkcode Phaser.Sound.Events#event:LOOPED} event, which emits each time a Sound loops during playback.
  *
  * @event Phaser.Sound.Events#LOOP
- * @type {string}
+ * @type {'loop'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -227275,7 +232142,7 @@ module.exports = 'loop';
  * ```
  *
  * @event Phaser.Sound.Events#MUTE
- * @type {string}
+ * @type {'mute'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -227313,7 +232180,7 @@ module.exports = 'mute';
  * ```
  *
  * @event Phaser.Sound.Events#PAN
- * @type {string}
+ * @type {'pan'}
  * @since 3.50.0
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -227346,7 +232213,7 @@ module.exports = 'pan';
  * Listen to it from a Scene using: `this.sound.on('pauseall', listener)`.
  *
  * @event Phaser.Sound.Events#PAUSE_ALL
- * @type {string}
+ * @type {'pauseall'}
  * @since 3.0.0
  *
  * @param {Phaser.Sound.BaseSoundManager} soundManager - A reference to the sound manager that emitted the event.
@@ -227383,7 +232250,7 @@ module.exports = 'pauseall';
  * ```
  *
  * @event Phaser.Sound.Events#PAUSE
- * @type {string}
+ * @type {'pause'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -227419,7 +232286,7 @@ module.exports = 'pause';
  * ```
  *
  * @event Phaser.Sound.Events#PLAY
- * @type {string}
+ * @type {'play'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -227456,7 +232323,7 @@ module.exports = 'play';
  * ```
  *
  * @event Phaser.Sound.Events#RATE
- * @type {string}
+ * @type {'rate'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -227489,7 +232356,7 @@ module.exports = 'rate';
  * Listen to it from a Scene using: `this.sound.on('resumeall', listener)`.
  *
  * @event Phaser.Sound.Events#RESUME_ALL
- * @type {string}
+ * @type {'resumeall'}
  * @since 3.0.0
  *
  * @param {Phaser.Sound.BaseSoundManager} soundManager - A reference to the sound manager that emitted the event.
@@ -227527,7 +232394,7 @@ module.exports = 'resumeall';
  * ```
  *
  * @event Phaser.Sound.Events#RESUME
- * @type {string}
+ * @type {'resume'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -227564,7 +232431,7 @@ module.exports = 'resume';
  * ```
  *
  * @event Phaser.Sound.Events#SEEK
- * @type {string}
+ * @type {'seek'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -227597,7 +232464,7 @@ module.exports = 'seek';
  * Listen to it from a Scene using: `this.sound.on('stopall', listener)`.
  *
  * @event Phaser.Sound.Events#STOP_ALL
- * @type {string}
+ * @type {'stopall'}
  * @since 3.0.0
  *
  * @param {Phaser.Sound.BaseSoundManager} soundManager - A reference to the sound manager that emitted the event.
@@ -227634,7 +232501,7 @@ module.exports = 'stopall';
  * ```
  *
  * @event Phaser.Sound.Events#STOP
- * @type {string}
+ * @type {'stop'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -227666,7 +232533,7 @@ module.exports = 'stop';
  * Listen to it from a Scene using: `this.sound.on('unlocked', listener)`.
  *
  * @event Phaser.Sound.Events#UNLOCKED
- * @type {string}
+ * @type {'unlocked'}
  * @since 3.0.0
  *
  * @param {Phaser.Sound.BaseSoundManager} soundManager - A reference to the sound manager that emitted the event.
@@ -227703,7 +232570,7 @@ module.exports = 'unlocked';
  * ```
  *
  * @event Phaser.Sound.Events#VOLUME
- * @type {string}
+ * @type {'volume'}
  * @since 3.0.0
  *
  * @param {(Phaser.Sound.WebAudioSound|Phaser.Sound.HTML5AudioSound)} sound - A reference to the Sound that emitted the event.
@@ -228147,7 +233014,6 @@ var HTML5AudioSound = new Class({
 
         if (playPromise)
         {
-            // eslint-disable-next-line no-unused-vars
             playPromise.catch(function (reason)
             {
                 console.warn(reason);
@@ -229923,7 +234789,6 @@ var NoAudioSoundManager = new Class({
      *
      * @return {boolean} Always 'false' for the No Audio Sound Manager.
      */
-    // eslint-disable-next-line no-unused-vars
     play: function (key, extra)
     {
         return false;
@@ -229942,7 +234807,6 @@ var NoAudioSoundManager = new Class({
      *
      * @return {boolean} Always 'false' for the No Audio Sound Manager.
      */
-    // eslint-disable-next-line no-unused-vars
     playAudioSprite: function (key, spriteName, config)
     {
         return false;
@@ -230327,7 +235191,7 @@ var WebAudioSound = new Class({
          * Game Object, this retains a reference to it.
          *
          * @name Phaser.Sound.WebAudioSound#spatialSource
-         * @type {?Phaser.Types.Math.Vector2Like}
+         * @type {?Phaser.Types.Math.Vector3Like}
          * @since 3.60.0
          */
         this.spatialSource = null;
@@ -230761,7 +235625,7 @@ var WebAudioSound = new Class({
         {
             if (this.spatialNode)
             {
-                return this.spatialNode.positionX;
+                return this.spatialNode.positionX.value;
             }
             else
             {
@@ -230799,7 +235663,7 @@ var WebAudioSound = new Class({
         {
             if (this.spatialNode)
             {
-                return this.spatialNode.positionY;
+                return this.spatialNode.positionY.value;
             }
             else
             {
@@ -230830,14 +235694,20 @@ var WebAudioSound = new Class({
         {
             var x = GetFastValue(this.spatialSource, 'x', null);
             var y = GetFastValue(this.spatialSource, 'y', null);
+            var z = GetFastValue(this.spatialSource, 'z', null);
 
-            if (x && x !== this._spatialx)
+            //  Check against null, rather than the value, so a position of 0 is applied
+            if (x !== null && x !== this._spatialx)
             {
                 this._spatialx = this.spatialNode.positionX.value = x;
             }
-            if (y && y !== this._spatialy)
+            if (y !== null && y !== this._spatialy)
             {
                 this._spatialy = this.spatialNode.positionY.value = y;
+            }
+            if (z !== null && z !== this._spatialz)
+            {
+                this._spatialz = this.spatialNode.positionZ.value = z;
             }
         }
 
@@ -231820,11 +236690,12 @@ var WebAudioSoundManager = new Class({
 
         if (listener && listener.positionX !== undefined)
         {
-            if (x && x !== this._spatialx)
+            //  Check against null, rather than the value, so a position of 0 is applied
+            if (x !== null && x !== this._spatialx)
             {
                 this._spatialx = listener.positionX.value = x;
             }
-            if (y && y !== this._spatialy)
+            if (y !== null && y !== this._spatialy)
             {
                 this._spatialy = listener.positionY.value = y;
             }
@@ -231834,11 +236705,11 @@ var WebAudioSoundManager = new Class({
         // falling back on AudioListener.prototype.setPosition() method. @see https://developer.mozilla.org/en-US/docs/Web/API/AudioListener/setPosition
         else if (listener)
         {
-            if (x && x !== this._spatialx)
+            if (x !== null && x !== this._spatialx)
             {
                 this._spatialx = x;
             }
-            if (y && y !== this._spatialy)
+            if (y !== null && y !== this._spatialy)
             {
                 this._spatialy = y;
             }
@@ -232878,9 +237749,9 @@ var Class = __webpack_require__(/*! ../utils/Class */ "./utils/Class.js");
  *
  * @generic K
  * @generic V
- * @genericUse {V[]} - [elements]
+ * @genericUse {(K|V)[][]} - [elements]
  *
- * @param {Array.<*>} elements - An optional array of key-value pairs to populate this Map with.
+ * @param {Array.<Array.<K|V>>} [elements] - An optional array of key-value pairs to populate this Map with.
  */
 var Map = new Class({
 
@@ -232921,11 +237792,9 @@ var Map = new Class({
      * @method Phaser.Structs.Map#setAll
      * @since 3.70.0
      *
-     * @generic K
-     * @generic V
-     * @genericUse {V[]} - [elements]
+     * @genericUse {(K|V)[][]} - [elements]
      *
-     * @param {Array.<*>} elements - An array of key-value pairs to populate this Map with.
+     * @param {Array.<Array.<K|V>>} [elements] - An array of key-value pairs to populate this Map with.
      *
      * @return {this} This Map object.
      */
@@ -232980,7 +237849,7 @@ var Map = new Class({
      * @since 3.0.0
      *
      * @genericUse {K} - [key]
-     * @genericUse {V} - [$return]
+     * @genericUse {V|undefined} - [$return]
      *
      * @param {string} key - The key of the element to return from the `Map` object.
      *
@@ -233216,16 +238085,11 @@ var Map = new Class({
     {
         if (override === undefined) { override = false; }
 
-        var local = this.entries;
         var source = map.entries;
 
         for (var key in source)
         {
-            if (local.hasOwnProperty(key) && override)
-            {
-                local[key] = source[key];
-            }
-            else
+            if (!this.has(key) || override)
             {
                 this.set(key, source[key]);
             }
@@ -233640,7 +238504,7 @@ module.exports = ProcessQueue;
 /*!**************************!*\
   !*** ./structs/RTree.js ***!
   \**************************/
-(module, __unused_webpack_exports, __webpack_require__) {
+(module) {
 
 /**
  * @author       Vladimir Agafonkin
@@ -233648,8 +238512,6 @@ module.exports = ProcessQueue;
  * @copyright    2013-2026 Phaser Studio Inc.
  * @license      {@link https://opensource.org/licenses/MIT|MIT License}
  */
-
-var quickselect = __webpack_require__(/*! ../utils/array/QuickSelect */ "./utils/array/QuickSelect.js");
 
 /**
  * @classdesc
@@ -233711,23 +238573,23 @@ rbush.prototype = {
     search: function (bbox)
     {
         var node = this.data,
-            result = [],
-            toBBox = this.toBBox;
+            result = [];
 
         if (!intersects(bbox, node)) return result;
 
         var nodesToSearch = [],
-            i, len, child, childBBox;
+            i, len, child;
 
         while (node) {
             for (i = 0, len = node.children.length; i < len; i++) {
 
                 child = node.children[i];
-                childBBox = node.leaf ? toBBox(child) : child;
 
-                if (intersects(bbox, childBBox)) {
-                    if (node.leaf) result.push(child);
-                    else if (contains(bbox, childBBox)) this._all(child, result);
+                if (node.leaf) {
+                    if (intersectsItem(bbox, child)) result.push(child);
+                }
+                else if (intersects(bbox, child)) {
+                    if (contains(bbox, child)) this._all(child, result);
                     else nodesToSearch.push(child);
                 }
             }
@@ -233752,22 +238614,23 @@ rbush.prototype = {
      */
     collides: function (bbox)
     {
-        var node = this.data,
-            toBBox = this.toBBox;
+        var node = this.data;
 
         if (!intersects(bbox, node)) return false;
 
         var nodesToSearch = [],
-            i, len, child, childBBox;
+            i, len, child;
 
         while (node) {
             for (i = 0, len = node.children.length; i < len; i++) {
 
                 child = node.children[i];
-                childBBox = node.leaf ? toBBox(child) : child;
 
-                if (intersects(bbox, childBBox)) {
-                    if (node.leaf || contains(bbox, childBBox)) return true;
+                if (node.leaf) {
+                    if (intersectsItem(bbox, child)) return true;
+                }
+                else if (intersects(bbox, child)) {
+                    if (contains(bbox, child)) return true;
                     nodesToSearch.push(child);
                 }
             }
@@ -233795,15 +238658,44 @@ rbush.prototype = {
     {
         if (!(data && data.length)) return this;
 
-        if (data.length < this._minEntries) {
-            for (var i = 0, len = data.length; i < len; i++) {
+        var i;
+        var len = data.length;
+
+        if (len < this._minEntries) {
+            for (i = 0; i < len; i++) {
                 this.insert(data[i]);
             }
             return this;
         }
 
+        //  Copy the valid items, skipping any with NaN bounds, as they can't intersect anything,
+        //  and would make the bounding box of every node above them NaN. Their left and top
+        //  values are copied as well, as they're what the items are sorted by in `_build`.
+        var items = [];
+
+        if (keysX.length < len)
+        {
+            keysX = new Float64Array(len);
+            keysY = new Float64Array(len);
+        }
+
+        for (i = 0; i < len; i++)
+        {
+            var item = data[i];
+
+            if (item && isValidItem(item))
+            {
+                keysX[items.length] = item.left;
+                keysY[items.length] = item.top;
+
+                items.push(item);
+            }
+        }
+
+        if (!items.length) return this;
+
         // recursively build the tree with the given data from scratch using OMT algorithm
-        var node = this._build(data.slice(), 0, data.length - 1, 0);
+        var node = this._build(items, 0, items.length - 1, 0);
 
         if (!this.data.children.length) {
             // save as is if tree is empty
@@ -233840,7 +238732,8 @@ rbush.prototype = {
      */
     insert: function (item)
     {
-        if (item) this._insert(item, this.data.height - 1);
+        //  Items with NaN bounds are skipped, as they can't intersect anything
+        if (item && isValidItem(item)) this._insert(item, this.data.height - 1);
         return this;
     },
 
@@ -233923,11 +238816,6 @@ rbush.prototype = {
         return this;
     },
 
-    toBBox: function (item) { return item; },
-
-    compareMinX: compareNodeMinX,
-    compareMinY: compareNodeMinY,
-
     /**
      * Returns the raw internal tree data as a JSON-compatible object.
      *
@@ -234001,13 +238889,15 @@ rbush.prototype = {
             N1 = N2 * Math.ceil(Math.sqrt(M)),
             i, j, right2, right3;
 
-        multiSelect(items, left, right, N1, this.compareMinX);
+        //  Sort by the left and top values copied into the key arrays by `load`, rather than
+        //  calling compareMinX and compareMinY, which is much faster. The result is identical.
+        multiSelectKeyed(items, keysX, keysY, left, right, N1);
 
         for (i = left; i <= right; i += N1) {
 
             right2 = Math.min(i + N1 - 1, right);
 
-            multiSelect(items, i, right2, N2, this.compareMinY);
+            multiSelectKeyed(items, keysY, keysX, i, right2, N2);
 
             for (j = i; j <= right2; j += N2) {
 
@@ -234033,6 +238923,7 @@ rbush.prototype = {
             if (node.leaf || path.length - 1 === level) break;
 
             minArea = minEnlargement = Infinity;
+            targetNode = undefined;
 
             for (i = 0, len = node.children.length; i < len; i++) {
                 child = node.children[i];
@@ -234145,7 +239036,8 @@ rbush.prototype = {
             }
         }
 
-        return index;
+        //  If no distribution was chosen, such as when the bounds are infinite, use the last one
+        return index || M - m;
     },
 
     // sorts node children by the best axis for split
@@ -234297,7 +239189,8 @@ function distBBox (node, k, p, toBBox, destNode)
 
     for (var i = k, child; i < p; i++) {
         child = node.children[i];
-        extend(destNode, node.leaf ? toBBox(child) : child);
+        if (node.leaf) extendItem(destNode, child);
+        else extend(destNode, child);
     }
 
     return destNode;
@@ -234310,6 +239203,23 @@ function extend (a, b)
     a.maxX = Math.max(a.maxX, b.maxX);
     a.maxY = Math.max(a.maxY, b.maxY);
     return a;
+}
+
+function extendItem (a, b)
+{
+    a.minX = Math.min(a.minX, b.left);
+    a.minY = Math.min(a.minY, b.top);
+    a.maxX = Math.max(a.maxX, b.right);
+    a.maxY = Math.max(a.maxY, b.bottom);
+    return a;
+}
+
+function intersectsItem (a, b)
+{
+    return b.left <= a.maxX &&
+           b.top <= a.maxY &&
+           b.right >= a.minX &&
+           b.bottom >= a.minY;
 }
 
 function compareNodeMinX (a, b) { return a.minX - b.minX; }
@@ -234364,23 +239274,130 @@ function createNode (children)
     };
 }
 
-// sort an array so that items come in groups of n unsorted items, with groups sorted between each other;
-// combines selection algorithm with binary divide & conquer approach
+//  The left and top values of the items being bulk loaded, in the same order as the items.
+//  These are reused between calls to `load`, and only grow when more items are loaded.
+var keysX = new Float64Array(0);
+var keysY = new Float64Array(0);
 
-function multiSelect (arr, left, right, n, compare)
+//  Returns `false` if any of the bounds of the item are NaN.
+function isValidItem (item)
 {
-    var stack = [left, right],
-        mid;
+    var left = item.left;
+    var top = item.top;
+    var right = item.right;
+    var bottom = item.bottom;
+
+    //  NaN is the only value that isn't equal to itself
+    return (left === left && top === top && right === right && bottom === bottom);
+}
+
+//  Swaps two items, and the values at the same indexes in both key arrays.
+function swapKeyed (items, keys, otherKeys, i, j)
+{
+    var item = items[i];
+    items[i] = items[j];
+    items[j] = item;
+
+    var key = keys[i];
+    keys[i] = keys[j];
+    keys[j] = key;
+
+    key = otherKeys[i];
+    otherKeys[i] = otherKeys[j];
+    otherKeys[j] = key;
+}
+
+//  The same as QuickSelect, but compares the values in `keys` rather than calling a compare
+//  function, and keeps the items and both key arrays in the same order. It makes exactly the
+//  same comparisons and swaps as QuickSelect, so the result is identical.
+function quickSelectKeyed (items, keys, otherKeys, k, left, right)
+{
+    while (right > left)
+    {
+        if (right - left > 600)
+        {
+            var n = right - left + 1;
+            var m = k - left + 1;
+            var z = Math.log(n);
+            var s = 0.5 * Math.exp(2 * z / 3);
+            var sd = 0.5 * Math.sqrt(z * s * (n - s) / n) * (m - n / 2 < 0 ? -1 : 1);
+            var newLeft = Math.max(left, Math.floor(k - m * s / n + sd));
+            var newRight = Math.min(right, Math.floor(k + (n - m) * s / n + sd));
+
+            quickSelectKeyed(items, keys, otherKeys, k, newLeft, newRight);
+        }
+
+        var t = keys[k];
+        var i = left;
+        var j = right;
+
+        swapKeyed(items, keys, otherKeys, left, k);
+
+        if (keys[right] - t > 0)
+        {
+            swapKeyed(items, keys, otherKeys, left, right);
+        }
+
+        while (i < j)
+        {
+            swapKeyed(items, keys, otherKeys, i, j);
+
+            i++;
+            j--;
+
+            while (keys[i] - t < 0)
+            {
+                i++;
+            }
+
+            while (keys[j] - t > 0)
+            {
+                j--;
+            }
+        }
+
+        if (keys[left] - t === 0)
+        {
+            swapKeyed(items, keys, otherKeys, left, j);
+        }
+        else
+        {
+            j++;
+            swapKeyed(items, keys, otherKeys, j, right);
+        }
+
+        if (j <= k)
+        {
+            left = j + 1;
+        }
+
+        if (k <= j)
+        {
+            right = j - 1;
+        }
+    }
+}
+
+//  Sorts the items so they come in groups of n unsorted items, with the groups sorted between each other,
+//  by the values in `keys`. Combines the selection algorithm with a binary divide and conquer approach.
+function multiSelectKeyed (items, keys, otherKeys, left, right, n)
+{
+    var stack = [ left, right ];
+    var mid;
 
     while (stack.length)
     {
         right = stack.pop();
         left = stack.pop();
 
-        if (right - left <= n) continue;
+        if (right - left <= n)
+        {
+            continue;
+        }
 
         mid = left + Math.ceil((right - left) / n / 2) * n;
-        quickselect(arr, mid, left, right, compare);
+
+        quickSelectKeyed(items, keys, otherKeys, mid, left, right);
 
         stack.push(left, mid, mid, right);
     }
@@ -235195,7 +240212,7 @@ module.exports = Size;
  * In that instance, listen to this event from within a Scene using: `this.sys.updateList.on('add', listener)`.
  *
  * @event Phaser.Structs.Events#PROCESS_QUEUE_ADD
- * @type {string}
+ * @type {'add'}
  * @since 3.20.0
  *
  * @param {*} item - The item that was added to the Process Queue.
@@ -235227,7 +240244,7 @@ module.exports = 'add';
  * In that instance, listen to this event from within a Scene using: `this.sys.updateList.on('remove', listener)`.
  *
  * @event Phaser.Structs.Events#PROCESS_QUEUE_REMOVE
- * @type {string}
+ * @type {'remove'}
  * @since 3.20.0
  *
  * @param {*} item - The item that was removed from the Process Queue.
@@ -236152,6 +241169,9 @@ var DynamicTexture = new Class({
         if (!isCanvas)
         {
             var frame = this.get();
+
+            renderer.deleteTexture(frame.source.glTexture);
+
             frame.source.glTexture = this.drawingContext.texture;
         }
 
@@ -236726,7 +241746,7 @@ var DynamicTexture = new Class({
      *
      * You can pass in a string in which case it will look for a texture in the Texture
      * Manager matching that string, and draw the base frame. If you need to specify
-     * exactly which frame to draw then use the method `drawFrame` instead.
+     * exactly which frame to draw then use the method `stamp` instead.
      *
      * You can pass in the `x` and `y` coordinates to draw the objects at. The use of
      * the coordinates differ based on what objects are being drawn. If the object is
@@ -236882,25 +241902,39 @@ var DynamicTexture = new Class({
             cacheConfig.y = entry.y;
             entry.y = config.y;
         }
-        if (config.rotation !== undefined)
+        if (config.angle !== undefined && (config.angle !== 0 || config.rotation === undefined))
+        {
+            // A non-zero angle takes priority over rotation, as documented in CaptureConfig.
+            cacheConfig.rotation = entry.rotation;
+            entry.angle = config.angle;
+        }
+        else if (config.rotation !== undefined)
         {
             cacheConfig.rotation = entry.rotation;
             entry.rotation = config.rotation;
         }
-        else if (config.angle !== undefined)
+        if (config.scale !== undefined)
         {
-            // Only apply angle if rotation is not defined.
-            cacheConfig.rotation = entry.rotation;
-            entry.angle = config.angle;
+            cacheConfig.scaleX = entry.scaleX;
+            cacheConfig.scaleY = entry.scaleY;
+            entry.scaleX = config.scale;
+            entry.scaleY = config.scale;
         }
         if (config.scaleX !== undefined)
         {
-            cacheConfig.scaleX = entry.scaleX;
+            // The original value is already cached if scale was also set.
+            if (cacheConfig.scaleX === undefined)
+            {
+                cacheConfig.scaleX = entry.scaleX;
+            }
             entry.scaleX = config.scaleX;
         }
         if (config.scaleY !== undefined)
         {
-            cacheConfig.scaleY = entry.scaleY;
+            if (cacheConfig.scaleY === undefined)
+            {
+                cacheConfig.scaleY = entry.scaleY;
+            }
             entry.scaleY = config.scaleY;
         }
         if (config.originX !== undefined)
@@ -241470,7 +246504,7 @@ module.exports = CONST;
  * Listen to this event from within a Scene using: `this.textures.on('addtexture', listener)`.
  *
  * @event Phaser.Textures.Events#ADD
- * @type {string}
+ * @type {'addtexture'}
  * @since 3.0.0
  *
  * @param {string} key - The key of the Texture that was added to the Texture Manager.
@@ -241532,7 +246566,7 @@ module.exports = 'addtexture-';
  * Listen to this event from within a Scene using: `this.textures.on('onerror', listener)`.
  *
  * @event Phaser.Textures.Events#ERROR
- * @type {string}
+ * @type {'onerror'}
  * @since 3.0.0
  *
  * @param {string} key - The key of the Texture that failed to load into the Texture Manager.
@@ -241565,7 +246599,7 @@ module.exports = 'onerror';
  * This event is dispatched after the [ADD]{@linkcode Phaser.Textures.Events#event:ADD} event.
  *
  * @event Phaser.Textures.Events#LOAD
- * @type {string}
+ * @type {'onload'}
  * @since 3.0.0
  *
  * @param {string} key - The key of the Texture that was loaded by the Texture Manager.
@@ -241596,7 +246630,7 @@ module.exports = 'onload';
  * instance, which tells the Game to carry on booting.
  *
  * @event Phaser.Textures.Events#READY
- * @type {string}
+ * @type {'ready'}
  * @since 3.16.1
  */
 module.exports = 'ready';
@@ -241627,7 +246661,7 @@ module.exports = 'ready';
  * errors the next time they try to render. Be sure to clear all use of the texture in this event handler.
  *
  * @event Phaser.Textures.Events#REMOVE
- * @type {string}
+ * @type {'removetexture'}
  * @since 3.0.0
  *
  * @param {string} key - The key of the Texture that was removed from the Texture Manager.
@@ -242472,7 +247506,7 @@ var resolveFullName = function (raw, folders, extSuffix)
     }
 
     //  Extension index: "name~N" (per-name, overrides line-level)
-    var extMatch = /~([1-5])$/.exec(name);
+    var extMatch = (/~([1-5])$/).exec(name);
 
     if (extMatch)
     {
@@ -242497,7 +247531,7 @@ var expandNames = function (line, folders)
 {
     //  Check for trailing extension suffix: ~N at very end
     var extSuffix = '';
-    var extMatch = /~([1-5])$/.exec(line);
+    var extMatch = (/~([1-5])$/).exec(line);
 
     if (extMatch)
     {
@@ -244235,12 +249269,14 @@ var ImageCollection = new Class({
      * @param {string} image - The key of the image in the Image Collection and in the cache.
      * @param {number} width - The width of the image in the Image Collection.
      * @param {number} height - The height of the image in the Image Collection.
+     * @param {?object} [properties] - The tile properties of the image, as defined in Tiled.
+     * @param {?object} [data] - The tile data of the image, such as its collision group, as defined in Tiled.
      *
      * @return {Phaser.Tilemaps.ImageCollection} This ImageCollection object.
      */
-    addImage: function (gid, image, width, height)
+    addImage: function (gid, image, width, height, properties, data)
     {
-        this.images.push({ gid: gid, image: image, width: width, height: height });
+        this.images.push({ gid: gid, image: image, width: width, height: height, properties: properties, data: data });
         this.total++;
 
         return this;
@@ -244940,6 +249976,7 @@ var Tile = new Class({
          * - Phaser.TintModes.OVERLAY
          * - Phaser.TintModes.HARD_LIGHT
          * - Phaser.TintModes.MULTIPLY_TWO
+         * - Phaser.TintModes.MULTIPLY_ADD
          *
          * @name Phaser.Tilemaps.Tile#tintMode
          * @type {Phaser.TintModes}
@@ -245978,7 +251015,7 @@ var Tilemap = new Class({
 
         if (typeof renderOrder === 'number')
         {
-            renderOrder = orders[ renderOrder ];
+            renderOrder = orders[renderOrder];
         }
 
         if (orders.indexOf(renderOrder) > -1)
@@ -246041,7 +251078,7 @@ var Tilemap = new Class({
             return null;
         }
 
-        var tileset = this.tilesets[ index ];
+        var tileset = this.tilesets[index];
 
         if (tileset)
         {
@@ -246230,7 +251267,7 @@ var Tilemap = new Class({
             return null;
         }
 
-        var layerData = this.layers[ index ];
+        var layerData = this.layers[index];
 
         // Check for an associated tilemap layer
         if (layerData.tilemapLayer)
@@ -246447,14 +251484,20 @@ var Tilemap = new Class({
 
         var objects = objectLayer.objects;
 
-        if (config.sortByY)
+        //  Sort the objects by their y position, if any of the configs ask for it
+        for (var sortIndex = 0; sortIndex < config.length; sortIndex++)
         {
-            objects.sort(function (a, b) { return a.y > b.y ? 1 : -1; });
+            if (config[sortIndex].sortByY)
+            {
+                objects.sort(function (a, b) { return a.y > b.y ? 1 : -1; });
+
+                break;
+            }
         }
 
         for (var c = 0; c < config.length; c++)
         {
-            var singleConfig = config[ c ];
+            var singleConfig = config[c];
 
             var id = GetFastValue(singleConfig, 'id', null);
             var gid = GetFastValue(singleConfig, 'gid', null);
@@ -246468,7 +251511,7 @@ var Tilemap = new Class({
             //  Sweep to get all the objects we want to convert in this pass
             for (var s = 0; s < objects.length; s++)
             {
-                obj = objects[ s ];
+                obj = objects[s];
 
                 if (
                     (id === null && gid === null && name === null && type === null) ||
@@ -246492,7 +251535,7 @@ var Tilemap = new Class({
 
             for (var i = 0; i < toConvert.length; i++)
             {
-                obj = toConvert[ i ];
+                obj = toConvert[i];
 
                 var sprite = new classType(scene);
 
@@ -246510,22 +251553,27 @@ var Tilemap = new Class({
                     sprite.displayHeight = obj.height;
                 }
 
-                if (this.orientation === ORIENTATION.ISOMETRIC)
-                {
-                    var isometricRatio = this.tileWidth / this.tileHeight;
-                    var isometricPosition = {
-                        x: sprite.x - sprite.y,
-                        y: (sprite.x + sprite.y) / isometricRatio
-                    };
+                var isometric = (this.orientation === ORIENTATION.ISOMETRIC);
 
-                    sprite.x = isometricPosition.x;
-                    sprite.y = isometricPosition.y;
+                if (isometric)
+                {
+                    //  Tiled stores isometric object positions unprojected, measured in tileHeight along both map axes.
+                    //  Project them the same way Tiled does, relative to the top corner of tile (0, 0), which is
+                    //  half a tile to the right of the layer origin.
+                    var halfTileWidth = this.tileWidth / 2;
+                    var halfTileHeight = this.tileHeight / 2;
+                    var tileX = sprite.x / this.tileHeight;
+                    var tileY = sprite.y / this.tileHeight;
+
+                    sprite.x = (tileX - tileY) * halfTileWidth + halfTileWidth;
+                    sprite.y = (tileX + tileY) * halfTileHeight;
                 }
 
                 //  Origin is (0, 1) for tile objects or (0, 0) for other objects in Tiled, so find the offset that matches the Sprites origin.
+                //  On isometric maps Tiled aligns tile objects to their bottom center instead.
                 //  Do not offset objects with zero dimensions (e.g. points).
                 var offset = {
-                    x: sprite.originX * obj.width,
+                    x: (sprite.originX - (isometric && obj.gid ? 0.5 : 0)) * obj.width,
                     y: (sprite.originY - (obj.gid ? 1 : 0)) * obj.height
                 };
 
@@ -246722,7 +251770,7 @@ var Tilemap = new Class({
      * @method Phaser.Tilemaps.Tilemap#findByIndex
      * @since 3.0.0
      *
-     * @param {number} index - The tile index value to search for.
+     * @param {number} findIndex - The tile index value to search for.
      * @param {number} [skip=0] - The number of times to skip a matching tile before returning.
      * @param {boolean} [reverse=false] - If true it will scan the layer in reverse, starting at the bottom-right. Otherwise it scans from the top-left.
      * @param {(string|number|Phaser.Tilemaps.TilemapLayer)} [layer] - The tile layer to use. If not given the current layer is used.
@@ -246882,7 +251930,7 @@ var Tilemap = new Class({
     {
         for (var i = 0; i < location.length; i++)
         {
-            if (location[ i ].name === name)
+            if (location[i].name === name)
             {
                 return i;
             }
@@ -246905,7 +251953,7 @@ var Tilemap = new Class({
     {
         var index = this.getLayerIndex(layer);
 
-        return (index !== null) ? this.layers[ index ] : null;
+        return (index !== null) ? this.layers[index] : null;
     },
 
     /**
@@ -246922,7 +251970,7 @@ var Tilemap = new Class({
     {
         var index = this.getIndex(this.objects, name);
 
-        return (index !== null) ? this.objects[ index ] : null;
+        return (index !== null) ? this.objects[index] : null;
     },
 
     /**
@@ -247099,6 +252147,8 @@ var Tilemap = new Class({
      *
      * If no layer is specified, the maps current layer is used.
      *
+     * **Note:** This method only works with orthogonal and isometric tilemap layers.
+     *
      * @method Phaser.Tilemaps.Tilemap#getTilesWithinShape
      * @since 3.0.0
      *
@@ -247159,7 +252209,7 @@ var Tilemap = new Class({
     {
         var index = this.getIndex(this.tilesets, name);
 
-        return (index !== null) ? this.tilesets[ index ] : null;
+        return (index !== null) ? this.tilesets[index] : null;
     },
 
     /**
@@ -247238,7 +252288,7 @@ var Tilemap = new Class({
     layer: {
         get: function ()
         {
-            return this.layers[ this.currentLayerIndex ];
+            return this.layers[this.currentLayerIndex];
         },
 
         set: function (layer)
@@ -247320,7 +252370,7 @@ var Tilemap = new Class({
      * @method Phaser.Tilemaps.Tilemap#putTilesAt
      * @since 3.0.0
      *
-     * @param {(number[]|number[][]|Phaser.Tilemaps.Tile[]|Phaser.Tilemaps.Tile[][])} tile - A row (array) or grid (2D array) of Tiles or tile indexes to place.
+     * @param {(number[]|number[][]|Phaser.Tilemaps.Tile[]|Phaser.Tilemaps.Tile[][])} tilesArray - A row (array) or grid (2D array) of Tiles or tile indexes to place.
      * @param {number} tileX - The x coordinate, in tiles, not pixels.
      * @param {number} tileY - The y coordinate, in tiles, not pixels.
      * @param {boolean} [recalculateFaces] - `true` if the faces data should be recalculated.
@@ -247451,9 +252501,9 @@ var Tilemap = new Class({
 
             for (var i = index; i < this.layers.length; i++)
             {
-                if (this.layers[ i ].tilemapLayer)
+                if (this.layers[i].tilemapLayer)
                 {
-                    this.layers[ i ].tilemapLayer.layerIndex--;
+                    this.layers[i].tilemapLayer.layerIndex--;
                 }
             }
 
@@ -247488,7 +252538,7 @@ var Tilemap = new Class({
 
         if (index !== null)
         {
-            layer = this.layers[ index ];
+            layer = this.layers[index];
 
             layer.tilemapLayer.destroy();
 
@@ -247521,9 +252571,9 @@ var Tilemap = new Class({
 
         for (var i = 0; i < layers.length; i++)
         {
-            if (layers[ i ].tilemapLayer)
+            if (layers[i].tilemapLayer)
             {
-                layers[ i ].tilemapLayer.destroy(false);
+                layers[i].tilemapLayer.destroy(false);
             }
         }
 
@@ -247561,7 +252611,7 @@ var Tilemap = new Class({
 
         for (var i = 0; i < tiles.length; i++)
         {
-            var tile = tiles[ i ];
+            var tile = tiles[i];
 
             removed.push(this.removeTileAt(tile.x, tile.y, true, recalculateFaces, tile.tilemapLayer));
 
@@ -247685,7 +252735,7 @@ var Tilemap = new Class({
 
         for (var i = 0; i < layers.length; i++)
         {
-            TilemapComponents.RenderDebug(graphics, styleConfig, layers[ i ]);
+            TilemapComponents.RenderDebug(graphics, styleConfig, layers[i]);
         }
 
         return this;
@@ -247989,18 +253039,18 @@ var Tilemap = new Class({
         //  Update the base tile size on all layers & tiles
         for (var i = 0; i < this.layers.length; i++)
         {
-            this.layers[ i ].baseTileWidth = tileWidth;
-            this.layers[ i ].baseTileHeight = tileHeight;
+            this.layers[i].baseTileWidth = tileWidth;
+            this.layers[i].baseTileHeight = tileHeight;
 
-            var mapData = this.layers[ i ].data;
-            var mapWidth = this.layers[ i ].width;
-            var mapHeight = this.layers[ i ].height;
+            var mapData = this.layers[i].data;
+            var mapWidth = this.layers[i].width;
+            var mapHeight = this.layers[i].height;
 
             for (var row = 0; row < mapHeight; row++)
             {
                 for (var col = 0; col < mapWidth; col++)
                 {
-                    var tile = mapData[ row ][ col ];
+                    var tile = mapData[row][col];
 
                     if (tile !== null)
                     {
@@ -248044,7 +253094,7 @@ var Tilemap = new Class({
         {
             for (var col = 0; col < mapWidth; col++)
             {
-                var tile = mapData[ row ][ col ];
+                var tile = mapData[row][col];
 
                 if (tile !== null)
                 {
@@ -248096,8 +253146,8 @@ var Tilemap = new Class({
      * @method Phaser.Tilemaps.Tilemap#swapByIndex
      * @since 3.0.0
      *
-     * @param {number} tileA - First tile index.
-     * @param {number} tileB - Second tile index.
+     * @param {number} indexA - First tile index.
+     * @param {number} indexB - Second tile index.
      * @param {number} [tileX] - The left most tile index (in tile coordinates) to use as the origin of the area.
      * @param {number} [tileY] - The top most tile index (in tile coordinates) to use as the origin of the area.
      * @param {number} [width] - How many tiles wide from the `tileX` index the area will be.
@@ -248508,6 +253558,7 @@ GameObjectFactory.register('tilemap', function (key, tileWidth, tileHeight, widt
 
 var DefaultTilemapGPULayerNodes = __webpack_require__(/*! ../renderer/webgl/renderNodes/defaults/DefaultTilemapGPULayerNodes */ "./renderer/webgl/renderNodes/defaults/DefaultTilemapGPULayerNodes.js");
 var Class = __webpack_require__(/*! ../utils/Class */ "./utils/Class.js");
+var MATH_CONST = __webpack_require__(/*! ../math/const */ "./math/const.js");
 var TilemapLayerBase = __webpack_require__(/*! ./TilemapLayerBase */ "./tilemaps/TilemapLayerBase.js");
 var TilemapGPULayerRender = __webpack_require__(/*! ./TilemapGPULayerRender */ "./tilemaps/TilemapGPULayerRender.js");
 
@@ -248517,7 +253568,7 @@ var TilemapGPULayerRender = __webpack_require__(/*! ./TilemapGPULayerRender */ "
  * Unlike the more flexible TilemapLayer, this object uses a single Tileset
  * and is optimized for speed and quality over flexibility.
  * Use it for high-performance rendering of tilemaps which don't update
- * their contents. It still supports tile animation and flip.
+ * their contents. It still supports tile animation, flip and rotation.
  *
  * This layer is designed to be used with the WebGL renderer only.
  *
@@ -248539,6 +253590,8 @@ var TilemapGPULayerRender = __webpack_require__(/*! ./TilemapGPULayerRender */ "
  * - Maximum tilemap size of 4096x4096 tiles.
  * - Maximum of 2^23 (8388608) unique tile IDs.
  * - Tiles may be flipped.
+ * - Tiles may be rotated in multiples of 90 degrees. Other angles are rounded to the nearest 90 degrees.
+ *   Non-square tiles that are rotated by 90 or 270 degrees are stretched to fit their cell.
  * - Tiles may be animated.
  * - Animation data limit of 8388608 entries (each animation or each frame of animation uses one entry).
  * - Orthographic tilemaps only.
@@ -248558,6 +253611,8 @@ var TilemapGPULayerRender = __webpack_require__(/*! ./TilemapGPULayerRender */ "
  * in LINEAR mode, with no seams or bleeding, for perfect results.
  * A regular TilemapLayer cannot render smooth borders like this,
  * creating sharp seams between tiles.
+ * The smooth borders of flipped or rotated tiles may blend with
+ * the wrong neighboring tile.
  *
  * The layer can be edited, but it will not update automatically.
  * Regenerate the layer tile data texture by calling `generateLayerDataTexture`.
@@ -248607,14 +253662,33 @@ var TilemapGPULayer = new Class({
          * - 1 bit: Horizontal flip flag.
          * - 1 bit: Vertical flip flag.
          * - 1 bit: Animation flag.
-         * - 1 bit: Unused.
-         * - 28 bits: Tile index.
+         * - 1 bit: Empty tile flag.
+         * - 3 bits: Unused.
+         * - 1 bit: Swap axes flag.
+         * - 24 bits: Tile index.
+         *
+         * Tile rotation is encoded using the flip and swap axes flags.
          *
          * @name Phaser.Tilemaps.TilemapGPULayer#layerDataTexture
          * @type {Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper}
          * @since 4.0.0
          */
         this.layerDataTexture = null;
+
+        /**
+         * Does the layer data contain any tiles rotated by 90 or 270 degrees?
+         * These tiles set the swap axes flag in the layer data, and the shader
+         * only includes the code to handle it when this is `true`, so layers
+         * without them don't pay any cost for it.
+         *
+         * This is set by `generateLayerDataTexture`.
+         *
+         * @name Phaser.Tilemaps.TilemapGPULayer#_hasSwappedAxes
+         * @type {boolean}
+         * @private
+         * @since 4.3.0
+         */
+        this._hasSwappedAxes = false;
 
         this.setTileset(tileset);
 
@@ -248664,7 +253738,7 @@ var TilemapGPULayer = new Class({
      * Generates the layer data texture for this Game Object.
      *
      * The layer data texture is a WebGL texture in which each texel encodes
-     * the tile index, flip flags, and animation flag for a single tile in the
+     * the tile index, flip and rotation flags, and animation flag for a single tile in the
      * layer. It is consumed by the GPU shader to render the entire tilemap as
      * a single quad.
      *
@@ -248687,17 +253761,56 @@ var TilemapGPULayer = new Class({
 
         // Generate the layer map.
         var u32 = new Uint32Array(layer.width * layer.height);
+        var hasSwappedAxes = false;
         for (var y = 0; y < layer.height; y++)
         {
             for (var x = 0; x < layer.width; x++)
             {
                 var tile = layer.data[y][x];
 
+                //  Empty tiles are null if the map was created with insertNull
+                if (tile === null)
+                {
+                    // Set the fourth bit to 1 to indicate an empty tile.
+                    u32[y * layer.width + x] = 0x10000000;
+
+                    continue;
+                }
+
                 var index = tile.index - firstgid;
 
                 var flipX = tile.flipX;
                 var flipY = tile.flipY;
+                var swapAxes = false;
                 var animated = false;
+
+                //  Only rotations in multiples of 90 degrees can be rendered,
+                //  so the rotation is rounded to the nearest quarter turn.
+                var quarterTurns = Math.round(tile.rotation / MATH_CONST.PI_OVER_2) % 4;
+
+                if (quarterTurns < 0)
+                {
+                    quarterTurns += 4;
+                }
+
+                //  A half turn is the same as flipping on both axes, and a quarter turn
+                //  is the same as swapping the axes and then flipping on one of them,
+                //  so every rotation can be encoded with the flip flags and a swap flag.
+                if (quarterTurns === 1)
+                {
+                    flipY = !flipY;
+                    swapAxes = true;
+                }
+                else if (quarterTurns === 2)
+                {
+                    flipX = !flipX;
+                    flipY = !flipY;
+                }
+                else if (quarterTurns === 3)
+                {
+                    flipX = !flipX;
+                    swapAxes = true;
+                }
 
                 if (indexToAnimMap.has(index))
                 {
@@ -248724,10 +253837,17 @@ var TilemapGPULayer = new Class({
                     // Set the fourth bit to 1 to indicate an empty tile.
                     index = 0x10000000;
                 }
+                else if (swapAxes)
+                {
+                    index |= 0x01000000;
+                    hasSwappedAxes = true;
+                }
 
                 u32[y * layer.width + x] = index;
             }
         }
+
+        this._hasSwappedAxes = hasSwappedAxes;
 
         // Create or update the tile data texture.
         if (this.layerDataTexture)
@@ -249037,7 +254157,7 @@ var TilemapLayer = new Class({
      * @private
      * @since 3.50.0
      *
-     * @param {(string|string[]|Phaser.Tilemaps.Tileset|Phaser.Tilemaps.Tileset[])} tileset - The tileset, or an array of tilesets, used to render this layer. Can be a string or a Tileset object.
+     * @param {(string|string[]|Phaser.Tilemaps.Tileset|Phaser.Tilemaps.Tileset[])} tilesets - The tileset, or an array of tilesets, used to render this layer. Can be a string or a Tileset object.
      */
     setTilesets: function (tilesets)
     {
@@ -249268,6 +254388,7 @@ var TilemapLayer = new Class({
      * - Phaser.TintModes.OVERLAY
      * - Phaser.TintModes.HARD_LIGHT
      * - Phaser.TintModes.MULTIPLY_TWO
+     * - Phaser.TintModes.MULTIPLY_ADD
      *
      * Call this method with no parameters to reset the tint mode to the default.
      *
@@ -249730,11 +254851,11 @@ var TilemapLayerBase = new Class({
      * @method Phaser.Tilemaps.TilemapLayerBase#findByIndex
      * @since 3.50.0
      *
-     * @param {number} index - The tile index value to search for.
+     * @param {number} findIndex - The tile index value to search for.
      * @param {number} [skip=0] - The number of times to skip a matching tile before returning.
      * @param {boolean} [reverse=false] - If true it will scan the layer in reverse, starting at the bottom-right. Otherwise it scans from the top-left.
      *
-     * @return {Phaser.Tilemaps.Tile} The first matching Tile object.
+     * @return {?Phaser.Tilemaps.Tile} The first matching Tile object, or null if no match was found.
      */
     findByIndex: function (findIndex, skip, reverse)
     {
@@ -249798,7 +254919,7 @@ var TilemapLayerBase = new Class({
      * @param {number} tileY - Y position to get the tile from (given in tile units, not pixels).
      * @param {boolean} [nonNull=false] - For empty tiles, return a Tile object with an index of -1 instead of null.
      *
-     * @return {Phaser.Tilemaps.Tile} The Tile at the given coordinates or null if no tile was found or the coordinates were invalid.
+     * @return {?Phaser.Tilemaps.Tile} The Tile at the given coordinates or null if no tile was found or the coordinates were invalid.
      */
     getTileAt: function (tileX, tileY, nonNull)
     {
@@ -249816,7 +254937,7 @@ var TilemapLayerBase = new Class({
      * @param {boolean} [nonNull=false] - For empty tiles, return a Tile object with an index of -1 instead of null.
      * @param {Phaser.Cameras.Scene2D.Camera} [camera] - The Camera to use when calculating the tile index from the world values.
      *
-     * @return {Phaser.Tilemaps.Tile} The tile at the given coordinates or null if no tile was found or the coordinates were invalid.
+     * @return {?Phaser.Tilemaps.Tile} The tile at the given coordinates or null if no tile was found or the coordinates were invalid.
      */
     getTileAtWorldXY: function (worldX, worldY, nonNull, camera)
     {
@@ -249835,7 +254956,7 @@ var TilemapLayerBase = new Class({
      * @param {boolean} [nonNull=false] - For empty tiles, return a Tile object with an index of -1 instead of null.
      * @param {Phaser.Cameras.Scene2D.Camera} [camera] - The Camera to use when calculating the tile index from the world values.
      *
-     * @return {Phaser.Tilemaps.Tile} The tile at the given coordinates or null if no tile was found or the coordinates were invalid.
+     * @return {?Phaser.Tilemaps.Tile} The tile at the given coordinates or null if no tile was found or the coordinates were invalid.
      */
     getIsoTileAtWorldXY: function (worldX, worldY, originTop, nonNull, camera)
     {
@@ -249870,6 +254991,8 @@ var TilemapLayerBase = new Class({
     /**
      * Gets the tiles that overlap with the given shape in the given layer. The shape must be a Circle,
      * Line, Rectangle or Triangle. The shape should be in world coordinates.
+     *
+     * **Note:** This method only works with orthogonal and isometric tilemap layers.
      *
      * @method Phaser.Tilemaps.TilemapLayerBase#getTilesWithinShape
      * @since 3.50.0
@@ -249954,7 +255077,7 @@ var TilemapLayerBase = new Class({
      * @param {number} tileY - The y coordinate, in tiles, not pixels.
      * @param {boolean} [recalculateFaces=true] - `true` if the faces data should be recalculated.
      *
-     * @return {Phaser.Tilemaps.Tile} The Tile object that was inserted at the given coordinates.
+     * @return {?Phaser.Tilemaps.Tile} The Tile object that was inserted at the given coordinates, or `null` if the coordinates were outside of the layer.
      */
     putTileAt: function (tile, tileX, tileY, recalculateFaces)
     {
@@ -249976,7 +255099,7 @@ var TilemapLayerBase = new Class({
      * @param {boolean} [recalculateFaces] - `true` if the faces data should be recalculated.
      * @param {Phaser.Cameras.Scene2D.Camera} [camera] - The Camera to use when calculating the tile index from the world values.
      *
-     * @return {Phaser.Tilemaps.Tile} The Tile object that was inserted at the given coordinates.
+     * @return {?Phaser.Tilemaps.Tile} The Tile object that was inserted at the given coordinates, or `null` if the coordinates were outside of the layer.
      */
     putTileAtWorldXY: function (tile, worldX, worldY, recalculateFaces, camera)
     {
@@ -249993,7 +255116,7 @@ var TilemapLayerBase = new Class({
      * @method Phaser.Tilemaps.TilemapLayerBase#putTilesAt
      * @since 3.50.0
      *
-     * @param {(number[]|number[][]|Phaser.Tilemaps.Tile[]|Phaser.Tilemaps.Tile[][])} tile - A row (array) or grid (2D array) of Tiles or tile indexes to place.
+     * @param {(number[]|number[][]|Phaser.Tilemaps.Tile[]|Phaser.Tilemaps.Tile[][])} tilesArray - A row (array) or grid (2D array) of Tiles or tile indexes to place.
      * @param {number} tileX - The x coordinate, in tiles, not pixels.
      * @param {number} tileY - The y coordinate, in tiles, not pixels.
      * @param {boolean} [recalculateFaces=true] - `true` if the faces data should be recalculated.
@@ -250044,7 +255167,7 @@ var TilemapLayerBase = new Class({
      * @param {boolean} [replaceWithNull=true] - If true, this will replace the tile at the specified location with null instead of a Tile with an index of -1.
      * @param {boolean} [recalculateFaces=true] - `true` if the faces data should be recalculated.
      *
-     * @return {Phaser.Tilemaps.Tile} The Tile object that was removed from the given location.
+     * @return {?Phaser.Tilemaps.Tile} The Tile object that was removed from the given location, or null if there was no tile there or the coordinates were invalid.
      */
     removeTileAt: function (tileX, tileY, replaceWithNull, recalculateFaces)
     {
@@ -250064,7 +255187,7 @@ var TilemapLayerBase = new Class({
      * @param {boolean} [recalculateFaces=true] - `true` if the faces data should be recalculated.
      * @param {Phaser.Cameras.Scene2D.Camera} [camera] - The Camera to use when calculating the tile index from the world values.
      *
-     * @return {Phaser.Tilemaps.Tile} The Tile object that was removed from the given location.
+     * @return {?Phaser.Tilemaps.Tile} The Tile object that was removed from the given location, or null if there was no tile there or the coordinates were invalid.
      */
     removeTileAtWorldXY: function (worldX, worldY, replaceWithNull, recalculateFaces, camera)
     {
@@ -250305,8 +255428,8 @@ var TilemapLayerBase = new Class({
      * @method Phaser.Tilemaps.TilemapLayerBase#swapByIndex
      * @since 3.50.0
      *
-     * @param {number} tileA - First tile index.
-     * @param {number} tileB - Second tile index.
+     * @param {number} indexA - First tile index.
+     * @param {number} indexB - Second tile index.
      * @param {number} [tileX] - The left most tile index (in tile coordinates) to use as the origin of the area.
      * @param {number} [tileY] - The top most tile index (in tile coordinates) to use as the origin of the area.
      * @param {number} [width] - How many tiles wide from the `tileX` index the area will be.
@@ -250789,6 +255912,16 @@ var TilemapLayerWebGLRenderer = function (renderer, src, drawingContext, parentM
 
     var timeElapsed = src.timeElapsed;
 
+    if (submitterNode.setupLayer)
+    {
+        submitterNode.setupLayer(drawingContext, src);
+    }
+
+    if (transformerNode.setupLayer)
+    {
+        transformerNode.setupLayer(drawingContext, src, parentMatrix);
+    }
+
     for (var i = 0; i < tileCount; i++)
     {
         var tile = renderTiles[i];
@@ -250854,6 +255987,19 @@ var TilemapLayerWebGLRenderer = function (renderer, src, drawingContext, parentM
             transformerNode,
             tinterData
         );
+    }
+
+    //  Release the texture, so this module doesn't keep a reference to it after the Game is destroyed
+    texturerData.frame.source.glTexture = null;
+
+    if (submitterNode.endLayer)
+    {
+        submitterNode.endLayer();
+    }
+
+    if (transformerNode.endLayer)
+    {
+        transformerNode.endLayer();
     }
 };
 
@@ -251484,7 +256630,13 @@ var Tileset = new Class({
                 var animationDuration = tileDatum.animationDuration;
 
                 // This index maps to an animation, not a single tile.
-                indexToAnimMap.set(i, animations.length);
+                // The value is a texel offset into the animation data texture,
+                // where each animation header occupies 2 texels (duration and
+                // frame offset), so it must be `2 * ordinal` - the same way the
+                // frame offset above is stored in texel units. The shader reads
+                // the header at texel `index`; storing the raw ordinal made
+                // every animated tile after the first read a wrong header.
+                indexToAnimMap.set(i, animations.length * 2);
 
                 // This animation points to a run of frames.
                 animations.push([ animationDuration, animFrames.length ]);
@@ -251583,7 +256735,7 @@ var GetTileAt = __webpack_require__(/*! ./GetTileAt */ "./tilemaps/components/Ge
  * @param {number} tileY - The y coordinate of the tile in tile grid coordinates.
  * @param {Phaser.Tilemaps.LayerData} layer - The Tilemap Layer to act upon.
  *
- * @return {Phaser.Tilemaps.Tile} The tile at the given coordinates, or `null` if no tile exists there.
+ * @return {?Phaser.Tilemaps.Tile} The tile at the given coordinates, or `null` if no tile exists there.
  */
 var CalculateFacesAt = function (tileX, tileY, layer)
 {
@@ -252261,7 +257413,7 @@ module.exports = FilterTiles;
  * @function Phaser.Tilemaps.Components.FindByIndex
  * @since 3.0.0
  *
- * @param {number} index - The tile index value to search for.
+ * @param {number} findIndex - The tile index value to search for.
  * @param {number} skip - The number of times to skip a matching tile before returning.
  * @param {boolean} reverse - If true it will scan the layer in reverse, starting at the bottom-right. Otherwise it scans from the top-left.
  * @param {Phaser.Tilemaps.LayerData} layer - The Tilemap Layer to act upon.
@@ -252517,7 +257669,7 @@ var IsInLayerBounds = __webpack_require__(/*! ./IsInLayerBounds */ "./tilemaps/c
  * @param {boolean} nonNull - For empty tiles, return a Tile object with an index of -1 instead of null.
  * @param {Phaser.Tilemaps.LayerData} layer - The Tilemap Layer to act upon.
  *
- * @return {Phaser.Tilemaps.Tile} The tile at the given coordinates or null if no tile was found or the coordinates were invalid.
+ * @return {?Phaser.Tilemaps.Tile} The tile at the given coordinates or null if no tile was found or the coordinates were invalid.
  */
 var GetTileAt = function (tileX, tileY, nonNull, layer)
 {
@@ -252578,7 +257730,7 @@ var point = new Vector2();
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The Camera to use when calculating the tile index from the world values.
  * @param {Phaser.Tilemaps.LayerData} layer - The Tilemap Layer to act upon.
  *
- * @return {Phaser.Tilemaps.Tile} The tile at the given coordinates or null if no tile was found or the coordinates were invalid.
+ * @return {?Phaser.Tilemaps.Tile} The tile at the given coordinates or null if no tile was found or the coordinates were invalid.
  */
 var GetTileAtWorldXY = function (worldX, worldY, nonNull, camera, layer)
 {
@@ -252990,6 +258142,7 @@ module.exports = GetTilesWithin;
 
 var Geom = __webpack_require__(/*! ../../geom/ */ "./geom/index.js");
 var GetTilesWithin = __webpack_require__(/*! ./GetTilesWithin */ "./tilemaps/components/GetTilesWithin.js");
+var IsometricWorldToTileXY = __webpack_require__(/*! ./IsometricWorldToTileXY */ "./tilemaps/components/IsometricWorldToTileXY.js");
 var Intersects = __webpack_require__(/*! ../../geom/intersects/ */ "./geom/intersects/index.js");
 var NOOP = __webpack_require__(/*! ../../utils/NOOP */ "./utils/NOOP.js");
 var Vector2 = __webpack_require__(/*! ../../math/Vector2 */ "./math/Vector2.js");
@@ -253000,6 +258153,16 @@ var TriangleToRectangle = function (triangle, rect)
     return Intersects.RectangleToTriangle(rect, triangle);
 };
 
+var CircleToTriangle = function (circle, triangle)
+{
+    return Intersects.TriangleToCircle(triangle, circle);
+};
+
+var LineToTriangle = function (line, triangle)
+{
+    return Intersects.TriangleToLine(triangle, line);
+};
+
 var point = new Vector2();
 var pointStart = new Vector2();
 var pointEnd = new Vector2();
@@ -253008,7 +258171,8 @@ var pointEnd = new Vector2();
  * Gets the tiles that overlap with the given shape in the given layer. The shape must be a Circle,
  * Line, Rectangle or Triangle. The shape should be in world coordinates.
  * 
- * **Note:** This method currently only works with orthogonal tilemap layers.
+ * **Note:** This method only works with orthogonal and isometric tilemap layers.
+ * On isometric layers a tile is tested using its diamond, not its bounding box.
  *
  * @function Phaser.Tilemaps.Components.GetTilesWithinShape
  * @since 3.0.0
@@ -253018,13 +258182,18 @@ var pointEnd = new Vector2();
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The Camera to use when calculating the tile index from the world values.
  * @param {Phaser.Tilemaps.LayerData} layer - The Tilemap Layer to act upon.
  *
- * @return {Phaser.Tilemaps.Tile[]} An array of Tile objects that intersect with the given shape, or an empty array if no tiles overlap or the layer is not orthogonal.
+ * @return {Phaser.Tilemaps.Tile[]} An array of Tile objects that intersect with the given shape, or an empty array if no tiles overlap or the layer is not orthogonal or isometric.
  */
 var GetTilesWithinShape = function (shape, filteringOptions, camera, layer)
 {
+    if (layer.orientation === CONST.ISOMETRIC)
+    {
+        return GetIsometricTilesWithinShape(shape, filteringOptions, camera, layer);
+    }
+
     if (layer.orientation !== CONST.ORTHOGONAL)
     {
-        console.warn('GetTilesWithinShape only works with orthogonal tilemaps');
+        console.warn('GetTilesWithinShape only works with orthogonal and isometric tilemaps');
         return [];
     }
 
@@ -253091,6 +258260,102 @@ var GetTilesWithinShape = function (shape, filteringOptions, camera, layer)
         tileRect.y = point.y;
 
         if (intersectTest(shape, tileRect))
+        {
+            results.push(tile);
+        }
+    }
+
+    return results;
+};
+
+var diamondTop = new Geom.Triangle();
+var diamondBottom = new Geom.Triangle();
+
+/**
+ * The isometric version of GetTilesWithinShape. Each tile is tested as two triangles that make up its diamond.
+ *
+ * @function Phaser.Tilemaps.Components.GetIsometricTilesWithinShape
+ * @private
+ * @since 4.3.0
+ *
+ * @param {(Phaser.Geom.Circle|Phaser.Geom.Line|Phaser.Geom.Rectangle|Phaser.Geom.Triangle)} shape - A shape in world (pixel) coordinates
+ * @param {Phaser.Types.Tilemaps.FilteringOptions} filteringOptions - Optional filters to apply when getting the tiles.
+ * @param {Phaser.Cameras.Scene2D.Camera} camera - The Camera to use when calculating the tile index from the world values.
+ * @param {Phaser.Tilemaps.LayerData} layer - The Tilemap Layer to act upon.
+ *
+ * @return {Phaser.Tilemaps.Tile[]} An array of Tile objects that intersect with the given shape.
+ */
+var GetIsometricTilesWithinShape = function (shape, filteringOptions, camera, layer)
+{
+    if (shape === undefined) { return []; }
+
+    // intersectTest is a function with parameters: shape, triangle
+    var intersectTest = NOOP;
+
+    if (shape instanceof Geom.Circle)
+    {
+        intersectTest = CircleToTriangle;
+    }
+    else if (shape instanceof Geom.Rectangle)
+    {
+        intersectTest = Intersects.RectangleToTriangle;
+    }
+    else if (shape instanceof Geom.Triangle)
+    {
+        intersectTest = Intersects.TriangleToTriangle;
+    }
+    else if (shape instanceof Geom.Line)
+    {
+        intersectTest = LineToTriangle;
+    }
+
+    //  The bounding box of the shape covers a diamond of tiles, so convert all four corners
+    var corners = [ shape.left, shape.top, shape.right, shape.top, shape.left, shape.bottom, shape.right, shape.bottom ];
+
+    var xStart = Infinity;
+    var yStart = Infinity;
+    var xEnd = -Infinity;
+    var yEnd = -Infinity;
+
+    for (var c = 0; c < corners.length; c += 2)
+    {
+        IsometricWorldToTileXY(corners[c], corners[c + 1], true, point, camera, layer, true);
+
+        xStart = Math.min(xStart, point.x);
+        yStart = Math.min(yStart, point.y);
+        xEnd = Math.max(xEnd, point.x);
+        yEnd = Math.max(yEnd, point.y);
+    }
+
+    var tiles = GetTilesWithin(xStart, yStart, xEnd - xStart + 1, yEnd - yStart + 1, filteringOptions, layer);
+
+    var tileWidth = layer.baseTileWidth;
+    var tileHeight = layer.baseTileHeight;
+
+    if (layer.tilemapLayer)
+    {
+        tileWidth *= layer.tilemapLayer.scaleX;
+        tileHeight *= layer.tilemapLayer.scaleY;
+    }
+
+    var halfWidth = tileWidth / 2;
+    var halfHeight = tileHeight / 2;
+
+    var results = [];
+
+    for (var i = 0; i < tiles.length; i++)
+    {
+        var tile = tiles[i];
+
+        layer.tilemapLayer.tileToWorldXY(tile.x, tile.y, point, camera);
+
+        var left = point.x;
+        var top = point.y;
+
+        diamondTop.setTo(left + halfWidth, top, left + tileWidth, top + halfHeight, left, top + halfHeight);
+        diamondBottom.setTo(left + tileWidth, top + halfHeight, left + halfWidth, top + tileHeight, left, top + halfHeight);
+
+        if (intersectTest(shape, diamondTop) || intersectTest(shape, diamondBottom))
         {
             results.push(tile);
         }
@@ -254243,7 +259508,7 @@ var SetTileCollision = __webpack_require__(/*! ./SetTileCollision */ "./tilemaps
  * @param {boolean} recalculateFaces - `true` if the faces data should be recalculated.
  * @param {Phaser.Tilemaps.LayerData} layer - The Tilemap Layer to act upon.
  *
- * @return {Phaser.Tilemaps.Tile} The Tile object that was created or added to this map.
+ * @return {?Phaser.Tilemaps.Tile} The Tile object that was created or added to this map, or `null` if the coordinates were outside of the layer.
  */
 var PutTileAt = function (tile, tileX, tileY, recalculateFaces, layer)
 {
@@ -254352,7 +259617,7 @@ var point = new Vector2();
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The Camera to use when calculating the tile index from the world values.
  * @param {Phaser.Tilemaps.LayerData} layer - The Tilemap Layer to act upon.
  *
- * @return {Phaser.Tilemaps.Tile} The Tile object that was created or added to this map.
+ * @return {?Phaser.Tilemaps.Tile} The Tile object that was created or added to this map, or `null` if the coordinates were outside of the layer.
  */
 var PutTileAtWorldXY = function (tile, worldX, worldY, recalculateFaces, camera, layer)
 {
@@ -254528,7 +259793,7 @@ var CalculateFacesAt = __webpack_require__(/*! ./CalculateFacesAt */ "./tilemaps
  * @param {boolean} recalculateFaces - `true` if the faces data should be recalculated.
  * @param {Phaser.Tilemaps.LayerData} layer - The Tilemap Layer to act upon.
  *
- * @return {Phaser.Tilemaps.Tile} The Tile object that was removed.
+ * @return {?Phaser.Tilemaps.Tile} The Tile object that was removed, or null if there was no tile there or the coordinates were invalid.
  */
 var RemoveTileAt = function (tileX, tileY, replaceWithNull, recalculateFaces, layer)
 {
@@ -254596,7 +259861,7 @@ var point = new Vector2();
  * @param {Phaser.Cameras.Scene2D.Camera} camera - The Camera to use when calculating the tile index from the world values.
  * @param {Phaser.Tilemaps.LayerData} layer - The Tilemap Layer to act upon.
  *
- * @return {Phaser.Tilemaps.Tile} The Tile object that was removed.
+ * @return {?Phaser.Tilemaps.Tile} The Tile object that was removed, or null if there was no tile there or the coordinates were invalid.
  */
 var RemoveTileAtWorldXY = function (worldX, worldY, replaceWithNull, recalculateFaces, camera, layer)
 {
@@ -255896,8 +261161,25 @@ var StaggeredWorldToTileXY = function (worldX, worldY, snapToFloor, point, camer
         tileWidth *= tilemapLayer.scaleX;
     }
 
-    var y = (snapToFloor) ? Math.floor((worldY / (tileHeight / 2))) : (worldY / (tileHeight / 2));
-    var x = (snapToFloor) ? Math.floor((worldX + (y % 2) * 0.5 * tileWidth) / tileWidth) : (worldX + (y % 2) * 0.5 * tileWidth) / tileWidth;
+    if (snapToFloor)
+    {
+        //  Each tile is a diamond inside its bounding box and the boxes of neighboring rows
+        //  overlap, so the box alone can't tell which tile the point is in. In half tile units
+        //  the diamond centers are where u + v and u - v are both even, on a grid turned by 45 degrees.
+
+        var u = worldX / (tileWidth / 2);
+        var v = worldY / (tileHeight / 2);
+
+        var p = 2 * Math.floor((u + v + 1) / 2);
+        var q = 2 * Math.floor((u - v + 1) / 2);
+
+        var tileY = (p - q) / 2 - 1;
+
+        return point.set(Math.floor((q + tileY) / 2), tileY);
+    }
+
+    var y = worldY / (tileHeight / 2);
+    var x = (worldX + (y % 2) * 0.5 * tileWidth) / tileWidth;
 
     return point.set(x, y);
 };
@@ -258096,7 +263378,11 @@ var BuildTilesetIndex = function (mapData)
                 y: image.height - mapData.tileHeight
             };
             
-            set = new Tileset(image.image, image.gid, image.width, image.height, 0, 0, undefined, undefined, offset);
+            //  The tile properties and data of the image belong to the first, and only, tile of its Tileset
+            var tileProperties = (image.properties) ? { 0: image.properties } : undefined;
+            var tileData = (image.data) ? { 0: image.data } : undefined;
+
+            set = new Tileset(image.image, image.gid, image.width, image.height, 0, 0, tileProperties, tileData, offset);
 
             set.updateTileData(image.width, image.height);
 
@@ -259244,7 +264530,41 @@ var ParseTilesets = function (json)
                 var gid = set.firstgid + tileId;
                 var width = tile.imagewidth;
                 var height = tile.imageheight;
-                newCollection.addImage(gid, image, width, height);
+
+                //  Convert the tile properties and collision group, as for a Tileset, so they can be
+                //  given to the Tileset that is created for this image
+                var imageProps = null;
+                var imageData = null;
+
+                if (tile.properties)
+                {
+                    imageProps = {};
+
+                    tile.properties.forEach(function (propData)
+                    {
+                        imageProps[propData['name']] = propData['value'];
+                    });
+                }
+
+                if (tile.objectgroup)
+                {
+                    imageData = { objectgroup: tile.objectgroup };
+
+                    if (tile.objectgroup.objects)
+                    {
+                        imageData.objectgroup.objects = tile.objectgroup.objects.map(function (obj)
+                        {
+                            return ParseObject(obj);
+                        });
+                    }
+                }
+
+                if (tile.type)
+                {
+                    (imageData || (imageData = {})).type = tile.type;
+                }
+
+                newCollection.addImage(gid, image, width, height, imageProps, imageData);
 
                 maxId = Math.max(tileId, maxId);
             }
@@ -259293,7 +264613,7 @@ module.exports = ParseTilesets;
  * Note that we're not guaranteed that there will be any 'normal' tiles if the only
  * things in the tileset are wangtile definitions, so this has to be parsed separately.
  *
- * See https://doc.mapeditor.org/en/latest/manual/using-wang-tiles/ for more information.
+ * See https://doc.mapeditor.org/en/latest/manual/terrain/ for more information.
  *
  * @function Phaser.Tilemaps.Parsers.Tiled.ParseWangsets
  * @since 3.53.0
@@ -259642,7 +264962,9 @@ var Clock = new Class({
      *
      * If passing an instance please make sure that this instance hasn't been used before.
      * If it has ever entered a 'completed' state then it will no longer be suitable to
-     * run again.
+     * run again. This is because the Clock destroys Timer Events when they finish, which
+     * removes their callback. A warning is logged if you pass a destroyed Timer Event.
+     * To reuse it, call its `reset` method with a new configuration first.
      *
      * Also, if the `TimerEvent` instance is being used by _another_ Clock (in another Scene)
      * it will still be updated by that Clock as well, so be careful when using this feature.
@@ -259661,6 +264983,11 @@ var Clock = new Class({
         if (config instanceof TimerEvent)
         {
             event = config;
+
+            if (event.isDestroyed)
+            {
+                console.warn('TimerEvent has been destroyed. Call TimerEvent.reset with a config before adding it again');
+            }
 
             this.removeEvent(event);
 
@@ -259888,6 +265215,14 @@ var Clock = new Class({
                 {
                     this._pendingRemoval.push(event);
                 }
+
+                //  The callback may have removed an event from the active list,
+                //  such as by re-adding this event with addEvent, so step back
+                //  to avoid skipping the event that moved into this slot
+                if (this._active[i] !== event)
+                {
+                    i--;
+                }
             }
         }
     },
@@ -259977,6 +265312,32 @@ var SceneEvents = __webpack_require__(/*! ../scene/events */ "./scene/events/ind
 var Events = __webpack_require__(/*! ./events */ "./time/events/index.js");
 
 /**
+ * Returns `true` if the given Tween, or Tween Chain, loops or repeats forever, so never finishes.
+ *
+ * @ignore
+ */
+var IsInfiniteTween = function (tween)
+{
+    if (tween.isInfinite || tween.loop === -1)
+    {
+        return true;
+    }
+
+    //  A Tween Chain never finishes if one of its Tweens loops or repeats forever
+    var data = tween.data;
+
+    for (var i = 0; i < data.length; i++)
+    {
+        if (data[i].isInfinite || data[i].loop === -1)
+        {
+            return true;
+        }
+    }
+
+    return false;
+};
+
+/**
  * @classdesc
  * A Timeline is a way to schedule events to happen at specific times in the future.
  *
@@ -260047,6 +265408,10 @@ var Events = __webpack_require__(/*! ./events */ "./time/events/index.js");
  * ```js
  * timeline.repeat().play();
  * ```
+ *
+ * A Timeline completes, or loops, once all of its events have run and all of the Tweens that
+ * they started have finished. Tweens that loop or repeat forever are not waited for, as they
+ * never finish.
  *
  * There are lots of options available to you via the configuration object. See the
  * {@link Phaser.Types.Time.TimelineEventConfig} typedef for more details.
@@ -260136,7 +265501,8 @@ var Timeline = new Class({
         /**
          * Whether the Timeline is complete (`true`) or not (`false`).
          *
-         * A Timeline is considered complete when all of its events have been run.
+         * A Timeline is considered complete when all of its events have been run, and all of
+         * the Tweens they started have finished, other than those that loop or repeat forever.
          *
          * If you wish to reset a Timeline after it has completed, you can do so
          * by calling the `Timeline.reset` method.
@@ -260163,6 +265529,19 @@ var Timeline = new Class({
          * @since 3.60.0
          */
         this.totalComplete = 0;
+
+        /**
+         * The Tweens started by the events in this Timeline that may still be running.
+         *
+         * The Timeline doesn't complete, or loop, until they have finished, unless
+         * they loop or repeat forever.
+         *
+         * @name Phaser.Time.Timeline#_tweens
+         * @type {Array.<(Phaser.Tweens.Tween|Phaser.Tweens.TweenChain)>}
+         * @private
+         * @since 4.3.0
+         */
+        this._tweens = [];
 
         /**
          * The number of times this timeline should loop.
@@ -260310,6 +265689,8 @@ var Timeline = new Class({
                 if (event.tween)
                 {
                     event.tweenInstance = sys.tweens.add(event.tween);
+
+                    this._tweens.push(event.tweenInstance);
                 }
 
                 if (event.sound)
@@ -260364,10 +265745,29 @@ var Timeline = new Class({
             }
         }
 
-        //  Timeline is complete when there are no incomplete events remaining
+        //  Remove the Tweens that have finished. Any still running, other than those that loop
+        //  or repeat forever, stop the Timeline from completing, or looping, until they finish
+        var tweens = this._tweens;
+        var tweensRunning = false;
+
+        for (i = tweens.length - 1; i >= 0; i--)
+        {
+            var tween = tweens[i];
+
+            if (tween.isPendingRemove() || tween.isRemoved() || tween.isFinished() || tween.isDestroyed())
+            {
+                tweens.splice(i, 1);
+            }
+            else if (!IsInfiniteTween(tween))
+            {
+                tweensRunning = true;
+            }
+        }
+
+        //  Timeline is complete when there are no incomplete events remaining, and no running Tweens
         //  This can happen when all events are complete (and not removed),
         //  or when all once events have been removed (events.length === 0 but totalComplete > 0)
-        if (incompleteCount === 0 && (events.length > 0 || this.totalComplete > 0))
+        if (incompleteCount === 0 && !tweensRunning && (events.length > 0 || this.totalComplete > 0))
         {
             if (this.loop !== 0 && (this.loop === -1 || this.loop > this.iteration))
             {
@@ -260582,6 +265982,8 @@ var Timeline = new Class({
             }
         }
 
+        this._tweens.length = 0;
+
         return this.play(false);
     },
 
@@ -260694,6 +266096,8 @@ var Timeline = new Class({
         }
 
         events.length = 0;
+
+        this._tweens.length = 0;
 
         this.elapsed = 0;
         this.paused = true;
@@ -261018,6 +266422,21 @@ var TimerEvent = new Class({
          */
         this.hasDispatched = false;
 
+        /**
+         * Has this Timer Event been destroyed?
+         *
+         * The Clock destroys a Timer Event when it finishes, or when it is removed with `removeAllEvents`.
+         * A destroyed Timer Event has no callback, so it won't do anything if it is added to a Clock again,
+         * unless you call its `reset` method with a new configuration first.
+         *
+         * @name Phaser.Time.TimerEvent#isDestroyed
+         * @type {boolean}
+         * @default false
+         * @readonly
+         * @since 4.3.0
+         */
+        this.isDestroyed = false;
+
         this.reset(config);
     },
 
@@ -261054,6 +266473,7 @@ var TimerEvent = new Class({
 
         this.elapsed = this.startAt;
         this.hasDispatched = false;
+        this.isDestroyed = false;
         this.repeatCount = (this.repeat === -1 || this.loop) ? 999999999999 : this.repeat;
 
         if (this.delay <= 0 && this.repeatCount > 0)
@@ -261215,7 +266635,9 @@ var TimerEvent = new Class({
     /**
      * Destroys all object references in the Timer Event, i.e. its callback, scope, and arguments.
      *
-     * Normally, this method is only called by the Clock when it shuts down. As such, it doesn't stop the Timer Event. If called manually, the Timer Event will still be updated by the Clock, but it won't do anything when it fires.
+     * Normally, this method is only called by the Clock, when the Timer Event finishes, when it is removed with `removeAllEvents`, or when the Clock shuts down. As such, it doesn't stop the Timer Event. If called manually, the Timer Event will still be updated by the Clock, but it won't do anything when it fires.
+     *
+     * Call `reset` with a new configuration to use a destroyed Timer Event again.
      *
      * @method Phaser.Time.TimerEvent#destroy
      * @since 3.0.0
@@ -261225,6 +266647,7 @@ var TimerEvent = new Class({
         this.callback = undefined;
         this.callbackScope = undefined;
         this.args = [];
+        this.isDestroyed = true;
     }
 
 });
@@ -261249,7 +266672,8 @@ module.exports = TimerEvent;
 /**
  * The Timeline Complete Event.
  *
- * This event is dispatched by a timeline when all of its events have been run.
+ * This event is dispatched by a timeline when all of its events have been run, and all of the
+ * Tweens they started have finished, other than those that loop or repeat forever.
  *
  * Listen to it from a Timeline instance using `Timeline.on('complete', listener)`, i.e.:
  *
@@ -261260,7 +266684,7 @@ module.exports = TimerEvent;
  * ```
  *
  * @event Phaser.Time.Events#COMPLETE
- * @type {string}
+ * @type {'complete'}
  * @since 3.70.0
  *
  * @param {Phaser.Time.Timeline} timeline - A reference to the Timeline that emitted the event.
@@ -261589,7 +267013,7 @@ var TweenManager = new Class({
      * @method Phaser.Tweens.TweenManager#create
      * @since 3.0.0
      *
-     * @param {Phaser.Types.Tweens.TweenBuilderConfig|Phaser.Types.Tweens.TweenBuilderConfig[]|object|object[]} config - A Tween Configuration object. Or an array of Tween Configuration objects.
+     * @param {Phaser.Types.Tweens.TweenBuilderConfig|Phaser.Types.Tweens.TweenChainBuilderConfig|Phaser.Tweens.Tween|Phaser.Tweens.TweenChain|object|Array.<(Phaser.Types.Tweens.TweenBuilderConfig|Phaser.Types.Tweens.TweenChainBuilderConfig|Phaser.Tweens.Tween|Phaser.Tweens.TweenChain|object)>} config - A Tween Configuration object, a Tween or TweenChain instance, or an array of them.
      *
      * @return {Phaser.Tweens.Tween|Phaser.Tweens.Tween[]} The created Tween, or an array of Tweens if an array of tween configs was provided.
      */
@@ -261707,7 +267131,7 @@ var TweenManager = new Class({
      * @method Phaser.Tweens.TweenManager#addMultiple
      * @since 3.60.0
      *
-     * @param {Phaser.Types.Tweens.TweenBuilderConfig[]|object[]} configs - An array of Tween Configuration objects.
+     * @param {Array.<(Phaser.Types.Tweens.TweenBuilderConfig|Phaser.Types.Tweens.TweenChainBuilderConfig|Phaser.Tweens.Tween|Phaser.Tweens.TweenChain|object)>} configs - An array of Tween Configuration objects, Tweens or TweenChains.
      *
      * @return {Phaser.Tweens.Tween[]} An array of created Tweens.
      */
@@ -261760,7 +267184,7 @@ var TweenManager = new Class({
      * @method Phaser.Tweens.TweenManager#chain
      * @since 3.60.0
      *
-     * @param {Phaser.Types.Tweens.TweenChainBuilderConfig|object} tweens - A Tween Chain configuration object.
+     * @param {Phaser.Types.Tweens.TweenChainBuilderConfig|Phaser.Tweens.TweenChain|object} config - A Tween Chain configuration object or TweenChain instance.
      *
      * @return {Phaser.Tweens.TweenChain} The Tween Chain instance.
      */
@@ -263697,7 +269121,7 @@ var Tween = __webpack_require__(/*! ../tween/Tween */ "./tweens/tween/Tween.js")
  * @since 3.0.0
  *
  * @param {Phaser.Tweens.TweenManager} parent - The owner of the new Tween.
- * @param {Phaser.Types.Tweens.TweenBuilderConfig|object} config - Configuration for the new Tween.
+ * @param {Phaser.Types.Tweens.TweenBuilderConfig|Phaser.Tweens.Tween|object} config - Configuration for the new Tween, or an existing Tween instance.
  * @param {Phaser.Types.Tweens.TweenConfigDefaults} defaults - Tween configuration defaults.
  *
  * @return {Phaser.Tweens.Tween} The new tween.
@@ -263918,7 +269342,7 @@ var TweenChain = __webpack_require__(/*! ../tween/TweenChain */ "./tweens/tween/
  * @since 3.60.0
  *
  * @param {Phaser.Tweens.TweenManager} parent - The owner of the new Tween.
- * @param {Phaser.Types.Tweens.TweenChainBuilderConfig|object} config - Configuration for the new Tween.
+ * @param {Phaser.Types.Tweens.TweenChainBuilderConfig|Phaser.Tweens.TweenChain|object} config - Configuration for the new Tween Chain, or an existing TweenChain instance.
  *
  * @return {Phaser.Tweens.TweenChain} The new Tween Chain.
  */
@@ -264065,7 +269489,7 @@ module.exports = {
  * meant for use with `tweens.create()` and/or `tweens.existing()`.
  *
  * @event Phaser.Tweens.Events#TWEEN_ACTIVE
- * @type {string}
+ * @type {'active'}
  * @since 3.19.0
  *
  * @param {Phaser.Tweens.Tween} tween - A reference to the Tween instance that emitted the event.
@@ -264111,7 +269535,7 @@ module.exports = 'active';
  * ```
  *
  * @event Phaser.Tweens.Events#TWEEN_COMPLETE
- * @type {string}
+ * @type {'complete'}
  * @since 3.19.0
  *
  * @param {Phaser.Tweens.Tween} tween - A reference to the Tween instance that emitted the event.
@@ -264160,7 +269584,7 @@ module.exports = 'complete';
  * ```
  *
  * @event Phaser.Tweens.Events#TWEEN_LOOP
- * @type {string}
+ * @type {'loop'}
  * @since 3.19.0
  *
  * @param {Phaser.Tweens.Tween} tween - A reference to the Tween instance that emitted the event.
@@ -264203,7 +269627,7 @@ module.exports = 'loop';
  * ```
  *
  * @event Phaser.Tweens.Events#TWEEN_PAUSE
- * @type {string}
+ * @type {'pause'}
  * @since 3.60.0
  *
  * @param {Phaser.Tweens.Tween} tween - A reference to the Tween instance that emitted the event.
@@ -264251,7 +269675,7 @@ module.exports = 'pause';
  * ```
  *
  * @event Phaser.Tweens.Events#TWEEN_REPEAT
- * @type {string}
+ * @type {'repeat'}
  * @since 3.19.0
  *
  * @param {Phaser.Tweens.Tween} tween - A reference to the Tween instance that emitted the event.
@@ -264297,7 +269721,7 @@ module.exports = 'repeat';
  * ```
  *
  * @event Phaser.Tweens.Events#TWEEN_RESUME
- * @type {string}
+ * @type {'resume'}
  * @since 3.60.0
  *
  * @param {Phaser.Tweens.Tween} tween - A reference to the Tween instance that emitted the event.
@@ -264341,7 +269765,7 @@ module.exports = 'resume';
  * ```
  *
  * @event Phaser.Tweens.Events#TWEEN_START
- * @type {string}
+ * @type {'start'}
  * @since 3.19.0
  *
  * @param {Phaser.Tweens.Tween} tween - A reference to the Tween instance that emitted the event.
@@ -264382,7 +269806,7 @@ module.exports = 'start';
  * ```
  *
  * @event Phaser.Tweens.Events#TWEEN_STOP
- * @type {string}
+ * @type {'stop'}
  * @since 3.24.0
  *
  * @param {Phaser.Tweens.Tween} tween - A reference to the Tween instance that emitted the event.
@@ -264427,7 +269851,7 @@ module.exports = 'stop';
  * ```
  *
  * @event Phaser.Tweens.Events#TWEEN_UPDATE
- * @type {string}
+ * @type {'update'}
  * @since 3.19.0
  *
  * @param {Phaser.Tweens.Tween} tween - A reference to the Tween instance that emitted the event.
@@ -264480,7 +269904,7 @@ module.exports = 'update';
  * ```
  *
  * @event Phaser.Tweens.Events#TWEEN_YOYO
- * @type {string}
+ * @type {'yoyo'}
  * @since 3.19.0
  *
  * @param {Phaser.Tweens.Tween} tween - A reference to the Tween instance that emitted the event.
@@ -264766,7 +270190,7 @@ var BaseTween = new Class({
         this.paused = false;
 
         /**
-         * An object containing the different Tween callback functions.
+         * An object containing the different Tween callback handlers.
          *
          * You can either set these in the Tween config, or by calling the `Tween.setCallback` method.
          *
@@ -265040,6 +270464,8 @@ var BaseTween = new Class({
      * Immediately removes this Tween from the TweenManager and all of its internal arrays,
      * no matter what stage it is at. Then sets the tween state to `REMOVED`.
      *
+     * If this Tween is part of a Tween Chain, it is removed from the Tween Chain instead.
+     *
      * You should dispose of your reference to this tween after calling this method, to
      * free it from memory. If you no longer require it, call `Tween.destroy()` on it.
      *
@@ -265050,9 +270476,19 @@ var BaseTween = new Class({
      */
     remove: function ()
     {
-        if (this.parent)
+        var parent = this.parent;
+
+        if (parent)
         {
-            this.parent.remove(this);
+            //  A Tween in a Tween Chain is removed from the chain, rather than the Tween Manager
+            if (parent.removeTween)
+            {
+                parent.removeTween(this);
+            }
+            else
+            {
+                parent.remove(this);
+            }
         }
 
         return this;
@@ -265121,13 +270557,13 @@ var BaseTween = new Class({
      */
     updateStartCountdown: function (delta)
     {
-        this.countdown -= delta;
+        this.startDelay -= delta;
 
-        if (this.countdown <= 0)
+        if (this.startDelay <= 0)
         {
-            this.hasStarted = true;
-
             this.setActiveState();
+            
+            this.hasStarted = true;
 
             this.dispatchEvent(Events.TWEEN_START, 'onStart');
 
@@ -266959,17 +272395,7 @@ var Tween = new Class({
         }
         else if (!this.hasStarted)
         {
-            this.startDelay -= delta;
-
-            if (this.startDelay <= 0)
-            {
-                this.hasStarted = true;
-
-                this.dispatchEvent(Events.TWEEN_START, 'onStart');
-
-                //  Reset the delta so we always start progress from zero
-                delta = 0;
-            }
+            delta = this.updateStartCountdown(delta);
         }
 
         var stillRunning = false;
@@ -267259,7 +272685,7 @@ var TweenChain = new Class({
      * @method Phaser.Tweens.TweenChain#add
      * @since 3.60.0
      *
-     * @param {Phaser.Types.Tweens.TweenBuilderConfig[]|object[]} tweens - An array of Tween configuration objects for the Tweens in this chain.
+     * @param {Array.<(Phaser.Types.Tweens.TweenBuilderConfig|Phaser.Types.Tweens.TweenChainBuilderConfig|Phaser.Tweens.Tween|Phaser.Tweens.TweenChain|object)>} tweens - An array of Tween configuration objects, Tweens or TweenChains.
      *
      * @return {this} This TweenChain instance.
      */
@@ -267296,15 +272722,16 @@ var TweenChain = new Class({
      * If the given Tween is currently playing then the chain will automatically move
      * to the next tween in the chain. If there are no more tweens, this chain will complete.
      *
-     * @method Phaser.Tweens.TweenChain#remove
-     * @since 3.60.0
-     * @override
+     * To remove this Tween Chain from the Tween Manager, call its `remove` method instead.
+     *
+     * @method Phaser.Tweens.TweenChain#removeTween
+     * @since 4.3.0
      *
      * @param {Phaser.Tweens.Tween} tween - The Tween to be removed.
      *
      * @return {this} This Tween Chain instance.
      */
-    remove: function (tween)
+    removeTween: function (tween)
     {
         //  Remove it immediately
         ArrayRemove(this.data, tween);
@@ -267403,16 +272830,25 @@ var TweenChain = new Class({
     /**
      * Re-initialises the given Tween and sets it to the Active state.
      *
+     * If no Tween is given, this Tween Chain is made active within the Tween Manager instead,
+     * as `BaseTween.makeActive` does.
+     *
      * @method Phaser.Tweens.TweenChain#makeActive
      * @since 3.60.0
-     * @override
      *
-     * @param {Phaser.Tweens.Tween} tween - The Tween to re-initialise and set to the Active state.
+     * @param {Phaser.Tweens.Tween} [tween] - The Tween to re-initialise and set to the Active state.
      *
      * @return {this} This TweenChain instance.
      */
     makeActive: function (tween)
     {
+        if (tween === undefined)
+        {
+            BaseTween.prototype.makeActive.call(this);
+
+            return this;
+        }
+
         tween.reset();
 
         tween.setActiveState();
@@ -267577,17 +273013,7 @@ var TweenChain = new Class({
         }
         else if (!this.hasStarted)
         {
-            this.startDelay -= delta;
-
-            if (this.startDelay <= 0)
-            {
-                this.hasStarted = true;
-
-                this.dispatchEvent(Events.TWEEN_START, 'onStart');
-
-                //  Reset the delta so we always start progress from zero
-                delta = 0;
-            }
+            delta = this.updateStartCountdown(delta);
         }
 
         var remove = false;
@@ -267706,7 +273132,7 @@ var TweenChain = new Class({
  * @method Phaser.GameObjects.GameObjectFactory#tweenchain
  * @since 3.60.0
  *
- * @param {Phaser.Types.Tweens.TweenBuilderConfig|object} config - The TweenChain configuration.
+ * @param {Phaser.Types.Tweens.TweenChainBuilderConfig|Phaser.Tweens.TweenChain|object} config - The TweenChain configuration or an existing TweenChain instance.
  *
  * @return {Phaser.Tweens.TweenChain} The TweenChain that was created.
  */
@@ -267723,7 +273149,7 @@ GameObjectFactory.register('tweenchain', function (config)
  * @method Phaser.GameObjects.GameObjectCreator#tweenchain
  * @since 3.60.0
  *
- * @param {Phaser.Types.Tweens.TweenBuilderConfig|object} config - The TweenChain configuration.
+ * @param {Phaser.Types.Tweens.TweenChainBuilderConfig|Phaser.Tweens.TweenChain|object} config - The TweenChain configuration or an existing TweenChain instance.
  *
  * @return {Phaser.Tweens.TweenChain} The TweenChain that was created.
  */
@@ -269819,16 +275245,16 @@ module.exports = GetFirst;
  *
  * @param {T[]} array - The array to select the random entry from.
  * @param {number} [startIndex=0] - An optional start index.
- * @param {number} [length=array.length] - An optional length, the total number of elements (from the startIndex) to choose from.
+ * @param {number} [length=array.length-startIndex] - An optional length, the total number of elements (from the startIndex) to choose from.
  *
  * @return {T} A random element from the array, or `null` if no element could be found in the range given.
  */
 var GetRandom = function (array, startIndex, length)
 {
     if (startIndex === undefined) { startIndex = 0; }
-    if (length === undefined) { length = array.length; }
+    if (length === undefined) { length = array.length - startIndex; }
 
-    var randomIndex = startIndex + Math.floor(Math.random() * (length - startIndex));
+    var randomIndex = startIndex + Math.floor(Math.random() * length);
 
     return (array[randomIndex] === undefined) ? null : array[randomIndex];
 };
@@ -270791,21 +276217,21 @@ var SpliceOne = __webpack_require__(/*! ./SpliceOne */ "./utils/array/SpliceOne.
 
 /**
  * Removes a random object from the given array and returns it.
- * Will return null if there are no array items that fall within the specified range or if there is no item for the randomly chosen index.
+ * Will return `undefined` if there are no array items that fall within the specified range or if there is no item for the randomly chosen index.
  *
  * @function Phaser.Utils.Array.RemoveRandomElement
  * @since 3.0.0
  *
  * @param {array} array - The array to remove a random element from.
  * @param {number} [start=0] - The array index to start the search from.
- * @param {number} [length=array.length] - Optional restriction on the number of elements to randomly select from.
+ * @param {number} [length=array.length-start] - Optional restriction on the number of elements, from the start index, to randomly select from.
  *
- * @return {object} The random element that was removed, or `null` if there were no array elements that fell within the given range.
+ * @return {object} The random element that was removed, or `undefined` if there were no array elements that fell within the given range.
  */
 var RemoveRandomElement = function (array, start, length)
 {
     if (start === undefined) { start = 0; }
-    if (length === undefined) { length = array.length; }
+    if (length === undefined) { length = array.length - start; }
 
     var randomIndex = start + Math.floor(Math.random() * length);
 
@@ -273757,17 +279183,17 @@ module.exports = {
 /******/ 	});
 /************************************************************************/
 /******/ 	// The module cache
-/******/ 	var __webpack_module_cache__ = {};
+/******/ 	const __webpack_module_cache__ = {};
 /******/ 	
 /******/ 	// The require function
 /******/ 	function __webpack_require__(moduleId) {
 /******/ 		// Check if module is in cache
-/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		const cachedModule = __webpack_module_cache__[moduleId];
 /******/ 		if (cachedModule !== undefined) {
 /******/ 			return cachedModule.exports;
 /******/ 		}
 /******/ 		// Create a new module (and put it into the cache)
-/******/ 		var module = __webpack_module_cache__[moduleId] = {
+/******/ 		const module = __webpack_module_cache__[moduleId] = {
 /******/ 			// no module.id needed
 /******/ 			// no module.loaded needed
 /******/ 			exports: {}
@@ -273776,7 +279202,7 @@ module.exports = {
 /******/ 		// Execute the module function
 /******/ 		if (!(moduleId in __webpack_modules__)) {
 /******/ 			delete __webpack_module_cache__[moduleId];
-/******/ 			var e = new Error("Cannot find module '" + moduleId + "'");
+/******/ 			const e = new Error("Cannot find module '" + moduleId + "'");
 /******/ 			e.code = 'MODULE_NOT_FOUND';
 /******/ 			throw e;
 /******/ 		}
@@ -273788,15 +279214,13 @@ module.exports = {
 /******/ 	
 /************************************************************************/
 /******/ 	/* webpack/runtime/global */
-/******/ 	(() => {
-/******/ 		__webpack_require__.g = (function() {
-/******/ 			if (typeof globalThis === 'object') return globalThis;
-/******/ 			try {
-/******/ 				return this || new Function('return this')();
-/******/ 			} catch (e) {
-/******/ 				if (typeof window === 'object') return window;
-/******/ 			}
-/******/ 		})();
+/******/ 	__webpack_require__.g = (function() {
+/******/ 		if (typeof globalThis === 'object') return globalThis;
+/******/ 		try {
+/******/ 			return this || new Function('return this')();
+/******/ 		} catch (e) {
+/******/ 			if (typeof window === 'object') return window;
+/******/ 		}
 /******/ 	})();
 /******/ 	
 /************************************************************************/
@@ -273804,7 +279228,7 @@ module.exports = {
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
 /******/ 	// This entry module is referenced by other modules so it can't be inlined
-/******/ 	var __webpack_exports__ = __webpack_require__("./phaser.js");
+/******/ 	let __webpack_exports__ = __webpack_require__("./phaser.js");
 /******/ 	
 /******/ 	return __webpack_exports__;
 /******/ })()

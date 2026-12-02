@@ -1,5 +1,15 @@
 [
     {
+        "path": "src/game objects/graphics/sdf shapes/miter limit.js",
+        "name": "miter limit.js",
+        "birthtimeMs": 1796229794496.7903
+    },
+    {
+        "path": "src/game objects/graphics/sdf shapes/stroked paths.js",
+        "name": "stroked paths.js",
+        "birthtimeMs": 1796227528632.4312
+    },
+    {
         "path": "src/game mechanics/meta retention and monetisation/gifting and invites.js",
         "name": "gifting and invites.js",
         "birthtimeMs": 1796225146293.8225
@@ -138,15 +148,5 @@
         "path": "src/game mechanics/physics and simulation/ragdoll.js",
         "name": "ragdoll.js",
         "birthtimeMs": 1796224367878.5886
-    },
-    {
-        "path": "src/game mechanics/physics and simulation/pinball flippers.js",
-        "name": "pinball flippers.js",
-        "birthtimeMs": 1796224366941.4429
-    },
-    {
-        "path": "src/game mechanics/physics and simulation/ball angles.js",
-        "name": "ball angles.js",
-        "birthtimeMs": 1796224365808.1707
     }
 ]

@@ -84112,11 +84112,15 @@ var RenderTexture = new Class({
      * Manager matching that string, and draw the base frame. If you need to specify
      * exactly which frame to draw then use the method `stamp` instead.
      *
-     * You can pass in the `x` and `y` coordinates to draw the objects at. The use of
-     * the coordinates differ based on what objects are being drawn. If the object is
-     * a Group, Container or Display List, the coordinates are _added_ to the positions
-     * of the children. For all other types of object, the coordinates are exact.
-     * For textures and frames, the `x` and `y` values are the middle of the texture.
+     * You can pass in the `x` and `y` coordinates to draw the objects at. For a Game Object,
+     * they are _added_ to its position, so it is drawn offset by them. Its position is put
+     * back after it has been drawn. If the object is a Group, Container or Display List,
+     * the coordinates are added to the positions of the children. For textures and frames,
+     * the `x` and `y` values are the middle of the texture.
+     *
+     * A Game Object used by a Mask filter is placed in the world, so the mask doesn't
+     * move with the offset. If you need it to, move the mask Game Object by the same
+     * amount before the texture is rendered, and back again afterwards.
      *
      * The `alpha` and `tint` values are only used by Texture Frames.
      * Game Objects use their own alpha and tint values when being drawn.
@@ -119705,6 +119709,10 @@ var InputPlugin = new Class({
         eventEmitter.on(SceneEvents.TRANSITION_OUT, this.transitionOut, this);
         eventEmitter.on(SceneEvents.TRANSITION_COMPLETE, this.transitionComplete, this);
         eventEmitter.on(SceneEvents.PRE_UPDATE, this.preUpdate, this);
+        eventEmitter.on(SceneEvents.PAUSE, this.onScenePause, this);
+        eventEmitter.on(SceneEvents.SLEEP, this.onScenePause, this);
+        eventEmitter.on(SceneEvents.RESUME, this.onSceneResume, this);
+        eventEmitter.on(SceneEvents.WAKE, this.onSceneResume, this);
         eventEmitter.once(SceneEvents.SHUTDOWN, this.shutdown, this);
 
         this.manager.events.on(Events.GAME_OUT, this.onGameOut, this);
@@ -119748,6 +119756,91 @@ var InputPlugin = new Class({
         if (this.isActive())
         {
             this.emit(Events.GAME_OUT, event.timeStamp, event);
+        }
+    },
+
+    /**
+     * Scene Pause and Sleep handler.
+     *
+     * A paused or sleeping Scene can't receive input. So if a Pointer is over one of its
+     * Game Objects which set the cursor, such as with `useHandCursor`, the cursor is reset
+     * to the default. The Game Objects stay on the over list of the Pointer, so once the
+     * Scene resumes, they get a `pointerout` event when the Pointer moves off them.
+     *
+     * @method Phaser.Input.InputPlugin#onScenePause
+     * @private
+     * @since 4.3.0
+     */
+    onScenePause: function ()
+    {
+        var manager = this.manager;
+        var pointers = manager.pointers;
+
+        for (var i = 0; i < pointers.length; i++)
+        {
+            var list = this._over[pointers[i].id];
+
+            if (!list)
+            {
+                continue;
+            }
+
+            for (var j = 0; j < list.length; j++)
+            {
+                var input = list[j].input;
+
+                if (input && input.cursor)
+                {
+                    manager.resetCursor(input);
+
+                    return;
+                }
+            }
+        }
+    },
+
+    /**
+     * Scene Resume and Wake handler.
+     *
+     * If a Pointer is still over a Game Object which set the cursor before the Scene was
+     * paused, or sent to sleep, the cursor is set again.
+     *
+     * @method Phaser.Input.InputPlugin#onSceneResume
+     * @private
+     * @since 4.3.0
+     */
+    onSceneResume: function ()
+    {
+        var manager = this.manager;
+        var pointers = manager.pointers;
+
+        for (var i = 0; i < pointers.length; i++)
+        {
+            var pointer = pointers[i];
+            var list = this._over[pointer.id];
+
+            if (!list || list.length === 0)
+            {
+                continue;
+            }
+
+            //  Only the Game Objects the Pointer was over need testing.
+            var cameras = this.cameras.getCamerasBelowPointer(pointer);
+
+            for (var c = 0; c < cameras.length; c++)
+            {
+                var over = manager.hitTest(pointer, list, cameras[c]);
+
+                for (var j = 0; j < over.length; j++)
+                {
+                    manager.setCursor(over[j].input);
+                }
+
+                if (over.length > 0)
+                {
+                    break;
+                }
+            }
         }
     },
 
@@ -122450,6 +122543,10 @@ var InputPlugin = new Class({
         eventEmitter.off(SceneEvents.TRANSITION_OUT, this.transitionOut, this);
         eventEmitter.off(SceneEvents.TRANSITION_COMPLETE, this.transitionComplete, this);
         eventEmitter.off(SceneEvents.PRE_UPDATE, this.preUpdate, this);
+        eventEmitter.off(SceneEvents.PAUSE, this.onScenePause, this);
+        eventEmitter.off(SceneEvents.SLEEP, this.onScenePause, this);
+        eventEmitter.off(SceneEvents.RESUME, this.onSceneResume, this);
+        eventEmitter.off(SceneEvents.WAKE, this.onSceneResume, this);
 
         manager.events.off(Events.GAME_OUT, this.onGameOut, this);
         manager.events.off(Events.GAME_OVER, this.onGameOver, this);
@@ -123370,6 +123467,12 @@ var Pointer = new Class({
          * You can request this by calling the `this.input.mouse.requestPointerLock()` method from
          * a `pointerdown` or `pointerup` event handler.
          *
+         * While the pointer is locked, the browser keeps the position of the mouse events where
+         * it was when the lock began, so the Pointer doesn't take its position from them. Its `x`
+         * and `y` keep the values they have, unless you change them, such as by adding
+         * `movementX` and `movementY` to them. Its world position, and the Game Objects it is
+         * over, are worked out from them, as they are when it isn't locked.
+         *
          * @name Phaser.Input.Pointer#locked
          * @readonly
          * @type {boolean}
@@ -123521,8 +123624,13 @@ var Pointer = new Class({
 
         this.upElement = event.target;
 
-        //  Sets the local x/y properties
-        this.manager.transformPointer(this, event.pageX, event.pageY, false);
+        //  Sets the local x/y properties, unless the mouse is locked. The browser then
+        //  keeps the position of the mouse events where it was when the lock began,
+        //  so the Pointer keeps the position it has, which you can change yourself.
+        if (!this.locked)
+        {
+            this.manager.transformPointer(this, event.pageX, event.pageY, false);
+        }
 
         //  0: Main button pressed, usually the left button or the un-initialized state
         if (event.button === 0)
@@ -123565,8 +123673,13 @@ var Pointer = new Class({
 
         this.downElement = event.target;
 
-        //  Sets the local x/y properties
-        this.manager.transformPointer(this, event.pageX, event.pageY, false);
+        //  Sets the local x/y properties, unless the mouse is locked. The browser then
+        //  keeps the position of the mouse events where it was when the lock began,
+        //  so the Pointer keeps the position it has, which you can change yourself.
+        if (!this.locked)
+        {
+            this.manager.transformPointer(this, event.pageX, event.pageY, false);
+        }
 
         //  0: Main button pressed, usually the left button or the un-initialized state
         if (event.button === 0)
@@ -123611,14 +123724,18 @@ var Pointer = new Class({
 
         this.event = event;
 
-        //  Sets the local x/y properties
-        this.manager.transformPointer(this, event.pageX, event.pageY, true);
-
+        //  Sets the local x/y properties, unless the mouse is locked. The browser then
+        //  keeps the position of the mouse events where it was when the lock began,
+        //  so the Pointer keeps the position it has, which you can change yourself.
         if (this.locked)
         {
             //  Multiple DOM events may occur within one frame, but only one Phaser event will fire
             this.movementX = event.movementX || event.mozMovementX || event.webkitMovementX || 0;
             this.movementY = event.movementY || event.mozMovementY || event.webkitMovementY || 0;
+        }
+        else
+        {
+            this.manager.transformPointer(this, event.pageX, event.pageY, true);
         }
 
         this.moveTime = event.timeStamp;
@@ -123644,8 +123761,13 @@ var Pointer = new Class({
 
         this.event = event;
 
-        //  Sets the local x/y properties
-        this.manager.transformPointer(this, event.pageX, event.pageY, false);
+        //  Sets the local x/y properties, unless the mouse is locked. The browser then
+        //  keeps the position of the mouse events where it was when the lock began,
+        //  so the Pointer keeps the position it has, which you can change yourself.
+        if (!this.locked)
+        {
+            this.manager.transformPointer(this, event.pageX, event.pageY, false);
+        }
 
         this.deltaX = event.deltaX;
         this.deltaY = event.deltaY;
@@ -189903,6 +190025,48 @@ var Common = __webpack_require__(/*! ../core/Common */ "./physics/matter-js/lib/
             vertices[i].y = point.y + delta.y * scaleY;
         }
 
+        //  Phaser addition: a negative scale on one axis, but not both, mirrors the vertices,
+        //  which reverses their winding order. The collision tests, such as `Vertices.contains`,
+        //  depend on that order, so the vertices are put back into it.
+        if ((scaleX < 0) !== (scaleY < 0)) {
+            Vertices._reverse(vertices);
+        }
+
+        return vertices;
+    };
+
+    /**
+     * Reverses the order of the vertices in-place, which reverses their winding order.
+     * The `index` of each vertex is updated to match its new position, and the
+     * `isInternal` flag of each edge is moved to the vertex the edge now starts from.
+     * @method _reverse
+     * @private
+     * @param {vertices} vertices
+     * @return {vertices} vertices
+     */
+    Vertices._reverse = function(vertices) {
+        var length = vertices.length;
+
+        if (length < 2) {
+            return vertices;
+        }
+
+        //  The edge from vertex i to vertex i + 1 is flagged as internal on vertex i.
+        //  Once reversed, that edge starts from vertex i + 1 instead.
+        var lastInternal = vertices[length - 1].isInternal;
+
+        for (var i = length - 1; i > 0; i--) {
+            vertices[i].isInternal = vertices[i - 1].isInternal;
+        }
+
+        vertices[0].isInternal = lastInternal;
+
+        vertices.reverse();
+
+        for (i = 0; i < length; i++) {
+            vertices[i].index = i;
+        }
+
         return vertices;
     };
 
@@ -244602,16 +244766,17 @@ var DynamicTexture = new Class({
                     x = commandBuffer[++index];
                     y = commandBuffer[++index];
 
+                    //  The coordinates are an offset, as they are in WebGL.
                     if (x !== undefined)
                     {
                         var prevX = object.x;
-                        object.x = x;
+                        object.x += x;
                     }
 
                     if (y !== undefined)
                     {
                         var prevY = object.y;
-                        object.y = y;
+                        object.y += y;
                     }
 
                     if (eraseMode)
@@ -244883,11 +245048,15 @@ var DynamicTexture = new Class({
      * Manager matching that string, and draw the base frame. If you need to specify
      * exactly which frame to draw then use the method `stamp` instead.
      *
-     * You can pass in the `x` and `y` coordinates to draw the objects at. The use of
-     * the coordinates differ based on what objects are being drawn. If the object is
-     * a Group, Container or Display List, the coordinates are _added_ to the positions
-     * of the children. For all other types of object, the coordinates are exact.
-     * For textures and frames, the `x` and `y` values are the middle of the texture.
+     * You can pass in the `x` and `y` coordinates to draw the objects at. For a Game Object,
+     * they are _added_ to its position, so it is drawn offset by them. Its position is put
+     * back after it has been drawn. If the object is a Group, Container or Display List,
+     * the coordinates are added to the positions of the children. For textures and frames,
+     * the `x` and `y` values are the middle of the texture.
+     *
+     * A Game Object used by a Mask filter is placed in the world, so the mask doesn't
+     * move with the offset. If you need it to, move the mask Game Object by the same
+     * amount before the texture is rendered, and back again afterwards.
      *
      * The `alpha` and `tint` values are only used by Texture Frames.
      * Game Objects use their own alpha and tint values when being drawn.

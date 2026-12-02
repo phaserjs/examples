@@ -2,184 +2,184 @@
  {
   "scenario": "gfx-fill-circle-4",
   "old": {
-   "render": 2.226124999999911,
-   "allocKB": 19906.953125,
+   "render": 2.4460829999999305,
+   "allocKB": 20284.6171875,
    "drawCalls": 2,
    "triangles": 18032,
    "bytes": 348696
   },
   "sdf": {
-   "render": 0.07450000000000045,
-   "allocKB": 103.9296875,
+   "render": 0.07908300000002555,
+   "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-fill-circle-32",
   "old": {
-   "render": 8.276334000000134,
-   "allocKB": 40111.3046875,
+   "render": 8.995417000000089,
+   "allocKB": 40234.5,
    "drawCalls": 6,
    "triangles": 98189,
    "bytes": 1793346
   },
   "sdf": {
-   "render": 0.06545799999997826,
-   "allocKB": 103.9296875,
+   "render": 0.08187500000002501,
+   "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-fill-circle-256",
   "old": {
-   "render": 8.22545799999989,
-   "allocKB": 39590.09375,
+   "render": 8.929415999999947,
+   "allocKB": 39278.96875,
    "drawCalls": 7,
    "triangles": 99000,
    "bytes": 1807944
   },
   "sdf": {
-   "render": 0.06937500000003638,
-   "allocKB": 103.9296875,
+   "render": 0.07858400000003485,
+   "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-stroke-circle-4",
   "old": {
-   "render": 3.422374999999988,
-   "allocKB": 9187.3671875,
+   "render": 3.634584000000018,
+   "allocKB": 9253.0234375,
    "drawCalls": 7,
    "triangles": 102000,
    "bytes": 1860396
   },
   "sdf": {
-   "render": 0.0714580000000069,
-   "allocKB": 103.9296875,
+   "render": 0.07341700000000628,
+   "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-stroke-circle-32",
   "old": {
-   "render": 8.908957999999984,
-   "allocKB": 13422.3359375,
+   "render": 9.621209000000135,
+   "allocKB": 13397.2109375,
    "drawCalls": 25,
    "triangles": 398000,
    "bytes": 7189200
   },
   "sdf": {
-   "render": 0.07391699999999446,
-   "allocKB": 103.9296875,
+   "render": 0.07770899999997027,
+   "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-stroke-circle-256",
   "old": {
-   "render": 9.017042000000174,
-   "allocKB": 13400.6171875,
+   "render": 9.83466599999997,
+   "allocKB": 13452.9453125,
    "drawCalls": 25,
    "triangles": 398000,
    "bytes": 7189200
   },
   "sdf": {
-   "render": 0.07416700000004539,
-   "allocKB": 103.9296875,
+   "render": 0.08016600000001972,
+   "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-fill-rrect",
   "old": {
-   "render": 8.139749999999822,
-   "allocKB": 36134.4765625,
+   "render": 8.588416999999936,
+   "allocKB": 36380.046875,
    "drawCalls": 3,
    "triangles": 43000,
    "bytes": 798000
   },
   "sdf": {
-   "render": 0.12558400000000347,
-   "allocKB": 197.6796875,
+   "render": 0.13666699999998855,
+   "allocKB": 197.1796875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-stroke-rrect",
   "old": {
-   "render": 10.012541000000056,
-   "allocKB": 25455.3984375,
+   "render": 10.894416999999976,
+   "allocKB": 24875.4140625,
    "drawCalls": 14,
    "triangles": 218000,
    "bytes": 4044576
   },
   "sdf": {
-   "render": 0.13887499999998454,
-   "allocKB": 213.3046875,
+   "render": 0.1571249999999509,
+   "allocKB": 212.8046875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-line",
   "old": {
-   "render": 0.1245829999999728,
+   "render": 0.1367909999999597,
    "allocKB": 811.1484375,
    "drawCalls": 1,
    "triangles": 2000,
    "bytes": 60000
   },
   "sdf": {
-   "render": 0.11745799999999917,
-   "allocKB": 1139.21875,
+   "render": 0.13112499999999727,
+   "allocKB": 1154.5625,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-stroke-rect",
   "old": {
-   "render": 0.442875000000015,
-   "allocKB": 2483.453125,
+   "render": 0.4523749999999609,
+   "allocKB": 2547.84375,
    "drawCalls": 1,
    "triangles": 8000,
    "bytes": 240000
   },
   "sdf": {
-   "render": 0.11899999999997135,
-   "allocKB": 643.1875,
+   "render": 0.12045799999998508,
+   "allocKB": 642.78125,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-fill-rect",
   "old": {
-   "render": 0.04504200000002356,
+   "render": 0.0464579999999728,
    "allocKB": 10.0703125,
    "drawCalls": 1,
    "triangles": 2000,
    "bytes": 60000
   },
   "sdf": {
-   "render": 0.04587500000002365,
+   "render": 0.06225000000000591,
    "allocKB": 10.0703125,
    "drawCalls": 1,
    "triangles": 2000,
@@ -189,218 +189,320 @@
  {
   "scenario": "gfx-fill-ellipse",
   "old": {
-   "render": 1.6382500000000846,
-   "allocKB": 13152.96875,
+   "render": 1.8212500000000773,
+   "allocKB": 13262.765625,
    "drawCalls": 2,
    "triangles": 30000,
    "bytes": 564048
   },
   "sdf": {
-   "render": 0.15379200000000992,
-   "allocKB": 103.9296875,
+   "render": 0.1844579999999496,
+   "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-stroke-ellipse",
   "old": {
-   "render": 2.79200000000003,
-   "allocKB": 4712.7421875,
+   "render": 2.9934579999999187,
+   "allocKB": 4780.0703125,
    "drawCalls": 8,
    "triangles": 126000,
    "bytes": 2292360
   },
   "sdf": {
-   "render": 0.14812499999999318,
-   "allocKB": 119.5546875,
+   "render": 0.16999999999995907,
+   "allocKB": 119.0546875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-arc-stroke",
   "old": {
-   "render": 8.353166000000101,
-   "allocKB": 13483.8125,
+   "render": 10.2043749999998,
+   "allocKB": 13502.296875,
    "drawCalls": 25,
    "triangles": 398000,
    "bytes": 7189200
   },
   "sdf": {
-   "render": 0.08433400000001257,
-   "allocKB": 166.3828125,
+   "render": 0.10949999999996862,
+   "allocKB": 165.8828125,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-slice-fill",
   "old": {
-   "render": 9.543374999999969,
-   "allocKB": 48598.5390625,
+   "render": 10.962125000000015,
+   "allocKB": 49187.8828125,
    "drawCalls": 7,
    "triangles": 100000,
    "bytes": 1825896
   },
   "sdf": {
-   "render": 0.12629200000003493,
-   "allocKB": 490.65625,
+   "render": 0.16254199999997354,
+   "allocKB": 490.125,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "gfx-arc-fill",
   "old": {
-   "render": 9.160624999999982,
-   "allocKB": 50856.515625,
+   "render": 10.43729099999996,
+   "allocKB": 50543.921875,
    "drawCalls": 7,
    "triangles": 99000,
    "bytes": 1807944
   },
   "sdf": {
-   "render": 0.08979099999999107,
-   "allocKB": 166.3828125,
+   "render": 0.10437500000000455,
+   "allocKB": 165.8828125,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
-  "scenario": "arc-fill-32",
+  "scenario": "gfx-polyline",
   "old": {
-   "render": 1.7482499999999845,
-   "allocKB": 66.015625,
-   "drawCalls": 7,
-   "triangles": 99000,
-   "bytes": 1807944
+   "render": 0.6781250000000227,
+   "allocKB": 1501.5390625,
+   "drawCalls": 2,
+   "triangles": 26000,
+   "bytes": 492060
   },
   "sdf": {
-   "render": 0.06487499999997226,
-   "allocKB": 81.1796875,
+   "render": 0.5488329999999451,
+   "allocKB": 809.4609375,
    "drawCalls": 1,
-   "triangles": 2000,
-   "bytes": 252000
+   "triangles": 14000,
+   "bytes": 2996000
   }
  },
  {
-  "scenario": "arc-stroke-32",
+  "scenario": "gfx-stroke-triangle",
   "old": {
-   "render": 8.051541999999927,
-   "allocKB": 8574.6953125,
+   "render": 0.2609579999999596,
+   "allocKB": 353.796875,
+   "drawCalls": 1,
+   "triangles": 12000,
+   "bytes": 216000
+  },
+  "sdf": {
+   "render": 0.19937500000003183,
+   "allocKB": 87.7734375,
+   "drawCalls": 1,
+   "triangles": 6000,
+   "bytes": 1284000
+  }
+ },
+ {
+  "scenario": "gfx-slice-stroke",
+  "old": {
+   "render": 10.444375000000036,
+   "allocKB": 13296.8359375,
+   "drawCalls": 25,
+   "triangles": 408000,
+   "bytes": 7345872
+  },
+  "sdf": {
+   "render": 7.987459000000172,
+   "allocKB": 6407.578125,
+   "drawCalls": 13,
+   "triangles": 204000,
+   "bytes": 43656000
+  }
+ },
+ {
+  "scenario": "gfx-curve",
+  "old": {
+   "render": 0.6460830000000897,
+   "allocKB": 977.1640625,
+   "drawCalls": 2,
+   "triangles": 25400,
+   "bytes": 459660
+  },
+  "sdf": {
+   "render": 0.425707999999986,
+   "allocKB": 572.21875,
+   "drawCalls": 1,
+   "triangles": 12800,
+   "bytes": 2739200
+  }
+ },
+ {
+  "scenario": "star-stroke",
+  "old": {
+   "render": 1.0294999999999845,
+   "allocKB": 1166.96875,
+   "drawCalls": 3,
+   "triangles": 44000,
+   "bytes": 792132
+  },
+  "sdf": {
+   "render": 0.6946660000000975,
+   "allocKB": 276.703125,
+   "drawCalls": 2,
+   "triangles": 20000,
+   "bytes": 4280000
+  }
+ },
+ {
+  "scenario": "arc-part-stroke-closed",
+  "old": {
+   "render": 8.726499999999987,
+   "allocKB": 8706.0078125,
    "drawCalls": 25,
    "triangles": 404000,
    "bytes": 7273872
   },
   "sdf": {
-   "render": 0.06408299999998235,
-   "allocKB": 77.1484375,
-   "drawCalls": 1,
-   "triangles": 2000,
-   "bytes": 252000
+   "render": 6.644249999999943,
+   "allocKB": 2383.8125,
+   "drawCalls": 13,
+   "triangles": 202000,
+   "bytes": 43228000
   }
  },
  {
-  "scenario": "arc-part-fill",
+  "scenario": "arc-fill-32",
   "old": {
-   "render": 1.583750000000009,
+   "render": 1.8084159999999656,
    "allocKB": 66.015625,
    "drawCalls": 7,
    "triangles": 99000,
    "bytes": 1807944
   },
   "sdf": {
-   "render": 0.07962499999996453,
-   "allocKB": 143.5078125,
+   "render": 0.08029199999998582,
+   "allocKB": 80.6796875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
+  }
+ },
+ {
+  "scenario": "arc-stroke-32",
+  "old": {
+   "render": 8.852791000000025,
+   "allocKB": 8521.40625,
+   "drawCalls": 25,
+   "triangles": 404000,
+   "bytes": 7273872
+  },
+  "sdf": {
+   "render": 0.08075000000008004,
+   "allocKB": 80.6796875,
+   "drawCalls": 1,
+   "triangles": 2000,
+   "bytes": 428000
+  }
+ },
+ {
+  "scenario": "arc-part-fill",
+  "old": {
+   "render": 1.8678750000000264,
+   "allocKB": 66.015625,
+   "drawCalls": 7,
+   "triangles": 99000,
+   "bytes": 1807944
+  },
+  "sdf": {
+   "render": 0.0983330000000251,
+   "allocKB": 143.0078125,
+   "drawCalls": 1,
+   "triangles": 2000,
+   "bytes": 428000
   }
  },
  {
   "scenario": "arc-part-stroke",
   "old": {
-   "render": 7.41599999999994,
-   "allocKB": 8642.46875,
+   "render": 8.835833999999977,
+   "allocKB": 8642.21875,
    "drawCalls": 25,
    "triangles": 398000,
    "bytes": 7189200
   },
   "sdf": {
-   "render": 0.08474999999998545,
-   "allocKB": 143.5078125,
+   "render": 0.11316599999997834,
+   "allocKB": 143.0078125,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "ellipse-fill",
   "old": {
-   "render": 1.1478329999999914,
+   "render": 1.1762079999999742,
    "allocKB": 65.546875,
    "drawCalls": 4,
    "triangles": 62000,
    "bytes": 1140792
   },
   "sdf": {
-   "render": 0.0739170000000513,
-   "allocKB": 112.4296875,
+   "render": 0.07362499999999272,
+   "allocKB": 80.6796875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "rrect-shape",
   "old": {
-   "render": 2.07487500000002,
-   "allocKB": 2003.5,
+   "render": 2.1846669999999904,
+   "allocKB": 2003.359375,
    "drawCalls": 6,
    "triangles": 98000,
    "bytes": 1788348
   },
   "sdf": {
-   "render": 0.0989579999999819,
-   "allocKB": 112.4296875,
+   "render": 0.1047919999999749,
+   "allocKB": 111.9296875,
    "drawCalls": 1,
    "triangles": 4000,
-   "bytes": 504000
+   "bytes": 856000
   }
  },
  {
   "scenario": "line-shape",
   "old": {
-   "render": 0.08529199999998127,
+   "render": 0.10675000000003365,
    "allocKB": 143.6484375,
    "drawCalls": 1,
    "triangles": 2000,
    "bytes": 60000
   },
   "sdf": {
-   "render": 0.06770800000003874,
-   "allocKB": 143.6796875,
+   "render": 0.12016700000003766,
+   "allocKB": 143.1796875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 252000
+   "bytes": 428000
   }
  },
  {
   "scenario": "images",
   "old": {
-   "render": 0.06758300000001327,
+   "render": 0.17637500000000728,
    "allocKB": 65.46875,
    "drawCalls": 1,
    "triangles": 2000,
    "bytes": 112000
   },
   "sdf": {
-   "render": 0.06783300000000736,
+   "render": 0.06941699999998718,
    "allocKB": 65.46875,
    "drawCalls": 1,
    "triangles": 2000,

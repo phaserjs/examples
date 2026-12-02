@@ -93,6 +93,60 @@ S.scenarios['rrect-shape'] = {
         return {};
     }
 };
+S.scenarios['gfx-polyline'] = gfx(function (g, x, y, i)
+{
+    g.lineStyle(4, 0xffffff, 1);
+    g.beginPath();
+    g.moveTo(x, y);
+
+    for (var p = 1; p < 8; p++) { g.lineTo(x + p * 12, y + ((p + i) % 3) * 14 - 14); }
+
+    g.strokePath();
+});
+S.scenarios['gfx-stroke-triangle'] = gfx(function (g, x, y) { g.lineStyle(3, 0xffffff, 1); g.strokeTriangle(x, y, x + 40, y + 10, x + 15, y + 36); });
+S.scenarios['gfx-slice-stroke'] = gfx(function (g, x, y, i) { g.lineStyle(4, 0xffffff, 1); g.slice(x, y, 32, i, i + 4.7); g.strokePath(); });
+S.scenarios['gfx-curve'] = {
+    title: 'curves',
+    create: function (scene, rnd)
+    {
+        var g = scene.add.graphics();
+
+        //  100 curves of 64 lines each.
+        for (var i = 0; i < 100; i++)
+        {
+            var x = rnd() * W;
+            var y = rnd() * H;
+
+            g.lineStyle(6, 0xffffff, 1);
+            g.beginPath();
+            g.moveTo(x, y);
+
+            for (var p = 1; p <= 64; p++) { g.lineTo(x + p * 4, y + Math.sin(p * 0.2 + i) * 40); }
+
+            g.strokePath();
+        }
+
+        return { g: g };
+    }
+};
+S.scenarios['star-stroke'] = {
+    title: 'stars',
+    create: function (scene, rnd)
+    {
+        for (var i = 0; i < N; i++) { scene.add.star(rnd() * W, rnd() * H, 5, 12, 28).setStrokeStyle(3, 0xffffff); }
+
+        return {};
+    }
+};
+S.scenarios['arc-part-stroke-closed'] = {
+    title: 'part arcs, stroked with their straight line',
+    create: function (scene, rnd)
+    {
+        for (var i = 0; i < N; i++) { scene.add.arc(rnd() * W, rnd() * H, 32, 20, 250).setStrokeStyle(4, 0xffffff); }
+
+        return {};
+    }
+};
 S.scenarios['line-shape'] = {
     title: 'lines',
     create: function (scene, rnd)

@@ -43,12 +43,12 @@ var findings = {
     'camera-zoom-out': 'At 0.02 zoom most of the old shapes vanish. The SDF ones fade, as on Canvas.',
     'camera-far': 'With the camera scrolled a million pixels away, both lose the same precision, in the same way. It is the 32-bit matrix, not the shapes.',
     'multi-camera': 'Four cameras with different zoom, rotation and viewports. Each is clipped and smoothed correctly.',
-    'render-texture': 'A texture has no multisampling, so triangles have hard, stepped edges in it. The SDF shapes are smooth. The shapes which are still triangles (the star, the polygon) are still stepped, beside them.',
+    'render-texture': 'A texture has no multisampling, so triangles have hard, stepped edges in it. The SDF shapes are smooth. The fills which are still triangles (the star, the polygon) are still stepped, beside them.',
     'mask': 'As a Filter mask the SDF shape gives a smooth edge to the mask, where triangles gave a stepped one.',
     'stencil': 'A stencil pixel is either in or out, so a smoothed edge can\'t be kept. On the canvas, multisampling smoothed the edge of the old triangles. The SDF edge is a clean hard cut along the true edge of the shape.',
     'hard-edges': 'With `hardEdges` every pixel is in or out, and the shape is still round. In the mask at the bottom right, that gives the picture a sharp edge.',
     'stencil-strategies': 'All three cut cleanly. `keep` writes only the pixels inside the shape, not the whole quad. A fill at 50% alpha still dithers, as it should.',
-    'alpha-overlap': 'A stroke at 50% alpha: triangles are darker wherever two pieces of the stroke overlap. The SDF stroke is one quad, so it is even.',
+    'alpha-overlap': 'A stroke at 50% alpha: triangles are darker wherever two pieces of the stroke overlap. The SDF stroke of a shape is one quad, and no pixel of a path is drawn by two of its lines, so both are even.',
     'blend-modes': 'Fill and stroke are still two separate draws, in the same order, so ADD, MULTIPLY and SCREEN give what they did before.',
     'gradients': 'This is the big one. The old gradient is across each triangle, so a circle is a pinwheel. The new one is across the whole shape.',
     'lighting': 'Lit shapes look the same. The lighting code is shared with the triangle shader.',
@@ -58,13 +58,18 @@ var findings = {
     'antialias-off': 'With `antialias: false` alone, the canvas is still multisampled, so both are smooth.',
     'antialias-gl-off': 'With `antialiasGL: false` the SDF edges are hard, like the triangles.',
     'mixed-batch': 'Images, SDF shapes and triangles, one after the other. The order is kept, and triangles ride along in the shape batch.',
-    'path-semantics': 'A circle or rounded rectangle whose path is then added to, filled twice, or closed, is drawn exactly as before, with triangles.',
+    'path-semantics': 'A circle or rounded rectangle whose path is then added to, filled twice, or closed, is filled exactly as before, with triangles. Where such a path is stroked, the stroke is now lines with pointed joins.',
     'batch-limit': '9,000 circles, which is more than one batch holds. Nothing is lost at the join.',
     'arcs': 'Each arc is one quad. The old one is up to 100 straight pieces, each a quad, with another quad at every join. The ends are square, as on Canvas. The see-through arcs on the bottom row are even, where the old ones are darker at every join.',
     'slices': 'A thin slice comes to a point, as on Canvas. The triangles broke it into dots. A mouth which is nearly closed is a clean thin cut. The gradient pie is one picture, because the gradient runs across the whole circle. Canvas has no four-color gradient, so it draws one flat color there. Slices which touch show a faint line between them in all three: it is how smoothed edges add up, and Canvas does the same.',
-    'arc-fills': 'An arc filled on its own stops at the straight line between its ends, as before. The second row, and most of the third, are still triangles, on purpose, and match the old picture. The line gradient on the bottom row runs smoothly round the arc, where it was striped. The last one has a line wider than its radius: the triangles and Canvas both fold back on themselves past the center, and the shader does not.',
-    'arc-shapes': 'Filled Arcs are one quad. In the second row the stroke is still triangles, because it goes along the straight line too. In the third row `closePath` is off, so the stroke is the arc alone, and one quad. The last one has `iterations` set to 0.1, so it is the polygon it was asked to be.',
+    'arc-fills': 'An arc filled on its own stops at the straight line between its ends, as before. The fills in the second row, and most of the third, are still triangles, on purpose, and match the old picture. Their strokes are now lines with joins, so the corners are pointed. The line gradient on the bottom row runs smoothly round the arc, where it was striped. The last one has a line wider than its radius: the triangles and Canvas both fold back on themselves past the center, and the shader does not.',
+    'arc-shapes': 'Filled Arcs are one quad. In the second row the stroke goes along the straight line too, so it is a path of many short lines, with a pointed join at each end of the straight one. In the third row `closePath` is off, so the stroke is the arc alone, and one quad. The last one has `iterations` set to 0.1, so it is the polygon it was asked to be.',
     'graphics-ellipses': 'Here Canvas is not the reference: it draws the same 32 points, so it is a polygon too. The SDF ellipse is rounder than both. The see-through stroke is even, the line gradient is smooth, and the thick stroke has no notch on the right, where the line began and ended. The first three in the third row have fewer than 32 points, so they are polygons in all three. The thin ellipses at the bottom fade towards their ends.',
+    'stroke-joins': 'Joins come to a point, as on Canvas. The triangles cut every one off, and a line 2 pixels wide or less had none at all. The turn of 172 degrees is past the limit, so it is cut off in all three. In the third row the triangles are darker at every join, and the SDF lines are one even shade. The line gradient at the bottom runs along the whole path, where each line had its own.',
+    'stroke-curves': 'A curve is many short lines. The thick one is 64 of them, 24 pixels wide, and looks like one piece: the triangles show a darker wedge at every join. The outline of a slice and a closed arc now have pointed corners where the straight lines meet the curve. The green turn in the middle row is tighter than the line is wide, so its two sides overlap, which shows as a lighter strip. Canvas draws it as one shade.',
+    'stroke-shapes': 'The strokes of Shape Game Objects. The points of the star are sharp, and stay sharp when it is turned, stretched or flipped. The fills are still triangles, underneath. The hard-edged path has no smoothing, and its joins are still exact.',
+    'stroke-hard-cases': 'Things chosen to break it. All of them are far closer to Canvas than the triangles were. What is left: the path which crosses itself and the random lines are darker where they cross, the tiny steps leave small spurs where Canvas has square corners, and the first yellow triangle is one of two paths stroked at once, which is still drawn with triangles, as it always was.',
+    'stroke-textures': 'Six ways, one answer. The lines agree about every join in a Render Texture, a Dynamic Texture, behind a filter and lit, so each is working out where its pixels are correctly in a framebuffer. In the textures the old triangles are stepped as well as overlapped, because a texture has no multisampling.',
     'lines-and-rects': 'A 1 pixel line on whole pixel coordinates covers half of two rows of pixels. Canvas, the SDF shader and multisampled triangles all agree on that.'
 };
 
@@ -85,6 +90,12 @@ var benchNames = {
     'gfx-arc-stroke': 'Graphics: 1,000 `arc`, three quarters of a turn, stroked',
     'gfx-slice-fill': 'Graphics: 1,000 `slice`, three quarters of a turn, filled',
     'gfx-arc-fill': 'Graphics: 1,000 `arc`, three quarters of a turn, filled',
+    'gfx-polyline': 'Graphics: 1,000 paths of 7 lines, stroked',
+    'gfx-stroke-triangle': 'Graphics: 1,000 `strokeTriangle`',
+    'gfx-slice-stroke': 'Graphics: 1,000 `slice`, three quarters of a turn, stroked',
+    'gfx-curve': 'Graphics: 100 curves of 64 lines, stroked',
+    'star-stroke': '1,000 stroked `Star` Shapes',
+    'arc-part-stroke-closed': '1,000 `Arc` Shapes, three quarters of a turn, stroked, `closePath` on',
     'arc-part-fill': '1,000 `Arc` Shapes, three quarters of a turn, filled',
     'arc-part-stroke': '1,000 `Arc` Shapes, three quarters of a turn, stroked, `closePath` off',
     'arc-fill-32': '1,000 filled `Arc` Shapes',
@@ -203,6 +214,7 @@ var html = fs.readFileSync(path.join(here, 'page-template.html'), 'utf8')
     .replace('{{CIRCLEOLD}}', function () { return circle.old.render.toFixed(2); })
     .replace('{{CIRCLENEW}}', function () { return circle.sdf.render.toFixed(2); })
     .replace('{{ZOOMSLICES}}', function () { return dataUrl('zoom-slices.png'); })
+    .replace('{{ZOOMSTROKES}}', function () { return dataUrl('zoom-strokes.png'); })
     .replace('{{TOC}}', function () { return toc; })
     .replace('{{SCENES}}', function () { return scenes; })
     .replace(/\{\{COUNT\}\}/g, function () { return String(results.length); })

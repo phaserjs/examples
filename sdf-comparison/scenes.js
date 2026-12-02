@@ -1710,6 +1710,460 @@ SCENES.push({
     }
 });
 
+SCENES.push({
+    name: 'stroke-joins',
+    title: 'Stroked paths: the joins',
+    note: 'Top row: a path which turns through 20, 45, 90, 135, 160 and 172 degrees, 14 pixels wide. The last is past the miter limit, so its point is cut off. Second row: the same turns at 4 pixels wide, then `strokeTriangle`, a closed path, and a star. Third row: zigzags you can see through, 20 and 8 pixels wide, over a white bar. Bottom row: lines 2, 1 and 0.5 pixels wide, and a path with a line gradient.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var rad = Math.PI / 180;
+
+        function elbow (x, y, turn, width, arm)
+        {
+            var half = (180 - turn) * rad / 2;
+
+            g.lineStyle(width, 0xffffff, 1);
+            g.beginPath();
+            g.moveTo(x - Math.sin(half) * arm, y + Math.cos(half) * arm);
+            g.lineTo(x, y);
+            g.lineTo(x + Math.sin(half) * arm, y + Math.cos(half) * arm);
+            g.strokePath();
+        }
+
+        [ 20, 45, 90, 135, 160, 172 ].forEach(function (turn, i)
+        {
+            elbow(70 + i * 130, 50, turn, 14, 70);
+            elbow(40 + i * 62, 170, turn, 4, 50);
+        });
+
+        g.lineStyle(8, 0xffcc00, 1);
+        g.strokeTriangle(430, 230, 470, 150, 520, 235);
+
+        g.lineStyle(6, 0x55ddff, 1);
+        g.beginPath();
+        g.moveTo(550, 160);
+        g.lineTo(630, 150);
+        g.lineTo(650, 200);
+        g.lineTo(600, 240);
+        g.lineTo(560, 220);
+        g.closePath();
+        g.strokePath();
+
+        var star = [];
+
+        for (var i = 0; i < 10; i++)
+        {
+            var r = (i % 2) ? 20 : 48;
+            var a = i * 36 * rad - Math.PI / 2;
+
+            star.push({ x: 730 + Math.cos(a) * r, y: 195 + Math.sin(a) * r });
+        }
+
+        g.lineStyle(5, 0xff5577, 1);
+        g.strokePoints(star, true, true);
+
+        g.fillStyle(0xffffff, 1);
+        g.fillRect(20, 330, 760, 30);
+
+        g.lineStyle(20, 0xff5577, 0.5);
+        g.beginPath();
+        g.moveTo(30, 300);
+
+        for (i = 1; i < 9; i++)
+        {
+            g.lineTo(30 + i * 45, (i % 2) ? 390 : 300);
+        }
+
+        g.strokePath();
+
+        g.lineStyle(8, 0x3355ff, 0.5);
+        g.beginPath();
+        g.moveTo(430, 300);
+
+        for (i = 1; i < 18; i++)
+        {
+            g.lineTo(430 + i * 20, (i % 2) ? 390 : 300);
+        }
+
+        g.strokePath();
+
+        [ 2, 1, 0.5 ].forEach(function (width, n)
+        {
+            g.lineStyle(width, 0xffffff, 1);
+            g.beginPath();
+            g.moveTo(30 + n * 150, 560);
+            g.lineTo(60 + n * 150, 450);
+            g.lineTo(90 + n * 150, 560);
+            g.lineTo(130 + n * 150, 470);
+            g.lineTo(150 + n * 150, 540);
+            g.strokePath();
+        });
+
+        g.lineGradientStyle(12, 0xff0000, 0x00ff00, 0x0000ff, 0xffff00, 1);
+        g.beginPath();
+        g.moveTo(500, 560);
+        g.lineTo(540, 450);
+        g.lineTo(600, 550);
+        g.lineTo(670, 450);
+        g.lineTo(770, 560);
+        g.strokePath();
+    }
+});
+
+SCENES.push({
+    name: 'stroke-curves',
+    title: 'Stroked paths: curves',
+    note: 'Curves are paths of many short lines. Top: a spline 3 pixels wide, and one 24 pixels wide which you can see through, over a white bar. Middle: a spiral, a curve which is tighter than the line is wide, and a flower. Bottom: the outline of a slice, an arc which has been closed, a path which carries on after an arc, and a rounded shape made of four arcs.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var i, a;
+
+        var spline = new Phaser.Curves.Spline([ 30, 100, 130, 20, 220, 150, 330, 40, 400, 120 ]);
+
+        g.lineStyle(3, 0xffcc00, 1);
+        spline.draw(g, 64);
+
+        g.fillStyle(0xffffff, 1);
+        g.fillRect(430, 70, 350, 30);
+
+        var wide = new Phaser.Curves.Spline([ 440, 130, 520, 20, 600, 150, 690, 30, 770, 120 ]);
+
+        g.lineStyle(24, 0xff5577, 0.5);
+        wide.draw(g, 64);
+
+        g.lineStyle(6, 0x55ddff, 1);
+        g.beginPath();
+
+        for (i = 0; i <= 200; i++)
+        {
+            a = i * 0.12;
+
+            var sx = 120 + Math.cos(a) * i * 0.45;
+            var sy = 290 + Math.sin(a) * i * 0.45;
+
+            if (i === 0) { g.moveTo(sx, sy); }
+            else { g.lineTo(sx, sy); }
+        }
+
+        g.strokePath();
+
+        //  A turn of 12 pixels radius, drawn 30 pixels wide.
+        g.lineStyle(30, 0x88ff66, 0.6);
+        g.beginPath();
+        g.moveTo(280, 220);
+        g.lineTo(360, 220);
+
+        for (i = 1; i <= 16; i++)
+        {
+            a = -Math.PI / 2 + i / 16 * Math.PI;
+            g.lineTo(360 + Math.cos(a) * 12, 232 + Math.sin(a) * 12);
+        }
+
+        g.lineTo(280, 244);
+        g.strokePath();
+
+        g.lineStyle(30, 0x88ff66, 1);
+        g.beginPath();
+        g.arc(330, 330, 12, 0, 5);
+        g.strokePath();
+
+        g.lineStyle(4, 0xcc88ff, 1);
+        g.beginPath();
+
+        for (i = 0; i <= 240; i++)
+        {
+            a = i / 240 * Math.PI * 2;
+
+            var fr = 70 + Math.cos(a * 7) * 30;
+            var fx = 560 + Math.cos(a) * fr;
+            var fy = 290 + Math.sin(a) * fr;
+
+            if (i === 0) { g.moveTo(fx, fy); }
+            else { g.lineTo(fx, fy); }
+        }
+
+        g.closePath();
+        g.strokePath();
+
+        g.lineStyle(2, 0xffffff, 0.5);
+        g.strokeCircle(710, 290, 60);
+        new Phaser.Curves.Ellipse(710, 290, 60, 30, 0, 360, false, 30).draw(g, 48);
+
+        g.lineStyle(8, 0xffcc00, 1);
+        g.slice(90, 500, 70, -0.6, 0.9);
+        g.strokePath();
+
+        g.lineStyle(8, 0xff5577, 0.6);
+        g.slice(230, 500, 70, 2.2, 0.6);
+        g.strokePath();
+
+        g.lineStyle(10, 0x55ddff, 1);
+        g.beginPath();
+        g.arc(400, 500, 60, 3.6, 5.9);
+        g.closePath();
+        g.strokePath();
+
+        g.lineStyle(6, 0xffffff, 1);
+        g.beginPath();
+        g.arc(520, 500, 40, Math.PI, 0);
+        g.lineTo(600, 500);
+        g.lineTo(600, 560);
+        g.strokePath();
+
+        g.lineStyle(12, 0x88ff66, 0.7);
+        g.beginPath();
+        g.arc(670, 470, 20, Math.PI, Math.PI * 1.5);
+        g.arc(740, 470, 20, Math.PI * 1.5, 0);
+        g.arc(740, 540, 20, 0, Math.PI * 0.5);
+        g.arc(670, 540, 20, Math.PI * 0.5, Math.PI);
+        g.closePath();
+        g.strokePath();
+    }
+});
+
+SCENES.push({
+    name: 'stroke-shapes',
+    title: 'Stroked paths: Shapes, and paths which are turned and stretched',
+    note: 'Top row: Star, Polygon, Triangle, an Arc with its straight line, and a Curve, all Shape Game Objects. Middle row: a Star which is turned and stretched, a Graphics path stretched to three times its width, and the same path with hard edges. Bottom row: a path in a camera which is zoomed and turned, and a Polygon with a scale of -1.',
+    create: function (scene)
+    {
+        scene.add.star(80, 90, 5, 28, 64, 0x224466).setStrokeStyle(6, 0xffffff);
+        scene.add.polygon(230, 90, [ 0, 40, 40, 0, 110, 20, 120, 90, 50, 120 ], 0x664422).setStrokeStyle(8, 0xffcc00);
+        scene.add.triangle(380, 90, 0, 120, 60, 0, 120, 120, 0x226644).setStrokeStyle(10, 0x88ff66, 0.6);
+        scene.add.arc(530, 90, 60, 20, 250, false, 0x442266).setStrokeStyle(6, 0xcc88ff);
+        scene.add.curve(680, 90, new Phaser.Curves.Spline([ 0, 60, 40, 0, 80, 120, 120, 20, 160, 80 ])).setStrokeStyle(5, 0x55ddff);
+
+        scene.add.star(110, 300, 7, 20, 50, 0x224466).setStrokeStyle(8, 0xff5577, 0.7).setScale(2, 0.8).setRotation(0.4);
+
+        function zig (target)
+        {
+            target.lineStyle(10, 0xffffff, 0.6);
+            target.beginPath();
+            target.moveTo(0, 0);
+            target.lineTo(20, 80);
+            target.lineTo(40, 10);
+            target.lineTo(60, 80);
+            target.lineTo(80, 0);
+            target.strokePath();
+        }
+
+        var stretched = scene.add.graphics({ x: 250, y: 250 });
+
+        stretched.setScale(3, 1);
+        zig(stretched);
+
+        var hard = scene.add.graphics({ x: 530, y: 250 });
+
+        hard.setScale(3, 1);
+        hard.setHardEdges(true);
+        zig(hard);
+
+        var inCamera = scene.add.graphics({ x: 2000, y: 2000 });
+
+        inCamera.lineStyle(6, 0xffcc00, 1);
+        inCamera.strokeTriangle(-40, 30, 0, -40, 40, 30);
+        zig(inCamera);
+
+        scene.cameras.add(20, 400, 360, 180).setZoom(2.5).setRotation(0.3).centerOn(2020, 2020).setBackgroundColor(0x112233);
+
+        scene.add.polygon(600, 490, [ 0, 0, 100, 20, 60, 60, 110, 100, 0, 80 ], 0x333333).setStrokeStyle(8, 0x55ddff).setScale(-1, 1.2);
+    }
+});
+
+SCENES.push({
+    name: 'stroke-hard-cases',
+    title: 'Stroked paths: the hard cases',
+    note: 'Paths made to be awkward, all drawn so you can see through them, over a white bar. Top row: a path with steps much smaller than the width of its line, a staircase, and a path which doubles back on itself. Middle row: a path which crosses itself, a zigzag whose lines are shorter than the line is wide, and a path with two points in the same place. Bottom row: two paths stroked at once with only the second closed, a closed path of two points, and 200 short random lines.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var i;
+
+        g.fillStyle(0xffffff, 1);
+        g.fillRect(20, 80, 760, 16);
+        g.fillRect(20, 280, 760, 16);
+        g.fillRect(20, 480, 760, 16);
+
+        g.lineStyle(20, 0xff5577, 0.5);
+        g.beginPath();
+        g.moveTo(30, 100);
+        g.lineTo(100, 100);
+        g.lineTo(100, 97);
+        g.lineTo(170, 97);
+        g.lineTo(173, 94);
+        g.lineTo(240, 94);
+        g.strokePath();
+
+        g.lineStyle(16, 0x3355ff, 0.5);
+        g.beginPath();
+        g.moveTo(290, 140);
+
+        for (i = 1; i <= 24; i++)
+        {
+            g.lineTo(290 + Math.ceil(i / 2) * 8, 140 - Math.floor(i / 2) * 8);
+        }
+
+        g.strokePath();
+
+        g.lineStyle(14, 0x22aa55, 0.5);
+        g.beginPath();
+        g.moveTo(450, 60);
+        g.lineTo(600, 60);
+        g.lineTo(480, 64);
+        g.lineTo(480, 130);
+        g.lineTo(484, 40);
+        g.strokePath();
+
+        g.lineStyle(10, 0xffcc00, 0.5);
+        g.beginPath();
+        g.moveTo(640, 40);
+        g.lineTo(760, 40);
+        g.lineTo(760, 40);
+        g.lineTo(760, 140);
+        g.lineTo(640, 140);
+        g.lineTo(640, 140);
+        g.lineTo(700, 90);
+        g.strokePath();
+
+        g.lineStyle(14, 0xff5577, 0.5);
+        g.beginPath();
+        g.moveTo(40, 230);
+        g.lineTo(200, 340);
+        g.lineTo(200, 230);
+        g.lineTo(40, 340);
+        g.lineTo(120, 220);
+        g.strokePath();
+
+        g.lineStyle(24, 0x3355ff, 0.5);
+        g.beginPath();
+        g.moveTo(270, 270);
+
+        for (i = 1; i <= 30; i++)
+        {
+            g.lineTo(270 + i * 6, (i % 2) ? 300 : 270);
+        }
+
+        g.strokePath();
+
+        g.lineStyle(12, 0x22aa55, 0.5);
+        g.beginPath();
+        g.moveTo(520, 240);
+        g.lineTo(600, 330);
+        g.lineTo(600, 330);
+        g.lineTo(680, 240);
+        g.lineTo(760, 330);
+        g.strokePath();
+
+        //  Only the second path is closed, but both are stroked at once.
+        g.lineStyle(8, 0xffcc00, 0.5);
+        g.beginPath();
+        g.moveTo(40, 440);
+        g.lineTo(120, 540);
+        g.lineTo(160, 450);
+        g.moveTo(200, 440);
+        g.lineTo(280, 540);
+        g.lineTo(320, 450);
+        g.closePath();
+        g.strokePath();
+
+        g.lineStyle(12, 0xff5577, 0.5);
+        g.beginPath();
+        g.moveTo(380, 450);
+        g.lineTo(460, 540);
+        g.closePath();
+        g.strokePath();
+
+        seed = 99;
+
+        g.lineStyle(6, 0x3355ff, 0.5);
+        g.beginPath();
+        g.moveTo(640, 490);
+
+        var px = 640;
+        var py = 490;
+
+        for (i = 0; i < 200; i++)
+        {
+            px = Math.max(520, Math.min(770, px + between(-14, 14)));
+            py = Math.max(420, Math.min(580, py + between(-14, 14)));
+            g.lineTo(px, py);
+        }
+
+        g.strokePath();
+    }
+});
+
+SCENES.push({
+    name: 'stroke-textures',
+    title: 'Stroked paths in textures, through filters, and lit',
+    canvas: false,
+    note: 'The same see-through path and star, drawn six ways. Top: straight to the screen, into a Render Texture, and that texture twice the size. Bottom: in a Dynamic Texture on an Image which is turned, with a filter on the Graphics, and lit. Each line of a path works out which pixels are its own from where the pixel is in the framebuffer, so every one of these has to agree.',
+    create: function (scene)
+    {
+        function draw (g)
+        {
+            g.lineStyle(16, 0xff5577, 0.5);
+            g.beginPath();
+            g.moveTo(10, 20);
+            g.lineTo(50, 110);
+            g.lineTo(90, 20);
+            g.lineTo(130, 110);
+            g.lineTo(170, 20);
+            g.strokePath();
+
+            var star = [];
+
+            for (var i = 0; i < 10; i++)
+            {
+                var r = (i % 2) ? 18 : 44;
+                var a = i * Math.PI / 5 - Math.PI / 2;
+
+                star.push({ x: 100 + Math.cos(a) * r, y: 70 + Math.sin(a) * r });
+            }
+
+            g.lineStyle(6, 0x55ddff, 0.7);
+            g.strokePoints(star, true, true);
+        }
+
+        draw(scene.add.graphics({ x: 20, y: 30 }));
+
+        var source = scene.make.graphics({}, false);
+
+        draw(source);
+
+        var rt = scene.add.renderTexture(320, 95, 200, 128);
+
+        rt.draw(source, 0, 0);
+        rt.render();
+
+        scene.add.image(600, 150, rt.texture).setScale(2);
+
+        var dt = scene.textures.addDynamicTexture('strokes', 200, 128);
+
+        dt.draw(source, 0, 0);
+        dt.render();
+
+        scene.add.image(130, 440, 'strokes').setRotation(0.3);
+
+        var filtered = scene.add.graphics({ x: 280, y: 360 });
+
+        draw(filtered);
+        filtered.enableFilters();
+        filtered.filters.internal.addColorMatrix();
+
+        var lit = scene.add.graphics({ x: 540, y: 360 });
+
+        draw(lit);
+        lit.setLighting(true);
+
+        scene.lights.enable();
+        scene.lights.setAmbientColor(0x606060);
+        scene.lights.addLight(640, 420, 300, 0xffffff, 2);
+    }
+});
+
 if (typeof module !== 'undefined')
 {
     module.exports = SCENES;

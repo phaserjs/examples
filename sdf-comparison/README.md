@@ -42,7 +42,7 @@ Then build the page:
 node make-page.js
 ```
 
-`node make-page.js --single` builds `sdf-comparison.html` instead, which is one file with every picture inside it, to send to someone. It is 15 MB, so it is not kept in git.
+`node make-page.js --single` builds `sdf-comparison.html` instead, which is one file with every picture inside it, to send to someone. It is 17 MB, so it is not kept in git.
 
 ## The timings
 

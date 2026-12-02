@@ -95,7 +95,38 @@ body { margin: 0; background: #111; color: #ddd; font: 12px monospace; }
         'gfx-slice-fill': gfx(1000, function (g, x, y) { g.fillStyle(0xff8800, 1); g.slice(x, y, 32, x, x + 4.7); g.fillPath(); }),
         'big-slices': gfx(200, function (g, x, y) { g.fillStyle(0xff8800, 0.05); g.slice(x, y, 256, x, x + 4.7); g.fillPath(); }),
         'big-thin-slices': gfx(200, function (g, x, y) { g.fillStyle(0xff8800, 0.05); g.slice(x, y, 256, x, x + 0.5); g.fillPath(); }),
-        'big-arcs': gfx(200, function (g, x, y) { g.lineStyle(60, 0xffffff, 0.05); g.beginPath(); g.arc(x, y, 256, x, x + 4.7); g.strokePath(); })
+        'big-arcs': gfx(200, function (g, x, y) { g.lineStyle(60, 0xffffff, 0.05); g.beginPath(); g.arc(x, y, 256, x, x + 4.7); g.strokePath(); }),
+        'gfx-slice-stroke': gfx(1000, function (g, x, y) { g.lineStyle(4, 0xffffff, 1); g.slice(x, y, 32, x, x + 4.7); g.strokePath(); }),
+        'gfx-polyline': gfx(1000, function (g, x, y)
+        {
+            g.lineStyle(4, 0xffffff, 1);
+            g.beginPath();
+            g.moveTo(x, y);
+
+            for (var p = 1; p < 8; p++) { g.lineTo(x + p * 12, y + ((p + Math.floor(x)) % 3) * 14 - 14); }
+
+            g.strokePath();
+        }),
+        'gfx-curve': gfx(100, function (g, x, y)
+        {
+            g.lineStyle(6, 0xffffff, 1);
+            g.beginPath();
+            g.moveTo(x, y);
+
+            for (var p = 1; p <= 64; p++) { g.lineTo(x + p * 4, y + Math.sin(p * 0.2 + x) * 40); }
+
+            g.strokePath();
+        }),
+        'big-polylines': gfx(200, function (g, x, y)
+        {
+            g.lineStyle(40, 0xffffff, 0.05);
+            g.beginPath();
+            g.moveTo(x - 300, y);
+
+            for (var p = 1; p < 8; p++) { g.lineTo(x - 300 + p * 90, y + ((p % 2) ? 160 : -160)); }
+
+            g.strokePath();
+        })
     };
 
     var names = Object.keys(scenarios);

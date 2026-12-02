@@ -27,9 +27,9 @@
   "note": "Row 1 filled. Row 2 stroked 4 wide. Row 3 stroked 1 wide. Row 4: a thick stroke on a small radius, a radius longer than half the side, corners which curve inwards, and some very small ones. The last two kinds are still drawn as triangles.",
   "canvas": true,
   "oldSdf": {
-   "any": 1.1360416666666666,
-   "big": 0.18895833333333334,
-   "mean": 19.984779020722538
+   "any": 1.1933333333333334,
+   "big": 0.19958333333333333,
+   "mean": 19.804469273743017
   },
   "oldCanvas": {
    "any": 6.981041666666667,
@@ -37,9 +37,9 @@
    "mean": 10.890178757945627
   },
   "sdfCanvas": {
-   "any": 7.006666666666667,
-   "big": 0.3879166666666667,
-   "mean": 9.206588962892484
+   "any": 7.003125,
+   "big": 0.378125,
+   "mean": 9.138093113193515
   },
   "errors": []
  },
@@ -49,9 +49,9 @@
   "note": "Fans of lines 1, 3 and half a pixel wide. Level lines on whole pixels and on half pixels, from a quarter of a pixel to 8 wide. Stroked rectangles at 60% alpha: the old corners are drawn twice. A grid of filled rectangles which touch, at positions between pixels: there must be no gaps.",
   "canvas": true,
   "oldSdf": {
-   "any": 2.136041666666667,
-   "big": 0.4075,
-   "mean": 20.55730030235053
+   "any": 2.479375,
+   "big": 0.5064583333333333,
+   "mean": 23.008486681791446
   },
   "oldCanvas": {
    "any": 5.817708333333333,
@@ -59,9 +59,9 @@
    "mean": 20.687555953446733
   },
   "sdfCanvas": {
-   "any": 5.9504166666666665,
-   "big": 1.1845833333333333,
-   "mean": 16.922344373643302
+   "any": 5.9325,
+   "big": 1.068125,
+   "mean": 15.16715830875123
   },
   "errors": []
  },
@@ -225,9 +225,9 @@
   "note": "Top left: as it is. Top right: zoomed 3 times. Bottom left: zoomed out to 0.3 and turned. Bottom right: scrolled, zoomed 1.5 times, with a background color.",
   "canvas": true,
   "oldSdf": {
-   "any": 1.710625,
-   "big": 0.174375,
-   "mean": 16.368895384240652
+   "any": 1.73875,
+   "big": 0.175625,
+   "mean": 16.316079559070214
   },
   "oldCanvas": {
    "any": 2.3272916666666665,
@@ -235,9 +235,9 @@
    "mean": 16.31116283233372
   },
   "sdfCanvas": {
-   "any": 2.210625,
-   "big": 0.14208333333333334,
-   "mean": 11.394779002921496
+   "any": 2.212083333333333,
+   "big": 0.13645833333333332,
+   "mean": 11.292710491618006
   },
   "errors": []
  },
@@ -339,9 +339,9 @@
   "note": "The sampler shapes over a picture, in ADD, MULTIPLY and SCREEN.",
   "canvas": false,
   "oldSdf": {
-   "any": 2.2941666666666665,
-   "big": 0.47541666666666665,
-   "mean": 19.575826371231383
+   "any": 2.609375,
+   "big": 0.5083333333333333,
+   "mean": 18.822355289421157
   },
   "oldCanvas": null,
   "sdfCanvas": null,
@@ -367,9 +367,9 @@
   "note": "A Graphics and three Shapes with lighting on, under two colored lights.",
   "canvas": false,
   "oldSdf": {
-   "any": 1.2866666666666666,
-   "big": 0.023958333333333335,
-   "mean": 6.893458549222798
+   "any": 1.3902083333333333,
+   "big": 0.036041666666666666,
+   "mean": 7.657875018732204
   },
   "oldCanvas": null,
   "sdfCanvas": null,
@@ -395,9 +395,9 @@
   "note": "The camera has a color matrix filter which changes nothing, so everything is drawn to a texture, which has no multisampling. The old shapes lose their smooth edges. The new ones keep them.",
   "canvas": false,
   "oldSdf": {
-   "any": 1.8404166666666666,
-   "big": 1.3272916666666668,
-   "mean": 60.56395743717455
+   "any": 1.995,
+   "big": 1.4216666666666666,
+   "mean": 59.71741854636591
   },
   "oldCanvas": null,
   "sdfCanvas": null,
@@ -431,9 +431,9 @@
   "note": "antialias: false, without pixelArt. That only changes how textures are scaled. The canvas is still antialiased, so the triangles are smooth, and so are the new shapes.",
   "canvas": true,
   "oldSdf": {
-   "any": 1.4547916666666667,
-   "big": 0.19541666666666666,
-   "mean": 18.65086638980381
+   "any": 1.6083333333333334,
+   "big": 0.20833333333333334,
+   "mean": 18.34261658031088
   },
   "oldCanvas": {
    "any": 2.08,
@@ -441,9 +441,9 @@
    "mean": 17.686197916666668
   },
   "sdfCanvas": {
-   "any": 2.014375,
-   "big": 0.19291666666666665,
-   "mean": 12.457958423828732
+   "any": 2.0166666666666666,
+   "big": 0.17270833333333332,
+   "mean": 12.057231404958678
   },
   "errors": []
  },
@@ -497,9 +497,9 @@
   "note": "Row 1: Arc as a circle, with a stroke, a part circle, a pie slice, a small one scaled 6 times. Row 2: Ellipses, flat, tall, stroked thickly, turned. Row 3: Rectangles, plain, stroked, rounded, rounded and stroked, turned. Row 4: Lines 1, 4 and 10 wide, one which tapers, then Star, Polygon, Triangle and Curve, which are still triangles.",
   "canvas": true,
   "oldSdf": {
-   "any": 2.049375,
-   "big": 0.24541666666666667,
-   "mean": 17.567347768628647
+   "any": 2.6547916666666667,
+   "big": 0.34833333333333333,
+   "mean": 18.23966099034764
   },
   "oldCanvas": {
    "any": 5.947708333333333,
@@ -507,9 +507,9 @@
    "mean": 16.904234824337106
   },
   "sdfCanvas": {
-   "any": 5.78875,
-   "big": 0.413125,
-   "mean": 13.370114446123948
+   "any": 5.788125,
+   "big": 0.298125,
+   "mean": 11.885181585861858
   },
   "errors": []
  },
@@ -519,9 +519,9 @@
   "note": "These must look the same old and new, except for the smoothing. Row 1: an arc filled then stroked; a full arc then a line to the middle; a full arc with closePath; two arcs in one path; a slice; a part arc. Row 2: fillRoundedRect then strokePath; strokeRoundedRect then fillPath; strokeRect then lineTo and strokePath; a circle whose line style changes before the stroke; a full arc drawn anticlockwise; an arc from 1 to 1 plus two pi.",
   "canvas": true,
   "oldSdf": {
-   "any": 1.380625,
-   "big": 0.173125,
-   "mean": 16.67979477893466
+   "any": 2.096041666666667,
+   "big": 0.30854166666666666,
+   "mean": 18.32442103170659
   },
   "oldCanvas": {
    "any": 5.462291666666666,
@@ -529,9 +529,9 @@
    "mean": 40.945116137152446
   },
   "sdfCanvas": {
-   "any": 5.497708333333334,
-   "big": 1.3575,
-   "mean": 38.76895676228732
+   "any": 5.51,
+   "big": 1.2152083333333332,
+   "mean": 37.245954325468844
   },
   "errors": []
  },
@@ -563,9 +563,9 @@
   "note": "The camera is scrolled. One Graphics ignores the scroll. A Container at alpha 0.5 holds a Graphics and an Arc. A Graphics which is not visible, and one which has been cleared, draw nothing.",
   "canvas": true,
   "oldSdf": {
-   "any": 1.2227083333333333,
-   "big": 0.115625,
-   "mean": 16.035270063043107
+   "any": 1.3270833333333334,
+   "big": 0.12520833333333334,
+   "mean": 15.988540031397175
   },
   "oldCanvas": {
    "any": 6.999375,
@@ -573,9 +573,9 @@
    "mean": 4.31961187010745
   },
   "sdfCanvas": {
-   "any": 6.913958333333333,
-   "big": 0.116875,
-   "mean": 2.8784463796064723
+   "any": 6.915416666666666,
+   "big": 0.10291666666666667,
+   "mean": 2.82228716033018
   },
   "errors": []
  },
@@ -607,9 +607,9 @@
   "note": "Top row: `slice` and `fillPath`, turning through 2, 10, 45, 90, 180, 270, 350 and 358 degrees. Second row: the same anticlockwise, the Pacman way. Third row: a pie chart, a pie chart with a gradient, a see-through pie whose slices do not overlap, and a slice which is filled and then stroked. Bottom row: slices made with `moveTo`, `arc` and `fillPath`, and with `arc`, `lineTo` the center and `fillPath`, then two under a turned and squashed Graphics.",
   "canvas": true,
   "oldSdf": {
-   "any": 5.608125,
-   "big": 3.3695833333333334,
-   "mean": 57.95631338459824
+   "any": 5.8429166666666665,
+   "big": 3.3920833333333333,
+   "mean": 56.36999928688583
   },
   "oldCanvas": {
    "any": 9.035833333333333,
@@ -617,9 +617,9 @@
    "mean": 86.578114912847
   },
   "sdfCanvas": {
-   "any": 9.008958333333334,
-   "big": 4.2625,
-   "mean": 83.76352241981361
+   "any": 9.010625,
+   "big": 4.2247916666666665,
+   "mean": 83.4878037502023
   },
   "errors": []
  },
@@ -629,9 +629,9 @@
   "note": "Top row: `arc` and `fillPath` with no line to the center, which fills as far as a straight line between the ends of the arc, turning through 20, 90, 180, 270 and 340 degrees, then the same filled and stroked. Second row: arcs which are closed and then stroked, and slices which are stroked: these keep their straight lines, so they are triangles in both. Third row: paths which carry on after an arc, two arcs in one path, an arc with an overshoot, and an arc drawn after `closePath`. Bottom row: a ring of progress, 60 thin arcs, and arcs with a line gradient.",
   "canvas": true,
   "oldSdf": {
-   "any": 3.7529166666666667,
-   "big": 1.475,
-   "mean": 36.06289552570223
+   "any": 4.404791666666667,
+   "big": 1.6108333333333333,
+   "mean": 34.797143262545525
   },
   "oldCanvas": {
    "any": 5.1847916666666665,
@@ -639,9 +639,9 @@
    "mean": 54.96797524812151
   },
   "sdfCanvas": {
-   "any": 5.261666666666667,
-   "big": 1.646875,
-   "mean": 47.158496990814065
+   "any": 5.276458333333333,
+   "big": 1.509375,
+   "mean": 45.062305049946694
   },
   "errors": []
  },
@@ -651,9 +651,9 @@
   "note": "Top row: Arc Shapes which turn through 3, 45, 120, 180, 250 and 357 degrees, filled. Second row: the same, filled and stroked, with the path closed, which is the default. Third row: stroked only, with `closePath` off, so only the arc is drawn. Bottom row: anticlockwise, see-through, scaled and turned, with an origin, with `hardEdges`, and one with `iterations` set to draw a polygon.",
   "canvas": true,
   "oldSdf": {
-   "any": 0.9216666666666666,
-   "big": 0.15041666666666667,
-   "mean": 18.361889692585894
+   "any": 1.3885416666666666,
+   "big": 0.21875,
+   "mean": 19.621755438859715
   },
   "oldCanvas": {
    "any": 2.861458333333333,
@@ -661,9 +661,9 @@
    "mean": 15.609392064069894
   },
   "sdfCanvas": {
-   "any": 2.8941666666666666,
-   "big": 0.32895833333333335,
-   "mean": 13.642816009213936
+   "any": 2.919375,
+   "big": 0.25166666666666665,
+   "mean": 11.570398915292943
   },
   "errors": []
  },
@@ -673,9 +673,9 @@
   "note": "Top row: `fillEllipse` from 1 pixel to 150 wide. Second row: `strokeEllipse` with lines 1, 2, 5, 12 and 30 wide, then one at 50% alpha, and one with a line gradient. Third row: `smoothness` of 6, 12 and 31, which are polygons in both, then 32, 33, 45 and 200, which are ellipses. Fourth row: an ellipse as wide as it is tall, a fill gradient, `fillEllipseShape`, an ellipse filled and then stroked, one whose path is added to, and `fillPoints` with the points of an ellipse and the path closed. Bottom: a Graphics which is turned and squashed, and very thin ellipses.",
   "canvas": true,
   "oldSdf": {
-   "any": 4.159166666666667,
-   "big": 2.167708333333333,
-   "mean": 43.73958124624324
+   "any": 4.457291666666666,
+   "big": 2.2014583333333335,
+   "mean": 41.873241411544754
   },
   "oldCanvas": {
    "any": 5.268958333333333,
@@ -683,10 +683,112 @@
    "mean": 44.21043058795619
   },
   "sdfCanvas": {
-   "any": 5.4227083333333335,
-   "big": 2.3560416666666666,
-   "mean": 39.896884244496526
+   "any": 5.458333333333333,
+   "big": 2.3052083333333333,
+   "mean": 39.08717557251909
   },
+  "errors": []
+ },
+ {
+  "name": "stroke-joins",
+  "title": "Stroked paths: the joins",
+  "note": "Top row: a path which turns through 20, 45, 90, 135, 160 and 172 degrees, 14 pixels wide. The last is past the miter limit, so its point is cut off. Second row: the same turns at 4 pixels wide, then `strokeTriangle`, a closed path, and a star. Third row: zigzags you can see through, 20 and 8 pixels wide, over a white bar. Bottom row: lines 2, 1 and 0.5 pixels wide, and a path with a line gradient.",
+  "canvas": true,
+  "oldSdf": {
+   "any": 4.840625,
+   "big": 2.7091666666666665,
+   "mean": 58.95446524639552
+  },
+  "oldCanvas": {
+   "any": 7.67125,
+   "big": 2.8008333333333333,
+   "mean": 45.95149638802889
+  },
+  "sdfCanvas": {
+   "any": 7.583125,
+   "big": 1.305625,
+   "mean": 23.90793703123712
+  },
+  "errors": []
+ },
+ {
+  "name": "stroke-curves",
+  "title": "Stroked paths: curves",
+  "note": "Curves are paths of many short lines. Top: a spline 3 pixels wide, and one 24 pixels wide which you can see through, over a white bar. Middle: a spiral, a curve which is tighter than the line is wide, and a flower. Bottom: the outline of a slice, an arc which has been closed, a path which carries on after an arc, and a rounded shape made of four arcs.",
+  "canvas": true,
+  "oldSdf": {
+   "any": 2.806875,
+   "big": 0.5554166666666667,
+   "mean": 22.690714762859052
+  },
+  "oldCanvas": {
+   "any": 6.405,
+   "big": 0.7595833333333334,
+   "mean": 12.320485297944314
+  },
+  "sdfCanvas": {
+   "any": 6.28125,
+   "big": 0.12708333333333333,
+   "mean": 4.61273631840796
+  },
+  "errors": []
+ },
+ {
+  "name": "stroke-shapes",
+  "title": "Stroked paths: Shapes, and paths which are turned and stretched",
+  "note": "Top row: Star, Polygon, Triangle, an Arc with its straight line, and a Curve, all Shape Game Objects. Middle row: a Star which is turned and stretched, a Graphics path stretched to three times its width, and the same path with hard edges. Bottom row: a path in a camera which is zoomed and turned, and a Polygon with a scale of -1.",
+  "canvas": true,
+  "oldSdf": {
+   "any": 3.256875,
+   "big": 1.6908333333333334,
+   "mean": 52.02328407855178
+  },
+  "oldCanvas": {
+   "any": 6.565416666666667,
+   "big": 1.6466666666666667,
+   "mean": 26.452560766643398
+  },
+  "sdfCanvas": {
+   "any": 5.751666666666667,
+   "big": 0.07625,
+   "mean": 3.8404447986090986
+  },
+  "errors": []
+ },
+ {
+  "name": "stroke-hard-cases",
+  "title": "Stroked paths: the hard cases",
+  "note": "Paths made to be awkward, all drawn so you can see through them, over a white bar. Top row: a path with steps much smaller than the width of its line, a staircase, and a path which doubles back on itself. Middle row: a path which crosses itself, a zigzag whose lines are shorter than the line is wide, and a path with two points in the same place. Bottom row: two paths stroked at once with only the second closed, a closed path of two points, and 200 short random lines.",
+  "canvas": true,
+  "oldSdf": {
+   "any": 8.274791666666667,
+   "big": 6.745625,
+   "mean": 71.19844406958886
+  },
+  "oldCanvas": {
+   "any": 12.635416666666666,
+   "big": 7.410833333333334,
+   "mean": 50.9956141797197
+  },
+  "sdfCanvas": {
+   "any": 11.303958333333334,
+   "big": 0.869375,
+   "mean": 6.632061040564699
+  },
+  "errors": []
+ },
+ {
+  "name": "stroke-textures",
+  "title": "Stroked paths in textures, through filters, and lit",
+  "note": "The same see-through path and star, drawn six ways. Top: straight to the screen, into a Render Texture, and that texture twice the size. Bottom: in a Dynamic Texture on an Image which is turned, with a filter on the Graphics, and lit. Each line of a path works out which pixels are its own from where the pixel is in the framebuffer, so every one of these has to agree.",
+  "canvas": false,
+  "oldSdf": {
+   "any": 6.335,
+   "big": 2.5079166666666666,
+   "mean": 36.22332938700342
+  },
+  "oldCanvas": null,
+  "sdfCanvas": null,
   "errors": []
  }
 ]

@@ -1,0 +1,706 @@
+[
+ {
+  "scenario": "gfx-fill-circle-4",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 2.759999999254942,
+   "median": 2.399999998509884,
+   "p95": 4,
+   "min": 2.2000000029802322,
+   "max": 4.899999998509884
+  },
+  "frame": {
+   "mean": 4.117999999225139,
+   "median": 4.100000001490116,
+   "p95": 6.5,
+   "min": 2.7000000029802322,
+   "max": 8.200000002980232
+  }
+ },
+ {
+  "scenario": "gfx-fill-circle-4",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.04800000056624412,
+   "median": 0,
+   "p95": 0.10000000149011612,
+   "min": 0,
+   "max": 0.10000000149011612
+  },
+  "frame": {
+   "mean": 2.2460000029206277,
+   "median": 1.4000000059604645,
+   "p95": 6.700000002980232,
+   "min": 0.4000000059604645,
+   "max": 8.300000004470348
+  }
+ },
+ {
+  "scenario": "gfx-fill-circle-32",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 7.726000000536442,
+   "median": 7.700000002980232,
+   "p95": 8.100000001490116,
+   "min": 7.399999998509884,
+   "max": 8.200000002980232
+  },
+  "frame": {
+   "mean": 10.410000000447035,
+   "median": 9.299999997019768,
+   "p95": 16.200000002980232,
+   "min": 8.299999997019768,
+   "max": 17.700000002980232
+  }
+ },
+ {
+  "scenario": "gfx-fill-circle-32",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.046000000685453415,
+   "median": 0,
+   "p95": 0.10000000149011612,
+   "min": 0,
+   "max": 0.20000000298023224
+  },
+  "frame": {
+   "mean": 2.2120000013709067,
+   "median": 1.5,
+   "p95": 5.899999998509884,
+   "min": 0.6000000014901161,
+   "max": 7.299999997019768
+  }
+ },
+ {
+  "scenario": "gfx-stroke-circle-32",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 9.045999999493361,
+   "median": 9,
+   "p95": 9.5,
+   "min": 8.5,
+   "max": 9.800000004470348
+  },
+  "frame": {
+   "mean": 12.583999999463558,
+   "median": 11.700000002980232,
+   "p95": 16.599999994039536,
+   "min": 10.399999998509884,
+   "max": 18.899999998509884
+  }
+ },
+ {
+  "scenario": "gfx-stroke-circle-32",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.05200000077486038,
+   "median": 0,
+   "p95": 0.10000000149011612,
+   "min": 0,
+   "max": 0.20000000298023224
+  },
+  "frame": {
+   "mean": 2.701999999433756,
+   "median": 1.3999999985098839,
+   "p95": 7,
+   "min": 0.6000000014901161,
+   "max": 8.5
+  }
+ },
+ {
+  "scenario": "gfx-fill-rrect",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 8.921999999433757,
+   "median": 8.899999998509884,
+   "p95": 9.199999995529652,
+   "min": 8.5,
+   "max": 9.399999998509884
+  },
+  "frame": {
+   "mean": 11.379999999403953,
+   "median": 10.199999995529652,
+   "p95": 15.600000001490116,
+   "min": 9.300000004470348,
+   "max": 16
+  }
+ },
+ {
+  "scenario": "gfx-fill-rrect",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.06799999892711639,
+   "median": 0.09999999403953552,
+   "p95": 0.19999999552965164,
+   "min": 0,
+   "max": 0.20000000298023224
+  },
+  "frame": {
+   "mean": 2.383999999165535,
+   "median": 1.6000000014901161,
+   "p95": 6.100000001490116,
+   "min": 0.5999999940395355,
+   "max": 7.5
+  }
+ },
+ {
+  "scenario": "gfx-stroke-rrect",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 11.271999999433756,
+   "median": 11.299999997019768,
+   "p95": 11.699999995529652,
+   "min": 10.700000002980232,
+   "max": 11.800000004470348
+  },
+  "frame": {
+   "mean": 13.951999999582767,
+   "median": 13.100000001490116,
+   "p95": 17.899999998509884,
+   "min": 11.699999995529652,
+   "max": 19.100000001490116
+  }
+ },
+ {
+  "scenario": "gfx-stroke-rrect",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.15999999955296518,
+   "median": 0.10000000149011612,
+   "p95": 0.20000000298023224,
+   "min": 0,
+   "max": 3.100000001490116
+  },
+  "frame": {
+   "mean": 3.0920000007748603,
+   "median": 2.1999999955296516,
+   "p95": 8.299999997019768,
+   "min": 0.5,
+   "max": 10.400000005960464
+  }
+ },
+ {
+  "scenario": "gfx-line",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.09399999961256982,
+   "median": 0.10000000149011612,
+   "p95": 0.20000000298023224,
+   "min": 0,
+   "max": 0.20000000298023224
+  },
+  "frame": {
+   "mean": 1.5060000006854535,
+   "median": 0.8999999985098839,
+   "p95": 5.800000004470348,
+   "min": 0.3999999985098839,
+   "max": 7.100000001490116
+  }
+ },
+ {
+  "scenario": "gfx-line",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.14199999809265137,
+   "median": 0.09999999403953552,
+   "p95": 0.10000000149011612,
+   "min": 0,
+   "max": 3.1999999955296516
+  },
+  "frame": {
+   "mean": 2.3759999978542328,
+   "median": 1.2999999970197678,
+   "p95": 8.100000001490116,
+   "min": 0.3999999985098839,
+   "max": 9.5
+  }
+ },
+ {
+  "scenario": "gfx-stroke-rect",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.5720000006258488,
+   "median": 0.3999999985098839,
+   "p95": 2.7000000029802322,
+   "min": 0.29999999701976776,
+   "max": 3.899999998509884
+  },
+  "frame": {
+   "mean": 2.295999999046326,
+   "median": 1.3000000044703484,
+   "p95": 5.799999997019768,
+   "min": 0.7000000029802322,
+   "max": 12.100000001490116
+  }
+ },
+ {
+  "scenario": "gfx-stroke-rect",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.12799999952316285,
+   "median": 0.09999999403953552,
+   "p95": 0.20000000298023224,
+   "min": 0,
+   "max": 2.7999999970197678
+  },
+  "frame": {
+   "mean": 1.9619999991357326,
+   "median": 1.3999999985098839,
+   "p95": 4.700000002980232,
+   "min": 0.5999999940395355,
+   "max": 5.799999997019768
+  }
+ },
+ {
+  "scenario": "gfx-fill-rect",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.04199999898672104,
+   "median": 0,
+   "p95": 0.10000000149011612,
+   "min": 0,
+   "max": 0.10000000149011612
+  },
+  "frame": {
+   "mean": 2.2639999987185,
+   "median": 1.2000000029802322,
+   "p95": 7.399999998509884,
+   "min": 0.3999999985098839,
+   "max": 8.199999995529652
+  }
+ },
+ {
+  "scenario": "gfx-fill-rect",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.0379999977350235,
+   "median": 0,
+   "p95": 0.09999999403953552,
+   "min": 0,
+   "max": 0.09999999403953552
+  },
+  "frame": {
+   "mean": 2.04199999704957,
+   "median": 1,
+   "p95": 7.5999999940395355,
+   "min": 0.3999999985098839,
+   "max": 10.5
+  }
+ },
+ {
+  "scenario": "arc-fill-32",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 1.8060000011324882,
+   "median": 1.8000000044703484,
+   "p95": 2,
+   "min": 1.5,
+   "max": 2.100000001490116
+  },
+  "frame": {
+   "mean": 4.266000000983476,
+   "median": 3.2000000029802322,
+   "p95": 8.600000001490116,
+   "min": 2.399999998509884,
+   "max": 11.799999997019768
+  }
+ },
+ {
+  "scenario": "arc-fill-32",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.09799999758601188,
+   "median": 0.09999999403953552,
+   "p95": 0.20000000298023224,
+   "min": 0,
+   "max": 0.3999999985098839
+  },
+  "frame": {
+   "mean": 1.9679999989271164,
+   "median": 1.0999999940395355,
+   "p95": 6.5,
+   "min": 0.6000000014901161,
+   "max": 7.5999999940395355
+  }
+ },
+ {
+  "scenario": "arc-stroke-32",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 8.149999999850989,
+   "median": 8.100000001490116,
+   "p95": 8.600000001490116,
+   "min": 7.699999995529652,
+   "max": 8.800000004470348
+  },
+  "frame": {
+   "mean": 11.801999999433756,
+   "median": 11.199999995529652,
+   "p95": 16.399999998509884,
+   "min": 9.200000002980232,
+   "max": 17.299999997019768
+  }
+ },
+ {
+  "scenario": "arc-stroke-32",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.1319999961555004,
+   "median": 0.09999999403953552,
+   "p95": 0.29999999701976776,
+   "min": 0,
+   "max": 2.0999999940395355
+  },
+  "frame": {
+   "mean": 2.7419999973475933,
+   "median": 1.7999999970197678,
+   "p95": 6.299999997019768,
+   "min": 0.6999999955296516,
+   "max": 9.799999997019768
+  }
+ },
+ {
+  "scenario": "ellipse-fill",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 1.177999999523163,
+   "median": 1.1999999955296516,
+   "p95": 1.5,
+   "min": 1,
+   "max": 1.5
+  },
+  "frame": {
+   "mean": 3.0019999986886976,
+   "median": 2.399999998509884,
+   "p95": 7.699999995529652,
+   "min": 1.7000000029802322,
+   "max": 8.299999997019768
+  }
+ },
+ {
+  "scenario": "ellipse-fill",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.0900000013411045,
+   "median": 0.10000000149011612,
+   "p95": 0.20000000298023224,
+   "min": 0,
+   "max": 0.20000000298023224
+  },
+  "frame": {
+   "mean": 2.710000001490116,
+   "median": 1.3999999985098839,
+   "p95": 7.300000004470348,
+   "min": 0.6000000014901161,
+   "max": 7.300000004470348
+  }
+ },
+ {
+  "scenario": "big-circles",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 1.744000001102686,
+   "median": 1.7000000029802322,
+   "p95": 2.600000001490116,
+   "min": 1.5,
+   "max": 3.100000001490116
+  },
+  "frame": {
+   "mean": 4.358000000715256,
+   "median": 4,
+   "p95": 6.600000001490116,
+   "min": 3.2000000029802322,
+   "max": 7.899999998509884
+  }
+ },
+ {
+  "scenario": "big-circles",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.014000000059604644,
+   "median": 0,
+   "p95": 0.10000000149011612,
+   "min": 0,
+   "max": 0.10000000149011612
+  },
+  "frame": {
+   "mean": 3.46399999961257,
+   "median": 3,
+   "p95": 5.899999998509884,
+   "min": 2.2000000029802322,
+   "max": 8.200000002980232
+  }
+ },
+ {
+  "scenario": "big-stroked-circles",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 1.9520000042021275,
+   "median": 1.9000000059604645,
+   "p95": 2.100000001490116,
+   "min": 1.7000000029802322,
+   "max": 4.700000002980232
+  },
+  "frame": {
+   "mean": 5.196000003218651,
+   "median": 4.800000004470348,
+   "p95": 7.9000000059604645,
+   "min": 3.9000000059604645,
+   "max": 8.5
+  }
+ },
+ {
+  "scenario": "big-stroked-circles",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.020000000298023225,
+   "median": 0,
+   "p95": 0.10000000149011612,
+   "min": 0,
+   "max": 0.10000000149011612
+  },
+  "frame": {
+   "mean": 3.4220000000298025,
+   "median": 3.2000000029802322,
+   "p95": 5.300000004470348,
+   "min": 2.399999998509884,
+   "max": 6.100000001490116
+  }
+ },
+ {
+  "scenario": "big-rounded-rects",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 4.543999999314547,
+   "median": 4.399999998509884,
+   "p95": 5,
+   "min": 4,
+   "max": 6.799999997019768
+  },
+  "frame": {
+   "mean": 7.407999999523163,
+   "median": 7,
+   "p95": 10,
+   "min": 6,
+   "max": 11.799999997019768
+  }
+ },
+ {
+  "scenario": "big-rounded-rects",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.01800000011920929,
+   "median": 0,
+   "p95": 0.10000000149011612,
+   "min": 0,
+   "max": 0.10000000149011612
+  },
+  "frame": {
+   "mean": 4.47000000283122,
+   "median": 3.5,
+   "p95": 9.700000002980232,
+   "min": 1.8000000044703484,
+   "max": 10
+  }
+ },
+ {
+  "scenario": "big-ellipses",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.21400000050663948,
+   "median": 0.20000000298023224,
+   "p95": 0.29999999701976776,
+   "min": 0.10000000149011612,
+   "max": 0.3999999985098839
+  },
+  "frame": {
+   "mean": 3.43600000038743,
+   "median": 2.7999999970197678,
+   "p95": 7.700000002980232,
+   "min": 1.7000000029802322,
+   "max": 9.200000002980232
+  }
+ },
+ {
+  "scenario": "big-ellipses",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.020000000298023225,
+   "median": 0,
+   "p95": 0.10000000149011612,
+   "min": 0,
+   "max": 0.10000000149011612
+  },
+  "frame": {
+   "mean": 3.2299999982118606,
+   "median": 2.6999999955296516,
+   "p95": 6,
+   "min": 2.1999999955296516,
+   "max": 6.799999997019768
+  }
+ },
+ {
+  "scenario": "big-rects",
+  "mode": "old",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.021999999284744262,
+   "median": 0,
+   "p95": 0.10000000149011612,
+   "min": 0,
+   "max": 0.10000000149011612
+  },
+  "frame": {
+   "mean": 3.417999998629093,
+   "median": 2.5999999940395355,
+   "p95": 7.300000004470348,
+   "min": 1.3000000044703484,
+   "max": 8.799999997019768
+  }
+ },
+ {
+  "scenario": "big-rects",
+  "mode": "sdf",
+  "frames": 60,
+  "aborted": null,
+  "glError": 0,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M6, Unspecified Version)",
+  "step": {
+   "mean": 0.020000000298023225,
+   "median": 0,
+   "p95": 0.10000000149011612,
+   "min": 0,
+   "max": 0.10000000149011612
+  },
+  "frame": {
+   "mean": 3.232000000476837,
+   "median": 2.7999999970197678,
+   "p95": 6.799999997019768,
+   "min": 1.1000000014901161,
+   "max": 8.700000002980232
+  }
+ }
+]

@@ -1,0 +1,157 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SDF shapes: differences</title>
+<style>body { background: #1b1b1b; color: #cccccc; font: 12px monospace; } pre { white-space: pre-wrap; }</style>
+</head>
+<body>
+<pre id="out">working...</pre>
+<script src="/scenes.js"></script>
+<script>
+//  Compares the pictures of each scene, saves a picture of where old and sdf differ,
+//  and saves the numbers to out/results.json.
+(function ()
+{
+    var out = document.getElementById('out');
+
+    function load (name)
+    {
+        return new Promise(function (resolve)
+        {
+            var img = new Image();
+
+            img.onload = function ()
+            {
+                var c = document.createElement('canvas');
+
+                c.width = img.width;
+                c.height = img.height;
+
+                var ctx = c.getContext('2d');
+
+                ctx.drawImage(img, 0, 0);
+
+                resolve(ctx.getImageData(0, 0, c.width, c.height));
+            };
+
+            img.onerror = function () { resolve(null); };
+            img.src = '/out/' + name + '?t=' + Date.now();
+        });
+    }
+
+    function json (name)
+    {
+        return fetch('/out/' + name + '?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    }
+
+    //  How two pictures differ: the share of pixels which differ at all, the share which differ
+    //  by more than 32 levels in some channel, and the mean difference over the pixels which differ.
+    function compare (a, b, diff)
+    {
+        if (!a || !b || a.width !== b.width || a.height !== b.height) { return null; }
+
+        var n = a.width * a.height;
+        var any = 0;
+        var big = 0;
+        var sum = 0;
+
+        for (var i = 0; i < n; i++)
+        {
+            var o = i * 4;
+            var d = Math.max(Math.abs(a.data[o] - b.data[o]), Math.abs(a.data[o + 1] - b.data[o + 1]), Math.abs(a.data[o + 2] - b.data[o + 2]), Math.abs(a.data[o + 3] - b.data[o + 3]));
+
+            if (d > 0) { any++; sum += d; }
+            if (d > 32) { big++; }
+
+            if (diff)
+            {
+                var v = Math.min(255, d * 3);
+
+                diff.data[o] = v;
+                diff.data[o + 1] = (d > 32) ? 60 : v;
+                diff.data[o + 2] = (d > 32) ? 60 : v;
+                diff.data[o + 3] = 255;
+            }
+        }
+
+        return { any: 100 * any / n, big: 100 * big / n, mean: any ? sum / any : 0 };
+    }
+
+    function save (name, body)
+    {
+        return fetch('/save?name=' + name, { method: 'POST', body: body });
+    }
+
+    var results = [];
+
+    function one (index)
+    {
+        if (index >= SCENES.length)
+        {
+            return save('results.json', JSON.stringify(results, null, 1)).then(function ()
+            {
+                window.__results = results;
+                out.textContent = 'done\n' + results.map(function (r)
+                {
+                    return r.name + '  old/sdf ' + (r.oldSdf ? r.oldSdf.any.toFixed(2) + '% (' + r.oldSdf.big.toFixed(2) + '% big)' : '-') +
+                        '  old/canvas ' + (r.oldCanvas ? r.oldCanvas.big.toFixed(2) + '% big' : '-') +
+                        '  sdf/canvas ' + (r.sdfCanvas ? r.sdfCanvas.big.toFixed(2) + '% big' : '-') +
+                        (r.errors.length ? '  ERRORS ' + r.errors.join(' | ') : '');
+                }).join('\n');
+            });
+        }
+
+        var def = SCENES[index];
+
+        return Promise.all([
+            load(def.name + '.old.png'), load(def.name + '.sdf.png'), (def.canvas === false) ? null : load(def.name + '.canvas.png'),
+            json(def.name + '.old.json'), json(def.name + '.sdf.json'), (def.canvas === false) ? null : json(def.name + '.canvas.json')
+        ]).then(function (got)
+        {
+            var old = got[0];
+            var sdf = got[1];
+            var canvas = got[2];
+            var c = document.createElement('canvas');
+            var diff = null;
+            var errors = [];
+
+            [ got[3], got[4], got[5] ].forEach(function (info, i)
+            {
+                if (info && info.error) { errors.push([ 'old', 'sdf', 'canvas' ][i] + ': ' + info.error); }
+                if (info && info.errors && info.errors.length) { errors.push([ 'old', 'sdf', 'canvas' ][i] + ': ' + info.errors.join(', ')); }
+            });
+
+            if (old)
+            {
+                c.width = old.width;
+                c.height = old.height;
+                diff = c.getContext('2d').createImageData(old.width, old.height);
+            }
+
+            var result = {
+                name: def.name,
+                title: def.title,
+                note: def.note,
+                canvas: def.canvas !== false,
+                oldSdf: compare(old, sdf, diff),
+                oldCanvas: compare(old, canvas, null),
+                sdfCanvas: compare(sdf, canvas, null),
+                errors: errors
+            };
+
+            results.push(result);
+
+            if (!diff || !result.oldSdf) { return one(index + 1); }
+
+            c.getContext('2d').putImageData(diff, 0, 0);
+
+            return save(def.name + '.diff.png', c.toDataURL('image/png')).then(function () { return one(index + 1); });
+        });
+    }
+
+    one(0);
+}());
+</script>
+</body>
+</html>

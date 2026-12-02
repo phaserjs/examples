@@ -1,0 +1,1716 @@
+//  The scenes which test the SDF shapes prototype.
+//
+//  Each one is drawn three times: by the WebGL renderer with triangles (old),
+//  by the WebGL renderer with signed distance fields (sdf), and by the Canvas
+//  renderer, which is the reference for the shape a thing should be.
+//  `canvas: false` is for scenes which use things the Canvas renderer can't do.
+
+var seed = 12345;
+
+function rnd ()
+{
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+
+    return seed / 4294967296;
+}
+
+function between (a, b)
+{
+    return a + rnd() * (b - a);
+}
+
+function color ()
+{
+    var palette = [ 0xffcc00, 0xff5577, 0x55ddff, 0x88ff66, 0xffffff, 0xcc88ff, 0xff9944 ];
+
+    return palette[Math.floor(rnd() * palette.length)];
+}
+
+//  A set of shapes which uses every kind of primitive. Many scenes draw it.
+function sampler (g)
+{
+    g.fillStyle(0xffcc00, 1);
+    g.fillCircle(80, 80, 60);
+
+    g.lineStyle(6, 0xffffff, 1);
+    g.strokeCircle(80, 80, 60);
+
+    g.fillStyle(0x55ddff, 1);
+    g.fillRoundedRect(170, 20, 180, 120, 30);
+
+    g.lineStyle(3, 0xff5577, 1);
+    g.strokeRoundedRect(170, 20, 180, 120, { tl: 0, tr: 40, bl: 20, br: 60 });
+
+    g.fillStyle(0x88ff66, 1);
+    g.fillRect(380, 20, 100, 120);
+
+    g.lineStyle(8, 0xcc88ff, 1);
+    g.strokeRect(400, 40, 120, 80);
+
+    g.lineStyle(2, 0xffffff, 1);
+    g.lineBetween(20, 170, 520, 190);
+
+    g.lineStyle(1, 0xffcc00, 1);
+    g.lineBetween(20, 185, 520, 160);
+
+    g.fillStyle(0xff9944, 1);
+    g.fillTriangle(540, 140, 600, 20, 660, 140);
+
+    g.fillStyle(0xff5577, 1);
+    g.fillEllipse(720, 80, 90, 130);
+
+    g.lineStyle(4, 0x55ddff, 1);
+    g.beginPath();
+    g.moveTo(540, 170);
+    g.lineTo(600, 190);
+    g.lineTo(660, 160);
+    g.lineTo(760, 190);
+    g.strokePath();
+}
+
+var SCENES = [];
+
+SCENES.push({
+    name: 'circles',
+    title: 'Circles, from half a pixel to 55 pixels',
+    note: 'Rows: filled, stroked 1 wide, stroked 3 wide, stroked half a pixel wide, filled and stroked at 60% alpha.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var radii = [ 0.5, 1, 1.5, 2, 3, 5, 8, 13, 21, 34, 55 ];
+        var widths = [ 0, 1, 3, 0.5 ];
+        var x, i, r;
+
+        for (var row = 0; row < 4; row++)
+        {
+            x = 20.3;
+
+            for (i = 0; i < radii.length; i++)
+            {
+                r = radii[i];
+
+                if (row === 0)
+                {
+                    g.fillStyle(0xffcc00, 1);
+                    g.fillCircle(x + r, 60 + row * 118, r);
+                }
+                else
+                {
+                    g.lineStyle(widths[row], 0xffffff, 1);
+                    g.strokeCircle(x + r, 60 + row * 118, r);
+                }
+
+                x += r * 2 + 14.37;
+            }
+        }
+
+        x = 30;
+
+        for (i = 4; i < radii.length; i++)
+        {
+            r = radii[i];
+
+            g.fillStyle(0xff5577, 0.6);
+            g.fillCircle(x + r, 535, r);
+            g.lineStyle(6, 0xffffff, 0.6);
+            g.strokeCircle(x + r, 535, r);
+
+            x += r * 2 + 26;
+        }
+    }
+});
+
+SCENES.push({
+    name: 'rounded-rects',
+    title: 'Rectangles with rounded corners',
+    note: 'Row 1 filled. Row 2 stroked 4 wide. Row 3 stroked 1 wide. Row 4: a thick stroke on a small radius, a radius longer than half the side, corners which curve inwards, and some very small ones. The last two kinds are still drawn as triangles.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var radii = [ 20, { tl: 0, tr: 30, bl: 10, br: 45 }, 45, 0 ];
+        var i;
+
+        for (i = 0; i < 4; i++)
+        {
+            g.fillStyle(0x55ddff, 1);
+            g.fillRoundedRect(20 + i * 195, 20, 170, 90, radii[i]);
+
+            g.lineStyle(4, 0xffcc00, 1);
+            g.strokeRoundedRect(20 + i * 195, 140, 170, 90, radii[i]);
+
+            g.lineStyle(1, 0xffffff, 1);
+            g.strokeRoundedRect(20.5 + i * 195, 260.5, 170, 90, radii[i]);
+        }
+
+        g.lineStyle(24, 0xff5577, 0.8);
+        g.strokeRoundedRect(40, 400, 150, 120, 10);
+
+        g.fillStyle(0x88ff66, 1);
+        g.fillRoundedRect(230, 390, 110, 60, 50);
+        g.lineStyle(3, 0xffffff, 1);
+        g.strokeRoundedRect(230, 480, 110, 60, 50);
+
+        g.fillStyle(0xcc88ff, 1);
+        g.fillRoundedRect(380, 390, 150, 90, { tl: -24, tr: 24, bl: 24, br: -24 });
+        g.lineStyle(3, 0xffffff, 1);
+        g.strokeRoundedRect(380, 500, 150, 70, { tl: -20, tr: 20, bl: 20, br: -20 });
+
+        var sizes = [ 3, 5, 8, 12, 18, 26 ];
+        var x = 570;
+
+        for (i = 0; i < sizes.length; i++)
+        {
+            g.fillStyle(0xffcc00, 1);
+            g.fillRoundedRect(x, 400, sizes[i] * 1.5, sizes[i], sizes[i] / 3);
+            g.lineStyle(1, 0xffffff, 1);
+            g.strokeRoundedRect(x, 450, sizes[i] * 1.5, sizes[i], sizes[i] / 3);
+
+            x += sizes[i] * 1.5 + 9;
+        }
+
+        g.fillStyle(0xff9944, 0.7);
+        g.fillRoundedRect(580, 500, 180, 70, 22);
+        g.lineStyle(10, 0xffffff, 0.7);
+        g.strokeRoundedRect(580, 500, 180, 70, 22);
+    }
+});
+
+SCENES.push({
+    name: 'lines-and-rects',
+    title: 'Lines, stroked rectangles and filled rectangles',
+    note: 'Fans of lines 1, 3 and half a pixel wide. Level lines on whole pixels and on half pixels, from a quarter of a pixel to 8 wide. Stroked rectangles at 60% alpha: the old corners are drawn twice. A grid of filled rectangles which touch, at positions between pixels: there must be no gaps.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var i, a;
+        var fans = [ [ 120, 120, 1 ], [ 360, 120, 3 ], [ 600, 120, 0.5 ] ];
+
+        fans.forEach(function (fan)
+        {
+            g.lineStyle(fan[2], 0xffffff, 1);
+
+            for (i = 0; i < 24; i++)
+            {
+                a = i * Math.PI / 12;
+                g.lineBetween(fan[0] + Math.cos(a) * 12, fan[1] + Math.sin(a) * 12, fan[0] + Math.cos(a) * 105, fan[1] + Math.sin(a) * 105);
+            }
+        });
+
+        var widths = [ 0.25, 0.5, 1, 2, 4, 8 ];
+
+        for (i = 0; i < widths.length; i++)
+        {
+            g.lineStyle(widths[i], 0xffcc00, 1);
+            g.lineBetween(20, 260 + i * 14, 180, 260 + i * 14);
+            g.lineBetween(200, 260.5 + i * 14, 360, 260.5 + i * 14);
+            g.lineBetween(390 + i * 14, 250, 390 + i * 14, 340);
+            g.lineBetween(490.5 + i * 14, 250, 490.5 + i * 14, 340);
+        }
+
+        var strokes = [ 1, 2, 5, 12 ];
+
+        for (i = 0; i < strokes.length; i++)
+        {
+            g.lineStyle(strokes[i], 0x55ddff, 0.6);
+            g.strokeRect(600 + i * 6, 250 + i * 6, 170 - i * 34, 90 - i * 22);
+        }
+
+        //  White underneath shows any gap between the cells.
+        g.fillStyle(0xffffff, 1);
+        g.fillRect(18, 378, 330, 204);
+
+        for (var cy = 0; cy < 11; cy++)
+        {
+            for (var cx = 0; cx < 18; cx++)
+            {
+                g.fillStyle(((cx + cy) % 2) ? 0x223355 : 0x2a3d66, 1);
+                g.fillRect(20.3 + cx * 18.1, 380.7 + cy * 18.1, 18.1, 18.1);
+            }
+        }
+
+        g.lineStyle(6, 0xff5577, 1);
+        g.beginPath();
+        g.moveTo(380, 400);
+
+        for (i = 1; i < 9; i++)
+        {
+            g.lineTo(380 + i * 24, (i % 2) ? 460 : 400);
+        }
+
+        g.strokePath();
+
+        g.lineStyle(2, 0xffffff, 1);
+        g.strokeTriangle(380, 570, 450, 480, 520, 570);
+        g.fillStyle(0x88ff66, 1);
+        g.fillTriangle(540, 570, 610, 480, 680, 570);
+
+        g.lineStyle(1, 0xffffff, 1);
+        g.strokeRect(700.5, 400.5, 80, 60);
+        g.strokeRect(700, 480, 80, 60);
+    }
+});
+
+SCENES.push({
+    name: 'tiny',
+    title: 'Three thousand very small shapes',
+    note: 'Circles with a radius from a tenth of a pixel to 3 pixels, thin lines, and small rounded rectangles. Something smaller than a pixel should fade, not disappear or grow.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var i, x, y;
+
+        seed = 99;
+
+        for (i = 0; i < 2400; i++)
+        {
+            g.fillStyle(color(), 1);
+            g.fillCircle(between(0, 800), between(0, 400), between(0.1, 3));
+        }
+
+        for (i = 0; i < 300; i++)
+        {
+            x = between(0, 800);
+            y = between(400, 500);
+
+            g.lineStyle(between(0.1, 1.2), color(), 1);
+            g.lineBetween(x, y, x + between(-30, 30), y + between(-30, 30));
+        }
+
+        for (i = 0; i < 300; i++)
+        {
+            g.fillStyle(color(), 1);
+            g.fillRoundedRect(between(0, 790), between(510, 590), between(1, 8), between(1, 6), between(0.2, 1));
+        }
+    }
+});
+
+SCENES.push({
+    name: 'huge',
+    title: 'Very large shapes, whose edges cross the screen',
+    note: 'A filled circle of radius 5000, a stroked circle of radius 3000 and a rounded rectangle 20000 across. The old circles are 100 straight lines, each over 180 pixels long here.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+
+        g.fillStyle(0x2a5d8f, 1);
+        g.fillRoundedRect(-479, -18821, 20000, 20000, 3000);
+
+        g.fillStyle(0xffcc00, 1);
+        g.fillCircle(400, 5300, 5000);
+
+        g.lineStyle(40, 0xff5577, 1);
+        g.strokeCircle(-2600, 300, 3000);
+
+        g.lineStyle(1, 0xffffff, 1);
+        g.strokeCircle(3500, 300, 3000);
+    }
+});
+
+SCENES.push({
+    name: 'transforms',
+    title: 'Rotation, uneven scale, flips, nested Containers and the canvas transform methods',
+    note: 'Top: turned, stretched 3 by 0.5 (the stroke stretches with it), and flipped. Bottom: a turned Graphics inside a stretched and turned Container, which skews it, then translateCanvas, rotateCanvas and scaleCanvas with save and restore.',
+    create: function (scene)
+    {
+        var g1 = scene.add.graphics({ x: 140, y: 130 });
+
+        g1.setRotation(0.4);
+        g1.fillStyle(0x55ddff, 1);
+        g1.fillRoundedRect(-90, -45, 180, 90, 24);
+        g1.lineStyle(4, 0xffffff, 1);
+        g1.strokeRoundedRect(-90, -45, 180, 90, 24);
+        g1.fillStyle(0xffcc00, 1);
+        g1.fillCircle(0, 0, 28);
+
+        var g2 = scene.add.graphics({ x: 410, y: 130 });
+
+        g2.setScale(3, 0.5);
+        g2.fillStyle(0xff5577, 1);
+        g2.fillCircle(0, 0, 40);
+        g2.lineStyle(8, 0xffffff, 1);
+        g2.strokeCircle(0, 0, 40);
+        g2.lineStyle(4, 0xffcc00, 1);
+        g2.lineBetween(-36, -150, 36, 150);
+
+        var g3 = scene.add.graphics({ x: 670, y: 130 });
+
+        g3.setScale(-1, 1.5);
+        g3.setRotation(-0.3);
+        g3.fillStyle(0x88ff66, 1);
+        g3.fillRoundedRect(-70, -40, 140, 80, { tl: 5, tr: 40, bl: 5, br: 5 });
+        g3.lineStyle(3, 0xffffff, 1);
+        g3.strokeRoundedRect(-70, -40, 140, 80, { tl: 5, tr: 40, bl: 5, br: 5 });
+
+        var g4 = scene.add.graphics();
+
+        g4.setRotation(0.7);
+        g4.fillStyle(0xcc88ff, 1);
+        g4.fillCircle(0, 0, 50);
+        g4.lineStyle(5, 0xffffff, 1);
+        g4.strokeCircle(0, 0, 50);
+        g4.fillStyle(0xffcc00, 1);
+        g4.fillRoundedRect(-30, -20, 60, 40, 10);
+        g4.lineStyle(2, 0x000000, 1);
+        g4.lineBetween(-60, 0, 60, 0);
+        g4.strokeRect(-40, -30, 80, 60);
+
+        var container = scene.add.container(200, 420, [ g4 ]);
+
+        container.setScale(2.2, 0.7);
+        container.setRotation(0.5);
+
+        var g5 = scene.add.graphics({ x: 540, y: 420 });
+
+        g5.fillStyle(0xffffff, 1);
+        g5.fillCircle(0, 0, 10);
+        g5.save();
+        g5.translateCanvas(60, 0);
+        g5.rotateCanvas(0.5);
+        g5.scaleCanvas(2, 1);
+        g5.fillStyle(0xff9944, 1);
+        g5.fillCircle(0, 0, 30);
+        g5.lineStyle(3, 0xffffff, 1);
+        g5.strokeRoundedRect(-45, -45, 90, 90, 16);
+        g5.save();
+        g5.translateCanvas(0, 70);
+        g5.scaleCanvas(0.5, 0.5);
+        g5.fillStyle(0x55ddff, 1);
+        g5.fillRoundedRect(-40, -20, 80, 40, 20);
+        g5.restore();
+        g5.lineBetween(-45, 0, 45, 0);
+        g5.restore();
+        g5.lineStyle(2, 0x88ff66, 1);
+        g5.strokeCircle(0, 0, 24);
+    }
+});
+
+SCENES.push({
+    name: 'camera-zoom-in',
+    title: 'The camera zoomed in 50 times',
+    note: 'Shapes a few pixels across, drawn 50 times bigger. The old circles are plainly polygons at this size.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+
+        g.fillStyle(0xffcc00, 1);
+        g.fillCircle(97, 98.5, 3);
+        g.lineStyle(0.3, 0xffffff, 1);
+        g.strokeCircle(103.5, 97.5, 2.2);
+        g.fillStyle(0x55ddff, 1);
+        g.fillRoundedRect(93, 102, 6, 3, 1);
+        g.lineStyle(0.1, 0xff5577, 1);
+        g.lineBetween(93, 96, 107, 105);
+        g.lineStyle(0.2, 0x88ff66, 1);
+        g.strokeRect(100.5, 101, 5, 3.5);
+        g.strokeRoundedRect(92.5, 94.5, 4, 2.5, 0.8);
+
+        scene.cameras.main.setZoom(50);
+        scene.cameras.main.centerOn(100, 100);
+    }
+});
+
+SCENES.push({
+    name: 'camera-zoom-extreme',
+    title: 'The camera zoomed in 1000 times, on the edge of a circle',
+    note: 'A circle of radius 100. The camera looks at the point where the old circle has a corner.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+
+        g.fillStyle(0xffcc00, 1);
+        g.fillCircle(0, 0, 100);
+        g.lineStyle(0.05, 0xff5577, 1);
+        g.strokeCircle(0, 0, 100.2);
+
+        scene.cameras.main.setZoom(1000);
+        scene.cameras.main.centerOn(100, 0);
+    }
+});
+
+SCENES.push({
+    name: 'camera-zoom-out',
+    title: 'The camera zoomed out 50 times',
+    note: 'A world 40000 across. Big shapes, and 2500 ordinary ones which are each less than a pixel here. Lines 4 wide are a twelfth of a pixel.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var i;
+
+        seed = 7;
+
+        g.fillStyle(0x2a5d8f, 1);
+        g.fillRoundedRect(-18000, -13000, 12000, 9000, 2500);
+        g.fillStyle(0xffcc00, 1);
+        g.fillCircle(6000, -6000, 5000);
+        g.lineStyle(300, 0xff5577, 1);
+        g.strokeCircle(-9000, 6000, 5000);
+        g.lineStyle(60, 0xffffff, 1);
+        g.strokeRoundedRect(2000, 2000, 14000, 10000, 3000);
+
+        for (i = 0; i < 2500; i++)
+        {
+            g.fillStyle(color(), 1);
+            g.fillCircle(between(-20000, 20000), between(-15000, 15000), between(5, 60));
+        }
+
+        g.lineStyle(4, 0xffffff, 1);
+
+        for (i = 0; i < 40; i++)
+        {
+            g.lineBetween(-20000, -15000 + i * 750, 20000, -14000 + i * 750);
+        }
+
+        scene.cameras.main.setZoom(0.02);
+        scene.cameras.main.centerOn(0, 0);
+    }
+});
+
+SCENES.push({
+    name: 'camera-far',
+    title: 'The camera a million pixels from the origin, zoomed and turned',
+    note: 'The camera is at 1,000,000 by -2,000,000, zoomed 2 times and turned. The top shapes belong to a Graphics placed out there. The bottom ones belong to a Graphics at the origin, with the large numbers in its commands.',
+    create: function (scene)
+    {
+        var ox = 1000000;
+        var oy = -2000000;
+
+        var g = scene.add.graphics({ x: ox, y: oy });
+
+        g.fillStyle(0xffcc00, 1);
+        g.fillCircle(-80, -60, 40);
+        g.lineStyle(3, 0xffffff, 1);
+        g.strokeCircle(-80, -60, 40);
+        g.fillStyle(0x55ddff, 1);
+        g.fillRoundedRect(-10, -100, 130, 80, 20);
+        g.lineStyle(2, 0xff5577, 1);
+        g.lineBetween(-150, -10, 150, -10);
+
+        var g2 = scene.add.graphics();
+
+        g2.fillStyle(0x88ff66, 1);
+        g2.fillCircle(ox - 80, oy + 60, 40);
+        g2.lineStyle(3, 0xffffff, 1);
+        g2.strokeCircle(ox - 80, oy + 60, 40);
+        g2.fillStyle(0xcc88ff, 1);
+        g2.fillRoundedRect(ox - 10, oy + 20, 130, 80, 20);
+        g2.lineStyle(2, 0xff5577, 1);
+        g2.lineBetween(ox - 150, oy + 110, ox + 150, oy + 110);
+
+        scene.cameras.main.setZoom(2);
+        scene.cameras.main.setRotation(0.3);
+        scene.cameras.main.centerOn(ox, oy);
+    }
+});
+
+SCENES.push({
+    name: 'multi-camera',
+    title: 'Four cameras on one scene',
+    note: 'Top left: as it is. Top right: zoomed 3 times. Bottom left: zoomed out to 0.3 and turned. Bottom right: scrolled, zoomed 1.5 times, with a background color.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+
+        sampler(g);
+
+        g.fillStyle(0xffffff, 1);
+        g.fillCircle(400, 300, 30);
+        g.lineStyle(3, 0xff5577, 1);
+        g.strokeRoundedRect(300, 230, 200, 140, 30);
+
+        scene.cameras.main.setViewport(0, 0, 400, 300);
+
+        scene.cameras.add(400, 0, 400, 300).setZoom(3).centerOn(120, 90);
+        scene.cameras.add(0, 300, 400, 300).setZoom(0.3).setRotation(0.5).centerOn(400, 150);
+        scene.cameras.add(400, 300, 400, 300).setZoom(1.5).setScroll(180, 120).setBackgroundColor(0x113322);
+    }
+});
+
+SCENES.push({
+    name: 'render-texture',
+    title: 'Drawn to a Render Texture and a Dynamic Texture',
+    canvas: false,
+    note: 'Top: a Graphics drawn into a Render Texture, shown at its own size, and again 3 times bigger. Bottom: the same Graphics in a Dynamic Texture on an Image which is turned, and the Graphics itself for comparison. A texture has no multisampling, so the old shapes have hard edges in it.',
+    create: function (scene)
+    {
+        var g = scene.make.graphics({}, false);
+
+        g.fillStyle(0xffcc00, 1);
+        g.fillCircle(50, 50, 40);
+        g.lineStyle(3, 0xffffff, 1);
+        g.strokeCircle(50, 50, 40);
+        g.fillStyle(0x55ddff, 1);
+        g.fillRoundedRect(100, 10, 90, 60, 18);
+        g.lineStyle(1, 0xff5577, 1);
+        g.lineBetween(10, 100, 190, 118);
+        g.lineStyle(2, 0x88ff66, 1);
+        g.strokeRoundedRect(105, 80, 80, 34, 10);
+
+        var rt = scene.add.renderTexture(110, 80, 200, 128);
+
+        rt.draw(g, 0, 0);
+        rt.render();
+
+        scene.add.image(500, 200, rt.texture).setScale(3);
+
+        var dt = scene.textures.addDynamicTexture('dt', 200, 128);
+
+        dt.draw(g, 0, 0);
+        dt.render();
+
+        scene.add.image(130, 480, 'dt').setRotation(0.3);
+
+        var shown = scene.add.graphics({ x: 30, y: 250 });
+
+        shown.fillStyle(0xffcc00, 1);
+        shown.fillCircle(50, 50, 40);
+        shown.lineStyle(3, 0xffffff, 1);
+        shown.strokeCircle(50, 50, 40);
+        shown.fillStyle(0x55ddff, 1);
+        shown.fillRoundedRect(100, 10, 90, 60, 18);
+        shown.lineStyle(1, 0xff5577, 1);
+        shown.lineBetween(10, 100, 190, 118);
+        shown.lineStyle(2, 0x88ff66, 1);
+        shown.strokeRoundedRect(105, 80, 80, 34, 10);
+    }
+});
+
+SCENES.push({
+    name: 'mask',
+    title: 'A Graphics used as a mask',
+    canvas: false,
+    note: 'Left: a picture masked by a Graphics of a circle, a rounded rectangle, a stroked circle and a line. Middle: the same mask, inverted. Right: a picture masked by a Container which holds two Graphics, one of them at 60% alpha. The mask is drawn to a texture, where the old shapes have hard edges.',
+    preload: function (scene)
+    {
+        scene.load.image('pic', '/assets/skies/bigsky.png');
+    },
+    create: function (scene)
+    {
+        function makeMask (x, y)
+        {
+            var m = scene.make.graphics({ x: x, y: y }, false);
+
+            m.fillStyle(0xffffff, 1);
+            m.fillCircle(0, -60, 70);
+            m.fillRoundedRect(-100, 20, 200, 110, 30);
+            m.lineStyle(10, 0xffffff, 1);
+            m.strokeCircle(0, 180, 40);
+            m.lineBetween(-100, 240, 100, 250);
+
+            return m;
+        }
+
+        var a = scene.add.image(135, 300, 'pic').setDisplaySize(250, 580);
+
+        a.enableFilters().filters.external.addMask(makeMask(135, 240));
+
+        var b = scene.add.image(400, 300, 'pic').setDisplaySize(250, 580);
+
+        b.enableFilters().filters.external.addMask(makeMask(400, 240), true);
+
+        var c = scene.add.image(665, 300, 'pic').setDisplaySize(250, 580);
+
+        var mg = scene.make.graphics({}, false);
+
+        mg.fillStyle(0xffffff, 0.6);
+        mg.fillRoundedRect(-110, -260, 220, 200, 50);
+
+        var arc = scene.make.graphics({}, false);
+
+        arc.fillStyle(0xffffff, 1);
+        arc.fillCircle(0, 100, 100);
+
+        var container = scene.make.container({ x: 665, y: 300 }, false);
+
+        container.add([ mg, arc ]);
+
+        c.enableFilters().filters.external.addMask(container);
+    }
+});
+
+SCENES.push({
+    name: 'stencil',
+    title: 'A Graphics used as a Stencil',
+    canvas: false,
+    note: 'A picture seen through a Stencil made of a Graphics, then one made of an Arc Shape and a rounded Rectangle Shape, then one with the alpha strategy set to a threshold. A stencil has no part-covered pixels, so a smooth edge is dithered or cut.',
+    preload: function (scene)
+    {
+        scene.load.image('pic', '/assets/skies/bigsky.png');
+    },
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+
+        g.fillStyle(0xffffff, 1);
+        g.fillCircle(0, -60, 90);
+        g.fillRoundedRect(-110, 50, 220, 120, 40);
+        g.lineStyle(12, 0xffffff, 1);
+        g.lineBetween(-110, 200, 110, 230);
+
+        scene.add.container(140, 280, [
+            scene.add.stencil(0, 0, g),
+            scene.add.image(0, 0, 'pic').setDisplaySize(260, 560)
+        ]);
+
+        var arc = scene.add.arc(0, -80, 90, 0, 360, false, 0xffffff, 1);
+        var rect = scene.add.rectangle(0, 110, 200, 130, 0xffffff, 1).setRounded(40);
+
+        scene.add.container(400, 280, [
+            scene.add.stencil(0, 0, [ arc, rect ]),
+            scene.add.image(0, 0, 'pic').setDisplaySize(260, 560)
+        ]);
+
+        var g2 = scene.add.graphics();
+
+        g2.fillStyle(0xffffff, 1);
+        g2.fillCircle(0, -60, 90);
+        g2.fillRoundedRect(-110, 50, 220, 120, 40);
+        g2.lineStyle(12, 0xffffff, 1);
+        g2.lineBetween(-110, 200, 110, 230);
+
+        scene.add.container(660, 280, [
+            scene.add.stencil(0, 0, g2, { stencilAlphaStrategy: 0.5 }),
+            scene.add.image(0, 0, 'pic').setDisplaySize(260, 560)
+        ]);
+    }
+});
+
+SCENES.push({
+    name: 'hard-edges',
+    title: 'The hardEdges property',
+    canvas: false,
+    note: 'Top row: a Graphics, turned a little, with smooth edges, then the same with `hardEdges` set. Second row: an Arc, an Ellipse, a rounded Rectangle and a Line Shape, smooth and then hard. Bottom: a picture masked by a Graphics, smooth on the left and with `hardEdges` on the right. The old renderer ignores the property.',
+    preload: function (scene)
+    {
+        scene.load.image('pic', '/assets/skies/bigsky.png');
+    },
+    create: function (scene)
+    {
+        function draw (g)
+        {
+            g.fillStyle(0xffcc00, 1);
+            g.fillCircle(0, 0, 50);
+            g.lineStyle(6, 0xffffff, 1);
+            g.strokeCircle(0, 0, 50);
+            g.fillStyle(0x55ddff, 1);
+            g.fillRoundedRect(70, -45, 140, 90, 24);
+            g.lineStyle(3, 0xff5577, 1);
+            g.strokeRoundedRect(70, -45, 140, 90, 24);
+            g.lineStyle(2, 0x88ff66, 1);
+            g.lineBetween(230, -40, 320, 45);
+            g.lineStyle(8, 0xcc88ff, 1);
+            g.strokeRect(240, -30, 70, 50);
+
+            return g;
+        }
+
+        draw(scene.add.graphics({ x: 70, y: 80 })).setRotation(0.1);
+        draw(scene.add.graphics({ x: 460, y: 80, hardEdges: true })).setRotation(0.1);
+
+        function shapes (x, hard)
+        {
+            var list = [
+                scene.add.arc(x, 220, 40, 0, 360, false, 0xffcc00, 1).setStrokeStyle(4, 0xffffff, 1),
+                scene.add.ellipse(x + 100, 220, 90, 50, 0xff5577, 1),
+                scene.add.rectangle(x + 210, 220, 90, 60, 0x55ddff, 1).setRounded(16).setAngle(12),
+                scene.add.line(x + 300, 220, 0, 0, 60, 50, 0xffffff, 1).setLineWidth(3)
+            ];
+
+            list.forEach(function (shape) { shape.setHardEdges(hard); });
+        }
+
+        shapes(70, false);
+        shapes(460, true);
+
+        function makeMask (x, y, hard)
+        {
+            var m = scene.make.graphics({ x: x, y: y }, false);
+
+            m.fillStyle(0xffffff, 1);
+            m.fillCircle(-90, 0, 80);
+            m.fillRoundedRect(10, -70, 160, 140, 40);
+            m.lineStyle(10, 0xffffff, 1);
+            m.lineBetween(-170, 100, 170, 120);
+            m.setHardEdges(hard);
+
+            return m;
+        }
+
+        var a = scene.add.image(200, 440, 'pic').setDisplaySize(380, 290);
+
+        a.enableFilters().filters.external.addMask(makeMask(200, 420, false));
+
+        var b = scene.add.image(600, 440, 'pic').setDisplaySize(380, 290);
+
+        b.enableFilters().filters.external.addMask(makeMask(600, 420, true));
+    }
+});
+
+SCENES.push({
+    name: 'stencil-strategies',
+    title: 'A Stencil with each alpha strategy',
+    canvas: false,
+    note: 'A picture seen through a Stencil of a circle, a rounded rectangle and a line. Left: the default, `dither`. Middle: `keep`, which writes every pixel a shape is drawn to. Right: `dither` with the fill at 50% alpha, which should let half of the pixels through.',
+    preload: function (scene)
+    {
+        scene.load.image('pic', '/assets/skies/bigsky.png');
+    },
+    create: function (scene)
+    {
+        function make (alpha)
+        {
+            var g = scene.add.graphics();
+
+            g.fillStyle(0xffffff, alpha);
+            g.fillCircle(0, -120, 90);
+            g.fillRoundedRect(-110, 0, 220, 120, 40);
+            g.lineStyle(12, 0xffffff, alpha);
+            g.lineBetween(-110, 160, 110, 200);
+
+            return g;
+        }
+
+        scene.add.container(140, 300, [
+            scene.add.stencil(0, 0, make(1)),
+            scene.add.image(0, 0, 'pic').setDisplaySize(260, 560)
+        ]);
+
+        scene.add.container(400, 300, [
+            scene.add.stencil(0, 0, make(1), { stencilAlphaStrategy: 'keep' }),
+            scene.add.image(0, 0, 'pic').setDisplaySize(260, 560)
+        ]);
+
+        scene.add.container(660, 300, [
+            scene.add.stencil(0, 0, make(0.5)),
+            scene.add.image(0, 0, 'pic').setDisplaySize(260, 560)
+        ]);
+    }
+});
+
+SCENES.push({
+    name: 'alpha-overlap',
+    title: 'Alpha, where a stroke meets itself or a fill',
+    note: 'Everything is half transparent, over white bars. The old stroked rectangles and rounded rectangles are darker where their pieces overlap. Bottom right: the whole Graphics at alpha 0.5.',
+    create: function (scene)
+    {
+        var bars = scene.add.graphics();
+
+        bars.fillStyle(0xffffff, 1);
+
+        for (var i = 0; i < 20; i++)
+        {
+            bars.fillRect(i * 40, 0, 20, 600);
+        }
+
+        var g = scene.add.graphics();
+
+        g.lineStyle(30, 0x0044cc, 0.5);
+        g.strokeRect(50, 50, 200, 130);
+
+        g.lineStyle(30, 0xcc2200, 0.5);
+        g.strokeRoundedRect(310, 50, 200, 130, 40);
+
+        g.lineStyle(30, 0x008833, 0.5);
+        g.strokeCircle(660, 115, 75);
+
+        g.fillStyle(0xcc2200, 0.5);
+        g.fillCircle(120, 330, 80);
+        g.lineStyle(24, 0x0044cc, 0.5);
+        g.strokeCircle(120, 330, 80);
+
+        g.fillStyle(0x008833, 0.5);
+        g.fillRoundedRect(260, 250, 220, 160, 36);
+        g.lineStyle(24, 0x000000, 0.5);
+        g.strokeRoundedRect(260, 250, 220, 160, 36);
+
+        g.lineStyle(20, 0xcc2200, 0.5);
+        g.lineBetween(540, 250, 760, 410);
+        g.lineBetween(540, 410, 760, 250);
+
+        g.fillStyle(0x0044cc, 0.5);
+        g.fillCircle(100, 510, 60);
+        g.fillCircle(170, 510, 60);
+        g.fillRoundedRect(260, 460, 160, 100, 30);
+        g.fillRoundedRect(340, 480, 160, 100, 30);
+
+        var faded = scene.add.graphics({ x: 560, y: 450 });
+
+        faded.setAlpha(0.5);
+        faded.fillStyle(0xcc2200, 1);
+        faded.fillCircle(60, 60, 60);
+        faded.lineStyle(16, 0x0044cc, 1);
+        faded.strokeCircle(60, 60, 60);
+        faded.fillStyle(0x008833, 1);
+        faded.fillRoundedRect(90, 30, 130, 90, 24);
+    },
+    backgroundColor: '#888888'
+});
+
+SCENES.push({
+    name: 'blend-modes',
+    title: 'Blend modes',
+    canvas: false,
+    note: 'The sampler shapes over a picture, in ADD, MULTIPLY and SCREEN.',
+    preload: function (scene)
+    {
+        scene.load.image('pic', '/assets/skies/bigsky.png');
+    },
+    create: function (scene)
+    {
+        scene.add.image(400, 300, 'pic').setDisplaySize(800, 600);
+
+        var modes = [ Phaser.BlendModes.ADD, Phaser.BlendModes.MULTIPLY, Phaser.BlendModes.SCREEN ];
+
+        modes.forEach(function (mode, i)
+        {
+            var g = scene.add.graphics({ x: 10, y: 5 + i * 198 });
+
+            g.setBlendMode(mode);
+
+            sampler(g);
+        });
+    }
+});
+
+SCENES.push({
+    name: 'gradients',
+    title: 'Gradient fills and gradient lines',
+    canvas: false,
+    note: 'Red, green, blue and yellow at the four corners. Top row: rectangle, circle, rounded rectangle, star, triangle. Bottom row: stroked circle, rectangle, rounded rectangle and lines, then a fill which fades to nothing. The old renderer gives the colors to each triangle in turn. The new one blends them across the whole shape.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+
+        g.fillGradientStyle(0xff0000, 0x00ff00, 0x0000ff, 0xffff00, 1);
+        g.fillRect(20, 30, 130, 180);
+        g.fillCircle(240, 120, 80);
+        g.fillRoundedRect(340, 30, 150, 180, 40);
+
+        var star = [];
+
+        for (var i = 0; i < 10; i++)
+        {
+            var r = (i % 2) ? 38 : 90;
+            var a = -Math.PI / 2 + i * Math.PI / 5;
+
+            star.push({ x: 600 + Math.cos(a) * r, y: 125 + Math.sin(a) * r });
+        }
+
+        g.fillPoints(star, true);
+        g.fillTriangle(700, 210, 745, 30, 790, 210);
+
+        g.lineGradientStyle(16, 0xff0000, 0x00ff00, 0x0000ff, 0xffff00, 1);
+        g.strokeCircle(100, 380, 70);
+        g.strokeRect(210, 310, 130, 140);
+        g.strokeRoundedRect(380, 310, 150, 140, 40);
+        g.lineBetween(570, 310, 780, 330);
+        g.lineBetween(570, 450, 780, 360);
+
+        g.fillGradientStyle(0xffffff, 0xffffff, 0xffffff, 0xffffff, 1, 1, 0, 0);
+        g.fillRoundedRect(20, 490, 370, 90, 30);
+        g.fillGradientStyle(0xff5577, 0x55ddff, 0xff5577, 0x55ddff, 1, 0, 1, 0);
+        g.fillCircle(500, 535, 45);
+        g.fillRect(580, 490, 200, 90);
+    }
+});
+
+SCENES.push({
+    name: 'lighting',
+    title: 'Lit shapes',
+    canvas: false,
+    note: 'A Graphics and three Shapes with lighting on, under two colored lights.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics({ x: 10, y: 20 });
+
+        sampler(g);
+        g.setLighting(true);
+
+        var arc = scene.add.arc(150, 420, 110, 0, 360, false, 0xffffff, 1);
+
+        arc.setStrokeStyle(10, 0xaaaaaa, 1);
+        arc.setLighting(true);
+
+        var rect = scene.add.rectangle(420, 420, 220, 200, 0xffffff, 1);
+
+        rect.setRounded(40);
+        rect.setLighting(true);
+
+        var ellipse = scene.add.ellipse(670, 420, 180, 240, 0xffffff, 1);
+
+        ellipse.setLighting(true);
+
+        scene.lights.enable();
+        scene.lights.setAmbientColor(0x303030);
+        scene.lights.addLight(260, 330, 380, 0xff8844, 2);
+        scene.lights.addLight(620, 250, 380, 0x44aaff, 2);
+    }
+});
+
+SCENES.push({
+    name: 'filters',
+    title: 'Filters on a Graphics, and on the camera',
+    canvas: false,
+    note: 'Top left: blur. Top right: glow. Bottom left: pixelate. Bottom right: no filter. The camera has a vignette, so the whole scene is drawn to a texture first.',
+    create: function (scene)
+    {
+        function make (x, y)
+        {
+            var g = scene.add.graphics({ x: x, y: y });
+
+            g.fillStyle(0xffcc00, 1);
+            g.fillCircle(80, 80, 60);
+            g.lineStyle(6, 0xffffff, 1);
+            g.strokeCircle(80, 80, 60);
+            g.fillStyle(0x55ddff, 1);
+            g.fillRoundedRect(170, 20, 180, 120, 30);
+            g.lineStyle(2, 0xff5577, 1);
+            g.lineBetween(20, 170, 350, 190);
+
+            return g;
+        }
+
+        make(20, 40).enableFilters().filters.internal.addBlur(1, 2, 2, 1);
+        make(420, 40).enableFilters().filters.external.addGlow(0xff5577, 4, 0, 1, false, 10, 10);
+        make(20, 340).enableFilters().filters.internal.addPixelate(3);
+        make(420, 340);
+
+        scene.cameras.main.filters.external.addVignette(0.5, 0.5, 0.9, 0.5);
+    }
+});
+
+SCENES.push({
+    name: 'camera-framebuffer',
+    title: 'Drawn through a camera which has a filter',
+    canvas: false,
+    note: 'The camera has a color matrix filter which changes nothing, so everything is drawn to a texture, which has no multisampling. The old shapes lose their smooth edges. The new ones keep them.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics({ x: 10, y: 20 });
+
+        sampler(g);
+
+        var g2 = scene.add.graphics({ x: 400, y: 420 });
+
+        g2.setRotation(0.2);
+        sampler(g2);
+        g2.setScale(0.5);
+
+        scene.add.arc(120, 420, 90, 0, 360, false, 0xffcc00, 1).setStrokeStyle(3, 0xffffff, 1);
+        scene.add.ellipse(300, 420, 110, 200, 0x55ddff, 1).setStrokeStyle(3, 0xffffff, 1).setRotation(0.4);
+
+        scene.cameras.main.filters.internal.addColorMatrix();
+    }
+});
+
+SCENES.push({
+    name: 'pixel-art',
+    title: 'With pixelArt set in the game config',
+    render: { pixelArt: true },
+    note: 'pixelArt turns antialiasing off. The edges of the new shapes are hard, to match.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics({ x: 10, y: 20 });
+
+        sampler(g);
+
+        var g2 = scene.add.graphics({ x: 60, y: 260 });
+
+        g2.setScale(3);
+
+        g2.fillStyle(0xffcc00, 1);
+        g2.fillCircle(20, 20, 16);
+        g2.lineStyle(1, 0xffffff, 1);
+        g2.strokeCircle(60, 20, 16);
+        g2.fillStyle(0x55ddff, 1);
+        g2.fillRoundedRect(90, 4, 50, 32, 8);
+        g2.lineStyle(1, 0xff5577, 1);
+        g2.lineBetween(0, 50, 140, 62);
+        g2.strokeRect(150, 4, 40, 32);
+        g2.strokeRoundedRect(200, 4, 30, 32, 6);
+
+        scene.add.arc(120, 520, 50, 0, 360, false, 0x88ff66, 1);
+        scene.add.rectangle(300, 520, 140, 80, 0xcc88ff, 1).setRounded(20);
+        scene.add.ellipse(500, 520, 160, 70, 0xff9944, 1);
+        scene.add.line(0, 0, 600, 480, 780, 560, 0xffffff, 1).setOrigin(0, 0);
+    }
+});
+
+SCENES.push({
+    name: 'antialias-off',
+    title: 'With antialias set to false in the game config',
+    render: { antialias: false },
+    note: 'antialias: false, without pixelArt. That only changes how textures are scaled. The canvas is still antialiased, so the triangles are smooth, and so are the new shapes.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics({ x: 10, y: 20 });
+
+        sampler(g);
+
+        var g2 = scene.add.graphics({ x: 400, y: 420 });
+
+        g2.setRotation(0.2);
+        sampler(g2);
+        g2.setScale(0.5);
+
+        scene.add.arc(120, 420, 90, 0, 360, false, 0xffcc00, 1).setStrokeStyle(3, 0xffffff, 1);
+    }
+});
+
+SCENES.push({
+    name: 'antialias-gl-off',
+    title: 'With antialiasGL set to false in the game config',
+    render: { antialiasGL: false },
+    note: 'The canvas is not antialiased, so the triangles have hard edges, and the new shapes have hard edges to match.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics({ x: 10, y: 20 });
+
+        sampler(g);
+
+        var g2 = scene.add.graphics({ x: 400, y: 420 });
+
+        g2.setRotation(0.2);
+        sampler(g2);
+        g2.setScale(0.5);
+
+        scene.add.arc(120, 420, 90, 0, 360, false, 0xffcc00, 1).setStrokeStyle(3, 0xffffff, 1);
+    }
+});
+
+SCENES.push({
+    name: 'mixed-batch',
+    title: 'Shapes and Sprites, one after another',
+    note: 'Sprites, Graphics and Shapes at alternating depths, so the batch changes between every one.',
+    preload: function (scene)
+    {
+        scene.load.image('block', '/assets/sprites/128x128.png');
+    },
+    create: function (scene)
+    {
+        seed = 4242;
+
+        for (var i = 0; i < 60; i++)
+        {
+            var x = 60 + (i % 10) * 76;
+            var y = 60 + Math.floor(i / 10) * 96;
+            var kind = i % 5;
+
+            if (kind === 0)
+            {
+                scene.add.image(x, y, 'block').setScale(0.6).setDepth(i);
+            }
+            else if (kind === 1)
+            {
+                var g = scene.add.graphics({ x: x, y: y }).setDepth(i);
+
+                g.fillStyle(color(), 1);
+                g.fillCircle(0, 0, 44);
+                g.lineStyle(4, 0x000000, 1);
+                g.strokeCircle(0, 0, 44);
+                g.fillStyle(0xffffff, 1);
+                g.fillRect(-20, -6, 40, 12);
+            }
+            else if (kind === 2)
+            {
+                scene.add.arc(x, y, 44, 0, 360, false, color(), 0.8).setStrokeStyle(3, 0xffffff, 1).setDepth(i);
+            }
+            else if (kind === 3)
+            {
+                scene.add.rectangle(x, y, 90, 70, color(), 0.8).setRounded(18).setStrokeStyle(3, 0x000000, 1).setDepth(i);
+            }
+            else
+            {
+                scene.add.star(x, y, 5, 20, 46, color(), 0.9).setDepth(i);
+            }
+        }
+    }
+});
+
+SCENES.push({
+    name: 'shapes',
+    title: 'The Shape Game Objects',
+    note: 'Row 1: Arc as a circle, with a stroke, a part circle, a pie slice, a small one scaled 6 times. Row 2: Ellipses, flat, tall, stroked thickly, turned. Row 3: Rectangles, plain, stroked, rounded, rounded and stroked, turned. Row 4: Lines 1, 4 and 10 wide, one which tapers, then Star, Polygon, Triangle and Curve, which are still triangles.',
+    create: function (scene)
+    {
+        scene.add.arc(70, 80, 55, 0, 360, false, 0xffcc00, 1);
+        scene.add.arc(200, 80, 55, 0, 360, false, 0xffcc00, 1).setStrokeStyle(6, 0xffffff, 1);
+        scene.add.arc(330, 80, 55, 30, 290, false, 0xff5577, 1).setStrokeStyle(3, 0xffffff, 1);
+        scene.add.arc(460, 80, 55, 300, 60, true, 0x55ddff, 1);
+        scene.add.arc(590, 80, 55, 0, 360, true, 0x88ff66, 0.6).setStrokeStyle(10, 0xffffff, 0.6);
+        scene.add.arc(720, 80, 9, 0, 360, false, 0xcc88ff, 1).setStrokeStyle(1, 0xffffff, 1).setScale(6);
+
+        scene.add.ellipse(90, 220, 160, 60, 0xffcc00, 1);
+        scene.add.ellipse(230, 220, 50, 130, 0xff5577, 1);
+        scene.add.ellipse(380, 220, 170, 90, 0x55ddff, 1).setStrokeStyle(16, 0xffffff, 0.7);
+        scene.add.ellipse(560, 220, 170, 50, 0x88ff66, 1).setStrokeStyle(2, 0xffffff, 1).setRotation(0.6);
+        scene.add.ellipse(710, 220, 100, 100, 0xcc88ff, 1).setStrokeStyle(4, 0xffffff, 1);
+
+        scene.add.rectangle(80, 370, 120, 90, 0xffcc00, 1);
+        scene.add.rectangle(230, 370, 120, 90, 0xff5577, 1).setStrokeStyle(8, 0xffffff, 0.7);
+        scene.add.rectangle(380, 370, 120, 90, 0x55ddff, 1).setRounded(24);
+        scene.add.rectangle(530, 370, 120, 90, 0x88ff66, 1).setRounded(24).setStrokeStyle(4, 0xffffff, 1);
+        scene.add.rectangle(690, 370, 120, 70).setStrokeStyle(2, 0xffffff, 1).setRotation(0.4);
+
+        scene.add.line(0, 0, 20, 470, 180, 500, 0xffffff, 1).setOrigin(0, 0);
+        scene.add.line(0, 0, 20, 500, 180, 530, 0xffcc00, 1).setOrigin(0, 0).setLineWidth(4);
+        scene.add.line(0, 0, 20, 540, 180, 570, 0xff5577, 1).setOrigin(0, 0).setLineWidth(10);
+        scene.add.line(0, 0, 200, 480, 330, 570, 0x55ddff, 1).setOrigin(0, 0).setLineWidth(2, 14);
+
+        scene.add.star(410, 525, 5, 22, 50, 0xffcc00, 1).setStrokeStyle(2, 0xffffff, 1);
+        scene.add.polygon(520, 525, [ 0, 40, 40, 0, 90, 20, 80, 80, 20, 90 ], 0x88ff66, 1).setStrokeStyle(2, 0xffffff, 1);
+        scene.add.triangle(630, 525, 0, 90, 45, 0, 90, 90, 0xcc88ff, 1).setStrokeStyle(2, 0xffffff, 1);
+
+        var curve = new Phaser.Curves.Spline([ 0, 60, 30, 0, 60, 80, 90, 10, 120, 60 ]);
+
+        scene.add.curve(730, 525, curve).setStrokeStyle(3, 0xff9944, 1);
+    }
+});
+
+SCENES.push({
+    name: 'path-semantics',
+    title: 'Paths which begin as a shape and go on',
+    note: 'These must look the same old and new, except for the smoothing. Row 1: an arc filled then stroked; a full arc then a line to the middle; a full arc with closePath; two arcs in one path; a slice; a part arc. Row 2: fillRoundedRect then strokePath; strokeRoundedRect then fillPath; strokeRect then lineTo and strokePath; a circle whose line style changes before the stroke; a full arc drawn anticlockwise; an arc from 1 to 1 plus two pi.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var TAU = Math.PI * 2;
+
+        g.fillStyle(0xffcc00, 1);
+        g.lineStyle(4, 0xffffff, 1);
+
+        g.beginPath();
+        g.arc(70, 90, 50, 0, TAU);
+        g.fillPath();
+        g.strokePath();
+
+        g.beginPath();
+        g.arc(200, 90, 50, 0, TAU);
+        g.lineTo(200, 90);
+        g.fillPath();
+        g.strokePath();
+
+        g.beginPath();
+        g.arc(330, 90, 50, 0, TAU);
+        g.closePath();
+        g.fillPath();
+        g.strokePath();
+
+        g.beginPath();
+        g.arc(440, 90, 40, 0, TAU);
+        g.arc(500, 90, 40, 0, TAU);
+        g.fillPath();
+        g.strokePath();
+
+        g.slice(610, 90, 50, 0.4, 5.2, false);
+        g.fillPath();
+        g.strokePath();
+
+        g.beginPath();
+        g.arc(730, 90, 50, 0.5, 4.5);
+        g.strokePath();
+
+        g.fillStyle(0x55ddff, 1);
+        g.lineStyle(4, 0xff5577, 1);
+
+        g.fillRoundedRect(20, 190, 110, 90, 24);
+        g.strokePath();
+
+        g.strokeRoundedRect(150, 190, 110, 90, 24);
+        g.fillPath();
+
+        g.strokeRect(290, 190, 100, 90);
+        g.lineTo(340, 330);
+        g.strokePath();
+
+        g.beginPath();
+        g.arc(470, 235, 45, 0, TAU);
+        g.fillPath();
+        g.lineStyle(12, 0x88ff66, 1);
+        g.strokePath();
+
+        g.lineStyle(4, 0xffffff, 1);
+        g.beginPath();
+        g.arc(590, 235, 45, 0, TAU, true);
+        g.fillPath();
+        g.strokePath();
+
+        g.beginPath();
+        g.arc(710, 235, 45, 1, 1 + TAU);
+        g.fillPath();
+        g.strokePath();
+
+        //  Without beginPath, after a clear.
+        var g2 = scene.add.graphics({ x: 0, y: 330 });
+
+        g2.fillStyle(0xcc88ff, 1);
+        g2.lineStyle(3, 0xffffff, 1);
+        g2.arc(70, 90, 50, 0, TAU);
+        g2.fillPath();
+        g2.strokePath();
+
+        //  A circle, then a move and another line in the same path.
+        g2.beginPath();
+        g2.arc(200, 90, 50, 0, TAU);
+        g2.moveTo(280, 40);
+        g2.lineTo(330, 140);
+        g2.lineTo(380, 40);
+        g2.strokePath();
+
+        //  Styles set between the commands of fillCircle and strokeCircle.
+        g2.fillStyle(0xff9944, 0.5);
+        g2.fillCircle(470, 90, 50);
+        g2.fillCircle(500, 90, 50);
+        g2.lineStyle(1, 0xffffff, 1);
+        g2.strokeCircle(470, 90, 50);
+        g2.lineStyle(8, 0xffffff, 0.5);
+        g2.strokeCircle(500, 90, 50);
+
+        //  A line whose width changes half way along is still triangles.
+        g2.lineStyle(2, 0x88ff66, 1);
+        g2.beginPath();
+        g2.moveTo(600, 40);
+        g2.lineStyle(20, 0x88ff66, 1);
+        g2.lineTo(760, 140);
+        g2.strokePath();
+
+        //  A zero radius, a negative radius, a zero size.
+        g2.lineStyle(2, 0xffffff, 1);
+        g2.fillStyle(0xffffff, 1);
+        g2.fillCircle(600, 200, 0);
+        g2.strokeCircle(640, 200, 0);
+        g2.fillRoundedRect(680, 190, 0, 20, 5);
+        g2.strokeRect(720, 190, 0, 20);
+        g2.lineBetween(750, 200, 750, 200);
+        g2.fillRoundedRect(30, 180, 200, 50, 25);
+        g2.strokeRoundedRect(260, 180, 200, 50, 25);
+    }
+});
+
+SCENES.push({
+    name: 'batch-limit',
+    title: 'Nine thousand circles in one Graphics',
+    frames: 3,
+    note: 'More shapes than one batch holds, so the batch is drawn part way through. Nothing should be missing or out of order: the big circles are drawn last and must be on top.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var i;
+
+        seed = 2024;
+
+        for (i = 0; i < 9000; i++)
+        {
+            g.fillStyle(color(), 1);
+            g.fillCircle(between(0, 800), between(0, 600), between(2, 5));
+        }
+
+        for (i = 0; i < 6; i++)
+        {
+            g.fillStyle(0x000000, 1);
+            g.fillCircle(100 + i * 120, 300, 50);
+            g.lineStyle(4, 0xffffff, 1);
+            g.strokeCircle(100 + i * 120, 300, 50);
+        }
+    }
+});
+
+SCENES.push({
+    name: 'scroll-factor-and-alpha',
+    title: 'Scroll factor, Container alpha, depth and visibility',
+    note: 'The camera is scrolled. One Graphics ignores the scroll. A Container at alpha 0.5 holds a Graphics and an Arc. A Graphics which is not visible, and one which has been cleared, draw nothing.',
+    create: function (scene)
+    {
+        scene.cameras.main.setScroll(300, 200);
+
+        var g = scene.add.graphics({ x: 300, y: 200 });
+
+        sampler(g);
+
+        var hud = scene.add.graphics({ x: 20, y: 240 });
+
+        hud.setScrollFactor(0);
+        hud.fillStyle(0x000000, 0.6);
+        hud.fillRoundedRect(0, 0, 300, 80, 16);
+        hud.lineStyle(2, 0xffffff, 1);
+        hud.strokeRoundedRect(0, 0, 300, 80, 16);
+        hud.fillStyle(0x88ff66, 1);
+        hud.fillRoundedRect(12, 28, 180, 24, 12);
+
+        var inner = scene.add.graphics();
+
+        inner.fillStyle(0xff5577, 1);
+        inner.fillCircle(0, 0, 70);
+        inner.lineStyle(10, 0xffffff, 1);
+        inner.strokeCircle(0, 0, 70);
+
+        var arc = scene.add.arc(110, 0, 60, 0, 360, false, 0x55ddff, 1);
+
+        scene.add.container(760, 620, [ inner, arc ]).setAlpha(0.5);
+
+        var hidden = scene.add.graphics();
+
+        hidden.fillStyle(0xffffff, 1);
+        hidden.fillCircle(700, 500, 200);
+        hidden.setVisible(false);
+
+        var cleared = scene.add.graphics();
+
+        cleared.fillStyle(0xffffff, 1);
+        cleared.fillCircle(700, 500, 200);
+        cleared.clear();
+    }
+});
+
+SCENES.push({
+    name: 'arcs',
+    title: 'Graphics arcs, stroked',
+    note: 'Rows of arcs which turn through 5, 30, 90, 180, 270, 330 and 355 degrees, drawn with `beginPath`, `arc` and `strokePath`. The line widths are 1, 3, 10 and 28. The bottom row turns anticlockwise, and its last three are see-through. The old renderer draws each arc as up to 100 straight pieces.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var sweeps = [ 5, 30, 90, 180, 270, 330, 355 ];
+        var widths = [ 1, 3, 10, 28 ];
+        var colors = [ 0xffffff, 0xffcc00, 0x55ddff, 0xff5577 ];
+
+        widths.forEach(function (width, row)
+        {
+            sweeps.forEach(function (sweep, i)
+            {
+                g.lineStyle(width, colors[row], 1);
+                g.beginPath();
+                g.arc(60 + i * 112, 62 + row * 118, 42, -2.2, -2.2 + sweep * Math.PI / 180);
+                g.strokePath();
+            });
+        });
+
+        sweeps.forEach(function (sweep, i)
+        {
+            g.lineStyle(14, 0x88ff66, (i > 3) ? 0.5 : 1);
+            g.beginPath();
+            g.arc(60 + i * 112, 536, 42, 1, 1 - sweep * Math.PI / 180, true);
+            g.strokePath();
+        });
+    }
+});
+
+SCENES.push({
+    name: 'slices',
+    title: 'Graphics slices, filled',
+    note: 'Top row: `slice` and `fillPath`, turning through 2, 10, 45, 90, 180, 270, 350 and 358 degrees. Second row: the same anticlockwise, the Pacman way. Third row: a pie chart, a pie chart with a gradient, a see-through pie whose slices do not overlap, and a slice which is filled and then stroked. Bottom row: slices made with `moveTo`, `arc` and `fillPath`, and with `arc`, `lineTo` the center and `fillPath`, then two under a turned and squashed Graphics.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var sweeps = [ 2, 10, 45, 90, 180, 270, 350, 358 ];
+        var rad = Math.PI / 180;
+
+        sweeps.forEach(function (sweep, i)
+        {
+            g.fillStyle(0xffcc00, 1);
+            g.slice(54 + i * 98, 60, 44, -0.4, -0.4 + sweep * rad);
+            g.fillPath();
+
+            g.fillStyle(0x55ddff, 1);
+            g.slice(54 + i * 98, 170, 44, 0.5, 0.5 + sweep * rad, true);
+            g.fillPath();
+        });
+
+        var parts = [ 0.35, 0.25, 0.2, 0.12, 0.08 ];
+        var colors = [ 0xff5577, 0xffcc00, 0x88ff66, 0x55ddff, 0xcc88ff ];
+
+        function pie (x, y, radius, alpha, gradient)
+        {
+            var angle = -Math.PI / 2;
+
+            parts.forEach(function (part, i)
+            {
+                if (gradient)
+                {
+                    g.fillGradientStyle(colors[i], colors[i], 0x222222, 0x222222, alpha);
+                }
+                else
+                {
+                    g.fillStyle(colors[i], alpha);
+                }
+
+                g.slice(x, y, radius, angle, angle + part * Math.PI * 2);
+                g.fillPath();
+
+                angle += part * Math.PI * 2;
+            });
+        }
+
+        pie(100, 330, 80, 1, false);
+        pie(290, 330, 80, 1, true);
+        pie(480, 330, 80, 0.5, false);
+
+        g.fillStyle(0xff9944, 1);
+        g.lineStyle(6, 0xffffff, 1);
+        g.slice(680, 330, 80, 0.5, 5.5);
+        g.fillPath();
+        g.strokePath();
+
+        g.fillStyle(0x88ff66, 1);
+        g.beginPath();
+        g.moveTo(80, 510);
+        g.arc(80, 510, 60, -2.6, 0.4);
+        g.fillPath();
+
+        g.fillStyle(0xcc88ff, 1);
+        g.beginPath();
+        g.arc(240, 510, 60, -1, 2.4);
+        g.lineTo(240, 510);
+        g.closePath();
+        g.fillPath();
+
+        var turned = scene.add.graphics({ x: 520, y: 510 });
+
+        turned.setRotation(0.5).setScale(1.6, 0.7);
+        turned.fillStyle(0xff5577, 1);
+        turned.slice(0, 0, 60, 0.4, 5.6);
+        turned.fillPath();
+        turned.fillStyle(0xffffff, 1);
+        turned.slice(110, 0, 40, 3.4, 2.9);
+        turned.fillPath();
+    }
+});
+
+SCENES.push({
+    name: 'arc-fills',
+    title: 'Graphics arcs: filled, closed, joined and overshot',
+    note: 'Top row: `arc` and `fillPath` with no line to the center, which fills as far as a straight line between the ends of the arc, turning through 20, 90, 180, 270 and 340 degrees, then the same filled and stroked. Second row: arcs which are closed and then stroked, and slices which are stroked: these keep their straight lines, so they are triangles in both. Third row: paths which carry on after an arc, two arcs in one path, an arc with an overshoot, and an arc drawn after `closePath`. Bottom row: a ring of progress, 60 thin arcs, and arcs with a line gradient.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var rad = Math.PI / 180;
+
+        [ 20, 90, 180, 270, 340 ].forEach(function (sweep, i)
+        {
+            g.fillStyle(0x55ddff, 1);
+            g.beginPath();
+            g.arc(60 + i * 110, 70, 46, 0.3, 0.3 + sweep * rad);
+            g.fillPath();
+        });
+
+        g.fillStyle(0xffcc00, 1);
+        g.lineStyle(5, 0xffffff, 1);
+        g.beginPath();
+        g.arc(620, 70, 46, 2, 5.5);
+        g.fillPath();
+        g.strokePath();
+
+        g.beginPath();
+        g.arc(730, 70, 46, 5.5, 2, true);
+        g.fillPath();
+        g.strokePath();
+
+        [ 60, 150, 300 ].forEach(function (sweep, i)
+        {
+            g.lineStyle(6, 0xff5577, 1);
+            g.beginPath();
+            g.arc(60 + i * 110, 200, 46, -1, -1 + sweep * rad);
+            g.closePath();
+            g.strokePath();
+
+            g.lineStyle(6, 0x88ff66, 1);
+            g.slice(400 + i * 120, 200, 46, -1, -1 + sweep * rad);
+            g.strokePath();
+        });
+
+        //  A path which carries on after an arc.
+        g.lineStyle(5, 0xffffff, 1);
+        g.beginPath();
+        g.arc(60, 340, 40, Math.PI, 0);
+        g.lineTo(160, 340);
+        g.lineTo(160, 380);
+        g.strokePath();
+
+        //  Two arcs in one path.
+        g.fillStyle(0xcc88ff, 1);
+        g.beginPath();
+        g.arc(250, 340, 40, Math.PI, 0);
+        g.arc(250, 340, 20, 0, Math.PI, true);
+        g.closePath();
+        g.fillPath();
+
+        //  An arc which begins somewhere else.
+        g.fillStyle(0xff9944, 1);
+        g.beginPath();
+        g.moveTo(340, 380);
+        g.arc(400, 340, 40, Math.PI, 0);
+        g.closePath();
+        g.fillPath();
+
+        //  An arc with an overshoot.
+        g.lineStyle(12, 0x55ddff, 1);
+        g.beginPath();
+        g.arc(520, 340, 40, 0, 4, false, 0.04);
+        g.strokePath();
+
+        //  A line to somewhere other than the center.
+        g.fillStyle(0x88ff66, 1);
+        g.beginPath();
+        g.arc(640, 340, 40, 0, 2);
+        g.lineTo(640, 330);
+        g.closePath();
+        g.fillPath();
+
+        //  The path is closed before the arc is drawn.
+        g.lineStyle(5, 0xffcc00, 1);
+        g.beginPath();
+        g.moveTo(740, 340);
+        g.closePath();
+        g.arc(740, 340, 40, 0, 2);
+        g.strokePath();
+
+        //  A ring of progress.
+        g.lineStyle(16, 0x2a3144, 1);
+        g.strokeCircle(90, 500, 60);
+        g.lineStyle(16, 0x3ddc84, 1);
+        g.beginPath();
+        g.arc(90, 500, 60, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * 0.72);
+        g.strokePath();
+
+        //  60 thin arcs.
+        for (var i = 0; i < 60; i++)
+        {
+            g.lineStyle(1 + (i % 3), [ 0xffffff, 0xffcc00, 0xff5577 ][i % 3], 1);
+            g.beginPath();
+            g.arc(290, 500, 8 + i * 1.3, i * 0.31, i * 0.31 + 1 + (i % 7) * 0.5);
+            g.strokePath();
+        }
+
+        //  A line gradient.
+        g.lineGradientStyle(18, 0xff5577, 0xffcc00, 0x55ddff, 0x88ff66, 1);
+        g.beginPath();
+        g.arc(500, 500, 60, 2.4, 0.7);
+        g.strokePath();
+
+        //  A line wider than the arc is round.
+        g.lineStyle(60, 0xcc88ff, 0.7);
+        g.beginPath();
+        g.arc(690, 500, 24, 3.6, 5.9);
+        g.strokePath();
+    }
+});
+
+SCENES.push({
+    name: 'arc-shapes',
+    title: 'Arc Shapes which are part of a circle',
+    note: 'Top row: Arc Shapes which turn through 3, 45, 120, 180, 250 and 357 degrees, filled. Second row: the same, filled and stroked, with the path closed, which is the default. Third row: stroked only, with `closePath` off, so only the arc is drawn. Bottom row: anticlockwise, see-through, scaled and turned, with an origin, with `hardEdges`, and one with `iterations` set to draw a polygon.',
+    create: function (scene)
+    {
+        var sweeps = [ 3, 45, 120, 180, 250, 357 ];
+
+        sweeps.forEach(function (sweep, i)
+        {
+            scene.add.arc(70 + i * 130, 70, 50, 200, 200 + sweep, false, 0xffcc00, 1);
+
+            scene.add.arc(70 + i * 130, 200, 50, 200, 200 + sweep, false, 0x55ddff, 1).setStrokeStyle(4, 0xffffff, 1);
+
+            var open = scene.add.arc(70 + i * 130, 330, 50, 200, 200 + sweep);
+
+            open.setStrokeStyle(8, 0xff5577, 1);
+            open.setClosePath(false);
+        });
+
+        scene.add.arc(70, 480, 50, 30, 300, true, 0x88ff66, 1);
+        scene.add.arc(200, 480, 50, -90, 120, false, 0xffffff, 0.4);
+        scene.add.arc(230, 480, 50, 90, 300, false, 0xff5577, 0.4);
+        scene.add.arc(360, 480, 50, -60, 200, false, 0xcc88ff, 1).setScale(1.4, 0.6).setAngle(30);
+        scene.add.arc(470, 480, 50, 0, 200, false, 0xff9944, 1).setOrigin(0, 0);
+        scene.add.arc(620, 480, 50, 10, 250, false, 0x55ddff, 1).setHardEdges();
+        scene.add.arc(730, 480, 50, 0, 250, false, 0xffcc00, 1).setIterations(0.1);
+    }
+});
+
+SCENES.push({
+    name: 'graphics-ellipses',
+    title: 'Graphics ellipses',
+    note: 'Top row: `fillEllipse` from 1 pixel to 150 wide. Second row: `strokeEllipse` with lines 1, 2, 5, 12 and 30 wide, then one at 50% alpha, and one with a line gradient. Third row: `smoothness` of 6, 12 and 31, which are polygons in both, then 32, 33, 45 and 200, which are ellipses. Fourth row: an ellipse as wide as it is tall, a fill gradient, `fillEllipseShape`, an ellipse filled and then stroked, one whose path is added to, and `fillPoints` with the points of an ellipse and the path closed. Bottom: a Graphics which is turned and squashed, and very thin ellipses.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+
+        [ 1, 3, 8, 20, 50, 90, 150 ].forEach(function (width, i)
+        {
+            g.fillStyle(0xffcc00, 1);
+            g.fillEllipse(20 + i * 30 + width * 1.9, 60, width, Math.max(0.6, width * 0.55));
+        });
+
+        [ 1, 2, 5, 12, 30 ].forEach(function (line, i)
+        {
+            g.lineStyle(line, 0x55ddff, 1);
+            g.strokeEllipse(60 + i * 112, 170, 90, 56);
+        });
+
+        g.lineStyle(14, 0xffffff, 0.5);
+        g.strokeEllipse(620, 170, 90, 56);
+
+        g.lineGradientStyle(10, 0xff5577, 0xffcc00, 0x55ddff, 0x88ff66, 1);
+        g.strokeEllipse(732, 170, 90, 56);
+
+        [ 6, 12, 31, 32, 33, 45, 200 ].forEach(function (smoothness, i)
+        {
+            g.fillStyle(0xff5577, 1);
+            g.fillEllipse(60 + i * 112, 280, 96, 60, smoothness);
+            g.lineStyle(2, 0xffffff, 1);
+            g.strokeEllipse(60 + i * 112, 280, 96, 60, smoothness);
+        });
+
+        g.fillStyle(0x88ff66, 1);
+        g.fillEllipse(60, 390, 80, 80);
+
+        g.fillGradientStyle(0xff5577, 0xffcc00, 0x55ddff, 0x88ff66, 1);
+        g.fillEllipse(180, 390, 110, 70);
+
+        g.fillStyle(0xcc88ff, 1);
+        g.fillEllipseShape(new Phaser.Geom.Ellipse(300, 390, 70, 90));
+
+        g.fillStyle(0xff9944, 1);
+        g.lineStyle(5, 0xffffff, 1);
+        g.fillEllipse(410, 390, 100, 60);
+        g.strokeEllipse(410, 390, 100, 60);
+
+        //  An ellipse whose path is added to.
+        var points = new Phaser.Geom.Ellipse(540, 390, 100, 60).getPoints(32);
+
+        g.fillStyle(0x55ddff, 1);
+        g.beginPath();
+        g.moveTo(points[0].x, points[0].y);
+
+        for (var i = 1; i < points.length; i++)
+        {
+            g.lineTo(points[i].x, points[i].y);
+        }
+
+        g.lineTo(points[0].x, points[0].y);
+        g.lineTo(600, 350);
+        g.lineTo(620, 430);
+        g.fillPath();
+
+        g.lineStyle(4, 0xffcc00, 1);
+        g.strokePoints(new Phaser.Geom.Ellipse(700, 390, 110, 60).getPoints(40), true, true);
+
+        var turned = scene.add.graphics({ x: 150, y: 520 });
+
+        turned.setRotation(-0.35).setScale(1.5, 0.8);
+        turned.fillStyle(0xffffff, 1);
+        turned.fillEllipse(0, 0, 160, 60);
+        turned.lineStyle(6, 0xff5577, 1);
+        turned.strokeEllipse(0, 0, 160, 60);
+
+        g.fillStyle(0x88ff66, 1);
+        g.fillEllipse(420, 500, 240, 3);
+        g.fillEllipse(420, 520, 240, 1);
+        g.fillEllipse(420, 540, 240, 0.4);
+        g.fillEllipse(580, 520, 2, 80);
+        g.lineStyle(1, 0xffcc00, 1);
+        g.strokeEllipse(690, 520, 160, 10);
+        g.strokeEllipse(690, 520, 10, 100);
+    }
+});
+
+if (typeof module !== 'undefined')
+{
+    module.exports = SCENES;
+}

@@ -1,0 +1,214 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SDF shapes: capture</title>
+<style>
+    body { margin: 0; background: #1b1b1b; color: #cccccc; font: 12px monospace; }
+    pre { margin: 8px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<pre id="out"></pre>
+<script src="/build/phaser.js"></script>
+<script src="/scenes.js"></script>
+<script>
+//  Runs one scene in one mode, and saves a picture of it.
+//
+//  ?scene=<index or name>&mode=old|sdf|canvas&auto=1
+//
+//  old     the WebGL renderer, with shapes drawn as triangles
+//  sdf     the WebGL renderer, with shapes drawn as signed distance fields
+//  canvas  the Canvas renderer, which is the reference for what a shape should look like
+//
+//  With auto=1 it goes on to the next mode, then the next scene, then the page which compares them.
+(function ()
+{
+    var q = new URLSearchParams(location.search);
+    var out = document.getElementById('out');
+    var mode = q.get('mode') || 'sdf';
+    var auto = q.get('auto') === '1';
+    var only = q.get('only');
+    var sceneParam = q.get('scene') || '0';
+    var index = parseInt(sceneParam, 10);
+    var errors = [];
+    var done = false;
+
+    if (isNaN(index))
+    {
+        index = SCENES.findIndex(function (s) { return s.name === sceneParam; });
+    }
+
+    var def = SCENES[index];
+
+    window.addEventListener('error', function (event) { errors.push(String(event.message)); });
+
+    function show (text) { out.textContent = text; }
+
+    if (!def) { show('No such scene.'); return; }
+
+    function modesOf (d)
+    {
+        var modes = [ 'old', 'sdf' ];
+
+        if (d.canvas !== false) { modes.push('canvas'); }
+
+        return modes;
+    }
+
+    function next ()
+    {
+        var modes = modesOf(def);
+        var at = modes.indexOf(mode);
+        var url;
+
+        if (at + 1 < modes.length)
+        {
+            url = '/capture.html?scene=' + index + '&mode=' + modes[at + 1] + '&auto=1';
+        }
+        else if (index + 1 < SCENES.length && !only)
+        {
+            url = '/capture.html?scene=' + (index + 1) + '&mode=old&auto=1';
+        }
+        else
+        {
+            url = '/makediff.html' + (only ? '?only=' + index : '');
+        }
+
+        if (only && at + 1 < modes.length) { url += '&only=1'; }
+
+        window.location.href = url;
+    }
+
+    function finish (result, dataURL)
+    {
+        if (done) { return; }
+
+        done = true;
+
+        result.name = def.name;
+        result.mode = mode;
+        result.errors = errors;
+
+        var saves = [];
+
+        if (dataURL)
+        {
+            saves.push(fetch('/save?name=' + def.name + '.' + mode + '.png', { method: 'POST', body: dataURL }).then(function (r) { return r.text(); }));
+        }
+
+        saves.push(fetch('/save?name=' + def.name + '.' + mode + '.json', { method: 'POST', body: JSON.stringify(result) }).then(function (r) { return r.text(); }));
+
+        Promise.all(saves).then(function (saved)
+        {
+            result.saved = saved;
+
+            window.__capture = result;
+
+            show(JSON.stringify(result, null, 2));
+
+            if (auto) { next(); }
+        });
+    }
+
+    var frames = def.frames || 4;
+    var frame = 0;
+
+    var config = {
+        type: (mode === 'canvas') ? Phaser.CANVAS : Phaser.WEBGL,
+        width: def.width || 800,
+        height: def.height || 600,
+        parent: 'game',
+        backgroundColor: def.backgroundColor || '#1c2333',
+        banner: false,
+        audio: { noAudio: true },
+        input: { mouse: false, touch: false, keyboard: false },
+        seed: [ 'sdf' ],
+        fps: { forceSetTimeOut: true },
+        render: Object.assign({}, def.render, { sdfShapes: (mode === 'sdf') }),
+        scene: {
+            preload: function ()
+            {
+                if (def.preload) { def.preload(this); }
+            },
+            create: function ()
+            {
+                def.create(this, mode);
+            },
+            update: function ()
+            {
+                if (def.update) { def.update(this, frame); }
+            }
+        }
+    };
+
+    var game = new Phaser.Game(config);
+
+    window.__game = game;
+
+    game.events.on(Phaser.Core.Events.POST_RENDER, function ()
+    {
+        var scene = game.scene.scenes[0];
+
+        if (!scene || scene.sys.settings.status !== Phaser.Scenes.RUNNING || done) { return; }
+
+        frame++;
+
+        if (frame < frames) { return; }
+
+        var canvas = game.canvas;
+        var dataURL = canvas.toDataURL('image/png');
+        var drawCalls = -1;
+
+        game.loop.stop();
+
+        finish({ width: canvas.width, height: canvas.height, frame: frame, drawCalls: drawCalls, version: Phaser.VERSION }, dataURL);
+    });
+
+    //  The page may be in a window which isn't on screen, where animation frames don't arrive
+    //  and timers are slowed down. So this doesn't wait for either. It checks for the Scene
+    //  with a message channel, which is never slowed, and then steps the game itself.
+    var channel = new MessageChannel();
+    var started = Date.now();
+
+    function check ()
+    {
+        if (done) { return; }
+
+        var scene = game.isBooted && game.scene && game.scene.scenes[0];
+
+        if (scene && scene.sys.settings.status === Phaser.Scenes.RUNNING)
+        {
+            game.loop.stop();
+
+            var time = performance.now();
+
+            for (var i = 0; i < frames && !done; i++)
+            {
+                time += 1000 / 60;
+
+                game.step(time, 1000 / 60);
+            }
+
+            if (!done) { finish({ error: 'no frame was drawn' }, null); }
+
+            return;
+        }
+
+        if (Date.now() - started > 15000)
+        {
+            finish({ error: 'timed out' }, null);
+
+            return;
+        }
+
+        channel.port2.postMessage(0);
+    }
+
+    channel.port1.onmessage = check;
+    channel.port2.postMessage(0);
+}());
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics and Shapes with signed distance fields: prototype results</title>
+<style>
+:root { --bg: #14171f; --panel: #1c212c; --line: #2c3342; --text: #d7dce6; --dim: #8f98aa; --accent: #ffb454; --good: #7fd88f; --code: #232a38; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 1060px; margin: 0 auto; padding: 40px 24px 120px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 20px; margin: 56px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; margin: 0 0 4px; }
+p { margin: 0 0 12px; max-width: 78ch; }
+ul { margin: 0 0 12px; padding-left: 20px; max-width: 78ch; }
+li { margin-bottom: 6px; }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.lead { font-size: 17px; color: var(--text); }
+.dim { color: var(--dim); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 20px 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.card b { display: block; font-size: 24px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.card span { color: var(--dim); font-size: 13px; }
+.scroll { overflow-x: auto; margin: 0 0 12px; }
+table { border-collapse: collapse; font-size: 13.5px; min-width: 100%; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+th { color: var(--dim); font-weight: 600; font-size: 12px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.b { color: var(--good); font-weight: 600; }
+.toc { columns: 2; column-gap: 32px; margin: 0 0 12px; font-size: 14px; }
+.toc a { display: block; color: var(--text); text-decoration: none; padding: 2px 0; }
+.toc a:hover { color: var(--accent); }
+.scene { margin: 44px 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
+.scene .num { color: var(--dim); font-weight: 400; margin-right: 4px; }
+.note { color: var(--dim); font-size: 14px; }
+.finding { border-left: 3px solid var(--accent); padding-left: 12px; }
+.numbers { font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.numbers b { color: var(--text); }
+.viewer { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.main { flex: 1 1 600px; min-width: 0; max-width: 800px; }
+.tabs { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.tabs button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.tabs button.on { background: var(--accent); border-color: var(--accent); color: #1a1205; font-weight: 600; }
+.tabs .hint { color: var(--dim); font-size: 12px; margin-left: 6px; }
+.shot { display: block; width: 100%; height: auto; background: #000; border: 1px solid var(--line); border-radius: 4px; cursor: crosshair; user-select: none; -webkit-user-drag: none; }
+.lens { display: flex; flex-direction: column; gap: 8px; }
+.lens figure { margin: 0; }
+.lens canvas { display: block; width: 176px; height: 176px; background: #000; border: 1px solid var(--line); border-radius: 4px; image-rendering: pixelated; }
+.lens figcaption { font-size: 12px; color: var(--dim); margin-top: 2px; }
+@media (max-width: 860px) { .lens { flex-direction: row; } .toc { columns: 1; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Graphics and Shapes with signed distance fields</h1>
+<p class="dim">Prototype results. Branch <code>graphics-sdf-prototype</code>, 2 December 2026.</p>
+
+<p class="lead">It works, and it is now on by default. Every edge case I could think of draws correctly, it is closer to the Canvas renderer than the triangles are in every scene that has a Canvas reference, and nothing I measured got slower on the GPU, beyond the noise. The public API and the command buffer are untouched. <code>render: { sdfShapes: false }</code> turns it off.</p>
+
+<div class="cards">
+<div class="card"><b>{{COUNT}}</b><span>scenes captured three ways: old, SDF and Canvas</span></div>
+<div class="card"><b>{{CIRCLEX}}</b><span>faster to render 1,000 filled circles on the CPU ({{CIRCLEOLD}} ms to {{CIRCLENEW}} ms)</span></div>
+<div class="card"><b>25 → 1</b><span>draw calls for 1,000 stroked circles</span></div>
+<div class="card"><b>23,533</b><span>unit tests pass</span></div>
+</div>
+
+<h2>What it does</h2>
+<p>A circle, an ellipse, an arc, a slice, a rounded rectangle, a stroked rectangle or a single line is drawn as one quad. The fragment shader works out how far each pixel is from the edge of the shape, and smooths the edge across exactly one pixel, whatever the zoom. Fill and stroke are still two draws, in the same order as before, so blend modes behave as they did.</p>
+<ul>
+<li><b>Graphics:</b> <code>fillCircle</code>, <code>strokeCircle</code>, <code>fillEllipse</code>, <code>strokeEllipse</code>, <code>fillRoundedRect</code>, <code>strokeRoundedRect</code>, <code>strokeRect</code>, <code>lineBetween</code>, a <code>slice</code> which is filled, an <code>arc</code> which is stroked or filled on its own, and any path which is a full circle or one straight line. The commands are recognised as the buffer is walked, and checked point by point, so the buffer format is the same.</li>
+<li><b>Shapes:</b> <code>Arc</code>, whether it is a full circle or part of one, <code>Ellipse</code>, <code>Line</code>, and <code>Rectangle</code> when it is rounded or stroked.</li>
+<li><b>Still triangles, in the same batch:</b> plain <code>fillRect</code> (on purpose: rectangles which touch must not have a seam), the stroke of a slice or of a closed arc (they have straight lines to join to), polygons, polylines, tapered lines, and every other Shape.</li>
+</ul>
+<p><b>Arcs and slices</b> are scenes 31 to 34. An arc is the part of a ring inside a wedge, and a slice is the part of a circle inside one, so a ring of progress, a gauge, a pie chart and a doughnut chart are each one quad per piece. Arcs have square ends. A slice comes to a point, however thin it is, where the triangles broke up into dots. A gradient runs across the whole circle, so a pie chart with a gradient is one picture, not five.</p>
+<p><img src="{{ZOOMSLICES}}" alt="A thin slice, a nearly closed mouth and the middle of a pie chart, magnified 8 times" style="max-width:100%;image-rendering:pixelated"></p>
+<p class="dim">Magnified 8 times: a slice of 2 degrees, a mouth of 2 degrees, and the middle of a pie chart. Top row triangles, middle row SDF, bottom row Canvas.</p>
+<p><b>Graphics ellipses</b> are scene 35. <code>fillEllipse</code> and <code>strokeEllipse</code> write a list of points to the command buffer, 32 by default. The renderer now recognises those points as an ellipse, checking every one, and draws a true ellipse as one quad. Ask for fewer than 32 points and you get the polygon you asked for. A stroked ellipse has lost the notch where its line began and ended.</p>
+<p><b>Long, flat ellipses.</b> Testing these showed that the shader was finding the edge of an ellipse badly when it was long and flat: a third of a pixel out at 2000 by 160, four pixels out at 8000 by 330, and noisy on one thinner than a pixel. It now starts from the point of the ellipse above the pixel, and measures to the line which touches the ellipse there. Checked in Node against the true distance, for sizes from 1 to 8000 pixels and shapes from round to 800 times longer than wide, it is exact on all but the thinnest, and within a tenth of a pixel on those. An ellipse thinner than a pixel is now covered only between its two edges, so it fades towards its ends, as on Canvas. This applies to the <code>Ellipse</code> Shape as well.</p>
+<p>It is on unless the game config says <code>render: { sdfShapes: false }</code>. One object can be drawn the old way with <code>setRenderNodeRole('Submitter', 'BatchHandlerTriFlat')</code>, and put back with <code>setRenderNodeRole('Submitter', null)</code>.</p>
+<p><b>Hard edges.</b> Graphics and Shapes have a new <code>hardEdges</code> property and <code>setHardEdges</code> method. Every pixel is then in or out, and the shape is still perfectly round. It is for masks which need a sharp edge, and for pixel art. Anything drawn by a Stencil is cut hard without being asked. See scenes 15 and 16.</p>
+<p><b>Examples</b>, in <code>game objects/graphics</code>: <code>sdf compared with triangles</code>, <code>sdf gradients</code>, <code>sdf ui kit</code>, <code>sdf clock</code>, <code>sdf deep zoom</code>, <code>sdf ten thousand circles</code>, <code>sdf hard edges</code>, <code>sdf turn off for one object</code>, <code>sdf turn off in game config</code>. And <code>game objects/shapes/smooth at any size</code>.</p>
+
+<h2>What looks different</h2>
+<ul>
+<li><b>Gradients work.</b> <code>fillGradientStyle</code> and <code>lineGradientStyle</code> run across the whole shape or path, where they ran across each triangle. See scene 19.</li>
+<li><b>Curves are round at any size.</b> No polygon corners on big circles, and none when a camera zooms in.</li>
+<li><b>Small shapes don't vanish.</b> A shape smaller than a pixel fades, as it does on Canvas, where triangles dropped it or left stray pixels.</li>
+<li><b>See-through strokes are even.</b> The stroke is one piece, so it doesn't double up at the joins.</li>
+<li><b>Edges are smooth in textures.</b> Render Textures, Dynamic Textures, Filters and cameras with filters have no multisampling, so triangles are stepped there. The SDF shapes are smooth.</li>
+<li><b>Stencil edges are hard.</b> A stencil pixel is either in or out. On the canvas, multisampling smoothed the edge of the old triangles. An SDF shape in a Stencil is now a clean hard cut along its true edge, with every alpha strategy. See scenes 14 and 16.</li>
+</ul>
+
+<h2>Performance</h2>
+<p>CPU time of the render step in Node, with a mock WebGL context, 120 frames after 60 of warm-up. Milliseconds per frame.</p>
+<div class="scroll">
+<table>
+<tr><th>1,000 of each</th><th class="n">Old ms</th><th class="n">SDF ms</th><th class="n">Faster</th><th class="n">Draw calls</th><th class="n">Triangles</th><th class="n">Upload KB</th><th class="n">Garbage KB</th></tr>
+{{BENCH}}
+</table>
+</div>
+<p class="dim">* The harness collects garbage before every frame, which made single lines read 811 → 1,139 KB. Measured over runs of 8 frames without that, it is 561 → 576 KB. Nearly all of it is the path points, which both build.</p>
+<p>The old way builds every circle again, as points and then triangles, on every render. The new way writes four vertices. A shape vertex is 60 bytes against 12 for a plain triangle, so triangles only go into the shape batch when it has shapes waiting. A Graphics with no shapes in it uploads what it did before.</p>
+
+<p>A whole frame on the GPU, in a Chromium browser on {{GPUNAME}}. Median of 50 frames, in milliseconds, including the wait for the GPU to finish. The browser pane wasn't in front, so there is about a millisecond of noise on every figure: I have called anything within 1 ms the same.</p>
+<div class="scroll">
+<table>
+<tr><th>Scenario</th><th class="n">Old ms</th><th class="n">SDF ms</th><th class="n">Faster</th></tr>
+{{GPU}}
+</table>
+</div>
+<p>The last five rows are the fill-rate check: 200 big shapes at 5% alpha, which cover the screen roughly 30 to 40 times over. The shader costs no more per pixel than the triangles did. The ellipse was the one which did, at first (3.0 ms to 4.2 ms), because it steps towards the nearest point for every pixel. It now skips that for pixels which are well away from the edge.</p>
+<p class="dim">This table was measured before the shader learned to leave empty pixels alone (which a Stencil needs) and before <code>hardEdges</code>. Checked again afterwards, one run at a time: big circles 3.3 to 3.9 ms against 4.3 to 4.9 for triangles, big rounded rectangles 3.0 against 6.8, big ellipses 2.7 to 4.8 against 3.1 to 3.6. So no change I can measure, except that big ellipses may now be level with triangles rather than ahead. A queue of runs left alone in the browser pane is throttled to a quarter of the speed, old and new alike, so I haven't used those. After the ellipse was changed again for long, flat ones, 200 big ellipses took 3.2 to 3.4 ms against 2.9 for triangles, so they may now be a little behind. Arcs were checked the same way. An arc or slice is drawn as a quad the size of its whole circle, so a thin slice shades many empty pixels: 200 slices of radius 256 and three quarters of a turn took 3.2 ms against 4.2 for triangles, and 200 thin ones, a twelfth of a turn, took 2.6 against 3.2.</p>
+
+<h2>What is left</h2>
+<ul>
+<li><b>Every Shape, checked.</b> <code>Arc</code> (a full circle or part of one), <code>Ellipse</code>, <code>Line</code> and <code>Rectangle</code> (rounded or stroked) are SDF. <code>Triangle</code>, <code>Polygon</code>, <code>Star</code>, <code>IsoBox</code>, <code>IsoTriangle</code>, <code>Grid</code> and <code>Curve</code> are straight edges, which multisampling already draws exactly on the canvas, and which would get seams where two of them touch, so they stay triangles. An <code>Arc</code> or <code>Ellipse</code> with fewer than 32 sides asked for (<code>iterations</code> above 0.03125, <code>smoothness</code> below 32) is drawn as that polygon.</li>
+<li><b>Strokes with corners</b> are still triangles: the outline of a slice, an arc which has been closed, an <code>Arc</code> Shape stroked with its path closed (the default), and polylines. Their joins are drawn as they were. A stroke with proper joins, as one shape, is the next step.</li>
+<li><b>Plain filled rectangles stay triangles</b> so that tiles and bars which touch have no seam. A rotated <code>fillRect</code> in a texture is therefore still stepped.</li>
+<li><b>Not tested:</b> real mobile GPUs, and a device without high precision floats in the fragment shader (it falls back to triangles there, by a check when the node is made).</li>
+</ul>
+
+<h2>The {{COUNT}} scenes</h2>
+<p>Each one was drawn by the old triangles, by the SDF shader, and by the Canvas renderer where it can draw it. The percentages are the share of pixels which differ by more than 32 levels in some channel. Use the buttons, or keys 1 to 4 with the mouse over a picture. Move over the picture for the magnified views.</p>
+<nav class="toc">
+{{TOC}}
+</nav>
+
+{{SCENES}}
+
+</main>
+<script>
+var IMAGES = {{IMAGES}};
+
+(function ()
+{
+    var hovered = null;
+
+    function setup (section)
+    {
+        var name = section.dataset.name;
+        var set = IMAGES[name];
+        var shot = section.querySelector('.shot');
+        var buttons = section.querySelectorAll('.tabs button');
+        var state = { mode: 'sdf', loaded: null };
+
+        function show (mode)
+        {
+            if (!set[mode]) { return; }
+
+            shot.src = set[mode];
+
+            for (var i = 0; i < buttons.length; i++) { buttons[i].classList.toggle('on', buttons[i].dataset.mode === mode); }
+        }
+
+        function pick (mode)
+        {
+            if (!set[mode]) { return; }
+
+            state.mode = mode;
+            show(mode);
+        }
+
+        for (var i = 0; i < buttons.length; i++)
+        {
+            buttons[i].addEventListener('click', function () { pick(this.dataset.mode); });
+        }
+
+        //  The full size pictures, for the magnified views. Made the first time they are needed.
+        function sources ()
+        {
+            if (!state.loaded)
+            {
+                state.loaded = {};
+
+                [ 'old', 'sdf', 'canvas' ].forEach(function (mode)
+                {
+                    if (set[mode])
+                    {
+                        var img = new Image();
+
+                        img.src = set[mode];
+                        state.loaded[mode] = img;
+                    }
+                });
+            }
+
+            return state.loaded;
+        }
+
+        var lenses = section.querySelectorAll('.lens canvas');
+
+        function magnify (event)
+        {
+            var box = shot.getBoundingClientRect();
+            var x = Math.round((event.clientX - box.left) / box.width * 800);
+            var y = Math.round((event.clientY - box.top) / box.height * 600);
+            var imgs = sources();
+
+            for (var i = 0; i < lenses.length; i++)
+            {
+                var img = imgs[lenses[i].dataset.lens];
+                var ctx = lenses[i].getContext('2d');
+
+                ctx.imageSmoothingEnabled = false;
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, 176, 176);
+
+                if (img && img.complete) { ctx.drawImage(img, x - 11, y - 11, 22, 22, 0, 0, 176, 176); }
+            }
+        }
+
+        shot.addEventListener('mousemove', magnify);
+        shot.addEventListener('mouseenter', function () { hovered = { pick: pick, set: set }; });
+        shot.addEventListener('mouseleave', function () { show(state.mode); });
+        shot.addEventListener('mousedown', function (event) { event.preventDefault(); show(state.mode === 'old' ? 'sdf' : 'old'); });
+        shot.addEventListener('mouseup', function () { show(state.mode); });
+
+        section.addEventListener('mouseenter', function () { hovered = { pick: pick, set: set }; });
+
+        show('sdf');
+    }
+
+    var sections = document.querySelectorAll('.scene');
+
+    //  Fill in the pictures as they come near the screen, so the page opens quickly.
+    var observer = new IntersectionObserver(function (entries)
+    {
+        entries.forEach(function (entry)
+        {
+            if (entry.isIntersecting)
+            {
+                observer.unobserve(entry.target);
+                setup(entry.target);
+            }
+        });
+    }, { rootMargin: '800px' });
+
+    for (var i = 0; i < sections.length; i++) { observer.observe(sections[i]); }
+
+    window.addEventListener('keydown', function (event)
+    {
+        if (!hovered) { return; }
+
+        var modes = [ 'old', 'sdf' ];
+
+        if (hovered.set.canvas) { modes.push('canvas'); }
+
+        modes.push('diff');
+
+        var index = parseInt(event.key, 10) - 1;
+
+        if (index >= 0 && index < modes.length) { hovered.pick(modes[index]); }
+    });
+}());
+</script>
+</body>
+</html>

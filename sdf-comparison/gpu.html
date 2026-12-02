@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SDF shapes: GPU timing</title>
+<style>
+body { margin: 0; background: #111; color: #ddd; font: 12px monospace; }
+#out { white-space: pre; padding: 8px; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="out">Loading ...</div>
+<script src="/build/phaser.js"></script>
+<script>
+//  Times one scenario, old or SDF, on the real GPU. It is gentle, in the same way as scripts/perf/runner.js:
+//
+//  - One scenario per page load.
+//  - At most 60 frames, and never more than one frame every 12 ms.
+//  - One pixel is read back after every frame, so the GPU can never fall behind.
+//  - It stops if a frame takes more than half a second, and the queue stops with it.
+//  - The game is destroyed when the run ends.
+//
+//  ?scenario=<name>&sdf=0|1&auto=1
+//
+//  With auto=1 it runs old then SDF for each scenario in turn, and saves out/gpu.json at the end.
+(function ()
+{
+    var W = 1280;
+    var H = 720;
+    var WARMUP = 10;
+    var FRAMES = 50;
+    var ABORT_MS = 500;
+    var GAP_MS = 12;
+
+    var out = document.getElementById('out');
+    var q = new URLSearchParams(location.search);
+    var name = q.get('scenario');
+    var sdf = q.get('sdf') === '1';
+    var auto = q.get('auto') === '1';
+
+    function makeRandom (seed)
+    {
+        return function ()
+        {
+            seed = (seed + 0x6D2B79F5) | 0;
+
+            var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    function gfx (count, draw)
+    {
+        return function (scene, rnd)
+        {
+            var g = scene.add.graphics();
+
+            for (var i = 0; i < count; i++) { draw(g, rnd() * W, rnd() * H, i); }
+        };
+    }
+
+    function objects (count, make)
+    {
+        return function (scene, rnd)
+        {
+            for (var i = 0; i < count; i++) { make(scene, rnd() * W, rnd() * H, i); }
+        };
+    }
+
+    var scenarios = {
+        //  Lots of small things: the cost is in the vertices.
+        'gfx-fill-circle-4': gfx(1000, function (g, x, y) { g.fillStyle(0xff8800, 1); g.fillCircle(x, y, 4); }),
+        'gfx-fill-circle-32': gfx(1000, function (g, x, y) { g.fillStyle(0xff8800, 1); g.fillCircle(x, y, 32); }),
+        'gfx-stroke-circle-32': gfx(1000, function (g, x, y) { g.lineStyle(4, 0xffffff, 1); g.strokeCircle(x, y, 32); }),
+        'gfx-fill-rrect': gfx(1000, function (g, x, y) { g.fillStyle(0xff8800, 1); g.fillRoundedRect(x, y, 64, 48, 8); }),
+        'gfx-stroke-rrect': gfx(1000, function (g, x, y) { g.lineStyle(3, 0xffffff, 1); g.strokeRoundedRect(x, y, 64, 48, 8); }),
+        'gfx-line': gfx(1000, function (g, x, y) { g.lineStyle(3, 0xffffff, 1); g.lineBetween(x, y, x + 40, y + 25); }),
+        'gfx-stroke-rect': gfx(1000, function (g, x, y) { g.lineStyle(3, 0xffffff, 1); g.strokeRect(x, y, 64, 48); }),
+        'gfx-fill-rect': gfx(1000, function (g, x, y) { g.fillStyle(0xff8800, 1); g.fillRect(x, y, 32, 32); }),
+        'arc-fill-32': objects(1000, function (scene, x, y) { scene.add.circle(x, y, 32, 0xff8800); }),
+        'arc-stroke-32': objects(1000, function (scene, x, y) { scene.add.circle(x, y, 32).setStrokeStyle(4, 0xffffff, 1); }),
+        'ellipse-fill': objects(1000, function (scene, x, y) { scene.add.ellipse(x, y, 64, 32, 0xff8800); }),
+
+        //  A few big things: the cost is in the pixels. Each of these fills the screen about 40 times over.
+        'big-circles': gfx(200, function (g, x, y) { g.fillStyle(0xff8800, 0.05); g.fillCircle(x, y, 256); }),
+        'big-stroked-circles': gfx(200, function (g, x, y) { g.lineStyle(60, 0xffffff, 0.05); g.strokeCircle(x, y, 256); }),
+        'big-rounded-rects': gfx(200, function (g, x, y) { g.fillStyle(0xff8800, 0.05); g.fillRoundedRect(x - 250, y - 200, 500, 400, 60); }),
+        'big-ellipses': objects(200, function (scene, x, y) { scene.add.ellipse(x, y, 640, 400, 0xff8800, 0.05); }),
+        'big-rects': gfx(200, function (g, x, y) { g.fillStyle(0xff8800, 0.05); g.fillRect(x - 250, y - 200, 500, 400); }),
+        'gfx-arc-stroke': gfx(1000, function (g, x, y) { g.lineStyle(4, 0xffffff, 1); g.beginPath(); g.arc(x, y, 32, x, x + 4.7); g.strokePath(); }),
+        'gfx-slice-fill': gfx(1000, function (g, x, y) { g.fillStyle(0xff8800, 1); g.slice(x, y, 32, x, x + 4.7); g.fillPath(); }),
+        'big-slices': gfx(200, function (g, x, y) { g.fillStyle(0xff8800, 0.05); g.slice(x, y, 256, x, x + 4.7); g.fillPath(); }),
+        'big-thin-slices': gfx(200, function (g, x, y) { g.fillStyle(0xff8800, 0.05); g.slice(x, y, 256, x, x + 0.5); g.fillPath(); }),
+        'big-arcs': gfx(200, function (g, x, y) { g.lineStyle(60, 0xffffff, 0.05); g.beginPath(); g.arc(x, y, 256, x, x + 4.7); g.strokePath(); })
+    };
+
+    var names = Object.keys(scenarios);
+
+    function show (text) { out.textContent = text; }
+
+    function stats (values)
+    {
+        var sorted = values.slice().sort(function (a, b) { return a - b; });
+
+        var sum = 0;
+
+        for (var i = 0; i < sorted.length; i++) { sum += sorted[i]; }
+
+        return {
+            mean: sum / sorted.length,
+            median: sorted[Math.floor(sorted.length / 2)],
+            p95: sorted[Math.floor(sorted.length * 0.95)],
+            min: sorted[0],
+            max: sorted[sorted.length - 1]
+        };
+    }
+
+    if (!scenarios[name])
+    {
+        show('Add ?scenario=name&sdf=0|1 to the address.\n\n' + names.join('\n'));
+
+        return;
+    }
+
+    var channel = new MessageChannel();
+    var waiting = null;
+
+    channel.port1.onmessage = function () { if (waiting) { waiting(); } };
+
+    function soon (callback)
+    {
+        waiting = callback;
+        channel.port2.postMessage(0);
+    }
+
+    var game = new Phaser.Game({
+        type: Phaser.WEBGL,
+        width: W,
+        height: H,
+        parent: 'game',
+        banner: false,
+        backgroundColor: '#1c2333',
+        audio: { noAudio: true },
+        input: { keyboard: false, gamepad: false },
+        fps: { forceSetTimeOut: true },
+        render: { sdfShapes: sdf },
+        scene: {
+            create: function ()
+            {
+                scenarios[name](this, makeRandom(12345));
+            }
+        }
+    });
+
+    function ready ()
+    {
+        var scene = game.scene.scenes[0];
+
+        return game.isBooted && scene && scene.sys.settings.status === Phaser.Scenes.RUNNING;
+    }
+
+    function waitForGame ()
+    {
+        if (ready()) { run(); }
+        else { soon(waitForGame); }
+    }
+
+    function run ()
+    {
+        var gl = game.renderer.gl;
+        var sync = new Uint8Array(4);
+        var time = 1000;
+        var delta = 1000 / 60;
+        var frame = 0;
+        var renders = [];
+        var wholes = [];
+        var aborted = null;
+        var last = 0;
+
+        game.loop.stop();
+
+        show('Running ' + name + (sdf ? ' (sdf)' : ' (old)') + ' ...');
+
+        function tick ()
+        {
+            if (performance.now() - last < GAP_MS)
+            {
+                soon(tick);
+
+                return;
+            }
+
+            last = performance.now();
+            time += delta;
+            frame++;
+
+            var t0 = performance.now();
+
+            game.step(time, delta);
+
+            var t1 = performance.now();
+
+            //  Wait for the GPU to finish this frame before anything else is sent to it.
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, sync);
+
+            var t2 = performance.now();
+
+            if (frame > WARMUP)
+            {
+                renders.push(t1 - t0);
+                wholes.push(t2 - t0);
+            }
+
+            if (t2 - t0 > ABORT_MS)
+            {
+                aborted = 'Frame ' + frame + ' took ' + (t2 - t0).toFixed(0) + ' ms. Stopped.';
+            }
+
+            if (aborted || frame >= WARMUP + FRAMES) { finish(); }
+            else { soon(tick); }
+        }
+
+        function finish ()
+        {
+            var debug = gl.getExtension('WEBGL_debug_renderer_info');
+            var result = {
+                scenario: name,
+                mode: sdf ? 'sdf' : 'old',
+                frames: frame,
+                aborted: aborted,
+                glError: gl.getError(),
+                gpu: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : 'unknown',
+                step: wholes.length ? stats(renders) : null,
+                frame: wholes.length ? stats(wholes) : null
+            };
+
+            game.destroy(true);
+
+            var results = [];
+
+            try { results = JSON.parse(sessionStorage.getItem('gpuResults') || '[]'); }
+            catch (e) { results = []; }
+
+            results.push(result);
+
+            window.__gpuResult = result;
+
+            if (!auto || aborted)
+            {
+                sessionStorage.removeItem('gpuResults');
+                show(JSON.stringify(aborted ? results : result, null, 2));
+
+                if (aborted) { save(results); }
+
+                return;
+            }
+
+            var index = names.indexOf(name);
+            var url = null;
+
+            if (!sdf) { url = '/gpu.html?scenario=' + name + '&sdf=1&auto=1'; }
+            else if (index + 1 < names.length) { url = '/gpu.html?scenario=' + names[index + 1] + '&sdf=0&auto=1'; }
+
+            if (url)
+            {
+                sessionStorage.setItem('gpuResults', JSON.stringify(results));
+                show('Done ' + name + '. Next ...');
+
+                //  A pause, so the GPU has nothing to do between runs.
+                var until = performance.now() + 400;
+
+                (function pause ()
+                {
+                    if (performance.now() < until) { soon(pause); }
+                    else { location.href = url; }
+                })();
+
+                return;
+            }
+
+            sessionStorage.removeItem('gpuResults');
+            window.__gpuResults = results;
+            save(results);
+            show(results.map(function (r)
+            {
+                return r.scenario + ' ' + r.mode + '  step ' + r.step.mean.toFixed(2) + '  frame ' + r.frame.mean.toFixed(2) + '  p95 ' + r.frame.p95.toFixed(2);
+            }).join('\n'));
+        }
+
+        soon(tick);
+    }
+
+    function save (results)
+    {
+        fetch('/save?name=gpu.json', { method: 'POST', body: JSON.stringify(results, null, 1) });
+    }
+
+    waitForGame();
+}());
+</script>
+</body>
+</html>

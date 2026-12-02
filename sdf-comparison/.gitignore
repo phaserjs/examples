@@ -1,0 +1,8 @@
+# The page with every picture inside it. Build it with: node make-page.js --single
+sdf-comparison.html
+
+# What each capture reported. results.json is made from these.
+out/*.old.json
+out/*.sdf.json
+out/*.canvas.json
+out/bench-chosen.json

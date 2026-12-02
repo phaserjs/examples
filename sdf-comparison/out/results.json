@@ -922,5 +922,27 @@
    "mean": 2.980795692491774
   },
   "errors": []
+ },
+ {
+  "name": "stroke-round-joins",
+  "title": "Stroked paths: round joins",
+  "note": "Top row: turns of 20, 45, 90, 135, 160 and 172 degrees in a Graphics made with `lineJoin: 'round'`. Second row: the same turns, twice as wide and half see-through, so an overlap would show. Third row: one Graphics, and one turn of 110 degrees, stroked after `lineJoin('miter')`, `('bevel')`, `('round')` and `()`, which goes back to the default. Then a closed star you can see through, a zigzag with a gradient, and a path which has been stretched with `scaleCanvas`. Bottom row: Star, Triangle, Polygon and Curve Shapes with `setLineJoin('round')`, and a Rectangle Shape and a `strokeRect`, which stay square.",
+  "canvas": true,
+  "oldSdf": {
+   "any": 3.1510416666666665,
+   "big": 1.6091666666666666,
+   "mean": 45.942611570247934
+  },
+  "oldCanvas": {
+   "any": 7.485833333333333,
+   "big": 1.6208333333333333,
+   "mean": 20.000278303462096
+  },
+  "sdfCanvas": {
+   "any": 7.246458333333333,
+   "big": 0.012708333333333334,
+   "mean": 2.481097087657764
+  },
+  "errors": []
  }
 ]

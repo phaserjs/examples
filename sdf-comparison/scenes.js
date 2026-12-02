@@ -2717,6 +2717,97 @@ SCENES.push({
     }
 });
 
+SCENES.push({
+    name: 'stroke-round-joins',
+    title: 'Stroked paths: round joins',
+    note: 'Top row: turns of 20, 45, 90, 135, 160 and 172 degrees in a Graphics made with `lineJoin: \'round\'`. Second row: the same turns, twice as wide and half see-through, so an overlap would show. Third row: one Graphics, and one turn of 110 degrees, stroked after `lineJoin(\'miter\')`, `(\'bevel\')`, `(\'round\')` and `()`, which goes back to the default. Then a closed star you can see through, a zigzag with a gradient, and a path which has been stretched with `scaleCanvas`. Bottom row: Star, Triangle, Polygon and Curve Shapes with `setLineJoin(\'round\')`, and a Rectangle Shape and a `strokeRect`, which stay square.',
+    create: function (scene)
+    {
+        var rad = Math.PI / 180;
+
+        function elbow (g, x, y, turn, arm)
+        {
+            var half = (180 - turn) * rad / 2;
+
+            g.beginPath();
+            g.moveTo(x - Math.sin(half) * arm, y + Math.cos(half) * arm);
+            g.lineTo(x, y);
+            g.lineTo(x + Math.sin(half) * arm, y + Math.cos(half) * arm);
+            g.strokePath();
+        }
+
+        var round = scene.add.graphics({ lineJoin: 'round' });
+
+        [ 20, 45, 90, 135, 160, 172 ].forEach(function (turn, i)
+        {
+            round.lineStyle(14, 0xffffff, 1);
+            elbow(round, 70 + i * 130, 50, turn, 70);
+            round.lineStyle(28, 0xffcc00, 0.5);
+            elbow(round, 70 + i * 130, 160, turn, 70);
+        });
+
+        //  One Graphics object, with a join for each path.
+        var g = scene.add.graphics();
+
+        g.lineStyle(14, 0x55ddff, 1);
+
+        [ 'miter', 'bevel', 'round', undefined ].forEach(function (join, i)
+        {
+            g.lineJoin(join);
+            elbow(g, 60 + i * 90, 290, 110, 60);
+        });
+
+        g.fillStyle(0xffffff, 1);
+        g.fillRect(370, 320, 120, 24);
+
+        var star = [];
+
+        for (var i = 0; i < 10; i++)
+        {
+            var r = (i % 2) ? 22 : 54;
+            var a = i * 36 * rad - Math.PI / 2;
+
+            star.push({ x: 430 + Math.cos(a) * r, y: 335 + Math.sin(a) * r });
+        }
+
+        g.lineStyle(12, 0xff5577, 0.5);
+        g.lineJoin('round');
+        g.strokePoints(star, true, true);
+
+        g.lineLinearGradient(16, 510, 0, 650, 0, [ 0xff3366, 0xffcc00, 0x33ccff ]);
+        g.beginPath();
+        g.moveTo(510, 380);
+        g.lineTo(540, 290);
+        g.lineTo(570, 380);
+        g.lineTo(600, 290);
+        g.lineTo(630, 380);
+        g.strokePath();
+
+        var stretched = scene.add.graphics({ lineJoin: 'round' });
+
+        stretched.translateCanvas(720, 335);
+        stretched.scaleCanvas(1, 2.2);
+        stretched.lineStyle(18, 0x88ff66, 1);
+        stretched.beginPath();
+        stretched.moveTo(-45, 18);
+        stretched.lineTo(0, -18);
+        stretched.lineTo(45, 18);
+        stretched.strokePath();
+
+        //  Shapes
+        scene.add.star(70, 500, 5, 22, 50).setStrokeStyle(10, 0xffcc00).setLineJoin('round');
+        scene.add.triangle(195, 500, 0, 90, 45, 0, 90, 90).setStrokeStyle(12, 0x55ddff, 0.6).setLineJoin('round');
+        scene.add.polygon(320, 500, [ 0, 0, 100, 20, 60, 90, 10, 70 ]).setStrokeStyle(10, 0xff5577).setLineJoin('round');
+        scene.add.polygon(445, 500, [ 0, 80, 30, 0, 60, 80, 90, 0 ]).setClosePath(false).setStrokeStyle(12, 0xffffff).setLineJoin('round');
+        scene.add.rectangle(580, 500, 90, 70).setStrokeStyle(10, 0xffffff).setLineJoin('round');
+
+        var rect = scene.add.graphics({ lineJoin: 'round' });
+
+        rect.lineStyle(10, 0x88ff66, 1);
+        rect.strokeRect(670, 465, 90, 70);
+    }
+});
+
 if (typeof module !== 'undefined')
 {
     module.exports = SCENES;

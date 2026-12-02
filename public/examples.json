@@ -3294,6 +3294,11 @@
           "birthtimeMs": 1796156370772.9465
         },
         {
+          "path": "src/filters/filters in a fixed container.js",
+          "name": "filters in a fixed container.js",
+          "birthtimeMs": 1796246843365.7095
+        },
+        {
           "path": "src/filters/glow",
           "name": "glow",
           "children": [
@@ -6290,6 +6295,11 @@
               "path": "src/game objects/graphics/health bars demo.js",
               "name": "health bars demo.js",
               "birthtimeMs": 1796156370786.9204
+            },
+            {
+              "path": "src/game objects/graphics/line joins.js",
+              "name": "line joins.js",
+              "birthtimeMs": 1796246749125.0562
             },
             {
               "path": "src/game objects/graphics/line rendering.js",

@@ -48993,6 +48993,24 @@ if (true)
             }
 
             var filterCamera = gameObject.filterCamera;
+            var filterScrollX = filterCamera.scrollX;
+            var filterScrollY = filterCamera.scrollY;
+
+            if (filtersFocusContext && gameObject.scrollFactorX !== undefined)
+            {
+                // The filter camera scrolls as the camera does, but the object
+                // is drawn with a scrollFactor of 1, below. So take away the
+                // part of the scroll the object doesn't follow.
+                // This comes before the parent transform, as it does when
+                // the object is drawn without filters.
+                // It is the scroll of the filter camera which changes, and not
+                // just its matrix, because whatever is drawn inside this object
+                // reads the scroll: a child with a scroll factor of its own,
+                // or one with filters, which focuses on this filter camera.
+                filterCamera.scrollX -= camera.scrollX * (1 - gameObject.scrollFactorX);
+                filterCamera.scrollY -= camera.scrollY * (1 - gameObject.scrollFactorY);
+            }
+
             filterCamera.preRender();
 
             // Set the camera roundPixels property to reflect desired rounding.
@@ -49004,21 +49022,6 @@ if (true)
                 (gameObject.rotation % (Math.PI * 2) === 0) &&
                 (gameObject.scaleX === 1, gameObject.scaleY === 1)
             );
-
-            if (filtersFocusContext && gameObject.scrollFactorX !== undefined)
-            {
-                // The filter camera scrolls as the camera does, but the object
-                // is drawn with a scrollFactor of 1, below. So move the filter
-                // camera by the part of the scroll the object doesn't follow.
-                // This comes before the parent transform, as it does when
-                // the object is drawn without filters.
-                var filterMatrix = filterCamera.matrix.matrix;
-                var factorX = camera.scrollX * (1 - gameObject.scrollFactorX);
-                var factorY = camera.scrollY * (1 - gameObject.scrollFactorY);
-
-                filterMatrix[4] += filterMatrix[0] * factorX + filterMatrix[2] * factorY;
-                filterMatrix[5] += filterMatrix[1] * factorX + filterMatrix[3] * factorY;
-            }
 
             if (filtersAutoFocus && filtersFocusContext)
             {
@@ -49118,6 +49121,10 @@ if (true)
 
             // Restore camera roundPixels.
             filterCamera.roundPixels = filterCameraRoundPixels;
+
+            // Restore the scroll of the filter camera.
+            filterCamera.scrollX = filterScrollX;
+            filterCamera.scrollY = filterScrollY;
 
             // Add the game object's filter camera's render list
             // to the drawingContext's render list.
@@ -59557,7 +59564,8 @@ module.exports = {
     LINEAR_GRADIENT_FILL_STYLE: 24,
     RADIAL_GRADIENT_FILL_STYLE: 25,
     LINEAR_GRADIENT_LINE_STYLE: 26,
-    RADIAL_GRADIENT_LINE_STYLE: 27
+    RADIAL_GRADIENT_LINE_STYLE: 27,
+    LINE_JOIN: 28
 
 };
 
@@ -59837,6 +59845,53 @@ var GetGradientStops = function (stops, reverse)
 };
 
 module.exports = GetGradientStops;
+
+
+/***/ },
+
+/***/ "./gameobjects/graphics/GetJoinLimit.js"
+/*!**********************************************!*\
+  !*** ./gameobjects/graphics/GetJoinLimit.js ***!
+  \**********************************************/
+(module) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+/**
+ * Returns the miter limit which the WebGL Renderer strokes a path with,
+ * given how its joins are drawn. This is the limit which the `StrokePath`
+ * Render Node takes, where 0 makes every join round, and 1 cuts every
+ * join off.
+ *
+ * @function Phaser.GameObjects.Graphics.GetJoinLimit
+ * @private
+ * @since 4.3.0
+ *
+ * @param {string} lineJoin - How the joins are drawn: `miter`, `bevel` or `round`. Anything else is `miter`.
+ * @param {number} miterLimit - How long the point of a `miter` join may be, before it is cut off. A value below 1 is treated as 1.
+ *
+ * @return {number} The miter limit to give to the `StrokePath` Render Node.
+ */
+var GetJoinLimit = function (lineJoin, miterLimit)
+{
+    if (lineJoin === 'round')
+    {
+        return 0;
+    }
+
+    if (lineJoin === 'bevel')
+    {
+        return 1;
+    }
+
+    return Math.max(miterLimit, 1);
+};
+
+module.exports = GetJoinLimit;
 
 
 /***/ },
@@ -60127,6 +60182,48 @@ var Graphics = new Class({
         this.defaultMiterLimit = GetValue(options, 'miterLimit', 10);
 
         /**
+         * How the joins of the paths this Graphics object strokes are drawn.
+         * It is one of the three values the Canvas API has:
+         *
+         * `miter`: the outside edges of the two lines carry on until they
+         * meet, so the join comes to a point. This is the default. A join
+         * whose point would be longer than the miter limit is cut off: see
+         * the `defaultMiterLimit` property.
+         *
+         * `bevel`: every join is cut off, straight across from one edge to
+         * the other. This is the same as a miter limit of 1.
+         *
+         * `round`: every join is rounded off, with a circle as wide as the
+         * line. The miter limit isn't used.
+         *
+         * ```javascript
+         * const graphics = this.add.graphics({ lineJoin: 'round' });
+         *
+         * // Or, at any time:
+         * graphics.defaultLineJoin = 'round';
+         * ```
+         *
+         * It is read when this Graphics object is rendered, so changing it
+         * changes the paths which have already been drawn as well. To give
+         * one path different joins from the rest, call the `lineJoin`
+         * method before you stroke it.
+         *
+         * It applies to the same paths as the miter limit does. Rectangles
+         * always have square corners, and the ends of a path which isn't
+         * closed are always cut off square.
+         *
+         * In WebGL, it has no effect when the `render.sdfShapes` game config
+         * setting is off, or on a path whose points have different widths.
+         * Their joins are always cut off.
+         *
+         * @name Phaser.GameObjects.Graphics#defaultLineJoin
+         * @type {string}
+         * @default 'miter'
+         * @since 4.3.0
+         */
+        this.defaultLineJoin = GetValue(options, 'lineJoin', 'miter');
+
+        /**
          * Internal property that keeps track of the line width style setting.
          *
          * @name Phaser.GameObjects.Graphics#_lineWidth
@@ -60337,6 +60434,49 @@ var Graphics = new Class({
         this.commandBuffer.push(
             Commands.MITER_LIMIT,
             (limit > 0) ? limit : 0
+        );
+
+        return this;
+    },
+
+    /**
+     * Set how the joins of the paths which are stroked after this call are
+     * drawn. It is used in place of the `defaultLineJoin` property of this
+     * Graphics object, so that one path can have joins which differ from
+     * the rest.
+     *
+     * `miter` gives each join a point, unless the point would be longer than
+     * the miter limit. `bevel` cuts every join off. `round` rounds every
+     * join off. See the `defaultLineJoin` property for the details.
+     *
+     * ```javascript
+     * graphics.lineStyle(12, 0xffcc00);
+     *
+     * // Every join of this path is round
+     * graphics.lineJoin('round');
+     * graphics.strokePoints(points, true);
+     *
+     * // The paths after this use the `defaultLineJoin` again
+     * graphics.lineJoin();
+     * ```
+     *
+     * Like `lineStyle`, this is a command. It stays in force until you call
+     * it again, or clear the Graphics object. It is the join in force when
+     * a path is stroked which counts, and not the one when it was begun.
+     *
+     * @method Phaser.GameObjects.Graphics#lineJoin
+     * @since 4.3.0
+     *
+     * @param {string} [join] - How the joins are drawn: `miter`, `bevel` or `round`. Leave it out to go back to the `defaultLineJoin` of this Graphics object.
+     *
+     * @return {this} This Game Object.
+     */
+    lineJoin: function (join)
+    {
+        //  An empty string stands for the default, which is looked up at render.
+        this.commandBuffer.push(
+            Commands.LINE_JOIN,
+            join || ''
         );
 
         return this;
@@ -60783,6 +60923,9 @@ var Graphics = new Class({
      * cut off, for every path of this Graphics object, and the `miterLimit`
      * method sets it for the paths stroked after it. A limit of 1 cuts every
      * join off, which is how Phaser drew them in WebGL before version 4.3.
+     *
+     * The joins can be round instead. See the `defaultLineJoin` property and
+     * the `lineJoin` method.
      *
      * In WebGL, when the `render.sdfShapes` game config setting is off, every
      * join is cut off, and a line 2 pixels wide or less has no joins at all.
@@ -61982,6 +62125,7 @@ var GraphicsCanvasRenderer = function (renderer, src, camera, parentMatrix, rend
     var miterLimit;
 
     ctx.miterLimit = defaultMiterLimit;
+    ctx.lineJoin = src.defaultLineJoin;
 
     //  Reset any currently active paths
     ctx.beginPath();
@@ -62022,6 +62166,12 @@ var GraphicsCanvasRenderer = function (renderer, src, camera, parentMatrix, rend
                 //  Zero stands for the default of the Graphics object.
                 miterLimit = commandBuffer[index + 1];
                 ctx.miterLimit = (miterLimit > 0) ? Math.max(miterLimit, 1) : defaultMiterLimit;
+                index += 1;
+                break;
+
+            case Commands.LINE_JOIN:
+                //  An empty string stands for the default of the Graphics object.
+                ctx.lineJoin = commandBuffer[index + 1] || src.defaultLineJoin;
                 index += 1;
                 break;
 
@@ -62366,6 +62516,7 @@ module.exports = {
 var BatchGradient = __webpack_require__(/*! ./BatchGradientWebGL */ "./gameobjects/graphics/BatchGradientWebGL.js");
 var Commands = __webpack_require__(/*! ./Commands */ "./gameobjects/graphics/Commands.js");
 var GetCalcMatrix = __webpack_require__(/*! ../GetCalcMatrix */ "./gameobjects/GetCalcMatrix.js");
+var GetJoinLimit = __webpack_require__(/*! ./GetJoinLimit */ "./gameobjects/graphics/GetJoinLimit.js");
 var SetGradientValues = __webpack_require__(/*! ./SetGradientValues */ "./gameobjects/graphics/SetGradientValues.js");
 var Utils = __webpack_require__(/*! ../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
 var TransformMatrix = __webpack_require__(/*! ../components/TransformMatrix */ "./gameobjects/components/TransformMatrix.js");
@@ -63024,8 +63175,10 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
 
     var lineWidth = 1;
 
-    //  How long the point of a join may be. A path can be given its own.
+    //  How long the point of a join may be, and how joins are drawn.
+    //  A path can be given its own.
     var miterLimit = src.defaultMiterLimit;
+    var lineJoin = src.defaultLineJoin;
 
     //  The gradients which shapes are filled and stroked with, if there are
     //  any, and the node which draws them. A gradient which has no length
@@ -63369,7 +63522,7 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                         pathDetailThreshold,
                         lighting,
                         hardEdges,
-                        miterLimit,
+                        GetJoinLimit(lineJoin, miterLimit),
                         strokeGradient || undefined
                     );
                 }
@@ -63385,6 +63538,13 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                 {
                     miterLimit = src.defaultMiterLimit;
                 }
+                break;
+            }
+
+            case Commands.LINE_JOIN:
+            {
+                //  An empty string stands for the default of the Graphics object.
+                lineJoin = commands[++cmdIndex] || src.defaultLineJoin;
                 break;
             }
 
@@ -63712,7 +63872,7 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                     0,
                     lighting,
                     hardEdges,
-                    miterLimit,
+                    GetJoinLimit(lineJoin, miterLimit),
                     strokeGradient || undefined
                 );
                 break;
@@ -87138,6 +87298,7 @@ var LineStyleCanvas = function (ctx, src, altColor, altAlpha, offsetX, offsetY)
 
     //  The context ignores a limit which isn't a number above zero.
     ctx.miterLimit = Math.max(src.miterLimit, 1);
+    ctx.lineJoin = src.lineJoin || 'miter';
 };
 
 module.exports = LineStyleCanvas;
@@ -87441,6 +87602,34 @@ var Shape = new Class({
          * @since 4.3.0
          */
         this.miterLimit = 10;
+
+        /**
+         * How the joins of the stroke of this Shape are drawn. It is one of
+         * the three values the Canvas API has:
+         *
+         * `miter`: the outside edges of the two lines carry on until they
+         * meet, so the join comes to a point. This is the default. A join
+         * whose point would be longer than the `miterLimit` is cut off.
+         *
+         * `bevel`: every join is cut off, straight across from one edge to
+         * the other. This is the same as a `miterLimit` of 1.
+         *
+         * `round`: every join is rounded off, with a circle as wide as the
+         * line. The `miterLimit` isn't used.
+         *
+         * It applies to the same Shapes as the `miterLimit` does. A Rectangle
+         * always has square corners, and the ends of a stroke which isn't
+         * closed are always cut off square.
+         *
+         * In WebGL, it has no effect when the `render.sdfShapes` game config
+         * setting is off. The joins are then always cut off.
+         *
+         * @name Phaser.GameObjects.Shape#lineJoin
+         * @type {string}
+         * @default 'miter'
+         * @since 4.3.0
+         */
+        this.lineJoin = 'miter';
 
         /**
          * Private internal value.
@@ -87832,6 +88021,28 @@ var Shape = new Class({
     },
 
     /**
+     * Sets how the joins of the stroke of this Shape are drawn. `miter`
+     * gives each join a point, unless the point would be longer than the
+     * miter limit, and is the default. `bevel` cuts every join off. `round`
+     * rounds every join off. See the `lineJoin` property for details.
+     *
+     * @method Phaser.GameObjects.Shape#setLineJoin
+     * @since 4.3.0
+     *
+     * @param {string} [value='miter'] - How the joins are drawn: `miter`, `bevel` or `round`.
+     *
+     * @return {this} This Game Object instance.
+     */
+    setLineJoin: function (value)
+    {
+        if (value === undefined) { value = 'miter'; }
+
+        this.lineJoin = value;
+
+        return this;
+    },
+
+    /**
      * Sets if this Shape path is closed during rendering when stroked.
      * Note that some Shapes are always closed when stroked (such as Ellipse shapes)
      *
@@ -88108,6 +88319,7 @@ module.exports = ShapeSDFWebGL;
  * @license      {@link https://opensource.org/licenses/MIT|MIT License}
  */
 
+var GetJoinLimit = __webpack_require__(/*! ../graphics/GetJoinLimit */ "./gameobjects/graphics/GetJoinLimit.js");
 var GradientWebGL = __webpack_require__(/*! ./GradientWebGL */ "./gameobjects/shape/GradientWebGL.js");
 var Utils = __webpack_require__(/*! ../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
 
@@ -88208,7 +88420,7 @@ var StrokePathWebGL = function (drawingContext, submitter, matrix, src, alpha, d
         undefined,
         src.lighting,
         src.hardEdges,
-        src.miterLimit,
+        GetJoinLimit(src.lineJoin, src.miterLimit),
         (gradient) ? gradient.values : undefined
     );
 };
@@ -93281,6 +93493,7 @@ var RectangleCanvasRenderer = function (renderer, src, camera, parentMatrix)
 
             //  A Rectangle always has square corners, as it does in WebGL.
             ctx.miterLimit = 10;
+            ctx.lineJoin = 'miter';
             
             ctx.beginPath();
 
@@ -202862,7 +203075,9 @@ var BatchHandlerShape = new Class({
      * Renderer draws. The sharper the turn, the longer the point is, so when
      * it would be longer than `miterLimit` times half the width of the line,
      * it is cut off, straight across from one edge to the other. This is a
-     * bevel join. A path which isn't closed is cut off square at both ends.
+     * bevel join. With a `miterLimit` of 0, every join is round: it is a
+     * circle as wide as the line, around the point where the two lines
+     * meet. A path which isn't closed is cut off square at both ends.
      *
      * A pixel is drawn by the line it is nearest to, and never by two, so
      * the path doesn't overlap itself where its lines join. It does overlap
@@ -202883,7 +203098,7 @@ var BatchHandlerShape = new Class({
      * @param {number} count - The number of points in the path.
      * @param {boolean} closed - Is the last point joined to the first by a line? The first point must not be given again at the end.
      * @param {number} halfWidth - Half the width of the line.
-     * @param {number} miterLimit - A join comes to a point if the point is no further from the join than this many times `halfWidth`. Otherwise it is cut off. 10 is the limit the Canvas Renderer uses. 1 cuts off every join.
+     * @param {number} miterLimit - A join comes to a point if the point is no further from the join than this many times `halfWidth`. Otherwise it is cut off. 10 is the limit the Canvas Renderer uses. 1 cuts off every join. 0 makes every join round.
      * @param {number} tintTL - The tint of the top-left corner of the bounds of the path, as a Uint32 value.
      * @param {number} tintTR - The tint of the top-right corner, as a Uint32 value.
      * @param {number} tintBL - The tint of the bottom-left corner, as a Uint32 value.
@@ -203014,8 +203229,10 @@ var BatchHandlerShape = new Class({
             data[offset + 5] = cosHalf;
             data[offset + 6] = (sinTurn < 0) ? -sinHalf : sinHalf;
 
-            // The point of a join is 1 / cosHalf times the half width from it.
-            data[offset + 7] = (cosHalf * miterLimit >= 1) ? 1 : 2;
+            // A limit of zero is a round join. Otherwise, the point of a join
+            // is 1 / cosHalf times the half width from it, and is cut off
+            // if that is past the limit.
+            data[offset + 7] = (miterLimit <= 0) ? 3 : ((cosHalf * miterLimit >= 1) ? 1 : 2);
         }
 
         if (this.instanceCount === 0)
@@ -203080,6 +203297,10 @@ var BatchHandlerShape = new Class({
             {
                 startReach = halfWidth * 2 * Math.abs(data[start + 6]) * data[start + 5];
             }
+            else if (startJoin === 3)
+            {
+                startReach = halfWidth * Math.abs(data[start + 6]);
+            }
 
             if (endJoin === 1)
             {
@@ -203088,6 +203309,10 @@ var BatchHandlerShape = new Class({
             else if (endJoin === 2)
             {
                 endReach = halfWidth * 2 * Math.abs(data[end + 6]) * data[end + 5];
+            }
+            else if (endJoin === 3)
+            {
+                endReach = halfWidth * Math.abs(data[end + 6]);
             }
 
             // The quad reaches a pixel past the outside of the line and its joins.
@@ -208128,7 +208353,8 @@ var StrokePath = new Class({
          *
          * The default of 10 is what the Canvas Renderer uses, and cuts off
          * a join which turns back on itself at less than about 11 degrees.
-         * A value of 1 cuts off every join.
+         * A value of 1 cuts off every join. A value of 0 makes every join
+         * round.
          *
          * This is only used when the Submitter node is a `BatchHandlerShape`.
          *
@@ -208409,7 +208635,7 @@ var StrokePath = new Class({
      * @param {number} detail - The minimum distance, in screen-space pixels, between consecutive path points. Any intermediate point closer than this distance to the current point is skipped, reducing overdraw on dense paths. The final point of each segment is always preserved. Set to `0` to disable LOD and render every point.
      * @param {boolean} lighting - Whether to apply lighting effects to the stroke.
      * @param {boolean} [hardEdges=false] - Give the stroke a hard edge, rather than smoothing it across one pixel? Only used when the Submitter node is a `BatchHandlerShape`.
-     * @param {number} [miterLimit] - How long the point of a join may be, before it is cut off. 10 gives joins a point, and 1 cuts every join off. The default is the `miterLimit` property of this node. Only used when the Submitter node is a `BatchHandlerShape`.
+     * @param {number} [miterLimit] - How long the point of a join may be, before it is cut off. 10 gives joins a point, 1 cuts every join off, and 0 makes every join round. The default is the `miterLimit` property of this node. Only used when the Submitter node is a `BatchHandlerShape`.
      * @param {number[]} [gradient] - A gradient to draw the path with, in place of the tints, as the eight values which `BatchHandlerShape.batchShape` takes. Its row must have come from the `getGradientRow` method of the Submitter node, if it has one, or of the `BatchHandlerShape` node if not, because that is the node which draws it. The gradient is multiplied by `tintTL`, which should be white with the alpha of the Game Object. Added in 4.3.0.
      */
     run: function (drawingContext, submitterNode, path, lineWidth, open, currentMatrix, tintTL, tintTR, tintBL, tintBR, detail, lighting, hardEdges, miterLimit, gradient)
@@ -218949,6 +219175,12 @@ module.exports = [
     '        float across = abs(p.y);',
     '        return (coverage(across - halfWidth, pixel.y) - coverage(across + halfWidth, pixel.y)) * coverage(past, pixel.x);',
     '    }',
+    '    if (join > 2.5 && past > 0.0)',
+    '    {',
+    '        vec2 fromEnd = vec2(past, p.y);',
+    '        float distance = length(fromEnd);',
+    '        return coverage(distance - halfWidth, length(fromEnd * pixel) / max(distance, 0.0001));',
+    '    }',
     '    float cosTurn = turn.x * turn.x - turn.y * turn.y;',
     '    float sinTurn = 2.0 * turn.x * turn.y;',
     '    float side = (turn.y > 0.0) ? -1.0 : 1.0;',
@@ -218960,7 +219192,7 @@ module.exports = [
     '        coverage(other - halfWidth, pixelOther),',
     '        cosTurn',
     '    );',
-    '    if (join > 1.5)',
+    '    if (join > 1.5 && join < 2.5)',
     '    {',
     '        float bevel = past * abs(turn.y) + own * turn.x - halfWidth * turn.x;',
     '        outer = corner(outer, coverage(bevel, length(turn.yx * pixel)), turn.x);',

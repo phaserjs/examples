@@ -70,6 +70,7 @@ var findings = {
     'stroke-shapes': 'The strokes of Shape Game Objects. The points of the star are sharp, and stay sharp when it is turned, stretched or flipped. The fills are still triangles, underneath. The hard-edged path has no smoothing, and its joins are still exact.',
     'stroke-hard-cases': 'Things chosen to break it. All of them are far closer to Canvas than the triangles were. What is left: the path which crosses itself and the random lines are darker where they cross, the tiny steps leave small spurs where Canvas has square corners, and the first yellow triangle is one of two paths stroked at once, which is still drawn with triangles, as it always was.',
     'stroke-textures': 'Six ways, one answer. The lines agree about every join in a Render Texture, a Dynamic Texture, behind a filter and lit, so each is working out where its pixels are correctly in a framebuffer. In the textures the old triangles are stepped as well as overlapped, because a texture has no multisampling.',
+    'stroke-miter-limit': 'The SDF picture and the Canvas one are all but the same, so the limit means the same thing in both renderers. The triangles ignore it: with `render.sdfShapes` off every join is cut off, whatever the limit. A turn of 110 degrees is cut off at a limit of 1 or 1.5, and has its point at 2 and above. The two rectangles keep their square corners.',
     'lines-and-rects': 'A 1 pixel line on whole pixel coordinates covers half of two rows of pixels. Canvas, the SDF shader and multisampled triangles all agree on that.'
 };
 

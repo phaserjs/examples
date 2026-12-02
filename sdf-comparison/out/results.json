@@ -790,5 +790,27 @@
   "oldCanvas": null,
   "sdfCanvas": null,
   "errors": []
+ },
+ {
+  "name": "stroke-miter-limit",
+  "title": "Stroked paths: the miter limit",
+  "note": "Top row: turns of 20, 45, 90, 135, 160 and 172 degrees with the default miter limit of 10. Second row: the same, in a Graphics made with `miterLimit: 1`, which cuts every join off, as before 4.3. Third row: one Graphics, and one turn of 110 degrees, stroked after `miterLimit(1)`, `(1.5)`, `(2)`, `(4)` and `()`, which goes back to the default. Then a star you can see through with `miterLimit(1)`, and two triangles in a Graphics whose `defaultMiterLimit` was set to 1 after they were drawn, the second with a limit of its own. Bottom row: Star, Triangle and Polygon Shapes with `setMiterLimit(1)`, a Star without, and a Rectangle Shape and a `strokeRect` with a limit of 1, which stay square.",
+  "canvas": true,
+  "oldSdf": {
+   "any": 2.010625,
+   "big": 0.5579166666666666,
+   "mean": 36.90415500984354
+  },
+  "oldCanvas": {
+   "any": 2.6177083333333333,
+   "big": 0.5720833333333334,
+   "mean": 29.883963390370077
+  },
+  "sdfCanvas": {
+   "any": 2.4458333333333333,
+   "big": 0.004583333333333333,
+   "mean": 5.391482112436115
+  },
+  "errors": []
  }
 ]

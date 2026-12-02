@@ -2164,6 +2164,88 @@ SCENES.push({
     }
 });
 
+SCENES.push({
+    name: 'stroke-miter-limit',
+    title: 'Stroked paths: the miter limit',
+    note: 'Top row: turns of 20, 45, 90, 135, 160 and 172 degrees with the default miter limit of 10. Second row: the same, in a Graphics made with `miterLimit: 1`, which cuts every join off, as before 4.3. Third row: one Graphics, and one turn of 110 degrees, stroked after `miterLimit(1)`, `(1.5)`, `(2)`, `(4)` and `()`, which goes back to the default. Then a star you can see through with `miterLimit(1)`, and two triangles in a Graphics whose `defaultMiterLimit` was set to 1 after they were drawn, the second with a limit of its own. Bottom row: Star, Triangle and Polygon Shapes with `setMiterLimit(1)`, a Star without, and a Rectangle Shape and a `strokeRect` with a limit of 1, which stay square.',
+    create: function (scene)
+    {
+        var rad = Math.PI / 180;
+
+        function elbow (g, x, y, turn, width, arm)
+        {
+            var half = (180 - turn) * rad / 2;
+
+            g.beginPath();
+            g.moveTo(x - Math.sin(half) * arm, y + Math.cos(half) * arm);
+            g.lineTo(x, y);
+            g.lineTo(x + Math.sin(half) * arm, y + Math.cos(half) * arm);
+            g.strokePath();
+        }
+
+        var pointed = scene.add.graphics();
+        var cut = scene.add.graphics({ miterLimit: 1 });
+
+        pointed.lineStyle(14, 0xffffff, 1);
+        cut.lineStyle(14, 0xffcc00, 1);
+
+        [ 20, 45, 90, 135, 160, 172 ].forEach(function (turn, i)
+        {
+            elbow(pointed, 70 + i * 130, 62, turn, 14, 70);
+            elbow(cut, 70 + i * 130, 172, turn, 14, 70);
+        });
+
+        //  One Graphics object, with a limit for each path.
+        var g = scene.add.graphics();
+
+        g.lineStyle(14, 0x55ddff, 1);
+
+        [ 1, 1.5, 2, 4, undefined ].forEach(function (limit, i)
+        {
+            g.miterLimit(limit);
+            elbow(g, 60 + i * 90, 290, 110, 14, 70);
+        });
+
+        g.fillStyle(0xffffff, 1);
+        g.fillRect(470, 320, 120, 24);
+
+        var star = [];
+
+        for (var i = 0; i < 10; i++)
+        {
+            var r = (i % 2) ? 22 : 54;
+            var a = i * 36 * rad - Math.PI / 2;
+
+            star.push({ x: 530 + Math.cos(a) * r, y: 335 + Math.sin(a) * r });
+        }
+
+        g.lineStyle(10, 0xff5577, 0.5);
+        g.miterLimit(1);
+        g.strokePoints(star, true, true);
+
+        //  The default is read at render, so it changes what is already drawn.
+        var later = scene.add.graphics();
+
+        later.lineStyle(10, 0x88ff66, 1);
+        later.strokeTriangle(620, 380, 660, 290, 700, 380);
+        later.miterLimit(10);
+        later.strokeTriangle(710, 380, 750, 290, 790, 380);
+        later.defaultMiterLimit = 1;
+
+        //  Shapes
+        scene.add.star(70, 500, 5, 22, 50).setStrokeStyle(8, 0xffcc00).setMiterLimit(1);
+        scene.add.star(200, 500, 5, 22, 50).setStrokeStyle(8, 0xffcc00);
+        scene.add.triangle(320, 500, 0, 90, 45, 0, 90, 90).setStrokeStyle(8, 0x55ddff).setMiterLimit(1);
+        scene.add.polygon(450, 500, [ 0, 0, 100, 20, 60, 90, 10, 70 ]).setStrokeStyle(8, 0xff5577).setMiterLimit(1);
+        scene.add.rectangle(580, 500, 90, 70).setStrokeStyle(8, 0xffffff).setMiterLimit(1);
+
+        var rect = scene.add.graphics({ miterLimit: 1 });
+
+        rect.lineStyle(8, 0x88ff66, 1);
+        rect.strokeRect(670, 465, 90, 70);
+    }
+});
+
 if (typeof module !== 'undefined')
 {
     module.exports = SCENES;

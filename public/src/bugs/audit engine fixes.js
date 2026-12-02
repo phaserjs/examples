@@ -117,6 +117,62 @@ class Example extends Phaser.Scene
             gpuError = error;
         }
 
+        //  Removing the main camera makes the next camera the main camera, and removing the last camera throws an error
+        const cameras = this.cameras;
+        const firstMain = cameras.main;
+        const extraCam = cameras.add(0, 0, 800, 600);
+
+        cameras.remove(firstMain);
+
+        check('removing the main camera makes the next one main', cameras.main === extraCam);
+
+        let lastCameraError = null;
+
+        try
+        {
+            cameras.remove(extraCam);
+        }
+        catch (error)
+        {
+            lastCameraError = error;
+        }
+
+        check('removing the last camera throws an error', lastCameraError !== null && cameras.cameras.length === 1);
+
+        //  A DynamicTexture capture applies scale, a non-zero angle takes priority over rotation, and both are restored
+        const rt = this.add.renderTexture(0, 0, 64, 64).setVisible(false);
+        const captured = this.add.image(0, 0, '__DEFAULT').setVisible(false);
+        const cache = rt.texture.startCapture(captured, { scale: 2, scaleY: 3, angle: 90, rotation: 1 });
+        const scaledOk = captured.scaleX === 2 && captured.scaleY === 3 && captured.angle === 90;
+
+        rt.texture.finishCapture(captured, cache);
+
+        check('capture applies scale and angle, then restores them', scaledOk && captured.scaleX === 1 && captured.scaleY === 1 && captured.rotation === 0);
+
+        //  set30Hz changes the Matter Runner timestep
+        this.matter.set30Hz();
+
+        let t = 100000;
+        const world = this.matter.world;
+
+        world.runner.timeLastTick = t;
+
+        for (let i = 0; i < 10; i++)
+        {
+            t += 1000 / 30;
+            world.update(t, 1000 / 30);
+        }
+
+        check('Matter set30Hz steps the Engine at 30Hz', Math.abs(world.engine.timing.lastDelta - 1000 / 30) < 0.001);
+
+        this.matter.set60Hz();
+
+        //  Requesting fullscreen without a user input event fails, which should emit FULLSCREEN_FAILED
+        let fullscreenFailed = false;
+
+        this.scale.once('fullscreenfailed', () => { fullscreenFailed = true; });
+        this.scale.startFullscreen();
+
         //  The layer data texture may only be built when the layer is rendered, so check after a few frames
         const errors = [];
         const onError = event => errors.push(event.message);
@@ -128,6 +184,8 @@ class Example extends Phaser.Scene
             window.removeEventListener('error', onError);
 
             check('TilemapGPULayer works with insertNull', gpuError === null && errors.length === 0);
+
+            check('startFullscreen without a user event emits FULLSCREEN_FAILED', fullscreenFailed);
 
             this.add.text(10, 10, results.join('\n'));
 
@@ -142,6 +200,9 @@ const config = {
     height: 600,
     backgroundColor: '#2d2d66',
     parent: 'phaser-example',
+    physics: {
+        default: 'matter'
+    },
     scene: Example
 };
 

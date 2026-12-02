@@ -816,7 +816,7 @@
  {
   "name": "gradient-fills",
   "title": "Gradient fills: every shape which can be filled",
-  "note": "Top row: `fillLinearGradientStyle` with three colors, across a rectangle, a triangle, a circle, an ellipse, a rounded rectangle, a slice, an arc filled on its own, a star from `fillPoints` and a path with an arc in it. Second row: the same shapes with `fillRadialGradientStyle`. Third row: stripes made of stops which share an offset, on a rectangle and a circle; stops with alpha, over stripes; one gradient shared by five circles; and a ball, whose gradient is centered away from its middle. Bottom row: a gradient with 8 stops across the screen, at an angle.",
+  "note": "Top row: `fillLinearGradient` with three colors, across a rectangle, a triangle, a circle, an ellipse, a rounded rectangle, a slice, an arc filled on its own, a star from `fillPoints` and a path with an arc in it. Second row: the same shapes with `fillRadialGradient`. Third row: stripes made of stops which share an offset, on a rectangle and a circle; stops with alpha, over stripes; one gradient shared by five circles; and a ball, whose gradient is centered away from its middle. Bottom row: a gradient with 8 stops across the screen, at an angle.",
   "canvas": true,
   "oldSdf": {
    "any": 0.886875,
@@ -854,6 +854,72 @@
    "any": 19.966041666666666,
    "big": 0.071875,
    "mean": 1.4034349990087336
+  },
+  "errors": []
+ },
+ {
+  "name": "gradient-lines",
+  "title": "Gradient lines",
+  "note": "New in 4.3: `lineLinearGradient` and `lineRadialGradient`. Row 1: a path with sharp joins, a closed path, a rounded rectangle, a rectangle and a triangle. Row 2: a circle, an ellipse, arcs, a slice, and single lines out from a point. Row 3: a spiral, a see-through path over a bar, a path with the joins cut off, a wide line and thin lines. The bottom row is drawn inside `rotateCanvas` and `scaleCanvas`, with a gradient which has no length last, which draws nothing.",
+  "canvas": true,
+  "oldSdf": {
+   "any": 3.399583333333333,
+   "big": 0.7941666666666667,
+   "mean": 25.938963108224048
+  },
+  "oldCanvas": {
+   "any": 11.274375,
+   "big": 0.945,
+   "mean": 9.316554871851729
+  },
+  "sdfCanvas": {
+   "any": 11.0825,
+   "big": 0.19916666666666666,
+   "mean": 3.8030866982479887
+  },
+  "errors": []
+ },
+ {
+  "name": "gradient-shapes",
+  "title": "Shapes filled with gradients",
+  "note": "New in 4.3: `setFillLinearGradient` and `setFillRadialGradient` on Shape Game Objects. Row 1: a rectangle, a rounded rectangle, a circle, an ellipse and an arc. Row 2: a star, a polygon, a triangle, a curve and an ellipse of six sides. Row 3: the same sorts of Shape turned, scaled and with other origins, and one in a Container. Row 4: a grid, a gradient with see-through stops over a bar, one with a hard edge, a Shape with an alpha, and a gradient with no length, which draws nothing.",
+  "canvas": true,
+  "oldSdf": {
+   "any": 0.6372916666666667,
+   "big": 0.049375,
+   "mean": 12.848316443282119
+  },
+  "oldCanvas": {
+   "any": 17.249375,
+   "big": 0.150625,
+   "mean": 2.0919598536178845
+  },
+  "sdfCanvas": {
+   "any": 17.25583333333333,
+   "big": 0.100625,
+   "mean": 1.8887091321775245
+  },
+  "errors": []
+ },
+ {
+  "name": "gradient-shape-strokes",
+  "title": "Shapes stroked with gradients",
+  "note": "New in 4.3: `setStrokeLinearGradient` and `setStrokeRadialGradient` on Shape Game Objects. Row 1: a rectangle, a rounded rectangle, a circle, an ellipse and an open arc. Row 2: a star, a polygon, a triangle, a curve, a closed arc and lines. Row 3: Shapes which are filled with one gradient and stroked with another, turned and scaled. Row 4: a grid, a star with its joins cut off, a see-through line, and a gradient with no length, which draws no line.",
+  "canvas": true,
+  "oldSdf": {
+   "any": 2.7866666666666666,
+   "big": 0.6377083333333333,
+   "mean": 27.686004784688997
+  },
+  "oldCanvas": {
+   "any": 10.6175,
+   "big": 0.755625,
+   "mean": 8.643964367004159
+  },
+  "sdfCanvas": {
+   "any": 10.446875,
+   "big": 0.0625,
+   "mean": 2.980795692491774
   },
   "errors": []
  }

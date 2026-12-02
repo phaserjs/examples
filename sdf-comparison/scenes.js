@@ -2249,7 +2249,7 @@ SCENES.push({
 SCENES.push({
     name: 'gradient-fills',
     title: 'Gradient fills: every shape which can be filled',
-    note: 'Top row: `fillLinearGradientStyle` with three colors, across a rectangle, a triangle, a circle, an ellipse, a rounded rectangle, a slice, an arc filled on its own, a star from `fillPoints` and a path with an arc in it. Second row: the same shapes with `fillRadialGradientStyle`. Third row: stripes made of stops which share an offset, on a rectangle and a circle; stops with alpha, over stripes; one gradient shared by five circles; and a ball, whose gradient is centered away from its middle. Bottom row: a gradient with 8 stops across the screen, at an angle.',
+    note: 'Top row: `fillLinearGradient` with three colors, across a rectangle, a triangle, a circle, an ellipse, a rounded rectangle, a slice, an arc filled on its own, a star from `fillPoints` and a path with an arc in it. Second row: the same shapes with `fillRadialGradient`. Third row: stripes made of stops which share an offset, on a rectangle and a circle; stops with alpha, over stripes; one gradient shared by five circles; and a ball, whose gradient is centered away from its middle. Bottom row: a gradient with 8 stops across the screen, at an angle.',
     create: function (scene)
     {
         var g = scene.add.graphics();
@@ -2287,12 +2287,12 @@ SCENES.push({
 
         shapes(60, function (left, right)
         {
-            g.fillLinearGradientStyle(left, 0, right, 0, three);
+            g.fillLinearGradient(left, 0, right, 0, three);
         });
 
         shapes(160, function (left, right)
         {
-            g.fillRadialGradientStyle((left + right) / 2, 160, 4, (right - left) / 2, three);
+            g.fillRadialGradient((left + right) / 2, 160, 4, (right - left) / 2, three);
         });
 
         //  Hard edges
@@ -2303,9 +2303,9 @@ SCENES.push({
             bands.push({ color: color, offset: i / 5 }, { color: color, offset: (i + 1) / 5 });
         });
 
-        g.fillLinearGradientStyle(10, 230, 130, 330, bands);
+        g.fillLinearGradient(10, 230, 130, 330, bands);
         g.fillRect(10, 230, 120, 100);
-        g.fillRadialGradientStyle(200, 280, 0, 50, bands);
+        g.fillRadialGradient(200, 280, 0, 50, bands);
         g.fillCircle(200, 280, 50);
 
         //  Alpha, over stripes
@@ -2315,11 +2315,11 @@ SCENES.push({
             g.fillRect(270 + i * 20, 230, 20, 100);
         }
 
-        g.fillLinearGradientStyle(270, 0, 450, 0, [ { color: 0xff0000, alpha: 0 }, { color: 0xff0000, alpha: 1 }, { color: 0x0000ff, alpha: 0.25 } ]);
+        g.fillLinearGradient(270, 0, 450, 0, [ { color: 0xff0000, alpha: 0 }, { color: 0xff0000, alpha: 1 }, { color: 0x0000ff, alpha: 0.25 } ]);
         g.fillRoundedRect(270, 240, 180, 80, 20);
 
         //  One gradient, five circles
-        g.fillLinearGradientStyle(470, 0, 690, 0, [ 0xff3366, 0xffcc00, 0x66ff99, 0x33ccff ]);
+        g.fillLinearGradient(470, 0, 690, 0, [ 0xff3366, 0xffcc00, 0x66ff99, 0x33ccff ]);
 
         for (i = 0; i < 5; i++)
         {
@@ -2327,11 +2327,11 @@ SCENES.push({
         }
 
         //  A ball
-        g.fillRadialGradientStyle(730, 262, 2, 70, [ 0xffffff, { color: 0x33ccff, offset: 0.3 }, 0x06283d ]);
+        g.fillRadialGradient(730, 262, 2, 70, [ 0xffffff, { color: 0x33ccff, offset: 0.3 }, 0x06283d ]);
         g.fillCircle(745, 280, 42);
 
         //  Many stops, at an angle
-        g.fillLinearGradientStyle(10, 360, 790, 520, [ 0xff0000, 0xff8800, 0xffff00, 0x00ff00, 0x00ffff, 0x0000ff, 0x8800ff, 0xff00ff ]);
+        g.fillLinearGradient(10, 360, 790, 520, [ 0xff0000, 0xff8800, 0xffff00, 0x00ff00, 0x00ffff, 0x0000ff, 0x8800ff, 0xff00ff ]);
         g.fillRoundedRect(10, 360, 780, 220, 40);
     }
 });
@@ -2347,13 +2347,13 @@ SCENES.push({
         //  Turned and scaled
         var turned = scene.add.graphics({ x: 90, y: 80 });
 
-        turned.fillLinearGradientStyle(-50, 0, 50, 0, three);
+        turned.fillLinearGradient(-50, 0, 50, 0, three);
         turned.fillRoundedRect(-50, -30, 100, 60, 14);
         turned.setRotation(0.5).setScale(1.3, 0.9);
 
         var turned2 = scene.add.graphics({ x: 250, y: 80 });
 
-        turned2.fillRadialGradientStyle(0, 0, 5, 50, three);
+        turned2.fillRadialGradient(0, 0, 5, 50, three);
         turned2.fillRect(-50, -30, 100, 60);
         turned2.setRotation(-0.4).setScale(0.9, 1.4);
 
@@ -2364,7 +2364,7 @@ SCENES.push({
         g.translateCanvas(410, 80);
         g.rotateCanvas(0.5);
         g.scaleCanvas(1.3, 0.9);
-        g.fillLinearGradientStyle(-50, 0, 50, 0, three);
+        g.fillLinearGradient(-50, 0, 50, 0, three);
         g.fillRoundedRect(-50, -30, 100, 60, 14);
         g.restore();
 
@@ -2372,7 +2372,7 @@ SCENES.push({
         g.translateCanvas(560, 80);
         g.rotateCanvas(-0.4);
         g.scaleCanvas(0.9, 1.4);
-        g.fillRadialGradientStyle(0, 0, 5, 50, three);
+        g.fillRadialGradient(0, 0, 5, 50, three);
         g.fillRect(-50, -30, 100, 60);
         g.restore();
 
@@ -2385,27 +2385,27 @@ SCENES.push({
 
         var faded = scene.add.graphics().setAlpha(0.5);
 
-        faded.fillLinearGradientStyle(650, 0, 790, 0, three);
+        faded.fillLinearGradient(650, 0, 790, 0, three);
         faded.fillCircle(720, 80, 48);
 
         //  Second row
-        g.fillLinearGradientStyle(10, 0, 110, 0, [ 0x66ff99 ]);
+        g.fillLinearGradient(10, 0, 110, 0, [ 0x66ff99 ]);
         g.fillRect(10, 180, 100, 70);
 
-        g.fillLinearGradientStyle(130, 0, 230, 0, [ { color: 0xff3366, offset: 0.8 }, { color: 0xffcc00, offset: 0.2 }, { color: 0x33ccff, offset: 0.5 }, 0xffffff ]);
+        g.fillLinearGradient(130, 0, 230, 0, [ { color: 0xff3366, offset: 0.8 }, { color: 0xffcc00, offset: 0.2 }, { color: 0x33ccff, offset: 0.5 }, 0xffffff ]);
         g.fillRect(130, 180, 100, 70);
 
-        g.fillLinearGradientStyle(290, 0, 310, 0, three);
+        g.fillLinearGradient(290, 0, 310, 0, three);
         g.fillRect(250, 180, 100, 70);
 
-        g.fillRadialGradientStyle(420, 215, 50, 5, three);
+        g.fillRadialGradient(420, 215, 50, 5, three);
         g.fillRect(370, 180, 100, 70);
 
         g.lineStyle(2, 0xffffff, 1);
-        g.fillLinearGradientStyle(540, 215, 540, 215, three);
+        g.fillLinearGradient(540, 215, 540, 215, three);
         g.fillRect(490, 180, 100, 70);
         g.strokeRect(490, 180, 100, 70);
-        g.fillRadialGradientStyle(650, 215, 30, 30, three);
+        g.fillRadialGradient(650, 215, 30, 30, three);
         g.fillCircle(650, 215, 35);
         g.fillTriangle(600, 250, 650, 180, 700, 250);
         g.strokeCircle(650, 215, 35);
@@ -2416,22 +2416,304 @@ SCENES.push({
         //  More gradients than rows
         for (i = 0; i < 40; i++)
         {
-            g.fillLinearGradientStyle(0, 290, 0, 370, [ Phaser.Display.Color.HSVToRGB(i / 40, 1, 1).color, 0x000000, Phaser.Display.Color.HSVToRGB((i / 40 + 0.5) % 1, 1, 1).color ]);
+            g.fillLinearGradient(0, 290, 0, 370, [ Phaser.Display.Color.HSVToRGB(i / 40, 1, 1).color, 0x000000, Phaser.Display.Color.HSVToRGB((i / 40 + 0.5) % 1, 1, 1).color ]);
             g.fillRect(10 + i * 19.5, 290, 17, 80);
         }
 
         //  Larger than the screen, and tiny
-        g.fillLinearGradientStyle(0, 0, 800, 0, [ 0x000000, 0xffffff, 0x000000, 0xffffff, 0x000000 ]);
+        g.fillLinearGradient(0, 0, 800, 0, [ 0x000000, 0xffffff, 0x000000, 0xffffff, 0x000000 ]);
         g.fillRect(-2000, 400, 5000, 60);
 
-        g.fillRadialGradientStyle(400, 520, 0, 600, [ 0xffffff, 0xff3366, 0x33ccff, 0x000000 ]);
+        g.fillRadialGradient(400, 520, 0, 600, [ 0xffffff, 0xff3366, 0x33ccff, 0x000000 ]);
         g.fillRect(-2000, 480, 5000, 80);
 
-        g.fillRadialGradientStyle(40, 580, 0, 3, [ 0xffffff, 0xff0000 ]);
+        g.fillRadialGradient(40, 580, 0, 3, [ 0xffffff, 0xff0000 ]);
         g.fillCircle(40, 580, 3);
-        g.fillLinearGradientStyle(58, 0, 62, 0, [ 0xffffff, 0xff0000 ]);
+        g.fillLinearGradient(58, 0, 62, 0, [ 0xffffff, 0xff0000 ]);
         g.fillCircle(60, 580, 2);
         g.fillRect(70, 578, 4, 4);
+    }
+});
+
+SCENES.push({
+    name: 'gradient-lines',
+    title: 'Gradient lines',
+    note: 'New in 4.3: `lineLinearGradient` and `lineRadialGradient`. Row 1: a path with sharp joins, a closed path, a rounded rectangle, a rectangle and a triangle. Row 2: a circle, an ellipse, arcs, a slice, and single lines out from a point. Row 3: a spiral, a see-through path over a bar, a path with the joins cut off, a wide line and thin lines. The bottom row is drawn inside `rotateCanvas` and `scaleCanvas`, with a gradient which has no length last, which draws nothing.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var rainbow = [ 0xff3366, 0xffcc00, 0x33ff99, 0x33ccff, 0xcc66ff ];
+        var i, a;
+
+        //  Row 1
+        g.lineLinearGradient(10, 20, 0, 170, 0, rainbow);
+        g.beginPath();
+        g.moveTo(25, 110);
+        g.lineTo(55, 30);
+        g.lineTo(85, 110);
+        g.lineTo(115, 30);
+        g.lineTo(145, 110);
+        g.lineTo(165, 60);
+        g.strokePath();
+
+        g.lineLinearGradient(8, 200, 20, 320, 120, [ 0xffffff, 0xff3366, 0x3333ff ]);
+        g.beginPath();
+        g.moveTo(260, 25);
+        g.lineTo(325, 115);
+        g.lineTo(195, 115);
+        g.closePath();
+        g.strokePath();
+
+        g.lineLinearGradient(12, 0, 20, 0, 120, [ 0x33ccff, { color: 0xffffff, offset: 0.5 }, { color: 0xff9933, offset: 0.5 }, 0xff3366 ]);
+        g.strokeRoundedRect(355, 25, 130, 90, 24);
+
+        g.lineRadialGradient(10, 570, 70, 20, 90, [ 0xffff66, 0xff3366, 0x3333ff ]);
+        g.strokeRect(515, 25, 110, 90);
+
+        g.lineLinearGradient(9, 660, 0, 780, 0, [ 0x33ff99, 0x3333ff ]);
+        g.strokeTriangle(720, 22, 780, 118, 660, 118);
+
+        //  Row 2
+        g.lineLinearGradient(14, 30, 150, 130, 250, rainbow);
+        g.strokeCircle(80, 200, 48);
+
+        g.lineRadialGradient(10, 225, 200, 20, 75, [ 0xffffff, 0x33ccff, 0x3333ff ]);
+        g.strokeEllipse(225, 200, 140, 80);
+
+        g.lineLinearGradient(16, 320, 0, 440, 0, [ 0xff3366, 0xffcc00, 0x33ff99 ]);
+        g.beginPath();
+        g.arc(380, 200, 45, Math.PI * 0.75, Math.PI * 2.25);
+        g.strokePath();
+
+        g.lineLinearGradient(6, 0, 150, 0, 250, [ 0xffffff, 0xcc66ff ]);
+        g.beginPath();
+        g.arc(380, 200, 22, 0, Math.PI * 1.2);
+        g.strokePath();
+
+        g.lineRadialGradient(6, 500, 200, 0, 55, [ 0xffffff, 0xff9933, 0xff3366 ]);
+        g.slice(500, 200, 52, 0.4, Math.PI * 1.7);
+        g.strokePath();
+
+        g.lineRadialGradient(4, 680, 200, 6, 62, [ 0xffffff, 0x33ccff, { color: 0x3333ff, alpha: 0 } ]);
+
+        for (i = 0; i < 24; i++)
+        {
+            a = i / 24 * Math.PI * 2;
+
+            g.lineBetween(680 + Math.cos(a) * 8, 200 + Math.sin(a) * 8, 680 + Math.cos(a) * 60, 200 + Math.sin(a) * 60);
+        }
+
+        //  Row 3
+        g.lineRadialGradient(5, 85, 345, 0, 62, [ 0xffffff, 0xffcc00, 0xff3366, 0x3333ff ]);
+        g.beginPath();
+
+        for (i = 0; i <= 150; i++)
+        {
+            a = i * 0.16;
+
+            if (i === 0)
+            {
+                g.moveTo(85, 345);
+            }
+            else
+            {
+                g.lineTo(85 + Math.cos(a) * i * 0.4, 345 + Math.sin(a) * i * 0.4);
+            }
+        }
+
+        g.strokePath();
+
+        g.fillStyle(0xffffff, 1);
+        g.fillRect(180, 335, 150, 20);
+        g.lineLinearGradient(18, 180, 0, 330, 0, [ { color: 0xff3366, alpha: 0.2 }, { color: 0x33ccff, alpha: 0.9 } ]);
+        g.beginPath();
+        g.moveTo(190, 400);
+        g.lineTo(225, 295);
+        g.lineTo(255, 400);
+        g.lineTo(290, 295);
+        g.lineTo(320, 400);
+        g.strokePath();
+
+        g.miterLimit(1);
+        g.lineLinearGradient(14, 0, 290, 0, 400, [ 0x33ff99, 0xffcc00, 0xff3366 ]);
+        g.strokePoints([ { x: 365, y: 395 }, { x: 395, y: 300 }, { x: 425, y: 395 }, { x: 455, y: 300 }, { x: 485, y: 395 } ]);
+        g.miterLimit();
+
+        g.lineLinearGradient(40, 520, 0, 650, 0, rainbow);
+        g.lineBetween(520, 320, 650, 320);
+        g.lineLinearGradient(1, 520, 0, 650, 0, rainbow);
+        g.lineBetween(520, 360.5, 650, 360.5);
+        g.lineLinearGradient(2, 520, 0, 650, 0, rainbow);
+        g.lineBetween(520, 375, 650, 395);
+
+        g.lineRadialGradient(3, 730, 345, 10, 60, [ 0xff3366, 0xffffff, 0x33ccff ]);
+
+        for (i = 0; i < 5; i++)
+        {
+            g.strokeCircle(730, 345, 12 + i * 11);
+        }
+
+        //  Row 4
+        g.save();
+        g.translateCanvas(110, 510);
+        g.rotateCanvas(0.35);
+        g.scaleCanvas(1.5, 0.8);
+        g.lineLinearGradient(10, -50, 0, 50, 0, rainbow);
+        g.strokeRect(-50, -40, 100, 80);
+        g.lineRadialGradient(6, 0, 0, 0, 30, [ 0xffffff, 0xff3366 ]);
+        g.strokeCircle(0, 0, 25);
+        g.restore();
+
+        g.save();
+        g.translateCanvas(330, 510);
+        g.scaleCanvas(2, 2);
+        g.lineLinearGradient(5, -30, 0, 30, 0, [ 0x33ccff, 0xffffff, 0xff3366 ]);
+        g.beginPath();
+        g.moveTo(-30, 15);
+        g.lineTo(-10, -20);
+        g.lineTo(10, 15);
+        g.lineTo(30, -20);
+        g.strokePath();
+        g.restore();
+
+        //  A fill gradient and a line gradient at the same time
+        g.fillRadialGradient(520, 490, 0, 80, [ 0xffffff, 0x33ccff, 0x3333ff ]);
+        g.lineLinearGradient(8, 460, 0, 600, 0, [ 0xffcc00, 0xff3366 ]);
+        g.fillRoundedRect(460, 460, 140, 100, 20);
+        g.strokeRoundedRect(460, 460, 140, 100, 20);
+
+        //  No length: nothing is drawn
+        g.lineLinearGradient(20, 700, 500, 700, 500, [ 0xff0000, 0x00ff00 ]);
+        g.strokeRect(640, 450, 130, 110);
+        g.lineBetween(640, 450, 770, 560);
+        g.lineRadialGradient(20, 700, 500, 40, 40, [ 0xff0000, 0x00ff00 ]);
+        g.strokeCircle(705, 505, 40);
+        g.strokeTriangle(650, 460, 760, 460, 705, 550);
+
+        //  And a single color again
+        g.lineStyle(3, 0xffffff, 1);
+        g.strokeCircle(705, 505, 20);
+    }
+});
+
+SCENES.push({
+    name: 'gradient-shapes',
+    title: 'Shapes filled with gradients',
+    note: 'New in 4.3: `setFillLinearGradient` and `setFillRadialGradient` on Shape Game Objects. Row 1: a rectangle, a rounded rectangle, a circle, an ellipse and an arc. Row 2: a star, a polygon, a triangle, a curve and an ellipse of six sides. Row 3: the same sorts of Shape turned, scaled and with other origins, and one in a Container. Row 4: a grid, a gradient with see-through stops over a bar, one with a hard edge, a Shape with an alpha, and a gradient with no length, which draws nothing.',
+    create: function (scene)
+    {
+        var sunset = [ 0xffcc00, 0xff3366, 0x6633cc ];
+        var ball = [ 0xffffff, { color: 0x33ccff, offset: 0.3 }, 0x112266 ];
+
+        //  Row 1
+        scene.add.rectangle(85, 75, 130, 100).setFillLinearGradient(0, 0, 130, 100, sunset);
+        scene.add.rectangle(240, 75, 130, 100).setRounded(28).setFillLinearGradient(0, 0, 0, 100, [ 0x33ff99, 0x33ccff, 0x3333ff ]);
+        scene.add.circle(385, 75, 52).setFillRadialGradient(36, 34, 0, 80, ball);
+        scene.add.ellipse(530, 75, 150, 90).setFillLinearGradient(0, 0, 150, 0, [ 0xff3366, 0xffffff, 0x33ccff ]);
+        scene.add.arc(690, 75, 55, 30, 300).setFillRadialGradient(55, 55, 10, 55, sunset);
+
+        //  Row 2
+        scene.add.star(85, 215, 5, 26, 58).setFillRadialGradient(58, 58, 0, 58, [ 0xffffff, 0xffcc00, 0xff6600 ]);
+        scene.add.polygon(240, 215, [ 0, 30, 50, 0, 120, 10, 130, 70, 80, 110, 20, 90 ]).setFillLinearGradient(0, 0, 130, 110, [ 0xcc66ff, 0x33ccff, 0x33ff99 ]);
+        scene.add.triangle(385, 215, 0, 110, 60, 0, 120, 110).setFillLinearGradient(0, 110, 0, 0, [ 0x3333ff, 0xff3366, 0xffff66 ]);
+
+        var curve = new Phaser.Curves.Spline([ 0, 60, 30, 0, 70, 50, 110, 5, 150, 60, 110, 110, 40, 100 ]);
+
+        scene.add.curve(530, 215, curve).setFillLinearGradient(0, 0, 150, 110, sunset);
+        scene.add.ellipse(690, 215, 110, 110).setSmoothness(6).setFillLinearGradient(0, 0, 110, 110, [ 0x33ccff, 0xffffff, 0xff3366 ]);
+
+        //  Row 3
+        scene.add.rectangle(85, 355, 120, 70).setAngle(25).setFillLinearGradient(0, 0, 120, 0, sunset);
+        scene.add.ellipse(240, 355, 70, 50).setScale(1.8, 1.2).setAngle(-20).setFillRadialGradient(35, 25, 0, 35, ball);
+        scene.add.rectangle(330, 310, 110, 90).setOrigin(0).setRounded(20).setFillLinearGradient(0, 0, 110, 90, [ 0xffff66, 0xff3366 ]);
+        scene.add.star(530, 355, 6, 20, 40).setScale(1.4).setAngle(15).setOrigin(0.3, 0.7).setFillLinearGradient(0, 0, 80, 80, [ 0x33ff99, 0x3333ff ]);
+
+        var container = scene.add.container(690, 355).setScale(1.3).setAngle(-15);
+
+        container.add(scene.add.circle(0, 0, 36).setFillRadialGradient(24, 24, 0, 56, [ 0xffffff, 0xff3366, 0x330011 ]));
+        container.add(scene.add.triangle(0, 0, 0, 30, 15, 0, 30, 30).setFillLinearGradient(0, 0, 30, 30, [ 0xffffff, 0x33ccff ]));
+
+        //  Row 4
+        scene.add.grid(85, 500, 130, 120, 26, 24).setFillLinearGradient(0, 0, 130, 120, [ 0x33ccff, 0xcc66ff, 0xff3366 ]).setAltFillStyle(0x222233);
+
+        scene.add.rectangle(240, 500, 140, 24, 0xffffff);
+        scene.add.circle(240, 500, 55).setFillRadialGradient(55, 55, 0, 55, [ { color: 0xff3366, alpha: 0.9 }, { color: 0x33ccff, alpha: 0.5, offset: 0.6 }, { color: 0x33ccff, alpha: 0 } ]);
+
+        scene.add.rectangle(385, 500, 120, 110).setRounded(16).setFillLinearGradient(0, 0, 120, 0, [ 0xffcc00, { color: 0xffcc00, offset: 0.5 }, { color: 0x3333ff, offset: 0.5 }, 0x3333ff ]);
+
+        scene.add.rectangle(530, 500, 140, 24, 0xffffff);
+        scene.add.ellipse(530, 500, 130, 100).setAlpha(0.5).setFillLinearGradient(0, 0, 130, 100, sunset);
+
+        //  No length: the fill isn't drawn, but the stroke is
+        scene.add.rectangle(690, 480, 110, 50).setFillLinearGradient(20, 20, 20, 20, sunset).setStrokeStyle(3, 0xffffff);
+        scene.add.circle(660, 545, 22).setFillRadialGradient(22, 22, 10, 10, sunset).setStrokeStyle(3, 0xffffff);
+
+        //  Back to a single color
+        scene.add.circle(725, 545, 22).setFillRadialGradient(22, 22, 0, 22, sunset).setFillStyle(0x33ff99);
+    }
+});
+
+SCENES.push({
+    name: 'gradient-shape-strokes',
+    title: 'Shapes stroked with gradients',
+    note: 'New in 4.3: `setStrokeLinearGradient` and `setStrokeRadialGradient` on Shape Game Objects. Row 1: a rectangle, a rounded rectangle, a circle, an ellipse and an open arc. Row 2: a star, a polygon, a triangle, a curve, a closed arc and lines. Row 3: Shapes which are filled with one gradient and stroked with another, turned and scaled. Row 4: a grid, a star with its joins cut off, a see-through line, and a gradient with no length, which draws no line.',
+    create: function (scene)
+    {
+        var rainbow = [ 0xff3366, 0xffcc00, 0x33ff99, 0x33ccff, 0xcc66ff ];
+        var fire = [ 0xffffff, 0xffcc00, 0xff3366 ];
+
+        //  Row 1
+        scene.add.rectangle(85, 75, 120, 90).setStrokeLinearGradient(10, 0, 0, 120, 90, rainbow);
+        scene.add.rectangle(240, 75, 120, 90).setRounded(26).setStrokeLinearGradient(8, 0, 0, 0, 90, [ 0x33ccff, 0xffffff, 0xff3366 ]);
+        scene.add.circle(385, 75, 48).setStrokeRadialGradient(14, 20, 20, 10, 100, fire);
+        scene.add.ellipse(530, 75, 140, 80).setStrokeLinearGradient(9, 0, 0, 140, 0, rainbow);
+        scene.add.arc(690, 75, 48, 140, 40).setClosePath(false).setStrokeLinearGradient(12, 0, 0, 96, 0, [ 0x33ff99, 0x3333ff ]);
+
+        //  Row 2
+        scene.add.star(85, 215, 5, 24, 54).setStrokeLinearGradient(7, 0, 0, 108, 108, rainbow);
+        scene.add.polygon(240, 215, [ 0, 30, 50, 0, 120, 10, 130, 70, 80, 110, 20, 90 ]).setStrokeRadialGradient(8, 65, 55, 20, 75, [ 0x3333ff, 0x33ccff, 0xffffff ]);
+        scene.add.triangle(385, 215, 0, 100, 55, 0, 110, 100).setStrokeLinearGradient(9, 0, 100, 0, 0, fire);
+
+        var curve = new Phaser.Curves.Spline([ 0, 60, 30, 0, 70, 50, 110, 5, 150, 60, 110, 110, 40, 100 ]);
+
+        scene.add.curve(530, 215, curve).setClosePath(false).setStrokeLinearGradient(8, 0, 0, 150, 0, rainbow);
+        scene.add.arc(660, 215, 40, 30, 300).setStrokeLinearGradient(6, 0, 0, 80, 80, fire);
+
+        scene.add.line(0, 0, 720, 165, 780, 265).setOrigin(0).setLineWidth(10).setStrokeLinearGradient(10, 720, 165, 780, 265, rainbow);
+        scene.add.line(0, 0, 780, 165, 720, 265).setOrigin(0).setLineWidth(3).setStrokeLinearGradient(3, 0, 165, 0, 265, [ 0xffffff, 0x33ccff ]);
+
+        //  Row 3
+        scene.add.rectangle(85, 355, 110, 70).setAngle(20).setRounded(18)
+            .setFillLinearGradient(0, 0, 0, 70, [ 0x222266, 0x6633cc ])
+            .setStrokeLinearGradient(6, 0, 0, 110, 0, [ 0x33ccff, 0xff3366 ]);
+        scene.add.circle(240, 355, 46)
+            .setFillRadialGradient(32, 30, 0, 70, [ 0xffffff, 0xff9933, 0x661100 ])
+            .setStrokeLinearGradient(8, 0, 0, 0, 92, [ 0xffff66, 0xff3366 ]);
+        scene.add.star(385, 355, 7, 26, 46).setAngle(12).setScale(1.2, 0.9)
+            .setFillRadialGradient(46, 46, 0, 46, [ 0xffffff, 0x33ff99, 0x116633 ])
+            .setStrokeLinearGradient(5, 0, 0, 92, 92, [ 0xffffff, 0x3333ff ]);
+        scene.add.ellipse(530, 355, 130, 70).setAngle(-15)
+            .setFillLinearGradient(0, 0, 130, 0, [ 0x330066, 0xcc66ff ])
+            .setStrokeRadialGradient(7, 65, 35, 20, 70, [ 0xffffff, 0xffcc00 ]);
+        scene.add.triangle(690, 355, 0, 100, 55, 0, 110, 100).setAngle(180)
+            .setFillLinearGradient(0, 0, 110, 100, [ 0x33ccff, 0x112266 ])
+            .setStrokeLinearGradient(6, 0, 0, 110, 0, fire);
+
+        //  Row 4
+        scene.add.grid(85, 500, 130, 120, 26, 24, 0x222233).setStrokeLinearGradient(2, 0, 0, 130, 120, rainbow);
+        scene.add.star(240, 500, 5, 22, 52).setMiterLimit(1).setStrokeLinearGradient(10, 0, 0, 104, 0, rainbow);
+
+        scene.add.rectangle(385, 500, 140, 24, 0xffffff);
+        scene.add.star(385, 500, 4, 24, 54).setStrokeLinearGradient(14, 0, 0, 108, 0, [ { color: 0xff3366, alpha: 0.9 }, { color: 0x33ccff, alpha: 0.3 } ]);
+
+        scene.add.polygon(530, 500, [ 0, 0, 120, 30, 20, 60, 120, 100 ]).setClosePath(false).setAlpha(0.6).setStrokeLinearGradient(12, 0, 0, 120, 100, fire);
+
+        //  No length: the line isn't drawn, but the fill is
+        scene.add.rectangle(690, 480, 110, 50, 0x334466).setStrokeLinearGradient(8, 20, 20, 20, 20, rainbow);
+        scene.add.circle(660, 545, 22, 0x334466).setStrokeRadialGradient(8, 22, 22, 10, 10, rainbow);
+
+        //  Back to a single color
+        scene.add.circle(725, 545, 22).setStrokeLinearGradient(6, 0, 0, 44, 0, rainbow).setStrokeStyle(3, 0x33ff99);
     }
 });
 

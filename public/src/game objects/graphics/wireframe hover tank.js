@@ -209,7 +209,7 @@ class Example extends Phaser.Scene
     {
         const backdrop = this.add.graphics();
 
-        backdrop.fillLinearGradientStyle(0, 0, 0, HORIZON, [
+        backdrop.fillLinearGradient(0, 0, 0, HORIZON, [
             { color: 0x03010f },
             { color: 0x1b0a3a, offset: 0.55 },
             { color: 0x5a189a, offset: 0.9 },
@@ -217,7 +217,7 @@ class Example extends Phaser.Scene
         ]);
         backdrop.fillRect(0, 0, WIDTH, HORIZON);
 
-        backdrop.fillLinearGradientStyle(0, HORIZON, 0, HEIGHT, [
+        backdrop.fillLinearGradient(0, HORIZON, 0, HEIGHT, [
             { color: 0x3c096c },
             { color: 0x10002b, offset: 0.25 },
             { color: 0x03010a }
@@ -761,7 +761,7 @@ class Example extends Phaser.Scene
 
         if (x > -40 && x < WIDTH + 40)
         {
-            g.fillRadialGradientStyle(x - 6, 84, 2, 30, [ 0xffffff, { color: 0x90e0ef, offset: 0.4 }, 0x023e8a ]);
+            g.fillRadialGradient(x - 6, 84, 2, 30, [ 0xffffff, { color: 0x90e0ef, offset: 0.4 }, 0x023e8a ]);
             g.fillCircle(x, 90, 17);
         }
 
@@ -773,7 +773,7 @@ class Example extends Phaser.Scene
         {
             this.drawRing(g, x, 118, Math.PI, Math.PI * 2);
 
-            g.fillRadialGradientStyle(x - 22, 94, 6, 96, [
+            g.fillRadialGradient(x - 22, 94, 6, 96, [
                 { color: 0xffe5b4 },
                 { color: 0xff7e5f, offset: 0.3 },
                 { color: 0xb5179e, offset: 0.65 },
@@ -1155,7 +1155,7 @@ class Example extends Phaser.Scene
         g.fillTriangle(CENTER - 4, 21, CENTER + 4, 21, CENTER, 28);
 
         //  The dashboard
-        g.fillLinearGradientStyle(0, 488, 0, HEIGHT, [ 0x240046, { color: 0x10002b, offset: 0.3 }, 0x03010a ]);
+        g.fillLinearGradient(0, 488, 0, HEIGHT, [ 0x240046, { color: 0x10002b, offset: 0.3 }, 0x03010a ]);
         g.beginPath();
         g.moveTo(0, HEIGHT);
         g.lineTo(0, 512);
@@ -1219,7 +1219,7 @@ class Example extends Phaser.Scene
         const range = 1000;
         const sweep = this.clock * 2.5;
 
-        g.fillRadialGradientStyle(x, y, 0, radius, [ { color: 0x3a0ca3, alpha: 0.9 }, { color: 0x10002b } ]);
+        g.fillRadialGradient(x, y, 0, radius, [ { color: 0x3a0ca3, alpha: 0.9 }, { color: 0x10002b } ]);
         g.fillCircle(x, y, radius);
 
         g.lineStyle(1, 0x4cc9f0, 0.35);

@@ -6264,7 +6264,12 @@
             {
               "path": "src/game objects/graphics/gradient fills.js",
               "name": "gradient fills.js",
-              "birthtimeMs": 1796233526066.3608
+              "birthtimeMs": 1796242700190.8662
+            },
+            {
+              "path": "src/game objects/graphics/gradient lines.js",
+              "name": "gradient lines.js",
+              "birthtimeMs": 1796244291638.631
             },
             {
               "path": "src/game objects/graphics/graphics in a container.js",
@@ -6598,12 +6603,12 @@
             {
               "path": "src/game objects/graphics/vector space shooter.js",
               "name": "vector space shooter.js",
-              "birthtimeMs": 1796236286231.5554
+              "birthtimeMs": 1796242700191.1443
             },
             {
               "path": "src/game objects/graphics/wireframe hover tank.js",
               "name": "wireframe hover tank.js",
-              "birthtimeMs": 1796236587552.035
+              "birthtimeMs": 1796242700190.3896
             }
           ],
           "birthtimeMs": 1796156370785.5195
@@ -8426,6 +8431,21 @@
               "path": "src/game objects/shapes/ellipse.js",
               "name": "ellipse.js",
               "birthtimeMs": 1796156370806.0618
+            },
+            {
+              "path": "src/game objects/shapes/gradient fills.js",
+              "name": "gradient fills.js",
+              "birthtimeMs": 1796244211273.8933
+            },
+            {
+              "path": "src/game objects/shapes/gradient interface.js",
+              "name": "gradient interface.js",
+              "birthtimeMs": 1796244291617.8435
+            },
+            {
+              "path": "src/game objects/shapes/gradient strokes.js",
+              "name": "gradient strokes.js",
+              "birthtimeMs": 1796244211299.247
             },
             {
               "path": "src/game objects/shapes/grid tactical hover.js",

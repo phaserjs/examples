@@ -13,7 +13,7 @@
    "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -30,7 +30,7 @@
    "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -47,7 +47,7 @@
    "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -64,7 +64,7 @@
    "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -81,7 +81,7 @@
    "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -98,7 +98,7 @@
    "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -115,7 +115,7 @@
    "allocKB": 196.9296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -132,7 +132,7 @@
    "allocKB": 212.8046875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -149,7 +149,7 @@
    "allocKB": 314.3203125,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -166,7 +166,7 @@
    "allocKB": 267.5390625,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -200,7 +200,7 @@
    "allocKB": 103.4296875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -217,7 +217,7 @@
    "allocKB": 119.0546875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -234,7 +234,7 @@
    "allocKB": 165.8828125,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -251,7 +251,7 @@
    "allocKB": 314.3203125,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -268,7 +268,7 @@
    "allocKB": 165.8828125,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -285,7 +285,7 @@
    "allocKB": 220.5703125,
    "drawCalls": 1,
    "triangles": 14000,
-   "bytes": 2996000
+   "bytes": 3332000
   }
  },
  {
@@ -302,7 +302,7 @@
    "allocKB": 87.7734375,
    "drawCalls": 1,
    "triangles": 6000,
-   "bytes": 1284000
+   "bytes": 1428000
   }
  },
  {
@@ -319,7 +319,7 @@
    "allocKB": 268.40625,
    "drawCalls": 13,
    "triangles": 204000,
-   "bytes": 43656000
+   "bytes": 48552000
   }
  },
  {
@@ -336,7 +336,7 @@
    "allocKB": 30.7265625,
    "drawCalls": 1,
    "triangles": 12800,
-   "bytes": 2739200
+   "bytes": 3046400
   }
  },
  {
@@ -353,7 +353,7 @@
    "allocKB": 276.703125,
    "drawCalls": 2,
    "triangles": 20000,
-   "bytes": 4280000
+   "bytes": 4760000
   }
  },
  {
@@ -370,7 +370,7 @@
    "allocKB": 2395.1484375,
    "drawCalls": 13,
    "triangles": 202000,
-   "bytes": 43228000
+   "bytes": 48076000
   }
  },
  {
@@ -455,7 +455,7 @@
    "allocKB": 80.6796875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -472,7 +472,7 @@
    "allocKB": 80.6796875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -489,7 +489,7 @@
    "allocKB": 143.0078125,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -506,7 +506,7 @@
    "allocKB": 143.0078125,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -523,7 +523,7 @@
    "allocKB": 80.6796875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {
@@ -540,7 +540,7 @@
    "allocKB": 111.9296875,
    "drawCalls": 1,
    "triangles": 4000,
-   "bytes": 856000
+   "bytes": 952000
   }
  },
  {
@@ -557,7 +557,7 @@
    "allocKB": 143.1796875,
    "drawCalls": 1,
    "triangles": 2000,
-   "bytes": 428000
+   "bytes": 476000
   }
  },
  {

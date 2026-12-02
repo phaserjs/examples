@@ -6,7 +6,7 @@ class Example extends Phaser.Scene
 
         //  A linear gradient runs along a line, which here goes down the screen.
         //  Two stops with the same offset make a hard edge: the horizon.
-        graphics.fillLinearGradientStyle(0, 0, 0, 600, [
+        graphics.fillLinearGradient(0, 0, 0, 600, [
             { color: 0x0b1d51 },
             { color: 0x7b3fa0, offset: 0.35 },
             { color: 0xff7e5f, offset: 0.58 },
@@ -18,7 +18,7 @@ class Example extends Phaser.Scene
 
         //  A radial gradient runs outwards from a circle to a larger one.
         //  This one fades to nothing, which makes a glow.
-        graphics.fillRadialGradientStyle(400, 372, 20, 260, [
+        graphics.fillRadialGradient(400, 372, 20, 260, [
             { color: 0xfff3b0, alpha: 0.9 },
             { color: 0xff9e00, alpha: 0.35, offset: 0.3 },
             { color: 0xff5400, alpha: 0 }
@@ -26,7 +26,7 @@ class Example extends Phaser.Scene
         graphics.fillCircle(400, 372, 260);
 
         //  The sun. Only the top half of it is above the horizon.
-        graphics.fillRadialGradientStyle(400, 372, 0, 70, [ 0xffffff, 0xfff3b0, 0xffb703 ]);
+        graphics.fillRadialGradient(400, 372, 0, 70, [ 0xffffff, 0xfff3b0, 0xffb703 ]);
         graphics.slice(400, 372, 70, Math.PI, 0);
         graphics.fillPath();
 
@@ -36,11 +36,11 @@ class Example extends Phaser.Scene
 
         //  Any shape can be filled. A gradient belongs to the Graphics object,
         //  not to the shape, so each of these sets one across itself first.
-        graphics.fillLinearGradientStyle(60, 0, 260, 0, [ 0xf72585, 0x7209b7, 0x4361ee, 0x4cc9f0 ]);
+        graphics.fillLinearGradient(60, 0, 260, 0, [ 0xf72585, 0x7209b7, 0x4361ee, 0x4cc9f0 ]);
         graphics.fillRoundedRect(60, 440, 200, 110, 28);
 
         //  A center away from the middle of a circle gives it the highlight of a ball.
-        graphics.fillRadialGradientStyle(375, 468, 4, 95, [ 0xffffff, { color: 0xe63946, offset: 0.25 }, 0x5c0a14 ]);
+        graphics.fillRadialGradient(375, 468, 4, 95, [ 0xffffff, { color: 0xe63946, offset: 0.25 }, 0x5c0a14 ]);
         graphics.fillCircle(400, 495, 58);
 
         //  Stripes: every color is given twice, at each end of its band.
@@ -52,7 +52,7 @@ class Example extends Phaser.Scene
             stripes.push({ color: color, offset: i / 5 }, { color: color, offset: (i + 1) / 5 });
         });
 
-        graphics.fillLinearGradientStyle(595, 453, 685, 543, stripes);
+        graphics.fillLinearGradient(595, 453, 685, 543, stripes);
 
         const star = [];
 
@@ -66,12 +66,12 @@ class Example extends Phaser.Scene
 
         graphics.fillPoints(star, true);
 
-        this.add.text(16, 16, 'fillLinearGradientStyle and fillRadialGradientStyle', { font: '16px Courier', fill: '#ffffff' });
+        this.add.text(16, 16, 'fillLinearGradient and fillRadialGradient', { font: '16px Courier', fill: '#ffffff' });
     }
 
     hill (graphics, base, height, frequency, phase, colors)
     {
-        graphics.fillLinearGradientStyle(0, base - height, 0, base + 40, colors);
+        graphics.fillLinearGradient(0, base - height, 0, base + 40, colors);
         graphics.beginPath();
         graphics.moveTo(0, base + 40);
 

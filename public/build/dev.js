@@ -59453,6 +59453,73 @@ if (true)
 
 /***/ },
 
+/***/ "./gameobjects/graphics/BatchGradientWebGL.js"
+/*!****************************************************!*\
+  !*** ./gameobjects/graphics/BatchGradientWebGL.js ***!
+  \****************************************************/
+(module) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+//  The indexes of a rectangle and of a triangle.
+var rectangleIndexes = [ 0, 1, 2, 2, 3, 0 ];
+var triangleIndexes = [ 0, 1, 2 ];
+
+//  Where each corner is on the screen, and where it is in the gradient.
+//  These are used again every time.
+var vertices = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
+var coords = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
+
+/**
+ * Fills a rectangle or a triangle with a gradient, in the WebGL Renderer.
+ *
+ * @function Phaser.GameObjects.Graphics.BatchGradientWebGL
+ * @private
+ * @since 4.3.0
+ *
+ * @param {Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape} node - The node which draws the gradient.
+ * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The current drawing context.
+ * @param {Phaser.GameObjects.Components.TransformMatrix} matrix - The matrix which takes the corners to the screen.
+ * @param {number[]} points - The x and y of each corner. A rectangle has four, in order around it. A triangle has three.
+ * @param {number} count - The number of corners, which is 3 or 4.
+ * @param {number[]} gradient - The gradient, as the eight values which `BatchHandlerShape.batchShape` takes.
+ * @param {number} tint - The tint to multiply the gradient by, as a Uint32 value. This is white, with the alpha of the Game Object.
+ * @param {object|false} lighting - The lighting configuration, or `false` if lighting is disabled.
+ */
+var BatchGradientWebGL = function (node, drawingContext, matrix, points, count, gradient, tint, lighting)
+{
+    for (var i = 0; i < count * 2; i += 2)
+    {
+        var x = points[i];
+        var y = points[i + 1];
+
+        vertices[i] = matrix.getX(x, y);
+        vertices[i + 1] = matrix.getY(x, y);
+        coords[i] = gradient[0] * x + gradient[2] * y + gradient[4];
+        coords[i + 1] = gradient[1] * x + gradient[3] * y + gradient[5];
+    }
+
+    node.batchGradient(
+        drawingContext,
+        (count === 4) ? rectangleIndexes : triangleIndexes,
+        vertices,
+        coords,
+        gradient[6],
+        gradient[7],
+        tint,
+        lighting
+    );
+};
+
+module.exports = BatchGradientWebGL;
+
+
+/***/ },
+
 /***/ "./gameobjects/graphics/Commands.js"
 /*!******************************************!*\
   !*** ./gameobjects/graphics/Commands.js ***!
@@ -59488,9 +59555,139 @@ module.exports = {
     GRADIENT_LINE_STYLE: 22,
     MITER_LIMIT: 23,
     LINEAR_GRADIENT_FILL_STYLE: 24,
-    RADIAL_GRADIENT_FILL_STYLE: 25
+    RADIAL_GRADIENT_FILL_STYLE: 25,
+    LINEAR_GRADIENT_LINE_STYLE: 26,
+    RADIAL_GRADIENT_LINE_STYLE: 27
 
 };
+
+
+/***/ },
+
+/***/ "./gameobjects/graphics/CreateGradient.js"
+/*!************************************************!*\
+  !*** ./gameobjects/graphics/CreateGradient.js ***!
+  \************************************************/
+(module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var GetGradientStops = __webpack_require__(/*! ./GetGradientStops */ "./gameobjects/graphics/GetGradientStops.js");
+
+/**
+ * Creates a gradient for a Shape Game Object to be filled or stroked with.
+ *
+ * The radii of a radial gradient can't be less than zero. If the inner one
+ * is the larger, the two are swapped and the colors run the other way, so
+ * the first color is still on the circle of `innerRadius`.
+ *
+ * @function Phaser.GameObjects.Graphics.CreateGradient
+ * @private
+ * @since 4.3.0
+ *
+ * @param {boolean} radial - Is this a radial gradient? If not, it is a linear one.
+ * @param {number} x - The x coordinate of the start of a linear gradient, or of the center of a radial one.
+ * @param {number} y - The y coordinate of the start of a linear gradient, or of the center of a radial one.
+ * @param {number} a - The x coordinate of the end of a linear gradient, or the radius of the inner circle of a radial one.
+ * @param {number} b - The y coordinate of the end of a linear gradient, or the radius of the outer circle of a radial one.
+ * @param {Array.<(number|Phaser.Types.GameObjects.Graphics.GradientStop)>} stops - The colors of the gradient, in order.
+ *
+ * @return {Phaser.Types.GameObjects.Graphics.Gradient} The gradient.
+ */
+var CreateGradient = function (radial, x, y, a, b, stops)
+{
+    if (!radial)
+    {
+        return {
+            radial: false,
+            x0: x,
+            y0: y,
+            r0: 0,
+            x1: a,
+            y1: b,
+            r1: 0,
+            stops: GetGradientStops(stops)
+        };
+    }
+
+    a = Math.max(a, 0);
+    b = Math.max(b, 0);
+
+    var reverse = (a > b);
+
+    return {
+        radial: true,
+        x0: x,
+        y0: y,
+        r0: (reverse) ? b : a,
+        x1: x,
+        y1: y,
+        r1: (reverse) ? a : b,
+        stops: GetGradientStops(stops, reverse)
+    };
+};
+
+module.exports = CreateGradient;
+
+
+/***/ },
+
+/***/ "./gameobjects/graphics/GetCanvasGradient.js"
+/*!***************************************************!*\
+  !*** ./gameobjects/graphics/GetCanvasGradient.js ***!
+  \***************************************************/
+(module) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+/**
+ * Creates a gradient of the Canvas API, for the Canvas Renderer to fill
+ * or stroke with, and gives it its colors.
+ *
+ * @function Phaser.GameObjects.Graphics.GetCanvasGradient
+ * @private
+ * @since 4.3.0
+ *
+ * @param {CanvasRenderingContext2D} ctx - The context the gradient is for.
+ * @param {boolean} radial - Is this a radial gradient? If not, it is a linear one.
+ * @param {number} x - The x coordinate of the start of a linear gradient, or of the center of a radial one.
+ * @param {number} y - The y coordinate of the start of a linear gradient, or of the center of a radial one.
+ * @param {number} a - The x coordinate of the end of a linear gradient, or the radius of the inner circle of a radial one.
+ * @param {number} b - The y coordinate of the end of a linear gradient, or the radius of the outer circle of a radial one.
+ * @param {Phaser.Types.GameObjects.Graphics.GradientStops} stops - The colors of the gradient.
+ *
+ * @return {CanvasGradient} The gradient.
+ */
+var GetCanvasGradient = function (ctx, radial, x, y, a, b, stops)
+{
+    var gradient = (radial) ? ctx.createRadialGradient(x, y, a, x, y, b) : ctx.createLinearGradient(x, y, a, b);
+
+    var offsets = stops.offsets;
+    var colors = stops.colors;
+    var alphas = stops.alphas;
+
+    for (var i = 0; i < offsets.length; i++)
+    {
+        var color = colors[i];
+
+        gradient.addColorStop(
+            offsets[i],
+            'rgba(' + ((color & 0xFF0000) >>> 16) + ',' + ((color & 0xFF00) >>> 8) + ',' + (color & 0xFF) + ',' + alphas[i] + ')'
+        );
+    }
+
+    return gradient;
+};
+
+module.exports = GetCanvasGradient;
 
 
 /***/ },
@@ -59508,9 +59705,9 @@ module.exports = {
  */
 
 /**
- * Takes the stops of a gradient as they are given to the
- * `fillLinearGradientStyle` and `fillRadialGradientStyle` methods of a
- * Graphics object, and returns them in the form the renderers use.
+ * Takes the stops of a gradient as they are given to the gradient methods
+ * of a Graphics object or a Shape, such as `fillLinearGradient`, and
+ * returns them in the form the renderers use.
  *
  * Each stop is either a color, or an object with a `color`, an `alpha`
  * and an `offset`, all of which are optional. A stop with no offset is
@@ -60236,7 +60433,7 @@ var Graphics = new Class({
      * it, they are spaced evenly along the gradient:
      *
      * ```javascript
-     * graphics.fillLinearGradientStyle(100, 0, 500, 0, [ 0xff0000, 0xffff00, 0x00ff00 ]);
+     * graphics.fillLinearGradient(100, 0, 500, 0, [ 0xff0000, 0xffff00, 0x00ff00 ]);
      * graphics.fillRoundedRect(100, 100, 400, 200, 32);
      * ```
      *
@@ -60246,7 +60443,7 @@ var Graphics = new Class({
      * with the same offset make a hard edge:
      *
      * ```javascript
-     * graphics.fillLinearGradientStyle(0, 0, 0, 300, [
+     * graphics.fillLinearGradient(0, 0, 0, 300, [
      *     { color: 0x87ceeb },
      *     { color: 0xffffff, offset: 0.6 },
      *     { color: 0x2e8b57, offset: 0.6 },
@@ -60264,7 +60461,9 @@ var Graphics = new Class({
      * the length of the gradient. The colors are blended without being
      * multiplied by their alpha first, as the Canvas API does.
      *
-     * @method Phaser.GameObjects.Graphics#fillLinearGradientStyle
+     * To stroke with a gradient, see `lineLinearGradient`.
+     *
+     * @method Phaser.GameObjects.Graphics#fillLinearGradient
      * @since 4.3.0
      *
      * @param {number} x0 - The x coordinate of the start of the gradient.
@@ -60275,7 +60474,7 @@ var Graphics = new Class({
      *
      * @return {this} This Game Object.
      */
-    fillLinearGradientStyle: function (x0, y0, x1, y1, stops)
+    fillLinearGradient: function (x0, y0, x1, y1, stops)
     {
         this.commandBuffer.push(
             Commands.LINEAR_GRADIENT_FILL_STYLE,
@@ -60299,13 +60498,13 @@ var Graphics = new Class({
      * the center.
      *
      * ```javascript
-     * graphics.fillRadialGradientStyle(400, 300, 0, 120, [ 0xffffff, 0xffcc00, { color: 0xff6600, alpha: 0 } ]);
+     * graphics.fillRadialGradient(400, 300, 0, 120, [ 0xffffff, 0xffcc00, { color: 0xff6600, alpha: 0 } ]);
      * graphics.fillCircle(400, 300, 120);
      * ```
      *
      * The center and the radii are in the coordinates of this Graphics
      * object, and the gradient lies over the whole of it, as a linear one
-     * does. See `fillLinearGradientStyle` for that, and for what `stops`
+     * does. See `fillLinearGradient` for that, and for what `stops`
      * can be. The center doesn't have to be the middle of the shape which
      * is filled. Moved up and to the left of the middle of a circle, it
      * gives the circle the highlight of a ball.
@@ -60316,7 +60515,9 @@ var Graphics = new Class({
      * and the colors run the other way, so the first color is still on the
      * circle of `innerRadius`.
      *
-     * @method Phaser.GameObjects.Graphics#fillRadialGradientStyle
+     * To stroke with a gradient, see `lineRadialGradient`.
+     *
+     * @method Phaser.GameObjects.Graphics#fillRadialGradient
      * @since 4.3.0
      *
      * @param {number} x - The x coordinate of the center of the gradient.
@@ -60327,7 +60528,7 @@ var Graphics = new Class({
      *
      * @return {this} This Game Object.
      */
-    fillRadialGradientStyle: function (x, y, innerRadius, outerRadius, stops)
+    fillRadialGradient: function (x, y, innerRadius, outerRadius, stops)
     {
         innerRadius = Math.max(innerRadius, 0);
         outerRadius = Math.max(outerRadius, 0);
@@ -60378,6 +60579,119 @@ var Graphics = new Class({
         this.commandBuffer.push(
             Commands.GRADIENT_LINE_STYLE,
             lineWidth, alpha, topLeft, topRight, bottomLeft, bottomRight
+        );
+
+        this._lineWidth = lineWidth;
+
+        return this;
+    },
+
+    /**
+     * Sets a linear gradient as the line style. It is used to stroke all
+     * of the shapes and paths drawn after calling this method. To go back
+     * to a single color, call `lineStyle`.
+     *
+     * The gradient runs along the straight line from `x0`, `y0` to `x1`,
+     * `y1`, in the coordinates of this Graphics object, exactly as the one
+     * which `fillLinearGradient` sets does. See that method for how the
+     * gradient lies over the Graphics object, and for what `stops` can be.
+     *
+     * ```javascript
+     * graphics.lineLinearGradient(8, 100, 0, 500, 0, [ 0x00ffff, 0xff00ff, 0xffff00 ]);
+     * graphics.strokeRoundedRect(100, 100, 400, 200, 32);
+     * ```
+     *
+     * The gradient doesn't follow the path. A path which is stroked takes
+     * the color of the gradient at each place it passes through, so a line
+     * which runs along the gradient changes color from one end to the
+     * other, and a line which runs across it is one color.
+     *
+     * This works in both renderers, and with every shape and path which can
+     * be stroked. If the line of the gradient has no length, nothing is
+     * drawn, as with the Canvas API.
+     *
+     * @method Phaser.GameObjects.Graphics#lineLinearGradient
+     * @since 4.3.0
+     *
+     * @param {number} lineWidth - The stroke width.
+     * @param {number} x0 - The x coordinate of the start of the gradient.
+     * @param {number} y0 - The y coordinate of the start of the gradient.
+     * @param {number} x1 - The x coordinate of the end of the gradient.
+     * @param {number} y1 - The y coordinate of the end of the gradient.
+     * @param {Array.<(number|Phaser.Types.GameObjects.Graphics.GradientStop)>} stops - The colors of the gradient, in order. Each is either a color, or an object with a color, an alpha and an offset.
+     *
+     * @return {this} This Game Object.
+     */
+    lineLinearGradient: function (lineWidth, x0, y0, x1, y1, stops)
+    {
+        this.commandBuffer.push(
+            Commands.LINEAR_GRADIENT_LINE_STYLE,
+            lineWidth,
+            x0, y0, x1, y1,
+            GetGradientStops(stops)
+        );
+
+        this._lineWidth = lineWidth;
+
+        return this;
+    },
+
+    /**
+     * Sets a radial gradient as the line style. It is used to stroke all
+     * of the shapes and paths drawn after calling this method. To go back
+     * to a single color, call `lineStyle`.
+     *
+     * The gradient runs outwards from a circle of `innerRadius` to a
+     * circle of `outerRadius`, both centered on `x`, `y`, in the
+     * coordinates of this Graphics object, exactly as the one which
+     * `fillRadialGradient` sets does. See that method for the details, and
+     * `fillLinearGradient` for what `stops` can be.
+     *
+     * ```javascript
+     * graphics.lineRadialGradient(4, 400, 300, 0, 250, [ 0xffffff, 0x00ffff, { color: 0x0000ff, alpha: 0 } ]);
+     *
+     * for (let i = 0; i < 24; i++)
+     * {
+     *     const angle = i / 24 * Math.PI * 2;
+     *
+     *     graphics.lineBetween(400, 300, 400 + Math.cos(angle) * 250, 300 + Math.sin(angle) * 250);
+     * }
+     * ```
+     *
+     * The gradient doesn't follow the path. A path which is stroked takes
+     * the color of the gradient at each place it passes through.
+     *
+     * This works in both renderers, and with every shape and path which can
+     * be stroked. If the two radii are the same, nothing is drawn, as with
+     * the Canvas API. If `innerRadius` is the larger, the two are swapped
+     * and the colors run the other way.
+     *
+     * @method Phaser.GameObjects.Graphics#lineRadialGradient
+     * @since 4.3.0
+     *
+     * @param {number} lineWidth - The stroke width.
+     * @param {number} x - The x coordinate of the center of the gradient.
+     * @param {number} y - The y coordinate of the center of the gradient.
+     * @param {number} innerRadius - The radius of the circle the gradient starts on.
+     * @param {number} outerRadius - The radius of the circle the gradient ends on.
+     * @param {Array.<(number|Phaser.Types.GameObjects.Graphics.GradientStop)>} stops - The colors of the gradient, in order, from the inner circle to the outer one. Each is either a color, or an object with a color, an alpha and an offset.
+     *
+     * @return {this} This Game Object.
+     */
+    lineRadialGradient: function (lineWidth, x, y, innerRadius, outerRadius, stops)
+    {
+        innerRadius = Math.max(innerRadius, 0);
+        outerRadius = Math.max(outerRadius, 0);
+
+        var reverse = (innerRadius > outerRadius);
+
+        this.commandBuffer.push(
+            Commands.RADIAL_GRADIENT_LINE_STYLE,
+            lineWidth,
+            x, y,
+            (reverse) ? outerRadius : innerRadius,
+            (reverse) ? innerRadius : outerRadius,
+            GetGradientStops(stops, reverse)
         );
 
         this._lineWidth = lineWidth;
@@ -61620,27 +61934,8 @@ module.exports = Graphics;
  */
 
 var Commands = __webpack_require__(/*! ./Commands */ "./gameobjects/graphics/Commands.js");
+var GetCanvasGradient = __webpack_require__(/*! ./GetCanvasGradient */ "./gameobjects/graphics/GetCanvasGradient.js");
 var SetTransform = __webpack_require__(/*! ../../renderer/canvas/utils/SetTransform */ "./renderer/canvas/utils/SetTransform.js");
-
-//  Gives a Canvas gradient the stops of a Graphics gradient, and returns it.
-var AddStops = function (gradient, stops)
-{
-    var offsets = stops.offsets;
-    var colors = stops.colors;
-    var alphas = stops.alphas;
-
-    for (var i = 0; i < offsets.length; i++)
-    {
-        var color = colors[i];
-
-        gradient.addColorStop(
-            offsets[i],
-            'rgba(' + ((color & 0xFF0000) >>> 16) + ',' + ((color & 0xFF00) >>> 8) + ',' + (color & 0xFF) + ',' + alphas[i] + ')'
-        );
-    }
-
-    return gradient;
-};
 
 /**
  * Renders this Game Object with the Canvas Renderer to the given Camera.
@@ -61879,34 +62174,35 @@ var GraphicsCanvasRenderer = function (renderer, src, camera, parentMatrix, rend
                 break;
 
             case Commands.LINEAR_GRADIENT_FILL_STYLE:
-                ctx.fillStyle = AddStops(
-                    ctx.createLinearGradient(
-                        commandBuffer[index + 1],
-                        commandBuffer[index + 2],
-                        commandBuffer[index + 3],
-                        commandBuffer[index + 4]
-                    ),
-                    commandBuffer[index + 5]
-                );
-                index += 5;
-                break;
-
             case Commands.RADIAL_GRADIENT_FILL_STYLE:
-                ctx.fillStyle = AddStops(
-                    ctx.createRadialGradient(
-                        commandBuffer[index + 1],
-                        commandBuffer[index + 2],
-                        commandBuffer[index + 3],
-                        commandBuffer[index + 1],
-                        commandBuffer[index + 2],
-                        commandBuffer[index + 4]
-                    ),
+                ctx.fillStyle = GetCanvasGradient(
+                    ctx,
+                    (commandID === Commands.RADIAL_GRADIENT_FILL_STYLE),
+                    commandBuffer[index + 1],
+                    commandBuffer[index + 2],
+                    commandBuffer[index + 3],
+                    commandBuffer[index + 4],
                     commandBuffer[index + 5]
                 );
                 index += 5;
                 break;
 
             case Commands.GRADIENT_LINE_STYLE:
+                index += 6;
+                break;
+
+            case Commands.LINEAR_GRADIENT_LINE_STYLE:
+            case Commands.RADIAL_GRADIENT_LINE_STYLE:
+                ctx.lineWidth = commandBuffer[index + 1];
+                ctx.strokeStyle = GetCanvasGradient(
+                    ctx,
+                    (commandID === Commands.RADIAL_GRADIENT_LINE_STYLE),
+                    commandBuffer[index + 2],
+                    commandBuffer[index + 3],
+                    commandBuffer[index + 4],
+                    commandBuffer[index + 5],
+                    commandBuffer[index + 6]
+                );
                 index += 6;
                 break;
         }
@@ -62067,8 +62363,10 @@ module.exports = {
  * @license      {@link https://opensource.org/licenses/MIT|MIT License}
  */
 
+var BatchGradient = __webpack_require__(/*! ./BatchGradientWebGL */ "./gameobjects/graphics/BatchGradientWebGL.js");
 var Commands = __webpack_require__(/*! ./Commands */ "./gameobjects/graphics/Commands.js");
 var GetCalcMatrix = __webpack_require__(/*! ../GetCalcMatrix */ "./gameobjects/GetCalcMatrix.js");
+var SetGradientValues = __webpack_require__(/*! ./SetGradientValues */ "./gameobjects/graphics/SetGradientValues.js");
 var Utils = __webpack_require__(/*! ../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
 var TransformMatrix = __webpack_require__(/*! ../components/TransformMatrix */ "./gameobjects/components/TransformMatrix.js");
 
@@ -62646,44 +62944,13 @@ var MatchStrokeRect = function (commands, index, lineWidth, out)
     return false;
 };
 
-//  The gradient which shapes are being filled with, as the eight values
-//  which `BatchHandlerShape.batchShape` takes. The first six take a position
-//  in the Graphics object to where it is in the gradient.
-var gradientValues = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
+//  The gradients which shapes are being filled and stroked with, each as the
+//  eight values which `BatchHandlerShape.batchShape` takes. The first six
+//  take a position in the Graphics object to where it is in the gradient.
+var fillValues = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
+var strokeValues = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
 
-//  A rectangle or a triangle which is filled with a gradient.
-var gradientIndexes = [ 0, 1, 2, 2, 3, 0 ];
-var gradientTriangle = [ 0, 1, 2 ];
-var gradientVertices = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
-var gradientCoords = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
-
-//  Fills a rectangle or a triangle with a gradient. `points` is the x and y
-//  of each of its corners, in the Graphics object.
-var BatchGradient = function (node, currentContext, matrix, points, count, gradient, tint, lighting)
-{
-    for (var i = 0; i < count * 2; i += 2)
-    {
-        var x = points[i];
-        var y = points[i + 1];
-
-        gradientVertices[i] = matrix.getX(x, y);
-        gradientVertices[i + 1] = matrix.getY(x, y);
-        gradientCoords[i] = gradient[0] * x + gradient[2] * y + gradient[4];
-        gradientCoords[i + 1] = gradient[1] * x + gradient[3] * y + gradient[5];
-    }
-
-    node.batchGradient(
-        currentContext,
-        (count === 4) ? gradientIndexes : gradientTriangle,
-        gradientVertices,
-        gradientCoords,
-        gradient[6],
-        gradient[7],
-        tint,
-        lighting
-    );
-};
-
+//  The corners of a rectangle or a triangle which is filled with a gradient.
 var gradientPoints = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
 
 var matrixStack = [];
@@ -62760,12 +63027,16 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
     //  How long the point of a join may be. A path can be given its own.
     var miterLimit = src.defaultMiterLimit;
 
-    //  The gradient which shapes are filled with, if there is one, and the
-    //  node which draws it. A gradient which has no length draws nothing.
+    //  The gradients which shapes are filled and stroked with, if there are
+    //  any, and the node which draws them. A gradient which has no length
+    //  draws nothing.
     var fillGradient = null;
     var fillNothing = false;
+    var fillStops = null;
+    var strokeGradient = null;
+    var strokeNothing = false;
+    var strokeStops = null;
     var gradientNode = null;
-    var gradientStops, gradientScale;
 
     var cmd;
     var end, points, halfStroke;
@@ -62806,26 +63077,30 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                     {
                         // The four lines of `strokeRect` are drawn as one shape,
                         // so they don't overlap at the corners.
-                        calcMatrix.multiply(currentMatrix, renderMatrix);
+                        if (!strokeNothing)
+                        {
+                            calcMatrix.multiply(currentMatrix, renderMatrix);
 
-                        shapeNode.batchShape(
-                            currentContext,
-                            renderMatrix,
-                            1,
-                            shape.x,
-                            shape.y,
-                            shape.halfWidth,
-                            shape.halfHeight,
-                            lineWidth / 2,
-                            0, 0, 0, 0,
-                            strokeTint.TL,
-                            strokeTint.TR,
-                            strokeTint.BL,
-                            strokeTint.BR,
-                            lighting,
-                            1, 0,
-                            hardEdges
-                        );
+                            shapeNode.batchShape(
+                                currentContext,
+                                renderMatrix,
+                                1,
+                                shape.x,
+                                shape.y,
+                                shape.halfWidth,
+                                shape.halfHeight,
+                                lineWidth / 2,
+                                0, 0, 0, 0,
+                                strokeTint.TL,
+                                strokeTint.TR,
+                                strokeTint.BL,
+                                strokeTint.BR,
+                                lighting,
+                                1, 0,
+                                hardEdges,
+                                strokeGradient
+                            );
+                        }
 
                         // Leave the path as the fourth line, as it would have been.
                         cmdIndex += 24;
@@ -62985,6 +63260,11 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
 
             case Commands.STROKE_PATH:
             {
+                if (strokeNothing)
+                {
+                    break;
+                }
+
                 calcMatrix.multiply(currentMatrix, renderMatrix);
 
                 if (shape.type === SHAPE_ARC)
@@ -62999,7 +63279,7 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                     {
                         if (shape.sweep !== 0 && shape.lineWidth > 0)
                         {
-                            BatchArc(shapeNode, currentContext, renderMatrix, 3, shape.lineWidth / 2, strokeTint, lighting, hardEdges);
+                            BatchArc(shapeNode, currentContext, renderMatrix, 3, shape.lineWidth / 2, strokeTint, lighting, hardEdges, strokeGradient);
                         }
                         break;
                     }
@@ -63030,7 +63310,8 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                             strokeTint.BR,
                             lighting,
                             1, 0,
-                            hardEdges
+                            hardEdges,
+                            strokeGradient
                         );
                     }
                     break;
@@ -63067,7 +63348,8 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                                 lighting,
                                 x / lineLength,
                                 y / lineLength,
-                                hardEdges
+                                hardEdges,
+                                strokeGradient
                             );
                         }
                         continue;
@@ -63087,7 +63369,8 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                         pathDetailThreshold,
                         lighting,
                         hardEdges,
-                        miterLimit
+                        miterLimit,
+                        strokeGradient || undefined
                     );
                 }
                 break;
@@ -63115,6 +63398,8 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                 strokeTint.TR = strokeTintColor;
                 strokeTint.BL = strokeTintColor;
                 strokeTint.BR = strokeTintColor;
+                strokeGradient = null;
+                strokeNothing = false;
                 break;
             }
 
@@ -63134,62 +63419,49 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
 
             case Commands.LINEAR_GRADIENT_FILL_STYLE:
             case Commands.RADIAL_GRADIENT_FILL_STYLE:
+            case Commands.LINEAR_GRADIENT_LINE_STYLE:
+            case Commands.RADIAL_GRADIENT_LINE_STYLE:
             {
-                x = commands[++cmdIndex];
-                y = commands[++cmdIndex];
+                var gradientForLine = (cmd === Commands.LINEAR_GRADIENT_LINE_STYLE || cmd === Commands.RADIAL_GRADIENT_LINE_STYLE);
 
-                var gradientA = commands[++cmdIndex];
-                var gradientB = commands[++cmdIndex];
+                if (gradientForLine)
+                {
+                    lineWidth = commands[++cmdIndex];
+                }
 
-                gradientStops = commands[++cmdIndex];
+                var gradientValues = (gradientForLine) ? strokeValues : fillValues;
+                var gradientTint = (gradientForLine) ? strokeTint : fillTint;
+
+                // A gradient with no length draws nothing, as in Canvas.
+                var gradientDrawn = SetGradientValues(
+                    gradientValues,
+                    (cmd === Commands.RADIAL_GRADIENT_FILL_STYLE || cmd === Commands.RADIAL_GRADIENT_LINE_STYLE),
+                    commands[++cmdIndex],
+                    commands[++cmdIndex],
+                    commands[++cmdIndex],
+                    commands[++cmdIndex]
+                );
+
+                var gradientStops = commands[++cmdIndex];
 
                 // The gradient is multiplied by white, with the alpha of this object.
-                fillTintColor = getTint(0xffffff, alpha);
-                fillTint.TL = fillTintColor;
-                fillTint.TR = fillTintColor;
-                fillTint.BL = fillTintColor;
-                fillTint.BR = fillTintColor;
+                var gradientTintColor = getTint(0xffffff, alpha);
+                gradientTint.TL = gradientTintColor;
+                gradientTint.TR = gradientTintColor;
+                gradientTint.BL = gradientTintColor;
+                gradientTint.BR = gradientTintColor;
 
-                fillGradient = gradientValues;
-                fillNothing = false;
-
-                if (cmd === Commands.LINEAR_GRADIENT_FILL_STYLE)
+                if (gradientForLine)
                 {
-                    // How far along the line a position is: 0 at the start
-                    // of the line and 1 at the end of it.
-                    gradientA -= x;
-                    gradientB -= y;
-                    gradientScale = gradientA * gradientA + gradientB * gradientB;
-
-                    fillGradient[0] = gradientA / gradientScale;
-                    fillGradient[1] = 0;
-                    fillGradient[2] = gradientB / gradientScale;
-                    fillGradient[3] = 0;
-                    fillGradient[4] = -(x * gradientA + y * gradientB) / gradientScale;
-                    fillGradient[5] = 0;
-                    fillGradient[6] = -1;
+                    strokeGradient = (gradientDrawn) ? gradientValues : null;
+                    strokeNothing = !gradientDrawn;
+                    strokeStops = gradientStops;
                 }
                 else
                 {
-                    // The way from the center to a position, in units
-                    // in which the two circles are 1 apart.
-                    gradientScale = gradientB - gradientA;
-
-                    fillGradient[0] = 1 / gradientScale;
-                    fillGradient[1] = 0;
-                    fillGradient[2] = 0;
-                    fillGradient[3] = 1 / gradientScale;
-                    fillGradient[4] = -x / gradientScale;
-                    fillGradient[5] = -y / gradientScale;
-                    fillGradient[6] = gradientA / gradientScale;
-                }
-
-                if (!(gradientScale > 0 && gradientScale < Infinity))
-                {
-                    // A gradient with no length draws nothing, as in Canvas.
-                    fillGradient = null;
-                    fillNothing = true;
-                    break;
+                    fillGradient = (gradientDrawn) ? gradientValues : null;
+                    fillNothing = !gradientDrawn;
+                    fillStops = gradientStops;
                 }
 
                 if (!gradientNode)
@@ -63199,7 +63471,18 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                     gradientNode = (submitterNode.batchGradient) ? submitterNode : renderer.renderNodes.getNode('BatchHandlerShape');
                 }
 
-                fillGradient[7] = gradientNode.getGradientRow(currentContext, gradientStops);
+                // Find the row the colors of each gradient are in. Both are
+                // asked for, because a row which hasn't been asked for in
+                // a long time can be given to a new gradient.
+                if (fillGradient)
+                {
+                    fillGradient[7] = gradientNode.getGradientRow(currentContext, fillStops);
+                }
+
+                if (strokeGradient)
+                {
+                    strokeGradient[7] = gradientNode.getGradientRow(currentContext, strokeStops);
+                }
                 break;
             }
 
@@ -63228,6 +63511,8 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                 strokeTint.TR = getTint(commands[++cmdIndex], gradientLineAlpha);
                 strokeTint.BL = getTint(commands[++cmdIndex], gradientLineAlpha);
                 strokeTint.BR = getTint(commands[++cmdIndex], gradientLineAlpha);
+                strokeGradient = null;
+                strokeNothing = false;
                 break;
             }
 
@@ -63389,6 +63674,12 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
 
             case Commands.STROKE_TRIANGLE:
             {
+                if (strokeNothing)
+                {
+                    cmdIndex += 6;
+                    break;
+                }
+
                 calcMatrix.multiply(currentMatrix, renderMatrix);
 
                 trianglePath[0].x = commands[++cmdIndex];
@@ -63421,7 +63712,8 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                     0,
                     lighting,
                     hardEdges,
-                    miterLimit
+                    miterLimit,
+                    strokeGradient || undefined
                 );
                 break;
             }
@@ -63514,6 +63806,94 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
 };
 
 module.exports = GraphicsWebGLRenderer;
+
+
+/***/ },
+
+/***/ "./gameobjects/graphics/SetGradientValues.js"
+/*!***************************************************!*\
+  !*** ./gameobjects/graphics/SetGradientValues.js ***!
+  \***************************************************/
+(module) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+/**
+ * Works out the values which the WebGL Renderer draws a gradient from,
+ * and writes them to `out`. They are the first seven of the eight values
+ * which `BatchHandlerShape.batchShape` takes as a gradient. The eighth is
+ * the row the colors of the gradient are in, which comes from
+ * `BatchHandlerShape.getGradientRow`, and is left as it is.
+ *
+ * The first six values take a position to where it is in the gradient.
+ * For a linear gradient, that is how far along the line the position is:
+ * 0 at the start of the line and 1 at the end of it. For a radial gradient,
+ * it is the way from the center to the position, in units in which the two
+ * circles are 1 apart. The seventh value is the radius of the inner circle
+ * in those units, or -1 for a linear gradient.
+ *
+ * @function Phaser.GameObjects.Graphics.SetGradientValues
+ * @private
+ * @since 4.3.0
+ *
+ * @param {number[]} out - The list to write the values to.
+ * @param {boolean} radial - Is this a radial gradient? If not, it is a linear one.
+ * @param {number} x - The x coordinate of the start of a linear gradient, or of the center of a radial one.
+ * @param {number} y - The y coordinate of the start of a linear gradient, or of the center of a radial one.
+ * @param {number} a - The x coordinate of the end of a linear gradient, or the radius of the inner circle of a radial one.
+ * @param {number} b - The y coordinate of the end of a linear gradient, or the radius of the outer circle of a radial one.
+ * @param {number} [offsetX=0] - How far the positions which are drawn are to the left of where they are in the coordinates of the gradient.
+ * @param {number} [offsetY=0] - How far the positions which are drawn are above where they are in the coordinates of the gradient.
+ *
+ * @return {boolean} `true` if the gradient can be drawn, or `false` if it has no length, and so draws nothing.
+ */
+var SetGradientValues = function (out, radial, x, y, a, b, offsetX, offsetY)
+{
+    if (offsetX === undefined) { offsetX = 0; }
+    if (offsetY === undefined) { offsetY = 0; }
+
+    var scale;
+
+    if (radial)
+    {
+        x -= offsetX;
+        y -= offsetY;
+        scale = b - a;
+
+        out[0] = 1 / scale;
+        out[1] = 0;
+        out[2] = 0;
+        out[3] = 1 / scale;
+        out[4] = -x / scale;
+        out[5] = -y / scale;
+        out[6] = a / scale;
+    }
+    else
+    {
+        // The line, from its start to its end.
+        a -= x;
+        b -= y;
+        x -= offsetX;
+        y -= offsetY;
+        scale = a * a + b * b;
+
+        out[0] = a / scale;
+        out[1] = 0;
+        out[2] = b / scale;
+        out[3] = 0;
+        out[4] = -(x * a + y * b) / scale;
+        out[5] = 0;
+        out[6] = -1;
+    }
+
+    return (scale > 0 && scale < Infinity);
+};
+
+module.exports = SetGradientValues;
 
 
 /***/ },
@@ -86435,6 +86815,7 @@ module.exports = ShaderWebGLRenderer;
  * @license      {@link https://opensource.org/licenses/MIT|MIT License}
  */
 
+var GradientWebGL = __webpack_require__(/*! ./GradientWebGL */ "./gameobjects/shape/GradientWebGL.js");
 var Utils = __webpack_require__(/*! ../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
 
 //  The vertices and colors of the path being drawn.
@@ -86444,8 +86825,12 @@ var Utils = __webpack_require__(/*! ../../renderer/webgl/Utils */ "./renderer/we
 var vertices = [];
 var colors = [];
 
+//  Where each vertex is in the gradient the path is filled with.
+var coords = [];
+
 /**
  * Renders a filled path for the given Shape.
+ * If the Shape has a gradient to fill with, the path is filled with that.
  *
  * @method Phaser.GameObjects.Shape#FillPathWebGL
  * @since 3.13.0
@@ -86464,8 +86849,6 @@ var FillPathWebGL = function (drawingContext, submitter, calcMatrix, src, alpha,
     // This is very similar to the FillPath RenderNode, but it already
     // has access to the Earcut indexes, so it doesn't need to calculate them.
 
-    var fillTintColor = Utils.getTintAppendFloatAlpha(src.fillColor, src.fillAlpha * alpha);
-
     var path = src.pathData;
     var pathIndexes = src.pathIndexes;
 
@@ -86474,6 +86857,45 @@ var FillPathWebGL = function (drawingContext, submitter, calcMatrix, src, alpha,
 
     var verticesIndex = 0;
     var colorsIndex = 0;
+
+    if (src.fillGradient)
+    {
+        var gradient = GradientWebGL(drawingContext, submitter, src.fillGradient, alpha, dx, dy);
+
+        if (!gradient)
+        {
+            return;
+        }
+
+        var values = gradient.values;
+
+        for (pathIndex = 0; pathIndex < length; pathIndex += 2)
+        {
+            pointX = path[pathIndex] - dx;
+            pointY = path[pathIndex + 1] - dy;
+
+            coords[verticesIndex] = values[0] * pointX + values[2] * pointY + values[4];
+            coords[verticesIndex + 1] = values[1] * pointX + values[3] * pointY + values[5];
+
+            vertices[verticesIndex++] = calcMatrix.getX(pointX, pointY);
+            vertices[verticesIndex++] = calcMatrix.getY(pointX, pointY);
+        }
+
+        gradient.node.batchGradient(
+            drawingContext,
+            pathIndexes,
+            vertices,
+            coords,
+            values[6],
+            values[7],
+            gradient.tint,
+            src.lighting
+        );
+
+        return;
+    }
+
+    var fillTintColor = Utils.getTintAppendFloatAlpha(src.fillColor, src.fillAlpha * alpha);
 
     for (pathIndex = 0; pathIndex < length; pathIndex += 2)
     {
@@ -86507,7 +86929,7 @@ module.exports = FillPathWebGL;
 /*!**********************************************!*\
   !*** ./gameobjects/shape/FillStyleCanvas.js ***!
   \**********************************************/
-(module) {
+(module, __unused_webpack_exports, __webpack_require__) {
 
 /**
  * @author       Richard Davey <rich@phaser.io>
@@ -86515,8 +86937,12 @@ module.exports = FillPathWebGL;
  * @license      {@link https://opensource.org/licenses/MIT|MIT License}
  */
 
+var GetCanvasGradient = __webpack_require__(/*! ../graphics/GetCanvasGradient */ "./gameobjects/graphics/GetCanvasGradient.js");
+
 /**
  * Sets the fillStyle on the target context based on the given Shape.
+ * If the Shape has a gradient to fill with, and no alternative color
+ * is given, the fill style is that gradient.
  *
  * @method Phaser.GameObjects.Shape#FillStyleCanvas
  * @since 3.13.0
@@ -86526,9 +86952,33 @@ module.exports = FillPathWebGL;
  * @param {Phaser.GameObjects.Shape} src - The Game Object to set the fill style from.
  * @param {number} [altColor] - An alternative color to render with.
  * @param {number} [altAlpha] - An alternative alpha to render with.
+ * @param {number} [offsetX] - How far the positions which are drawn are to the left of where they are in the coordinates of the Shape. The default is the display origin of the Shape. Only used for a gradient.
+ * @param {number} [offsetY] - How far the positions which are drawn are above where they are in the coordinates of the Shape. The default is the display origin of the Shape. Only used for a gradient.
  */
-var FillStyleCanvas = function (ctx, src, altColor, altAlpha)
+var FillStyleCanvas = function (ctx, src, altColor, altAlpha, offsetX, offsetY)
 {
+    var gradient = src.fillGradient;
+
+    if (gradient && !altColor)
+    {
+        if (offsetX === undefined) { offsetX = src._displayOriginX; }
+        if (offsetY === undefined) { offsetY = src._displayOriginY; }
+
+        var radial = gradient.radial;
+
+        ctx.fillStyle = GetCanvasGradient(
+            ctx,
+            radial,
+            gradient.x0 - offsetX,
+            gradient.y0 - offsetY,
+            (radial) ? gradient.r0 : gradient.x1 - offsetX,
+            (radial) ? gradient.r1 : gradient.y1 - offsetY,
+            gradient.stops
+        );
+
+        return;
+    }
+
     var fillColor = (altColor) ? altColor : src.fillColor;
     var fillAlpha = (altAlpha) ? altAlpha : src.fillAlpha;
 
@@ -86544,11 +86994,11 @@ module.exports = FillStyleCanvas;
 
 /***/ },
 
-/***/ "./gameobjects/shape/LineStyleCanvas.js"
-/*!**********************************************!*\
-  !*** ./gameobjects/shape/LineStyleCanvas.js ***!
-  \**********************************************/
-(module) {
+/***/ "./gameobjects/shape/GradientWebGL.js"
+/*!********************************************!*\
+  !*** ./gameobjects/shape/GradientWebGL.js ***!
+  \********************************************/
+(module, __unused_webpack_exports, __webpack_require__) {
 
 /**
  * @author       Richard Davey <rich@phaser.io>
@@ -86556,8 +87006,89 @@ module.exports = FillStyleCanvas;
  * @license      {@link https://opensource.org/licenses/MIT|MIT License}
  */
 
+var SetGradientValues = __webpack_require__(/*! ../graphics/SetGradientValues */ "./gameobjects/graphics/SetGradientValues.js");
+var Utils = __webpack_require__(/*! ../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
+
+//  What the renderer needs to draw the gradient a Shape is filled with, and
+//  the one it is stroked with. They are used again for every Shape.
+//  `values` is the gradient, as the eight values which
+//  `BatchHandlerShape.batchShape` takes. `node` is the node which draws it.
+//  `tint` is white, with the alpha of the Shape.
+var fill = { values: [ 0, 0, 0, 0, 0, 0, 0, 0 ], node: null, tint: 0 };
+var stroke = { values: [ 0, 0, 0, 0, 0, 0, 0, 0 ], node: null, tint: 0 };
+
+/**
+ * Gets the gradient which a Shape is filled or stroked with ready to be
+ * drawn by the WebGL Renderer. Call this just before the gradient is drawn,
+ * every time it is drawn, because the place its colors are kept can change.
+ *
+ * @function GradientWebGL
+ * @since 4.3.0
+ * @private
+ *
+ * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The current drawing context.
+ * @param {Phaser.Renderer.WebGL.RenderNodes.BatchHandlerTriFlat} submitter - The Submitter node of the Shape. It draws the gradient if it can. If not, the `BatchHandlerShape` node does.
+ * @param {Phaser.Types.GameObjects.Graphics.Gradient} gradient - The gradient.
+ * @param {number} alpha - The alpha of the Shape.
+ * @param {number} offsetX - How far the positions which are drawn are to the left of where they are in the coordinates of the Shape.
+ * @param {number} offsetY - How far the positions which are drawn are above where they are in the coordinates of the Shape.
+ * @param {boolean} [forStroke=false] - Is this the gradient the Shape is stroked with?
+ *
+ * @return {?object} The `values`, `node` and `tint` to draw the gradient with, or `null` if the gradient has no length, and so nothing is to be drawn.
+ */
+var GradientWebGL = function (drawingContext, submitter, gradient, alpha, offsetX, offsetY, forStroke)
+{
+    var state = (forStroke) ? stroke : fill;
+    var radial = gradient.radial;
+
+    var drawn = SetGradientValues(
+        state.values,
+        radial,
+        gradient.x0,
+        gradient.y0,
+        (radial) ? gradient.r0 : gradient.x1,
+        (radial) ? gradient.r1 : gradient.y1,
+        offsetX,
+        offsetY
+    );
+
+    if (!drawn)
+    {
+        return null;
+    }
+
+    var node = (submitter.batchGradient) ? submitter : drawingContext.renderer.renderNodes.getNode('BatchHandlerShape');
+
+    state.node = node;
+    state.values[7] = node.getGradientRow(drawingContext, gradient.stops);
+    state.tint = Utils.getTintAppendFloatAlpha(0xffffff, alpha);
+
+    return state;
+};
+
+module.exports = GradientWebGL;
+
+
+/***/ },
+
+/***/ "./gameobjects/shape/LineStyleCanvas.js"
+/*!**********************************************!*\
+  !*** ./gameobjects/shape/LineStyleCanvas.js ***!
+  \**********************************************/
+(module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var GetCanvasGradient = __webpack_require__(/*! ../graphics/GetCanvasGradient */ "./gameobjects/graphics/GetCanvasGradient.js");
+
 /**
  * Sets the strokeStyle, lineWidth and miterLimit on the target context based on the given Shape.
+ * If the Shape has a gradient to stroke with, and no alternative color
+ * is given, the stroke style is that gradient.
  *
  * @method Phaser.GameObjects.Shape#LineStyleCanvas
  * @since 3.13.0
@@ -86567,17 +87098,42 @@ module.exports = FillStyleCanvas;
  * @param {Phaser.GameObjects.Shape} src - The Game Object to set the stroke style from.
  * @param {number} [altColor] - An alternative color to render with.
  * @param {number} [altAlpha] - An alternative alpha to render with.
+ * @param {number} [offsetX] - How far the positions which are drawn are to the left of where they are in the coordinates of the Shape. The default is the display origin of the Shape. Only used for a gradient.
+ * @param {number} [offsetY] - How far the positions which are drawn are above where they are in the coordinates of the Shape. The default is the display origin of the Shape. Only used for a gradient.
  */
-var LineStyleCanvas = function (ctx, src, altColor, altAlpha)
+var LineStyleCanvas = function (ctx, src, altColor, altAlpha, offsetX, offsetY)
 {
-    var strokeColor = (altColor) ? altColor : src.strokeColor;
-    var strokeAlpha = (altAlpha) ? altAlpha : src.strokeAlpha;
+    var gradient = src.strokeGradient;
 
-    var red = ((strokeColor & 0xFF0000) >>> 16);
-    var green = ((strokeColor & 0xFF00) >>> 8);
-    var blue = (strokeColor & 0xFF);
+    if (gradient && !altColor)
+    {
+        if (offsetX === undefined) { offsetX = src._displayOriginX; }
+        if (offsetY === undefined) { offsetY = src._displayOriginY; }
 
-    ctx.strokeStyle = 'rgba(' + red + ',' + green + ',' + blue + ',' + strokeAlpha + ')';
+        var radial = gradient.radial;
+
+        ctx.strokeStyle = GetCanvasGradient(
+            ctx,
+            radial,
+            gradient.x0 - offsetX,
+            gradient.y0 - offsetY,
+            (radial) ? gradient.r0 : gradient.x1 - offsetX,
+            (radial) ? gradient.r1 : gradient.y1 - offsetY,
+            gradient.stops
+        );
+    }
+    else
+    {
+        var strokeColor = (altColor) ? altColor : src.strokeColor;
+        var strokeAlpha = (altAlpha) ? altAlpha : src.strokeAlpha;
+
+        var red = ((strokeColor & 0xFF0000) >>> 16);
+        var green = ((strokeColor & 0xFF00) >>> 8);
+        var blue = (strokeColor & 0xFF);
+
+        ctx.strokeStyle = 'rgba(' + red + ',' + green + ',' + blue + ',' + strokeAlpha + ')';
+    }
+
     ctx.lineWidth = src.lineWidth;
 
     //  The context ignores a limit which isn't a number above zero.
@@ -86605,6 +87161,7 @@ var DefaultGraphicsNodes = __webpack_require__(/*! ../../renderer/webgl/renderNo
 var DefaultGraphicsSDFNodes = __webpack_require__(/*! ../../renderer/webgl/renderNodes/defaults/DefaultGraphicsSDFNodes */ "./renderer/webgl/renderNodes/defaults/DefaultGraphicsSDFNodes.js");
 var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
 var Components = __webpack_require__(/*! ../components */ "./gameobjects/components/index.js");
+var CreateGradient = __webpack_require__(/*! ../graphics/CreateGradient */ "./gameobjects/graphics/CreateGradient.js");
 var GameObject = __webpack_require__(/*! ../GameObject */ "./gameobjects/GameObject.js");
 var Line = __webpack_require__(/*! ../../geom/line/Line */ "./geom/line/Line.js");
 
@@ -86618,9 +87175,13 @@ var Line = __webpack_require__(/*! ../../geom/line/Line */ "./geom/line/Line.js"
  * class to create your own custom Shape types with their own geometry logic.
  *
  * Shape objects share the same render batch as the Graphics Game Object when rendering in WebGL.
- * They do not support gradients, path smoothing thresholds, or other advanced Graphics features.
+ * They do not support path smoothing thresholds, or other advanced Graphics features.
  * In return, they store precomputed internal geometry data which allows them to render more efficiently
  * than dynamically-constructed Graphics objects.
+ *
+ * A Shape can be filled and stroked with a gradient, as well as with a single color. See the
+ * `setFillLinearGradient`, `setFillRadialGradient`, `setStrokeLinearGradient` and
+ * `setStrokeRadialGradient` methods.
  *
  * @class Shape
  * @extends Phaser.GameObjects.GameObject
@@ -86741,6 +87302,36 @@ var Shape = new Class({
          * @since 3.13.0
          */
         this.strokeAlpha = 1;
+
+        /**
+         * The gradient this Shape is filled with, in place of `fillColor`
+         * and `fillAlpha`, or `null` if it is filled with a single color.
+         * Only used when `isFilled` is `true`.
+         *
+         * Set it with `setFillLinearGradient` or `setFillRadialGradient`,
+         * and clear it with `setFillStyle`, or by setting it to `null`.
+         *
+         * @name Phaser.GameObjects.Shape#fillGradient
+         * @type {?Phaser.Types.GameObjects.Graphics.Gradient}
+         * @default null
+         * @since 4.3.0
+         */
+        this.fillGradient = null;
+
+        /**
+         * The gradient this Shape is stroked with, in place of `strokeColor`
+         * and `strokeAlpha`, or `null` if it is stroked with a single color.
+         * Only used when `isStroked` is `true`.
+         *
+         * Set it with `setStrokeLinearGradient` or `setStrokeRadialGradient`,
+         * and clear it with `setStrokeStyle`, or by setting it to `null`.
+         *
+         * @name Phaser.GameObjects.Shape#strokeGradient
+         * @type {?Phaser.Types.GameObjects.Graphics.Gradient}
+         * @default null
+         * @since 4.3.0
+         */
+        this.strokeGradient = null;
 
         /**
          * The width of the stroke line for this Shape, in pixels.
@@ -86923,6 +87514,8 @@ var Shape = new Class({
      *
      * Note that some Shapes do not support fill colors, such as the Line shape.
      *
+     * If the Shape was filled with a gradient, this removes it.
+     *
      * This call can be chained.
      *
      * @method Phaser.GameObjects.Shape#setFillStyle
@@ -86936,6 +87529,8 @@ var Shape = new Class({
     setFillStyle: function (color, alpha)
     {
         if (alpha === undefined) { alpha = 1; }
+
+        this.fillGradient = null;
 
         if (color === undefined)
         {
@@ -86958,6 +87553,8 @@ var Shape = new Class({
      *
      * Note that some Shapes do not support being stroked, such as the Iso Box shape.
      *
+     * If the Shape was stroked with a gradient, this removes it.
+     *
      * This call can be chained.
      *
      * @method Phaser.GameObjects.Shape#setStrokeStyle
@@ -86973,6 +87570,8 @@ var Shape = new Class({
     {
         if (alpha === undefined) { alpha = 1; }
 
+        this.strokeGradient = null;
+
         if (lineWidth === undefined)
         {
             this.isStroked = false;
@@ -86984,6 +87583,205 @@ var Shape = new Class({
             this.strokeAlpha = alpha;
             this.isStroked = true;
         }
+
+        return this;
+    },
+
+    /**
+     * Fills this Shape with a linear gradient, in place of a single color.
+     *
+     * The gradient runs along the straight line from `x0`, `y0` to `x1`,
+     * `y1`, with its first color at the start of the line and its last at
+     * the end. The colors run in bands, square on to the line. Before the
+     * start of the line everything is the first color, and after the end
+     * of it everything is the last.
+     *
+     * The line is in the coordinates of this Shape, which are the ones its
+     * own points are in. For a Rectangle, an Ellipse, an Arc, a Star or a
+     * Grid, `0, 0` is the top-left of the Shape and `width, height` is the
+     * bottom-right, wherever its origin is. A Polygon, a Triangle, a Line
+     * and a Curve are given points of their own, and the gradient is in the
+     * same coordinates as those points. The gradient moves, turns and scales
+     * with the Shape. It doesn't change when the size of the Shape does, so
+     * call this method again after you change it.
+     *
+     * `stops` is the list of colors, in order. With nothing but colors in
+     * it, they are spaced evenly along the gradient:
+     *
+     * ```javascript
+     * const panel = this.add.rectangle(400, 300, 300, 200);
+     *
+     * // From the top of the Rectangle to the bottom of it
+     * panel.setFillLinearGradient(0, 0, 0, 200, [ 0x4cc9f0, 0x4361ee, 0x3a0ca3 ]);
+     * ```
+     *
+     * A stop can also be an object, with a `color`, an `alpha` and an
+     * `offset`, which is where it is along the gradient, from 0 to 1.
+     * All three are optional, and the two forms can be mixed. Two stops
+     * with the same offset make a hard edge. See the `fillLinearGradient`
+     * method of the Graphics Game Object for more about stops.
+     *
+     * The colors of the gradient have their own alpha, so `fillColor` and
+     * `fillAlpha` aren't used while the Shape has a gradient. The alpha of
+     * the Shape itself still applies.
+     *
+     * This works in both renderers. If the line has no length, the fill
+     * isn't drawn, as with the Canvas API. An Iso Box and an Iso Triangle
+     * are filled with the colors of their faces, and don't use a gradient.
+     * A Grid fills its cells with the gradient, which lies across the whole
+     * Grid, but not its alternate cells.
+     *
+     * To go back to a single color, call `setFillStyle`.
+     *
+     * @method Phaser.GameObjects.Shape#setFillLinearGradient
+     * @since 4.3.0
+     *
+     * @param {number} x0 - The x coordinate of the start of the gradient.
+     * @param {number} y0 - The y coordinate of the start of the gradient.
+     * @param {number} x1 - The x coordinate of the end of the gradient.
+     * @param {number} y1 - The y coordinate of the end of the gradient.
+     * @param {Array.<(number|Phaser.Types.GameObjects.Graphics.GradientStop)>} stops - The colors of the gradient, in order. Each is either a color, or an object with a color, an alpha and an offset.
+     *
+     * @return {this} This Game Object instance.
+     */
+    setFillLinearGradient: function (x0, y0, x1, y1, stops)
+    {
+        this.fillGradient = CreateGradient(false, x0, y0, x1, y1, stops);
+        this.isFilled = true;
+
+        return this;
+    },
+
+    /**
+     * Fills this Shape with a radial gradient, in place of a single color.
+     *
+     * The gradient runs outwards from a circle of `innerRadius` to a
+     * circle of `outerRadius`, both centered on `x`, `y`. Its first color
+     * is on the inner circle, and everything inside that is the first
+     * color. Its last color is on the outer circle, and everything outside
+     * that is the last color. An `innerRadius` of 0 starts the gradient at
+     * the center.
+     *
+     * ```javascript
+     * const ball = this.add.circle(400, 300, 80);
+     *
+     * // The center of the gradient is up and to the left of the middle
+     * // of the circle, which gives it the highlight of a ball
+     * ball.setFillRadialGradient(55, 50, 0, 110, [ 0xffffff, 0xff595e, 0x6a040f ]);
+     * ```
+     *
+     * The center and the radii are in the coordinates of this Shape.
+     * See `setFillLinearGradient` for what those are, for what `stops`
+     * can be, and for everything else about a gradient.
+     *
+     * If the two radii are the same, the fill isn't drawn, as with the
+     * Canvas API. If `innerRadius` is the larger, the two are swapped and
+     * the colors run the other way, so the first color is still on the
+     * circle of `innerRadius`.
+     *
+     * To go back to a single color, call `setFillStyle`.
+     *
+     * @method Phaser.GameObjects.Shape#setFillRadialGradient
+     * @since 4.3.0
+     *
+     * @param {number} x - The x coordinate of the center of the gradient.
+     * @param {number} y - The y coordinate of the center of the gradient.
+     * @param {number} innerRadius - The radius of the circle the gradient starts on.
+     * @param {number} outerRadius - The radius of the circle the gradient ends on.
+     * @param {Array.<(number|Phaser.Types.GameObjects.Graphics.GradientStop)>} stops - The colors of the gradient, in order, from the inner circle to the outer one. Each is either a color, or an object with a color, an alpha and an offset.
+     *
+     * @return {this} This Game Object instance.
+     */
+    setFillRadialGradient: function (x, y, innerRadius, outerRadius, stops)
+    {
+        this.fillGradient = CreateGradient(true, x, y, innerRadius, outerRadius, stops);
+        this.isFilled = true;
+
+        return this;
+    },
+
+    /**
+     * Strokes this Shape with a linear gradient, in place of a single color.
+     *
+     * The gradient runs along the straight line from `x0`, `y0` to `x1`,
+     * `y1`, in the coordinates of this Shape, exactly as the one which
+     * `setFillLinearGradient` sets does. See that method for what the
+     * coordinates are, for what `stops` can be, and for everything else
+     * about a gradient.
+     *
+     * ```javascript
+     * const star = this.add.star(400, 300, 5, 60, 120);
+     *
+     * // From the left of the Star to the right of it
+     * star.setStrokeLinearGradient(8, 0, 0, 240, 0, [ 0x00ffff, 0xff00ff, 0xffff00 ]);
+     * ```
+     *
+     * The gradient doesn't follow the line. The line takes the color of
+     * the gradient at each place it passes through. `strokeColor` and
+     * `strokeAlpha` aren't used while the Shape has a gradient.
+     *
+     * This works in both renderers. If the line of the gradient has no
+     * length, the stroke isn't drawn, as with the Canvas API.
+     *
+     * To go back to a single color, call `setStrokeStyle`.
+     *
+     * @method Phaser.GameObjects.Shape#setStrokeLinearGradient
+     * @since 4.3.0
+     *
+     * @param {number} lineWidth - The width of line to stroke with.
+     * @param {number} x0 - The x coordinate of the start of the gradient.
+     * @param {number} y0 - The y coordinate of the start of the gradient.
+     * @param {number} x1 - The x coordinate of the end of the gradient.
+     * @param {number} y1 - The y coordinate of the end of the gradient.
+     * @param {Array.<(number|Phaser.Types.GameObjects.Graphics.GradientStop)>} stops - The colors of the gradient, in order. Each is either a color, or an object with a color, an alpha and an offset.
+     *
+     * @return {this} This Game Object instance.
+     */
+    setStrokeLinearGradient: function (lineWidth, x0, y0, x1, y1, stops)
+    {
+        this.lineWidth = lineWidth;
+        this.strokeGradient = CreateGradient(false, x0, y0, x1, y1, stops);
+        this.isStroked = true;
+
+        return this;
+    },
+
+    /**
+     * Strokes this Shape with a radial gradient, in place of a single color.
+     *
+     * The gradient runs outwards from a circle of `innerRadius` to a
+     * circle of `outerRadius`, both centered on `x`, `y`, in the
+     * coordinates of this Shape, exactly as the one which
+     * `setFillRadialGradient` sets does. See that method for the details,
+     * and `setFillLinearGradient` for what the coordinates are and what
+     * `stops` can be.
+     *
+     * The gradient doesn't follow the line. The line takes the color of
+     * the gradient at each place it passes through. `strokeColor` and
+     * `strokeAlpha` aren't used while the Shape has a gradient.
+     *
+     * This works in both renderers. If the two radii are the same, the
+     * stroke isn't drawn, as with the Canvas API.
+     *
+     * To go back to a single color, call `setStrokeStyle`.
+     *
+     * @method Phaser.GameObjects.Shape#setStrokeRadialGradient
+     * @since 4.3.0
+     *
+     * @param {number} lineWidth - The width of line to stroke with.
+     * @param {number} x - The x coordinate of the center of the gradient.
+     * @param {number} y - The y coordinate of the center of the gradient.
+     * @param {number} innerRadius - The radius of the circle the gradient starts on.
+     * @param {number} outerRadius - The radius of the circle the gradient ends on.
+     * @param {Array.<(number|Phaser.Types.GameObjects.Graphics.GradientStop)>} stops - The colors of the gradient, in order, from the inner circle to the outer one. Each is either a color, or an object with a color, an alpha and an offset.
+     *
+     * @return {this} This Game Object instance.
+     */
+    setStrokeRadialGradient: function (lineWidth, x, y, innerRadius, outerRadius, stops)
+    {
+        this.lineWidth = lineWidth;
+        this.strokeGradient = CreateGradient(true, x, y, innerRadius, outerRadius, stops);
+        this.isStroked = true;
 
         return this;
     },
@@ -87197,13 +87995,15 @@ module.exports = Shape;
  * @license      {@link https://opensource.org/licenses/MIT|MIT License}
  */
 
+var GradientWebGL = __webpack_require__(/*! ./GradientWebGL */ "./gameobjects/shape/GradientWebGL.js");
 var Utils = __webpack_require__(/*! ../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
 
 /**
  * Fills and strokes a Shape as a signed distance field, in the WebGL
  * renderer. The Shape is a box, which can have rounded corners, or an
  * ellipse. It is drawn as one quad when it is filled, and another when
- * it is stroked.
+ * it is stroked. If the Shape has a gradient to fill or to stroke with,
+ * the quad is drawn with that.
  *
  * This is only called if the Submitter node of the Shape can draw shapes,
  * which is to say that its `sdf` property is `true`.
@@ -87223,14 +88023,26 @@ var Utils = __webpack_require__(/*! ../../renderer/webgl/Utils */ "./renderer/we
  * @param {number} halfWidth - Half the width of the shape.
  * @param {number} halfHeight - Half the height of the shape.
  * @param {number} radius - The radius of the corners of a box.
+ * @param {number} dx - The display origin of the Shape, on the x axis.
+ * @param {number} dy - The display origin of the Shape, on the y axis.
  */
-var ShapeSDFWebGL = function (drawingContext, submitter, calcMatrix, src, alpha, kind, x, y, halfWidth, halfHeight, radius)
+var ShapeSDFWebGL = function (drawingContext, submitter, calcMatrix, src, alpha, kind, x, y, halfWidth, halfHeight, radius, dx, dy)
 {
     var tint;
+    var gradient = null;
+    var drawn = src.isFilled;
 
-    if (src.isFilled)
+    if (drawn && src.fillGradient)
     {
-        tint = Utils.getTintAppendFloatAlpha(src.fillColor, src.fillAlpha * alpha);
+        gradient = GradientWebGL(drawingContext, submitter, src.fillGradient, alpha, dx, dy);
+
+        // A gradient which has no length draws nothing.
+        drawn = !!gradient;
+    }
+
+    if (drawn)
+    {
+        tint = (gradient) ? gradient.tint : Utils.getTintAppendFloatAlpha(src.fillColor, src.fillAlpha * alpha);
 
         submitter.batchShape(
             drawingContext,
@@ -87243,13 +88055,24 @@ var ShapeSDFWebGL = function (drawingContext, submitter, calcMatrix, src, alpha,
             tint, tint, tint, tint,
             src.lighting,
             1, 0,
-            src.hardEdges
+            src.hardEdges,
+            (gradient) ? gradient.values : undefined
         );
     }
 
-    if (src.isStroked && src.lineWidth > 0)
+    gradient = null;
+    drawn = (src.isStroked && src.lineWidth > 0);
+
+    if (drawn && src.strokeGradient)
     {
-        tint = Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
+        gradient = GradientWebGL(drawingContext, submitter, src.strokeGradient, alpha, dx, dy, true);
+
+        drawn = !!gradient;
+    }
+
+    if (drawn)
+    {
+        tint = (gradient) ? gradient.tint : Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
 
         submitter.batchShape(
             drawingContext,
@@ -87262,7 +88085,8 @@ var ShapeSDFWebGL = function (drawingContext, submitter, calcMatrix, src, alpha,
             tint, tint, tint, tint,
             src.lighting,
             1, 0,
-            src.hardEdges
+            src.hardEdges,
+            (gradient) ? gradient.values : undefined
         );
     }
 };
@@ -87284,6 +88108,7 @@ module.exports = ShapeSDFWebGL;
  * @license      {@link https://opensource.org/licenses/MIT|MIT License}
  */
 
+var GradientWebGL = __webpack_require__(/*! ./GradientWebGL */ "./gameobjects/shape/GradientWebGL.js");
 var Utils = __webpack_require__(/*! ../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
 
 //  The points of the path being drawn.
@@ -87292,6 +88117,7 @@ var pointPool = [];
 
 /**
  * Renders a stroke outline around the given Shape.
+ * If the Shape has a gradient to stroke with, the outline is drawn with that.
  *
  * @method Phaser.GameObjects.Shape#StrokePathWebGL
  * @since 3.13.0
@@ -87307,7 +88133,24 @@ var pointPool = [];
  */
 var StrokePathWebGL = function (drawingContext, submitter, matrix, src, alpha, dx, dy)
 {
-    var strokeTintColor = Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
+    var strokeTintColor;
+    var gradient;
+
+    if (src.strokeGradient)
+    {
+        gradient = GradientWebGL(drawingContext, submitter, src.strokeGradient, alpha, dx, dy, true);
+
+        if (!gradient)
+        {
+            return;
+        }
+
+        strokeTintColor = gradient.tint;
+    }
+    else
+    {
+        strokeTintColor = Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
+    }
 
     var path = src.pathData;
     var pathLength = path.length - 1;
@@ -87365,7 +88208,8 @@ var StrokePathWebGL = function (drawingContext, submitter, matrix, src, alpha, d
         undefined,
         src.lighting,
         src.hardEdges,
-        src.miterLimit
+        src.miterLimit,
+        (gradient) ? gradient.values : undefined
     );
 };
 
@@ -88011,6 +88855,7 @@ var DegToRad = __webpack_require__(/*! ../../../math/DegToRad */ "./math/DegToRa
 var Utils = __webpack_require__(/*! ../../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
 var GetCalcMatrix = __webpack_require__(/*! ../../GetCalcMatrix */ "./gameobjects/GetCalcMatrix.js");
 var FillPathWebGL = __webpack_require__(/*! ../FillPathWebGL */ "./gameobjects/shape/FillPathWebGL.js");
+var GradientWebGL = __webpack_require__(/*! ../GradientWebGL */ "./gameobjects/shape/GradientWebGL.js");
 var ShapeSDFWebGL = __webpack_require__(/*! ../ShapeSDFWebGL */ "./gameobjects/shape/ShapeSDFWebGL.js");
 var StrokePathWebGL = __webpack_require__(/*! ../StrokePathWebGL */ "./gameobjects/shape/StrokePathWebGL.js");
 
@@ -88064,15 +88909,17 @@ var ArcWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
             if (Math.abs(sweep) >= 359.9999)
             {
                 // An arc which goes all the way round is a circle.
-                ShapeSDFWebGL(drawingContext, submitter, calcMatrix, src, alpha, 1, radius - dx, radius - dy, radius, radius, radius);
+                ShapeSDFWebGL(drawingContext, submitter, calcMatrix, src, alpha, 1, radius - dx, radius - dy, radius, radius, radius, dx, dy);
 
                 return;
             }
 
             var stroked = src.isStroked && src.lineWidth > 0;
             var strokeArc = stroked && !src.closePath;
+            var filled = src.isFilled;
+            var gradient = null;
 
-            if (sweep !== 0 && (src.isFilled || strokeArc))
+            if (sweep !== 0 && (filled || strokeArc))
             {
                 var middle = DegToRad(src._startAngle + sweep / 2);
                 var half = DegToRad(Math.abs(sweep) / 2);
@@ -88082,10 +88929,18 @@ var ArcWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
                 var halfSin = Math.sin(half);
                 var tint;
 
-                if (src.isFilled)
+                if (filled && src.fillGradient)
+                {
+                    // A gradient which has no length draws nothing.
+                    gradient = GradientWebGL(drawingContext, submitter, src.fillGradient, alpha, dx, dy);
+
+                    filled = !!gradient;
+                }
+
+                if (filled)
                 {
                     // The arc is filled as far as a straight line between its ends.
-                    tint = Utils.getTintAppendFloatAlpha(src.fillColor, src.fillAlpha * alpha);
+                    tint = (gradient) ? gradient.tint : Utils.getTintAppendFloatAlpha(src.fillColor, src.fillAlpha * alpha);
 
                     submitter.batchShape(
                         drawingContext,
@@ -88098,14 +88953,27 @@ var ArcWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
                         tint, tint, tint, tint,
                         src.lighting,
                         1, 0,
-                        src.hardEdges
+                        src.hardEdges,
+                        (gradient) ? gradient.values : undefined
                     );
+                }
+
+                gradient = null;
+
+                if (strokeArc && src.strokeGradient)
+                {
+                    gradient = GradientWebGL(drawingContext, submitter, src.strokeGradient, alpha, dx, dy, true);
+
+                    strokeArc = !!gradient;
+
+                    // Nothing is stroked, so the path isn't either.
+                    stroked = strokeArc;
                 }
 
                 if (strokeArc)
                 {
                     // The path is open, so the stroke is the arc alone.
-                    tint = Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
+                    tint = (gradient) ? gradient.tint : Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
 
                     submitter.batchShape(
                         drawingContext,
@@ -88118,7 +88986,8 @@ var ArcWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
                         tint, tint, tint, tint,
                         src.lighting,
                         1, 0,
-                        src.hardEdges
+                        src.hardEdges,
+                        (gradient) ? gradient.values : undefined
                     );
                 }
             }
@@ -88407,14 +89276,14 @@ var CurveCanvasRenderer = function (renderer, src, camera, parentMatrix)
 
         if (src.isFilled)
         {
-            FillStyleCanvas(ctx, src);
+            FillStyleCanvas(ctx, src, undefined, undefined, dx, dy);
 
             ctx.fill();
         }
 
         if (src.isStroked)
         {
-            LineStyleCanvas(ctx, src);
+            LineStyleCanvas(ctx, src, undefined, undefined, dx, dy);
 
             ctx.stroke();
         }
@@ -89037,7 +89906,8 @@ var EllipseWebGLRenderer = function (renderer, src, drawingContext, parentMatrix
                 (halfWidth === halfHeight) ? 1 : 2,
                 geom.x - dx, geom.y - dy,
                 halfWidth, halfHeight,
-                halfWidth
+                halfWidth,
+                dx, dy
             );
 
             return;
@@ -89401,7 +90271,7 @@ var GridCanvasRenderer = function (renderer, src, camera, parentMatrix)
             cellHeightB -= cellPadding * 2;
         }
 
-        if (showCells && src.fillAlpha > 0)
+        if (showCells && (src.fillGradient || src.fillAlpha > 0))
         {
             FillStyleCanvas(ctx, src);
 
@@ -89475,9 +90345,17 @@ var GridCanvasRenderer = function (renderer, src, camera, parentMatrix)
             }
         }
 
-        if (showOutline && src.strokeAlpha > 0)
+        if (showOutline && src.strokeGradient)
+        {
+            LineStyleCanvas(ctx, src);
+        }
+        else if (showOutline && src.strokeAlpha > 0)
         {
             LineStyleCanvas(ctx, src, src.strokeColor, src.strokeAlpha * alpha);
+        }
+
+        if (showOutline && (src.strokeGradient || src.strokeAlpha > 0))
+        {
 
             var start = src.strokeOutside ? 0 : 1;
 
@@ -89647,8 +90525,44 @@ module.exports = {
  * @license      {@link https://opensource.org/licenses/MIT|MIT License}
  */
 
+var BatchGradientWebGL = __webpack_require__(/*! ../../graphics/BatchGradientWebGL */ "./gameobjects/graphics/BatchGradientWebGL.js");
 var GetCalcMatrix = __webpack_require__(/*! ../../GetCalcMatrix */ "./gameobjects/GetCalcMatrix.js");
+var GradientWebGL = __webpack_require__(/*! ../GradientWebGL */ "./gameobjects/shape/GradientWebGL.js");
 var Utils = __webpack_require__(/*! ../../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
+
+//  The corners of a rectangle which is drawn with a gradient.
+var corners = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
+
+//  Draws one rectangle of the Grid, which is a cell or a line.
+//  It is drawn with the gradient, if there is one, and with the color if not.
+var DrawRect = function (drawingContext, calcMatrix, fillRectNode, submitterNode, gradient, x, y, width, height, color, lighting)
+{
+    if (gradient)
+    {
+        corners[0] = x;
+        corners[1] = y;
+        corners[2] = x;
+        corners[3] = y + height;
+        corners[4] = x + width;
+        corners[5] = y + height;
+        corners[6] = x + width;
+        corners[7] = y;
+
+        BatchGradientWebGL(gradient.node, drawingContext, calcMatrix, corners, 4, gradient.values, gradient.tint, lighting);
+    }
+    else
+    {
+        fillRectNode.run(
+            drawingContext,
+            calcMatrix,
+            submitterNode,
+            x, y,
+            width, height,
+            color, color, color, color,
+            lighting
+        );
+    }
+};
 
 /**
  * Renders this Game Object with the WebGL Renderer to the given Camera.
@@ -89721,7 +90635,18 @@ var GridWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
         cellHeightB -= cellPadding * 2;
     }
 
-    if (showCells && src.fillAlpha > 0)
+    var gradient = null;
+
+    if (showCells && src.fillGradient)
+    {
+        // The gradient lies across the whole Grid, and each cell is a
+        // window on to it. A gradient which has no length draws nothing.
+        gradient = GradientWebGL(drawingContext, submitterNode, src.fillGradient, alpha, 0, 0);
+
+        showCells = !!gradient;
+    }
+
+    if (showCells && (gradient || src.fillAlpha > 0))
     {
         fillTintColor = Utils.getTintAppendFloatAlpha(src.fillColor, src.fillAlpha * alpha);
 
@@ -89747,13 +90672,11 @@ var GridWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
 
                 if (cw > 0 && ch > 0)
                 {
-                    fillRectNode.run(
-                        drawingContext,
-                        calcMatrix,
-                        submitterNode,
+                    DrawRect(
+                        drawingContext, calcMatrix, fillRectNode, submitterNode, gradient,
                         x * cellWidth + cellPadding, y * cellHeight + cellPadding,
                         cw, ch,
-                        fillTintColor, fillTintColor, fillTintColor, fillTintColor,
+                        fillTintColor,
                         src.lighting
                     );
                 }
@@ -89800,7 +90723,16 @@ var GridWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
         }
     }
 
-    if (showOutline && src.strokeAlpha > 0)
+    gradient = null;
+
+    if (showOutline && src.strokeGradient)
+    {
+        gradient = GradientWebGL(drawingContext, submitterNode, src.strokeGradient, alpha, 0, 0, true);
+
+        showOutline = !!gradient;
+    }
+
+    if (showOutline && (gradient || src.strokeAlpha > 0))
     {
         var color = Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
 
@@ -89810,13 +90742,11 @@ var GridWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
         {
             var x1 = x * cellWidth - halfLineWidth;
 
-            fillRectNode.run(
-                drawingContext,
-                calcMatrix,
-                submitterNode,
+            DrawRect(
+                drawingContext, calcMatrix, fillRectNode, submitterNode, gradient,
                 x1, 0,
                 lineWidth, height,
-                color, color, color, color
+                color
             );
         }
 
@@ -89824,13 +90754,11 @@ var GridWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
         {
             var y1 = y * cellHeight - halfLineWidth;
 
-            fillRectNode.run(
-                drawingContext,
-                calcMatrix,
-                submitterNode,
+            DrawRect(
+                drawingContext, calcMatrix, fillRectNode, submitterNode, gradient,
                 0, y1,
                 width, lineWidth,
-                color, color, color, color
+                color
             );
         }
 
@@ -89839,25 +90767,21 @@ var GridWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
         {
             if (width > halfLineWidth)
             {
-                fillRectNode.run(
-                    drawingContext,
-                    calcMatrix,
-                    submitterNode,
+                DrawRect(
+                    drawingContext, calcMatrix, fillRectNode, submitterNode, gradient,
                     width - halfLineWidth, 0,
                     lineWidth, height,
-                    color, color, color, color
+                    color
                 );
             }
 
             if (height > halfLineWidth)
             {
-                fillRectNode.run(
-                    drawingContext,
-                    calcMatrix,
-                    submitterNode,
+                DrawRect(
+                    drawingContext, calcMatrix, fillRectNode, submitterNode, gradient,
                     0, height - halfLineWidth,
                     width, lineWidth,
-                    color, color, color, color
+                    color
                 );
             }
         }
@@ -91400,6 +92324,7 @@ module.exports = {
  */
 
 var GetCalcMatrix = __webpack_require__(/*! ../../GetCalcMatrix */ "./gameobjects/GetCalcMatrix.js");
+var GradientWebGL = __webpack_require__(/*! ../GradientWebGL */ "./gameobjects/shape/GradientWebGL.js");
 var Utils = __webpack_require__(/*! ../../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
 
 var tempPath = [
@@ -91438,7 +92363,21 @@ var LineWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
 
     if (src.isStroked)
     {
-        var color = Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
+        var submitter = src.customRenderNodes.Submitter || src.defaultRenderNodes.Submitter;
+        var gradient = null;
+
+        if (src.strokeGradient)
+        {
+            gradient = GradientWebGL(drawingContext, submitter, src.strokeGradient, alpha, dx, dy, true);
+
+            if (!gradient)
+            {
+                // A gradient which has no length draws nothing.
+                return;
+            }
+        }
+
+        var color = (gradient) ? gradient.tint : Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
 
         tempPath[0].x = src.geom.x1 - dx;
         tempPath[0].y = src.geom.y1 - dy;
@@ -91447,8 +92386,6 @@ var LineWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
         tempPath[1].x = src.geom.x2 - dx;
         tempPath[1].y = src.geom.y2 - dy;
         tempPath[1].width = src._endWidth;
-
-        var submitter = src.customRenderNodes.Submitter || src.defaultRenderNodes.Submitter;
 
         if (submitter && submitter.sdf && !src.customRenderNodes.StrokePath && src._startWidth === src._endWidth)
         {
@@ -91474,7 +92411,8 @@ var LineWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
                     src.lighting,
                     lineX / lineLength,
                     lineY / lineLength,
-                    src.hardEdges
+                    src.hardEdges,
+                    (gradient) ? gradient.values : undefined
                 );
             }
 
@@ -91490,7 +92428,10 @@ var LineWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
             calcMatrix,
             color, color, color, color,
             undefined,
-            src.lighting
+            src.lighting,
+            undefined,
+            undefined,
+            (gradient) ? gradient.values : undefined
         );
     }
 };
@@ -92469,11 +93410,16 @@ module.exports = {
  * @license      {@link https://opensource.org/licenses/MIT|MIT License}
  */
 
+var BatchGradientWebGL = __webpack_require__(/*! ../../graphics/BatchGradientWebGL */ "./gameobjects/graphics/BatchGradientWebGL.js");
 var FillPathWebGL = __webpack_require__(/*! ../FillPathWebGL */ "./gameobjects/shape/FillPathWebGL.js");
 var GetCalcMatrix = __webpack_require__(/*! ../../GetCalcMatrix */ "./gameobjects/GetCalcMatrix.js");
+var GradientWebGL = __webpack_require__(/*! ../GradientWebGL */ "./gameobjects/shape/GradientWebGL.js");
 var ShapeSDFWebGL = __webpack_require__(/*! ../ShapeSDFWebGL */ "./gameobjects/shape/ShapeSDFWebGL.js");
 var StrokePathWebGL = __webpack_require__(/*! ../StrokePathWebGL */ "./gameobjects/shape/StrokePathWebGL.js");
 var Utils = __webpack_require__(/*! ../../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
+
+//  The corners of a rectangle which is filled with a gradient.
+var corners = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
 
 /**
  * Renders this Game Object with the WebGL Renderer to the given Camera.
@@ -92514,7 +93460,7 @@ var RectangleWebGLRenderer = function (renderer, src, drawingContext, parentMatr
 
     if (sdf && (src.isRounded || !src.isFilled))
     {
-        ShapeSDFWebGL(drawingContext, submitter, calcMatrix, src, alpha, 1, halfWidth - dx, halfHeight - dy, halfWidth, halfHeight, radius);
+        ShapeSDFWebGL(drawingContext, submitter, calcMatrix, src, alpha, 1, halfWidth - dx, halfHeight - dy, halfWidth, halfHeight, radius, dx, dy);
 
         return;
     }
@@ -92524,6 +93470,25 @@ var RectangleWebGLRenderer = function (renderer, src, drawingContext, parentMatr
         if (src.isRounded)
         {
             FillPathWebGL(drawingContext, submitter, calcMatrix, src, alpha, dx, dy);
+        }
+        else if (src.fillGradient)
+        {
+            // A gradient which has no length draws nothing.
+            var fillGradient = GradientWebGL(drawingContext, submitter, src.fillGradient, alpha, dx, dy);
+
+            if (fillGradient)
+            {
+                corners[0] = -dx;
+                corners[1] = -dy;
+                corners[2] = -dx;
+                corners[3] = src.height - dy;
+                corners[4] = src.width - dx;
+                corners[5] = src.height - dy;
+                corners[6] = src.width - dx;
+                corners[7] = -dy;
+
+                BatchGradientWebGL(fillGradient.node, drawingContext, calcMatrix, corners, 4, fillGradient.values, fillGradient.tint, src.lighting);
+            }
         }
         else
         {
@@ -92548,9 +93513,19 @@ var RectangleWebGLRenderer = function (renderer, src, drawingContext, parentMatr
     {
         if (sdf)
         {
-            if (src.lineWidth > 0)
+            var strokeGradient = null;
+            var stroked = (src.lineWidth > 0);
+
+            if (stroked && src.strokeGradient)
             {
-                var strokeTintColor = Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
+                strokeGradient = GradientWebGL(drawingContext, submitter, src.strokeGradient, alpha, dx, dy, true);
+
+                stroked = !!strokeGradient;
+            }
+
+            if (stroked)
+            {
+                var strokeTintColor = (strokeGradient) ? strokeGradient.tint : Utils.getTintAppendFloatAlpha(src.strokeColor, src.strokeAlpha * alpha);
 
                 submitter.batchShape(
                     drawingContext,
@@ -92566,7 +93541,8 @@ var RectangleWebGLRenderer = function (renderer, src, drawingContext, parentMatr
                     strokeTintColor,
                     src.lighting,
                     1, 0,
-                    src.hardEdges
+                    src.hardEdges,
+                    (strokeGradient) ? strokeGradient.values : undefined
                 );
             }
         }
@@ -93446,9 +94422,14 @@ module.exports = {
  * @license      {@link https://opensource.org/licenses/MIT|MIT License}
  */
 
+var BatchGradientWebGL = __webpack_require__(/*! ../../graphics/BatchGradientWebGL */ "./gameobjects/graphics/BatchGradientWebGL.js");
 var GetCalcMatrix = __webpack_require__(/*! ../../GetCalcMatrix */ "./gameobjects/GetCalcMatrix.js");
+var GradientWebGL = __webpack_require__(/*! ../GradientWebGL */ "./gameobjects/shape/GradientWebGL.js");
 var StrokePathWebGL = __webpack_require__(/*! ../StrokePathWebGL */ "./gameobjects/shape/StrokePathWebGL.js");
 var Utils = __webpack_require__(/*! ../../../renderer/webgl/Utils */ "./renderer/webgl/Utils.js");
+
+//  The corners of a triangle which is filled with a gradient.
+var corners = [ 0, 0, 0, 0, 0, 0 ];
 
 /**
  * Renders this Game Object with the WebGL Renderer to the given Camera.
@@ -93479,7 +94460,24 @@ var TriangleWebGLRenderer = function (renderer, src, drawingContext, parentMatri
     var defaultRenderNodes = src.defaultRenderNodes;
     var submitter = customRenderNodes.Submitter || defaultRenderNodes.Submitter;
 
-    if (src.isFilled)
+    if (src.isFilled && src.fillGradient)
+    {
+        // A gradient which has no length draws nothing.
+        var gradient = GradientWebGL(drawingContext, submitter, src.fillGradient, alpha, dx, dy);
+
+        if (gradient)
+        {
+            corners[0] = src.geom.x1 - dx;
+            corners[1] = src.geom.y1 - dy;
+            corners[2] = src.geom.x2 - dx;
+            corners[3] = src.geom.y2 - dy;
+            corners[4] = src.geom.x3 - dx;
+            corners[5] = src.geom.y3 - dy;
+
+            BatchGradientWebGL(gradient.node, drawingContext, calcMatrix, corners, 3, gradient.values, gradient.tint, src.lighting);
+        }
+    }
+    else if (src.isFilled)
     {
         var fillTintColor = Utils.getTintAppendFloatAlpha(src.fillColor, src.fillAlpha * alpha);
 
@@ -200849,7 +201847,7 @@ var BlendTints = function (tintTL, tintTR, tintBL, tintBR, u, v)
 };
 
 //  The number of floats in a vertex.
-var VERTEX_SIZE = 26;
+var VERTEX_SIZE = 29;
 
 //  The colors of each gradient are a row of this many pixels in a texture.
 //  The shader has the same number in it.
@@ -200939,15 +201937,16 @@ var WriteRamp = function (data, row, offsets, colors, alphas)
  * Graphics object which draws nothing but paths costs what it always has,
  * and one which mixes paths with circles is still drawn in one go.
  *
- * Shapes and triangles can be filled with a gradient, which has any number
- * of colors along it. A linear gradient runs along a straight line, and a
- * radial one runs outwards from a circle to a larger one around it. A shape
- * is given a gradient as the last parameter of `batchShape`, and triangles
- * are given one with `batchGradient`. The colors of each gradient are
- * written to a row of one small texture, which the fragment shader reads,
- * so shapes with different gradients are still drawn in one batch, along
- * with everything else. The shader only has the code to read it once this
- * node has been given a gradient to draw.
+ * Shapes, stroked paths and triangles can be drawn with a gradient, which
+ * has any number of colors along it. A linear gradient runs along a straight
+ * line, and a radial one runs outwards from a circle to a larger one around
+ * it. A shape or a stroked path is given a gradient as the last parameter of
+ * `batchShape` or `batchStroke`, and triangles are given one with
+ * `batchGradient`. The colors of each gradient are written to a row of one
+ * small texture, which the fragment shader reads, so things with different
+ * gradients are still drawn in one batch, along with everything else.
+ * The shader only has the code to read it once this node has been given
+ * a gradient to draw.
  *
  * Optionally supports dynamic lighting, in the same way as
  * `BatchHandlerTriFlat`.
@@ -201126,7 +202125,7 @@ var BatchHandlerShape = new Class({
             layout: [
                 {
                     name: 'inPosition',
-                    size: 2
+                    size: 4
                 },
                 {
                     name: 'inLocal',
@@ -201156,7 +202155,7 @@ var BatchHandlerShape = new Class({
                 },
                 {
                     name: 'inMetric',
-                    size: 3
+                    size: 4
                 }
             ]
         }
@@ -201208,6 +202207,7 @@ var BatchHandlerShape = new Class({
         if (this.renderOptions.gradient)
         {
             this.programManager.setUniform('uRampSampler', 0);
+            this.programManager.setUniform('uRampRows', this._rampHeight);
         }
     },
 
@@ -201225,7 +202225,7 @@ var BatchHandlerShape = new Class({
      * @since 4.3.0
      * @param {object|false} lighting - The lighting configuration for the next draw call, or `false` if lighting is disabled.
      * @param {string} alphaStrategy - The alpha strategy for the next draw call.
-     * @param {boolean} [gradient=false] - Is the next thing to be drawn filled with a gradient?
+     * @param {boolean} [gradient=false] - Is the next thing to be drawn with a gradient?
      */
     updateRenderOptions: function (lighting, alphaStrategy, gradient)
     {
@@ -201287,10 +202287,9 @@ var BatchHandlerShape = new Class({
     },
 
     /**
-     * Returns the row of `rampTexture` which holds the colors of a gradient,
-     * as the vertical texture coordinate of the middle of the row. This is
-     * the last of the values which `batchShape` and `batchGradient` are
-     * given to describe a gradient.
+     * Returns the row of `rampTexture` which holds the colors of a gradient.
+     * The first row is 0. This is the last of the values which `batchShape`,
+     * `batchStroke` and `batchGradient` are given to describe a gradient.
      *
      * A gradient which hasn't been seen before is written to the next row
      * which is free. Two gradients with the same `key` share a row.
@@ -201299,16 +202298,16 @@ var BatchHandlerShape = new Class({
      * the row of the one which was drawn longest ago.
      *
      * Ask for the row again every time the gradient is drawn, or at least
-     * every frame, because the row can move when the texture grows, and can
-     * be taken when it is full. The batch is drawn before either happens,
-     * so a row which has been asked for stays good until the next time this
-     * is called with a gradient which hasn't been seen before.
+     * every frame, because the row can be taken once the texture is full.
+     * The batch is drawn before that happens, so a row which has been asked
+     * for stays good until the next time this is called with a gradient
+     * which hasn't been seen before.
      *
      * @method Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#getGradientRow
      * @since 4.3.0
      * @param {Phaser.Renderer.WebGL.DrawingContext} currentContext - The current drawing context.
      * @param {Phaser.Types.GameObjects.Graphics.GradientStops} stops - The colors of the gradient.
-     * @return {number} The vertical texture coordinate of the row.
+     * @return {number} The row the colors of the gradient are in.
      */
     getGradientRow: function (currentContext, stops)
     {
@@ -201377,11 +202376,11 @@ var BatchHandlerShape = new Class({
 
         used[row] = ++this._rampTick;
 
-        return (row + 0.5) / this._rampHeight;
+        return row;
     },
 
     /**
-     * Add triangles which are filled with a gradient to the batch.
+     * Add triangles which are drawn with a gradient to the batch.
      *
      * The data is composed of vertices and indexed triangles, as it is
      * for `batch`. The triangles always go into this batch, and are never
@@ -201441,6 +202440,7 @@ var BatchHandlerShape = new Class({
         var vertexCount = this.vertexCount;
         var instanceCount = this.instanceCount;
         var length = indexes.length;
+        var gradientKind = 8 + row * 16;
 
         for (var i = 0; i < length; i++)
         {
@@ -201450,16 +202450,16 @@ var BatchHandlerShape = new Class({
             {
                 var vertexIndex = index * 2;
 
-                // Kind 8 is a triangle which is filled with a gradient.
+                // A triangle is kind 0. The 8 says it has a gradient, and
+                // the row of the gradient is kept with it, 16 times over.
                 // The shader doesn't read the rest of the vertex.
                 vertexViewF32[vertexOffset32] = vertices[vertexIndex];
                 vertexViewF32[vertexOffset32 + 1] = vertices[vertexIndex + 1];
-                vertexViewF32[vertexOffset32 + 9] = 8;
-                vertexViewU32[vertexOffset32 + 14] = tint;
-                vertexViewF32[vertexOffset32 + 15] = coords[vertexIndex];
-                vertexViewF32[vertexOffset32 + 16] = coords[vertexIndex + 1];
-                vertexViewF32[vertexOffset32 + 17] = inner;
-                vertexViewF32[vertexOffset32 + 18] = row;
+                vertexViewF32[vertexOffset32 + 2] = coords[vertexIndex];
+                vertexViewF32[vertexOffset32 + 3] = coords[vertexIndex + 1];
+                vertexViewF32[vertexOffset32 + 11] = gradientKind;
+                vertexViewU32[vertexOffset32 + 16] = tint;
+                vertexViewF32[vertexOffset32 + 28] = inner;
 
                 vertexOffset32 += VERTEX_SIZE;
 
@@ -201580,8 +202580,8 @@ var BatchHandlerShape = new Class({
                 // so the rest of it is left as it was.
                 vertexViewF32[vertexOffset32] = vertices[vertexIndex];
                 vertexViewF32[vertexOffset32 + 1] = vertices[vertexIndex + 1];
-                vertexViewF32[vertexOffset32 + 9] = 0;
-                vertexViewU32[vertexOffset32 + 14] = colors[index];
+                vertexViewF32[vertexOffset32 + 11] = 0;
+                vertexViewU32[vertexOffset32 + 16] = colors[index];
 
                 vertexOffset32 += floatsPerVertex;
 
@@ -201793,37 +202793,37 @@ var BatchHandlerShape = new Class({
 
             vertexViewF32[offset] = centerX + xAxisX * localX + yAxisX * localY;
             vertexViewF32[offset + 1] = centerY + xAxisY * localX + yAxisY * localY;
-            vertexViewF32[offset + 2] = localX;
-            vertexViewF32[offset + 3] = localY;
-            vertexViewF32[offset + 4] = pixelX;
-            vertexViewF32[offset + 5] = pixelY;
-            vertexViewF32[offset + 6] = halfWidth;
-            vertexViewF32[offset + 7] = halfHeight;
-            vertexViewF32[offset + 8] = halfStroke;
-            vertexViewF32[offset + 10] = radiusTL;
-            vertexViewF32[offset + 11] = radiusTR;
-            vertexViewF32[offset + 12] = radiusBR;
-            vertexViewF32[offset + 13] = radiusBL;
+            vertexViewF32[offset + 4] = localX;
+            vertexViewF32[offset + 5] = localY;
+            vertexViewF32[offset + 6] = pixelX;
+            vertexViewF32[offset + 7] = pixelY;
+            vertexViewF32[offset + 8] = halfWidth;
+            vertexViewF32[offset + 9] = halfHeight;
+            vertexViewF32[offset + 10] = halfStroke;
+            vertexViewF32[offset + 12] = radiusTL;
+            vertexViewF32[offset + 13] = radiusTR;
+            vertexViewF32[offset + 14] = radiusBR;
+            vertexViewF32[offset + 15] = radiusBL;
 
             if (gradient)
             {
                 // Where this corner is, before the matrix, and so where it
                 // is in the gradient. The shader knows a shape which has
-                // a gradient by the 8 which is added to its kind.
+                // a gradient by the 8 which is added to its kind, and the
+                // row of the gradient is kept with it, 16 times over.
                 var cornerX = x + axisX * localX - axisY * localY;
                 var cornerY = y + axisY * localX + axisX * localY;
 
-                vertexViewF32[offset + 9] = kind + 8;
-                vertexViewU32[offset + 14] = tintTL;
-                vertexViewF32[offset + 15] = gradient[0] * cornerX + gradient[2] * cornerY + gradient[4];
-                vertexViewF32[offset + 16] = gradient[1] * cornerX + gradient[3] * cornerY + gradient[5];
-                vertexViewF32[offset + 17] = gradient[6];
-                vertexViewF32[offset + 18] = gradient[7];
+                vertexViewF32[offset + 2] = gradient[0] * cornerX + gradient[2] * cornerY + gradient[4];
+                vertexViewF32[offset + 3] = gradient[1] * cornerX + gradient[3] * cornerY + gradient[5];
+                vertexViewF32[offset + 11] = kind + 8 + gradient[7] * 16;
+                vertexViewU32[offset + 16] = tintTL;
+                vertexViewF32[offset + 28] = gradient[6];
             }
             else
             {
-                vertexViewF32[offset + 9] = kind;
-                vertexViewU32[offset + 14] = (i === 0) ? tintTL : ((i === 1) ? tintBL : ((i === 2) ? tintBR : tintTR));
+                vertexViewF32[offset + 11] = kind;
+                vertexViewU32[offset + 16] = (i === 0) ? tintTL : ((i === 1) ? tintBL : ((i === 2) ? tintBR : tintTR));
             }
 
             offset += VERTEX_SIZE;
@@ -201870,7 +202870,8 @@ var BatchHandlerShape = new Class({
      * width of the line.
      *
      * The tints are those of the corners of the bounds of the path, and
-     * blend smoothly across the whole of it.
+     * blend smoothly across the whole of it. A path which is given a
+     * gradient is drawn with that in place of them.
      *
      * Only call this if the `sdf` property of this node is `true`.
      *
@@ -201889,8 +202890,9 @@ var BatchHandlerShape = new Class({
      * @param {number} tintBR - The tint of the bottom-right corner, as a Uint32 value.
      * @param {object|false} lighting - The lighting configuration for the next draw call, or `false` if lighting is disabled.
      * @param {boolean} [hardEdges=false] - Give the path a hard edge, rather than smoothing it across one pixel?
+     * @param {number[]} [gradient] - A gradient to draw the path with, in place of the tints, as the eight values which `batchShape` takes. The gradient is multiplied by `tintTL`, which should be white with the alpha of the Game Object.
      */
-    batchStroke: function (currentContext, matrix, points, count, closed, halfWidth, miterLimit, tintTL, tintTR, tintBL, tintBR, lighting, hardEdges)
+    batchStroke: function (currentContext, matrix, points, count, closed, halfWidth, miterLimit, tintTL, tintTR, tintBL, tintBR, lighting, hardEdges, gradient)
     {
         if (closed && count < 3)
         {
@@ -201932,7 +202934,7 @@ var BatchHandlerShape = new Class({
         var metricZ = (c * c + a * a) / area2;
 
         var segments = (closed) ? count : count - 1;
-        var flat = (tintTL === tintTR && tintTL === tintBL && tintTL === tintBR);
+        var flat = (!!gradient || (tintTL === tintTR && tintTL === tintBL && tintTL === tintBR));
 
         // Each point has nine values: where it is on the screen, the
         // direction and the length of the line which starts at it, the cosine
@@ -202022,12 +203024,16 @@ var BatchHandlerShape = new Class({
         }
 
         // Check render options and run the batch if they differ.
-        this.updateRenderOptions(lighting, currentContext.alphaStrategy);
+        this.updateRenderOptions(lighting, currentContext.alphaStrategy, !!gradient);
         if (this._renderOptionsChanged)
         {
             this.run(currentContext);
             this.updateShaderConfig();
         }
+
+        // Kind 5 is a line of a stroked path. One which has a gradient has
+        // 8 added to its kind, and 16 times the row the gradient is in.
+        var strokeKind = (gradient) ? 13 + gradient[7] * 16 : 5;
 
         var instancesPerBatch = this.instancesPerBatch;
         var indicesPerInstance = this.indicesPerInstance;
@@ -202092,6 +203098,15 @@ var BatchHandlerShape = new Class({
             var centerX = (data[start] + data[end]) / 2;
             var centerY = (data[start + 1] + data[end + 1]) / 2;
 
+            if (gradient)
+            {
+                // The middle of the line, before the matrix.
+                other = ((i + 1) % count) * 2;
+
+                var middleX = (points[i * 2] + points[other]) / 2;
+                var middleY = (points[i * 2 + 1] + points[other + 1]) / 2;
+            }
+
             // The quad is two triangles, so there must be room for both.
             if (
                 this.instanceCount + 2 > instancesPerBatch ||
@@ -202114,33 +203129,45 @@ var BatchHandlerShape = new Class({
 
                 vertexViewF32[offset] = centerX + xAxisX * localX + yAxisX * localY;
                 vertexViewF32[offset + 1] = centerY + xAxisY * localX + yAxisY * localY;
-                vertexViewF32[offset + 2] = localX;
-                vertexViewF32[offset + 3] = localY;
-                vertexViewF32[offset + 4] = pixelX * softness;
-                vertexViewF32[offset + 5] = pixelY * softness;
-                vertexViewF32[offset + 6] = halfLength;
-                vertexViewF32[offset + 7] = halfWidth;
-                vertexViewF32[offset + 8] = startJoin + endJoin * 4;
-                vertexViewF32[offset + 9] = 5;
-                vertexViewF32[offset + 10] = data[start + 5];
-                vertexViewF32[offset + 11] = data[start + 6];
-                vertexViewF32[offset + 12] = data[end + 5];
-                vertexViewF32[offset + 13] = data[end + 6];
-                vertexViewU32[offset + 14] = (flat) ? tintTL : ((corner < 2) ? data[start + 8] : data[end + 8]);
+                vertexViewF32[offset + 4] = localX;
+                vertexViewF32[offset + 5] = localY;
+                vertexViewF32[offset + 6] = pixelX * softness;
+                vertexViewF32[offset + 7] = pixelY * softness;
+                vertexViewF32[offset + 8] = halfLength;
+                vertexViewF32[offset + 9] = halfWidth;
+                vertexViewF32[offset + 10] = startJoin + endJoin * 4;
+                vertexViewF32[offset + 11] = strokeKind;
+                vertexViewF32[offset + 12] = data[start + 5];
+                vertexViewF32[offset + 13] = data[start + 6];
+                vertexViewF32[offset + 14] = data[end + 5];
+                vertexViewF32[offset + 15] = data[end + 6];
+                vertexViewU32[offset + 16] = (flat) ? tintTL : ((corner < 2) ? data[start + 8] : data[end + 8]);
 
                 // The two lines at a join must be given exactly the same
                 // points, so these are copied, and never worked out again.
-                vertexViewF32[offset + 15] = data[before];
-                vertexViewF32[offset + 16] = data[before + 1];
-                vertexViewF32[offset + 17] = data[start];
-                vertexViewF32[offset + 18] = data[start + 1];
-                vertexViewF32[offset + 19] = data[end];
-                vertexViewF32[offset + 20] = data[end + 1];
-                vertexViewF32[offset + 21] = data[after];
-                vertexViewF32[offset + 22] = data[after + 1];
-                vertexViewF32[offset + 23] = metricX;
-                vertexViewF32[offset + 24] = metricY;
-                vertexViewF32[offset + 25] = metricZ;
+                vertexViewF32[offset + 17] = data[before];
+                vertexViewF32[offset + 18] = data[before + 1];
+                vertexViewF32[offset + 19] = data[start];
+                vertexViewF32[offset + 20] = data[start + 1];
+                vertexViewF32[offset + 21] = data[end];
+                vertexViewF32[offset + 22] = data[end + 1];
+                vertexViewF32[offset + 23] = data[after];
+                vertexViewF32[offset + 24] = data[after + 1];
+                vertexViewF32[offset + 25] = metricX;
+                vertexViewF32[offset + 26] = metricY;
+                vertexViewF32[offset + 27] = metricZ;
+
+                if (gradient)
+                {
+                    // Where this corner is, before the matrix, and so
+                    // where it is in the gradient.
+                    var cornerX = middleX + directionX * localX - directionY * localY;
+                    var cornerY = middleY + directionY * localX + directionX * localY;
+
+                    vertexViewF32[offset + 2] = gradient[0] * cornerX + gradient[2] * cornerY + gradient[4];
+                    vertexViewF32[offset + 3] = gradient[1] * cornerX + gradient[3] * cornerY + gradient[5];
+                    vertexViewF32[offset + 28] = gradient[6];
+                }
 
                 offset += VERTEX_SIZE;
             }
@@ -207123,6 +208150,18 @@ var StrokePath = new Class({
          * @since 4.3.0
          */
         this._points = [];
+
+        /**
+         * Where each vertex of the path being drawn is in the gradient it
+         * is drawn with, as two values for each vertex. This is used again
+         * for every path, in the same way as `_vertices`.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.StrokePath#_coords
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._coords = [];
     },
 
     /**
@@ -207146,9 +208185,10 @@ var StrokePath = new Class({
      * @param {boolean} lighting - Whether to apply lighting effects to the stroke.
      * @param {boolean} hardEdges - Give the stroke a hard edge?
      * @param {number} miterLimit - How long the point of a join may be, before it is cut off.
+     * @param {number[]} [gradient] - A gradient to draw the path with, in place of the tints.
      * @return {boolean} `true` if the path was drawn, or `false` if it must be drawn with triangles.
      */
-    runShape: function (drawingContext, submitterNode, path, open, currentMatrix, tintTL, tintTR, tintBL, tintBR, detail, lighting, hardEdges, miterLimit)
+    runShape: function (drawingContext, submitterNode, path, open, currentMatrix, tintTL, tintTR, tintBL, tintBR, detail, lighting, hardEdges, miterLimit, gradient)
     {
         var length = path.length;
 
@@ -207251,7 +208291,8 @@ var StrokePath = new Class({
             miterLimit,
             tintTL, tintTR, tintBL, tintBR,
             lighting,
-            hardEdges
+            hardEdges,
+            gradient
         );
 
         return true;
@@ -207369,14 +208410,15 @@ var StrokePath = new Class({
      * @param {boolean} lighting - Whether to apply lighting effects to the stroke.
      * @param {boolean} [hardEdges=false] - Give the stroke a hard edge, rather than smoothing it across one pixel? Only used when the Submitter node is a `BatchHandlerShape`.
      * @param {number} [miterLimit] - How long the point of a join may be, before it is cut off. 10 gives joins a point, and 1 cuts every join off. The default is the `miterLimit` property of this node. Only used when the Submitter node is a `BatchHandlerShape`.
+     * @param {number[]} [gradient] - A gradient to draw the path with, in place of the tints, as the eight values which `BatchHandlerShape.batchShape` takes. Its row must have come from the `getGradientRow` method of the Submitter node, if it has one, or of the `BatchHandlerShape` node if not, because that is the node which draws it. The gradient is multiplied by `tintTL`, which should be white with the alpha of the Game Object. Added in 4.3.0.
      */
-    run: function (drawingContext, submitterNode, path, lineWidth, open, currentMatrix, tintTL, tintTR, tintBL, tintBR, detail, lighting, hardEdges, miterLimit)
+    run: function (drawingContext, submitterNode, path, lineWidth, open, currentMatrix, tintTL, tintTR, tintBL, tintBR, detail, lighting, hardEdges, miterLimit, gradient)
     {
         this.onRunBegin(drawingContext);
 
         if (miterLimit === undefined) { miterLimit = this.miterLimit; }
 
-        if (submitterNode.sdf && this.runShape(drawingContext, submitterNode, path, open, currentMatrix, tintTL, tintTR, tintBL, tintBR, detail, lighting, hardEdges, miterLimit))
+        if (submitterNode.sdf && this.runShape(drawingContext, submitterNode, path, open, currentMatrix, tintTL, tintTR, tintBL, tintBR, detail, lighting, hardEdges, miterLimit, gradient))
         {
             this.onRunEnd(drawingContext);
 
@@ -207449,9 +208491,11 @@ var StrokePath = new Class({
             }
 
             // Compute and add the vertices for the line segment.
+            // A gradient needs to know where they are before the matrix,
+            // so they are left there for now.
             drawLineNode.run(
                 drawingContext,
-                currentMatrix,
+                (gradient) ? null : currentMatrix,
                 point.x,
                 point.y,
                 nextPoint.x,
@@ -207477,7 +208521,33 @@ var StrokePath = new Class({
         // so the indices depend only on the number of segments.
         var indices = this.getIndices(segments, connect, connectLoop);
 
-        submitterNode.batch(drawingContext, indices, vertices, colors, lighting);
+        if (gradient)
+        {
+            // Each vertex is given where it is in the gradient,
+            // and is then taken to the screen.
+            var coords = this._coords;
+
+            for (i = 0; i < vertexOffset; i += 2)
+            {
+                var x = vertices[i];
+                var y = vertices[i + 1];
+
+                coords[i] = gradient[0] * x + gradient[2] * y + gradient[4];
+                coords[i + 1] = gradient[1] * x + gradient[3] * y + gradient[5];
+                vertices[i] = currentMatrix.getX(x, y);
+                vertices[i + 1] = currentMatrix.getY(x, y);
+            }
+
+            // The Submitter draws the gradient if it can. If not,
+            // it is drawn by the node which draws shapes.
+            var gradientNode = (submitterNode.batchGradient) ? submitterNode : this.manager.getNode('BatchHandlerShape');
+
+            gradientNode.batchGradient(drawingContext, indices, vertices, coords, gradient[6], gradient[7], tintTL, lighting);
+        }
+        else
+        {
+            submitterNode.batch(drawingContext, indices, vertices, colors, lighting);
+        }
 
         this.onRunEnd(drawingContext);
     }
@@ -217776,6 +218846,7 @@ module.exports = [
     'uniform vec4 uFragToContext;',
     '#ifdef FEATURE_GRADIENT',
     'uniform sampler2D uRampSampler;',
+    'uniform float uRampRows;',
     '#endif',
     'varying vec4 outTint;',
     'varying vec4 outLocal;',
@@ -217783,7 +218854,10 @@ module.exports = [
     'varying vec4 outRadii;',
     'varying vec4 outLineA;',
     'varying vec4 outLineB;',
-    'varying vec3 outMetric;',
+    'varying vec4 outMetric;',
+    '#ifdef FEATURE_GRADIENT',
+    'varying vec2 outGradient;',
+    '#endif',
     '#pragma phaserTemplate(outVariables)',
     '#pragma phaserTemplate(fragmentHeader)',
     'float coverage (float dist, float pixel)',
@@ -217918,6 +218992,8 @@ module.exports = [
     '    float inside = 1.0;',
     '    float kind = outShape.w;',
     '#ifdef FEATURE_GRADIENT',
+    '    float row = floor((kind + 0.5) / 16.0);',
+    '    kind -= row * 16.0;',
     '    bool gradient = (kind > 7.5);',
     '    if (gradient)',
     '    {',
@@ -217941,11 +219017,11 @@ module.exports = [
     '        if (inside > 0.0)',
     '        {',
     '            vec2 pos = gl_FragCoord.xy * uFragToContext.xy + uFragToContext.zw;',
-    '            if (endJoin > 0.5 && !lineBefore(pos, outLineA.zw, outLineB.xy, outLineB.zw, outMetric))',
+    '            if (endJoin > 0.5 && !lineBefore(pos, outLineA.zw, outLineB.xy, outLineB.zw, outMetric.xyz))',
     '            {',
     '                inside = 0.0;',
     '            }',
-    '            else if (startJoin > 0.5 && lineBefore(pos, outLineA.xy, outLineA.zw, outLineB.xy, outMetric))',
+    '            else if (startJoin > 0.5 && lineBefore(pos, outLineA.xy, outLineA.zw, outLineB.xy, outMetric.xyz))',
     '            {',
     '                inside = 0.0;',
     '            }',
@@ -218016,8 +219092,9 @@ module.exports = [
     '#ifdef FEATURE_GRADIENT',
     '    if (gradient)',
     '    {',
-    '        float along = (outLineA.z < 0.0) ? outLineA.x : length(outLineA.xy) - outLineA.z;',
-    '        vec4 ramp = texture2D(uRampSampler, vec2((clamp(along, 0.0, 1.0) * 255.0 + 0.5) / 256.0, outLineA.w));',
+    '        float inner = outMetric.w;',
+    '        float along = (inner < 0.0) ? outGradient.x : length(outGradient) - inner;',
+    '        vec4 ramp = texture2D(uRampSampler, vec2((clamp(along, 0.0, 1.0) * 255.0 + 0.5) / 256.0, (row + 0.5) / uRampRows));',
     '        fill = vec4(ramp.rgb * ramp.a, ramp.a) * outTint;',
     '    }',
     '#endif',
@@ -218048,26 +219125,29 @@ module.exports = [
     '#pragma phaserTemplate(vertexDefine)',
     'uniform mat4 uProjectionMatrix;',
     'uniform vec2 uResolution;',
-    'attribute vec2 inPosition;',
+    'attribute vec4 inPosition;',
     'attribute vec4 inLocal;',
     'attribute vec4 inShape;',
     'attribute vec4 inRadii;',
     'attribute vec4 inTint;',
     'attribute vec4 inLineA;',
     'attribute vec4 inLineB;',
-    'attribute vec3 inMetric;',
+    'attribute vec4 inMetric;',
     'varying vec4 outTint;',
     'varying vec4 outLocal;',
     'varying vec4 outShape;',
     'varying vec4 outRadii;',
     'varying vec4 outLineA;',
     'varying vec4 outLineB;',
-    'varying vec3 outMetric;',
+    'varying vec4 outMetric;',
+    '#ifdef FEATURE_GRADIENT',
+    'varying vec2 outGradient;',
+    '#endif',
     '#pragma phaserTemplate(outVariables)',
     '#pragma phaserTemplate(vertexHeader)',
     'void main ()',
     '{',
-    '    gl_Position = uProjectionMatrix * vec4(inPosition, 1.0, 1.0);',
+    '    gl_Position = uProjectionMatrix * vec4(inPosition.xy, 1.0, 1.0);',
     '    outTint = vec4(inTint.bgr * inTint.a, inTint.a);',
     '    outLocal = inLocal;',
     '    outShape = inShape;',
@@ -218075,6 +219155,9 @@ module.exports = [
     '    outLineA = inLineA;',
     '    outLineB = inLineB;',
     '    outMetric = inMetric;',
+    '#ifdef FEATURE_GRADIENT',
+    '    outGradient = inPosition.zw;',
+    '#endif',
     '    #pragma phaserTemplate(vertexProcess)',
     '}',
 ].join('\n');
@@ -219741,9 +220824,10 @@ module.exports = MakeSampleNormal;
  */
 
 /**
- * Return a ShaderAdditionConfig which lets the `Shape` shader fill a shape
+ * Return a ShaderAdditionConfig which lets the `Shape` shader draw a shape
  * with a gradient. The colors of the gradient are read from a texture,
- * so the shader needs a sampler, which it has no use for otherwise.
+ * so the shader needs a sampler, and a varying for where each pixel is in
+ * the gradient, which it has no use for otherwise.
  *
  * `BatchHandlerShape` creates this disabled, and enables it the first time
  * it is given a gradient to draw.
@@ -219758,6 +220842,7 @@ var MakeShapeGradient = function (disable)
     return {
         name: 'ShapeGradient',
         additions: {
+            vertexDefine: '#define FEATURE_GRADIENT',
             fragmentDefine: '#define FEATURE_GRADIENT'
         },
         tags: [ 'GRADIENT' ],

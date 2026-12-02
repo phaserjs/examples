@@ -155,14 +155,14 @@ class Example extends Phaser.Scene
         const backdrop = this.add.graphics();
         const random = new Phaser.Math.RandomDataGenerator([ 'shard drift' ]);
 
-        backdrop.fillRadialGradientStyle(610, 170, 0, 430, [
+        backdrop.fillRadialGradient(610, 170, 0, 430, [
             { color: 0x5a189a, alpha: 0.42 },
             { color: 0x3a0ca3, alpha: 0.16, offset: 0.5 },
             { color: 0x3a0ca3, alpha: 0 }
         ]);
         backdrop.fillRect(0, 0, WIDTH, HEIGHT);
 
-        backdrop.fillRadialGradientStyle(140, 500, 0, 360, [
+        backdrop.fillRadialGradient(140, 500, 0, 360, [
             { color: 0x006d77, alpha: 0.36 },
             { color: 0x023e8a, alpha: 0.12, offset: 0.55 },
             { color: 0x023e8a, alpha: 0 }
@@ -676,7 +676,7 @@ class Example extends Phaser.Scene
         g.translateCanvas(crystal.x, crystal.y);
         g.rotateCanvas(crystal.angle);
 
-        g.fillLinearGradientStyle(-radius, -radius, radius, radius, [
+        g.fillLinearGradient(-radius, -radius, radius, radius, [
             { color: crystal.color, alpha: 0.7 },
             { color: 0x240046, alpha: 0.95, offset: 0.7 },
             { color: 0x03010a }
@@ -718,7 +718,7 @@ class Example extends Phaser.Scene
         {
             const length = Phaser.Math.FloatBetween(12, 24);
 
-            g.fillLinearGradientStyle(-6, 0, -8 - length, 0, [
+            g.fillLinearGradient(-6, 0, -8 - length, 0, [
                 { color: 0xffffff },
                 { color: 0xffbe0b, alpha: 0.9, offset: 0.35 },
                 { color: 0xff3c38, alpha: 0 }
@@ -726,7 +726,7 @@ class Example extends Phaser.Scene
             g.fillTriangle(-6, -4, -6, 4, -8 - length, 0);
         }
 
-        g.fillLinearGradientStyle(-12, 0, 18, 0, [ 0x03045e, 0x0077b6 ]);
+        g.fillLinearGradient(-12, 0, 18, 0, [ 0x03045e, 0x0077b6 ]);
         g.beginPath();
         g.moveTo(18, 0);
         g.lineTo(-12, -11);
@@ -774,7 +774,7 @@ class Example extends Phaser.Scene
         g.translateCanvas(hunter.x, hunter.y);
         g.rotateCanvas(hunter.angle);
 
-        g.fillRadialGradientStyle(0, 0, 0, 9, [ { color: 0xffffff, alpha: 0.4 + 0.6 * pulse }, { color: 0xb9ff66, alpha: 0 } ]);
+        g.fillRadialGradient(0, 0, 0, 9, [ { color: 0xffffff, alpha: 0.4 + 0.6 * pulse }, { color: 0xb9ff66, alpha: 0 } ]);
         g.fillCircle(0, 0, 9);
 
         g.lineStyle(2, 0xb9ff66);

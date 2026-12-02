@@ -16,8 +16,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite
         this.setCollideWorldBounds(true);
 
         //  Trim the hitbox inside the hull so grazing wingtips feels fair
-        this.body.setSize(10, 14);
-        this.body.setOffset(3, 5);
+        this.setBodySize(10, 14);
+        this.setOffset(3, 5);
 
         this.play('shipCenter');
 
@@ -42,12 +42,12 @@ export default class Player extends Phaser.Physics.Arcade.Sprite
         //  Bind both Arrow keys and WASD + Space
         this.cursors = scene.input.keyboard.createCursorKeys();
         this.wasd = scene.input.keyboard.addKeys({
-            up: Phaser.Input.Keyboard.KeyCodes.W,
-            down: Phaser.Input.Keyboard.KeyCodes.S,
-            left: Phaser.Input.Keyboard.KeyCodes.A,
-            right: Phaser.Input.Keyboard.KeyCodes.D
+            up: 'W',
+            down: 'S',
+            left: 'A',
+            right: 'D'
         });
-        this.fireKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.fireKey = scene.input.keyboard.addKey('SPACE');
     }
 
     upgradeWeapon ()
@@ -103,16 +103,12 @@ export default class Player extends Phaser.Physics.Arcade.Sprite
     kill ()
     {
         this.isAlive = false;
-        this.setVisible(false);
-        this.body.enable = false;
-        this.setVelocity(0, 0);
+        this.disableBody(false, true);
     }
 
     disableBullet (bullet)
     {
-        bullet.setActive(false).setVisible(false);
-        bullet.body.enable = false;
-        bullet.setVelocity(0, 0);
+        bullet.disableBody(true, true);
     }
 
     fire (time)
@@ -151,12 +147,10 @@ export default class Player extends Phaser.Physics.Arcade.Sprite
             return;
         }
 
-        bolt.setActive(true).setVisible(true);
-        bolt.body.enable = true;
-        bolt.setPosition(x, y);
+        bolt.enableBody(true, x, y, true, true);
         bolt.setScale(2).setDepth(3);
-        bolt.body.setSize(6, 12);
-        bolt.body.setOffset(5, 2);
+        bolt.setBodySize(6, 12);
+        bolt.setOffset(5, 2);
         bolt.play('playerBolt');
         bolt.setVelocity(vx, vy);
     }

@@ -106,6 +106,15 @@ class Example extends Phaser.Scene
 
         this.keys = this.input.keyboard.addKeys('ONE,TWO,THREE,FOUR');
 
+        [ this.keys.ONE, this.keys.TWO, this.keys.THREE, this.keys.FOUR ].forEach((k, i) =>
+        {
+            k.on('down', () =>
+            {
+                this.autoDemo = false;
+                this.togglePlayer(this.slots[i]);
+            });
+        });
+
         //  Footer
         this.add.rectangle(400, 566, 760, 34, 0x0f172a, 0.88).setStrokeStyle(1, 0x334155);
         this.add.text(400, 566, 'Press 1–4 or Click Any Party Card to Drop Players IN / OUT Live Without Restarting', {
@@ -192,16 +201,6 @@ class Example extends Phaser.Scene
         const t = time / 1000;
         this.sessionSec += dt;
         this.refreshCards();
-
-        const keyArr = [ this.keys.ONE, this.keys.TWO, this.keys.THREE, this.keys.FOUR ];
-        keyArr.forEach((k, i) =>
-        {
-            if (Phaser.Input.Keyboard.JustDown(k))
-            {
-                this.autoDemo = false;
-                this.togglePlayer(this.slots[i]);
-            }
-        });
 
         //  Gentle auto-demo drops P3/P4 in and out periodically
         if (this.autoDemo)

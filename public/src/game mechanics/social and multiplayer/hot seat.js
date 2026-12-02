@@ -118,6 +118,11 @@ class Example extends Phaser.Scene
         });
 
         this.spaceKey = this.input.keyboard.addKey('SPACE');
+        this.spaceKey.on('down', () =>
+        {
+            this.autoDemo = false;
+            this.passSeat();
+        });
         this.positionSeats(true);
 
         //  Footer
@@ -209,12 +214,6 @@ class Example extends Phaser.Scene
 
     update (time, delta)
     {
-        if (Phaser.Input.Keyboard.JustDown(this.spaceKey))
-        {
-            this.autoDemo = false;
-            this.passSeat();
-        }
-
         if (this.autoDemo)
         {
             this.demoTimer += delta;

@@ -122,14 +122,14 @@ class Example extends Phaser.Scene
             for (let i = 0; i < this.fighters.length; i++)
             {
                 this.fighters[i].setAlpha(1).setAngle(0).setY(232).setData('alive', true);
-                this.fighters[i].anims.play('dude-turn');
+                this.fighters[i].play('dude-turn');
             }
             this.lsStatus.setText('4 / 4 REMAINING').setColor('#fca5a5');
             return;
         }
         const victim = alive[alive.length - 1];
         victim.setData('alive', false);
-        victim.anims.play('dude-turn');
+        victim.play('dude-turn');
         this.sparks.explode(12, victim.x, victim.y);
         this.tweens.add({ targets: victim, alpha: 0.22, angle: 90, y: 246, duration: 280 });
 
@@ -147,7 +147,7 @@ class Example extends Phaser.Scene
         g.fillTriangle(733, 165, 764, 178, 733, 191);
 
         this.goalRunner = this.add.sprite(565, 232, 'hero', 4).setScale(1.0).setTint(0x86efac);
-        this.goalRunner.anims.play('dude-right', true);
+        this.goalRunner.play('dude-right', true);
         this.goalStatus = this.add.text(596, 134, 'SPRINT TO THE GOAL FLAG', { font: 'bold 15px Arial', fill: '#86efac' }).setOrigin(0.5);
         this.goalPause = 0;
     }
@@ -161,7 +161,7 @@ class Example extends Phaser.Scene
         this.add.text(334, 424, 'ENEMY', { font: 'bold 11px Arial', fill: '#f87171' }).setOrigin(0.5);
 
         this.ctfRunner = this.add.sprite(265, 470, 'hero', 4).setScale(1.0).setTint(0x38bdf8);
-        this.ctfRunner.anims.play('dude-left', true);
+        this.ctfRunner.play('dude-left', true);
         this.flagContainer = this.add.container(334, 462);
         const pole = this.add.rectangle(0, 0, 4, 42, 0xe2e8f0);
         const cloth = this.add.triangle(12, -10, 0, -10, 22, 0, 0, 10, 0xef4444);
@@ -210,7 +210,7 @@ class Example extends Phaser.Scene
         if (this.goalPause > 0)
         {
             this.goalRunner.y = 232;
-            this.goalRunner.anims.play('dude-turn');
+            this.goalRunner.play('dude-turn');
             this.goalPause -= dt;
             if (this.goalPause <= 0)
             {
@@ -222,7 +222,7 @@ class Example extends Phaser.Scene
         {
             this.goalRunner.x += 108 * dt;
             this.goalRunner.y = 232 - Math.abs(Math.sin(time * 0.012)) * 8;
-            this.goalRunner.anims.play('dude-right', true);
+            this.goalRunner.play('dude-right', true);
             if (this.goalRunner.x >= 724)
             {
                 this.goalStatus.setText('★ GOAL REACHED! WIN! ★').setColor('#fde047');
@@ -237,7 +237,7 @@ class Example extends Phaser.Scene
         if (!this.ctfHasFlag)
         {
             this.ctfRunner.x += ctfSpd * dt;
-            this.ctfRunner.anims.play('dude-right', true);
+            this.ctfRunner.play('dude-right', true);
             this.flagContainer.setPosition(334, 462);
             if (this.ctfRunner.x >= 324)
             {
@@ -248,7 +248,7 @@ class Example extends Phaser.Scene
         else
         {
             this.ctfRunner.x -= ctfSpd * dt;
-            this.ctfRunner.anims.play('dude-left', true);
+            this.ctfRunner.play('dude-left', true);
             this.flagContainer.setPosition(this.ctfRunner.x + 14, this.ctfRunner.y - 12);
             if (this.ctfRunner.x <= 82)
             {
@@ -265,8 +265,8 @@ class Example extends Phaser.Scene
         const dir2 = Math.sign(this.mpGem.x - this.mpP2.x);
         this.mpP1.x += dir1 * 78 * dt;
         this.mpP2.x += dir2 * 62 * dt;
-        this.mpP1.anims.play(dir1 < 0 ? 'dude-left' : (dir1 > 0 ? 'dude-right' : 'dude-turn'), true);
-        this.mpP2.anims.play(dir2 < 0 ? 'dude-left' : (dir2 > 0 ? 'dude-right' : 'dude-turn'), true);
+        this.mpP1.play(dir1 < 0 ? 'dude-left' : (dir1 > 0 ? 'dude-right' : 'dude-turn'), true);
+        this.mpP2.play(dir2 < 0 ? 'dude-left' : (dir2 > 0 ? 'dude-right' : 'dude-turn'), true);
 
         if (Math.abs(this.mpP1.x - this.mpGem.x) < 20)
         {

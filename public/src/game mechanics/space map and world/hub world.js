@@ -198,7 +198,7 @@ class Example extends Phaser.Scene
                 p.cleared = true;
                 this.sparkles.explode(18, p.x, p.y);
                 this.updateHubProgress();
-                this.player.anims.play('dude-turn', true);
+                this.player.play('dude-turn', true);
                 this.statusText.setText(`Cleared ${p.name}! Returning to Central Hub...`).setColor('#4ade80');
 
                 this.walkTween = this.tweens.add({
@@ -212,7 +212,7 @@ class Example extends Phaser.Scene
                     onComplete: () =>
                     {
                         this.walkTween = null;
-                        this.player.anims.play('dude-turn', true);
+                        this.player.play('dude-turn', true);
                         if (!this.manual)
                         {
                             this.demoIdx = (this.demoIdx + 1) % this.portals.length;
@@ -238,15 +238,15 @@ class Example extends Phaser.Scene
     {
         if (dx < -4)
         {
-            this.player.anims.play('dude-left', true);
+            this.player.play('dude-left', true);
         }
         else if (dx > 4)
         {
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
         else
         {
-            this.player.anims.play('dude-turn', true);
+            this.player.play('dude-turn', true);
         }
     }
 
@@ -280,15 +280,15 @@ class Example extends Phaser.Scene
 
             if (vx < -0.1)
             {
-                this.player.anims.play('dude-left', true);
+                this.player.play('dude-left', true);
             }
             else if (vx > 0.1)
             {
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
             }
             else
             {
-                this.player.anims.play('dude-turn', true);
+                this.player.play('dude-turn', true);
             }
 
             for (const p of this.portals)
@@ -304,7 +304,7 @@ class Example extends Phaser.Scene
         }
         else if (this.manual && !this.walkTween)
         {
-            this.player.anims.play('dude-turn', true);
+            this.player.play('dude-turn', true);
         }
     }
 }

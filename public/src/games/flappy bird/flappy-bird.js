@@ -100,7 +100,7 @@ class FlappyBird extends Phaser.Scene
         //  Player bird with slightly forgiving circular hitbox inside the body silhouette
         this.bird = this.physics.add.sprite(140, 220, 'bird');
         this.bird.setDepth(8);
-        this.bird.body.setCircle(15, 14, 10);
+        this.bird.setCircle(15, 14, 10);
         this.bird.body.setAllowGravity(false);
         this.bird.play('birdFlap');
 
@@ -138,9 +138,11 @@ class FlappyBird extends Phaser.Scene
             .setDepth(25);
 
         //  Single-button input: mouse/touch, Space, or Up arrow
-        this.flapKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-        this.upKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.UP);
+        this.flapKey = this.input.keyboard.addKey('SPACE');
+        this.upKey = this.input.keyboard.addKey('UP');
 
+        this.flapKey.on('down', () => this.handleAction());
+        this.upKey.on('down', () => this.handleAction());
         this.input.on('pointerdown', () => this.handleAction());
     }
 
@@ -216,8 +218,8 @@ class FlappyBird extends Phaser.Scene
         topPipe.setDisplaySize(68, 420);
         topPipe.setFlipY(true);
         topPipe.body.setAllowGravity(false);
-        topPipe.body.setSize(54, 314);
-        topPipe.body.setOffset(7, 4);
+        topPipe.setBodySize(54, 314);
+        topPipe.setOffset(7, 4);
         topPipe.setImmovable(true);
         topPipe.setVelocityX(-this.scrollSpeed);
         topPipe.setDepth(4);
@@ -229,8 +231,8 @@ class FlappyBird extends Phaser.Scene
         bottomPipe.setOrigin(0.5, 0);
         bottomPipe.setDisplaySize(68, 420);
         bottomPipe.body.setAllowGravity(false);
-        bottomPipe.body.setSize(54, 314);
-        bottomPipe.body.setOffset(7, 2);
+        bottomPipe.setBodySize(54, 314);
+        bottomPipe.setOffset(7, 2);
         bottomPipe.setImmovable(true);
         bottomPipe.setVelocityX(-this.scrollSpeed);
         bottomPipe.setDepth(4);
@@ -264,7 +266,7 @@ class FlappyBird extends Phaser.Scene
         this.state = 'gameover';
         this.canRestartAt = this.time.now + 500;
 
-        this.bird.anims.stop();
+        this.bird.stop();
         this.cameras.main.flash(180, 255, 255, 255);
         this.cameras.main.shake(180, 0.012);
         this.sound.play('bonk', { volume: 0.5 });
@@ -288,11 +290,6 @@ class FlappyBird extends Phaser.Scene
 
     update (time, delta)
     {
-        if (Phaser.Input.Keyboard.JustDown(this.flapKey) || Phaser.Input.Keyboard.JustDown(this.upKey))
-        {
-            this.handleAction();
-        }
-
         const dt = delta / 1000;
 
         if (this.state === 'ready')

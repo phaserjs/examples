@@ -65,8 +65,7 @@ class Example extends Phaser.Scene
 
         //  Active shell projectile
         this.shell = this.physics.add.image(-50, -50, 'shell').setScale(0.75).setTint(0xfde047);
-        this.shell.setCircle(14).setVisible(false);
-        this.shell.body.enable = false;
+        this.shell.setCircle(14).disableBody(true, true);
         this.shellTrail = [];
 
         this.physics.add.collider(this.shell, this.ground, () => this.detonateShell(false));
@@ -215,8 +214,7 @@ class Example extends Phaser.Scene
         const x = sx + vx0 * preElapsed + 0.5 * this.wind * preElapsed * preElapsed;
         const y = sy + vy0 * preElapsed + 0.5 * this.gravityY * preElapsed * preElapsed;
 
-        this.shell.setPosition(x, y).setVisible(true);
-        this.shell.body.enable = true;
+        this.shell.enableBody(true, x, y, true, true);
         this.shell.setVelocity(vx0 + this.wind * preElapsed, vy0 + this.gravityY * preElapsed);
         this.shell.setGravityY(this.gravityY);
         this.shell.setAccelerationX(this.wind);
@@ -231,8 +229,7 @@ class Example extends Phaser.Scene
         }
 
         this.explosions.explode(hitTarget ? 28 : 16, this.shell.x, this.shell.y);
-        this.shell.setVisible(false);
-        this.shell.body.enable = false;
+        this.shell.disableBody(true, true);
 
         if (hitTarget)
         {

@@ -95,6 +95,13 @@ class Example extends Phaser.Scene
         this.cursors = this.input.keyboard.createCursorKeys();
         this.keyP = this.input.keyboard.addKey('P');
         this.keySpace = this.input.keyboard.addKey('SPACE');
+        const onPunch = () =>
+        {
+            this.autoDemo = false;
+            this.pushInput('P');
+        };
+        this.keyP.on('down', onPunch);
+        this.keySpace.on('down', onPunch);
         this.lastDir = '';
 
         this.add.text(400, 566, 'Arrows: ↓ then ↓+→ then → then SPACE/P  (or click the 4 input buttons above in order)', {
@@ -208,12 +215,6 @@ class Example extends Phaser.Scene
             this.pushInput(dir);
         }
         this.lastDir = dir;
-
-        if (Phaser.Input.Keyboard.JustDown(this.keyP) || Phaser.Input.Keyboard.JustDown(this.keySpace))
-        {
-            this.autoDemo = false;
-            this.pushInput('P');
-        }
 
         if (this.bufferTimer > 0 && this.stepIndex < this.sequence.length)
         {

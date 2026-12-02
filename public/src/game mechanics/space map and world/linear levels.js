@@ -59,7 +59,7 @@ class Example extends Phaser.Scene
         }
 
         this.player = this.physics.add.sprite(160, 390, 'player', 4).setScale(1.15).setDepth(8);
-        this.player.body.setSize(22, 42).setOffset(5, 6);
+        this.player.setBodySize(22, 42).setOffset(5, 6);
         this.player.setCollideWorldBounds(true);
         this.clearTimer = null;
 
@@ -214,7 +214,7 @@ class Example extends Phaser.Scene
         this.levelGroup.addMultiple([ pole, finial, flag ]);
 
         this.player.setPosition(140, 385).setVelocity(0, 0);
-        this.player.anims.play('dude-turn', true);
+        this.player.play('dude-turn', true);
         this.updateHud();
     }
 
@@ -240,20 +240,20 @@ class Example extends Phaser.Scene
                 if (this.cursors.left.isDown)
                 {
                     this.player.setVelocityX(-230);
-                    this.player.anims.play('dude-left', true);
+                    this.player.play('dude-left', true);
                 }
                 else if (this.cursors.right.isDown)
                 {
                     this.player.setVelocityX(230);
-                    this.player.anims.play('dude-right', true);
+                    this.player.play('dude-right', true);
                 }
                 else
                 {
                     this.player.setVelocityX(0);
-                    this.player.anims.play('dude-turn', true);
+                    this.player.play('dude-turn', true);
                 }
 
-                if ((this.cursors.up.isDown || this.cursors.space.isDown) && this.player.body.touching.down)
+                if ((this.cursors.up.isDown || this.cursors.space.isDown) && this.player.body.onFloor())
                 {
                     this.player.setVelocityY(-460);
                 }
@@ -262,8 +262,8 @@ class Example extends Phaser.Scene
             {
                 //  Auto-demo: brisk linear run jumping over blocks cleanly
                 this.player.setVelocityX(245);
-                this.player.anims.play('dude-right', true);
-                if (this.player.body.touching.down)
+                this.player.play('dude-right', true);
+                if (this.player.body.onFloor())
                 {
                     for (const ob of this.obstacles.children)
                     {
@@ -280,7 +280,7 @@ class Example extends Phaser.Scene
             {
                 this.clearing = true;
                 this.player.setVelocity(0, 0);
-                this.player.anims.play('dude-turn', true);
+                this.player.play('dude-turn', true);
                 this.sparkles.explode(24, this.finishX, 270);
                 this.banner.setText(`STAGE ${this.stages[this.stageIdx].id} CLEAR!`).setAlpha(1);
                 this.clearTimer = this.time.delayedCall(1200, () => this.loadStage((this.stageIdx + 1) % this.stages.length));

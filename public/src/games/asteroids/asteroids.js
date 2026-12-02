@@ -114,10 +114,9 @@ class Asteroids extends Phaser.Scene
         this.ship.setDamping(true);
         this.ship.setDrag(0.985);
         this.ship.setMaxVelocity(320);
-        this.ship.body.setCircle(11, 5, 5);
+        this.ship.setCircle(11, 5, 5);
         this.ship.setDepth(2);
-        this.ship.setVisible(false);
-        this.ship.body.enable = false;
+        this.ship.disableBody(true, true);
 
         //  Muzzle flash sprite is pre-offset in its PNG so matching ship x/y/rotation aligns it to the nose
         this.muzzleFlash = this.add.image(400, 300, 'muzzleFlash');
@@ -132,11 +131,19 @@ class Asteroids extends Phaser.Scene
         //  Keyboard input supporting both Arrow keys and WASD
         this.cursors = this.input.keyboard.createCursorKeys();
         this.wasd = this.input.keyboard.addKeys({
-            up: Phaser.Input.Keyboard.KeyCodes.W,
-            left: Phaser.Input.Keyboard.KeyCodes.A,
-            right: Phaser.Input.Keyboard.KeyCodes.D
+            up: 'W',
+            left: 'A',
+            right: 'D'
         });
-        this.fireKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.fireKey = this.input.keyboard.addKey('SPACE');
+
+        this.fireKey.on('down', () =>
+        {
+            if (this.state === 'title' || this.state === 'gameover')
+            {
+                this.startGame();
+            }
+        });
 
         //  HUD text and ship life icons
         this.scoreText = this.add.bitmapText(20, 16, 'arcade', 'SCORE 0', 18).setDepth(10);
@@ -203,8 +210,7 @@ class Asteroids extends Phaser.Scene
         this.asteroids.clear(true, true);
         this.bullets.children.forEach((bullet) =>
         {
-            bullet.setActive(false).setVisible(false);
-            bullet.body.enable = false;
+            bullet.disableBody(true, true);
         });
 
         this.resetShip(this.time.now);
@@ -213,14 +219,11 @@ class Asteroids extends Phaser.Scene
 
     resetShip (time)
     {
-        this.ship.setPosition(400, 300);
+        this.ship.enableBody(true, 400, 300, true, true);
         this.ship.setRotation(-Math.PI / 2);
-        this.ship.setVelocity(0, 0);
         this.ship.setAcceleration(0, 0);
         this.ship.setAngularVelocity(0);
         this.ship.setAlpha(1);
-        this.ship.setVisible(true);
-        this.ship.body.enable = true;
 
         //  Brief spawn shield so asteroids drifting across the center can't immediately kill you
         this.invulnerableUntil = time + 2500;
@@ -260,7 +263,7 @@ class Asteroids extends Phaser.Scene
         asteroid.setData('size', size);
 
         //  Circular Arcade Physics body scales cleanly with the sprite
-        asteroid.body.setCircle(13, 3, 3);
+        asteroid.setCircle(13, 3, 3);
 
         const angle = Phaser.Math.FloatBetween(0, Math.PI * 2);
         const speed = Phaser.Math.Between(speeds[size][0], speeds[size][1]) * speedMultiplier;
@@ -286,10 +289,7 @@ class Asteroids extends Phaser.Scene
         const bx = this.ship.x + Math.cos(this.ship.rotation) * noseOffset;
         const by = this.ship.y + Math.sin(this.ship.rotation) * noseOffset;
 
-        bullet.setActive(true);
-        bullet.setVisible(true);
-        bullet.body.enable = true;
-        bullet.setPosition(bx, by);
+        bullet.enableBody(true, bx, by, true, true);
         bullet.setRotation(this.ship.rotation);
         bullet.setScale(1.4);
         bullet.setData('expiresAt', time + 950);
@@ -317,8 +317,7 @@ class Asteroids extends Phaser.Scene
         }
 
         //  Return bullet to pool
-        bullet.setActive(false).setVisible(false);
-        bullet.body.enable = false;
+        bullet.disableBody(true, true);
 
         const size = asteroid.getData('size');
         const ax = asteroid.x;
@@ -374,10 +373,8 @@ class Asteroids extends Phaser.Scene
         this.cameras.main.shake(220, 0.012);
         this.sound.play('playerDeath', { volume: 0.6 });
 
-        ship.setVisible(false);
-        ship.body.enable = false;
+        ship.disableBody(true, true);
         ship.setAcceleration(0, 0);
-        ship.setVelocity(0, 0);
         this.muzzleFlash.setVisible(false);
 
         this.lives--;
@@ -429,11 +426,6 @@ class Asteroids extends Phaser.Scene
 
         if (this.state === 'title' || this.state === 'gameover')
         {
-            if (Phaser.Input.Keyboard.JustDown(this.fireKey))
-            {
-                this.startGame();
-            }
-
             return;
         }
 
@@ -447,8 +439,7 @@ class Asteroids extends Phaser.Scene
 
             if (time >= bullet.getData('expiresAt'))
             {
-                bullet.setActive(false).setVisible(false);
-                bullet.body.enable = false;
+                bullet.disableBody(true, true);
             }
             else
             {

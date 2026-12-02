@@ -78,8 +78,8 @@ class Example extends Phaser.Scene
         this.player.setCollideWorldBounds(true);
         this.player.setDrag(150, 140);
         this.player.setMaxVelocity(210, 210);
-        this.player.body.setGravityY(95);
-        this.player.anims.play('dude-right', true);
+        this.player.setGravityY(95);
+        this.player.play('dude-right', true);
         this.facing = 1;
         this.surfacing = false;
 
@@ -123,7 +123,7 @@ class Example extends Phaser.Scene
         //  State & controls
         this.cursors = this.input.keyboard.createCursorKeys();
         this.wasd = this.input.keyboard.addKeys('W,A,S,D');
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.air = 86;
         this.manual = false;
         this.bubbleTimer = 0;
@@ -132,6 +132,18 @@ class Example extends Phaser.Scene
         this.input.keyboard.on('keydown', () =>
         {
             this.manual = true;
+        });
+
+        this.spaceKey.on('down', () =>
+        {
+            this.manual = true;
+
+            if (this.player.y > this.waterline + 8)
+            {
+                this.player.setVelocityY(-185);
+                this.spawnBubble(this.player.x, this.player.y - 12);
+                this.spawnBubble(this.player.x + 6, this.player.y - 6);
+            }
         });
 
         this.input.on('pointerdown', (p) =>
@@ -143,7 +155,7 @@ class Example extends Phaser.Scene
             if (Math.abs(vx) > 15)
             {
                 this.facing = vx < 0 ? -1 : 1;
-                this.player.anims.play(vx < 0 ? 'dude-left' : 'dude-right', true);
+                this.player.play(vx < 0 ? 'dude-left' : 'dude-right', true);
             }
             this.spawnBubble(this.player.x, this.player.y - 10);
         });
@@ -167,14 +179,14 @@ class Example extends Phaser.Scene
         //  Switch physics smoothly between air and water!
         if (underwater)
         {
-            this.player.body.setGravityY(85);
+            this.player.setGravityY(85);
             this.player.setDrag(150, 140);
             this.air = Math.max(0, this.air - 9.5 * dt);
             this.modeBadge.setText('UNDERWATER (FLOATY + DRAG)').setColor('#8ce8ff');
         }
         else
         {
-            this.player.body.setGravityY(520);
+            this.player.setGravityY(520);
             this.player.setDrag(30, 10);
             this.air = Math.min(100, this.air + 55 * dt);
             this.modeBadge.setText('AT SURFACE — REFILLING AIR!').setColor('#66ffaa');
@@ -203,7 +215,7 @@ class Example extends Phaser.Scene
             }
             this.player.setVelocityX(135 * this.demoDir);
             this.facing = this.demoDir;
-            this.player.anims.play(this.demoDir < 0 ? 'dude-left' : 'dude-right', true);
+            this.player.play(this.demoDir < 0 ? 'dude-left' : 'dude-right', true);
 
             if (this.player.x > 690) this.demoDir = -1;
             if (this.player.x < 110) this.demoDir = 1;
@@ -217,28 +229,21 @@ class Example extends Phaser.Scene
             {
                 ax = -accel;
                 this.facing = -1;
-                this.player.anims.play('dude-left', true);
+                this.player.play('dude-left', true);
             }
             else if (this.cursors.right.isDown || this.wasd.D.isDown)
             {
                 ax = accel;
                 this.facing = 1;
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
             }
             else if (Math.abs(this.player.body.velocity.x) < 25)
             {
-                this.player.anims.play('dude-turn');
+                this.player.play('dude-turn');
             }
             if (this.cursors.up.isDown || this.wasd.W.isDown) ay = -accel;
             else if (this.cursors.down.isDown || this.wasd.S.isDown) ay = accel;
             this.player.setAcceleration(ax, ay);
-
-            if (Phaser.Input.Keyboard.JustDown(this.spaceKey) && underwater)
-            {
-                this.player.setVelocityY(-185);
-                this.spawnBubble(this.player.x, this.player.y - 12);
-                this.spawnBubble(this.player.x + 6, this.player.y - 6);
-            }
         }
 
         //  Gentle swim tilt angle

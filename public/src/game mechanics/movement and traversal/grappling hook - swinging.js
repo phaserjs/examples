@@ -106,13 +106,27 @@ class Example extends Phaser.Scene
         this.syncPendulumPosition();
 
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.manual = false;
         this.demoTimer = 0;
 
         this.input.keyboard.on('keydown', () =>
         {
             this.manual = true;
+        });
+
+        this.spaceKey.on('down', () =>
+        {
+            this.manual = true;
+            this.attachNearest(this.player.x + Math.sign(this.vx || 1) * 40, 140);
+        });
+
+        this.spaceKey.on('up', () =>
+        {
+            if (this.manual)
+            {
+                this.releaseRope();
+            }
         });
 
         this.input.on('pointerdown', (p) =>
@@ -214,15 +228,6 @@ class Example extends Phaser.Scene
         }
         else
         {
-            if (Phaser.Input.Keyboard.JustDown(this.spaceKey))
-            {
-                this.attachNearest(this.player.x + Math.sign(this.vx || 1) * 40, 140);
-            }
-            else if (Phaser.Input.Keyboard.JustUp(this.spaceKey))
-            {
-                this.releaseRope();
-            }
-
             if (this.activeAnchor)
             {
                 if (this.cursors.left.isDown) this.angVel -= 3.2 * dt;
@@ -241,15 +246,15 @@ class Example extends Phaser.Scene
             this.syncPendulumPosition();
             if (this.angVel < -0.15)
             {
-                this.player.anims.play('dude-left', true);
+                this.player.play('dude-left', true);
             }
             else if (this.angVel > 0.15)
             {
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
             }
             else
             {
-                this.player.anims.play('dude-turn');
+                this.player.play('dude-turn');
             }
             this.stateText.setText('SWINGING  |  MOMENTUM CONSERVED').setColor('#66e0ff');
         }
@@ -262,15 +267,15 @@ class Example extends Phaser.Scene
             this.player.angle += this.vx * dt * 0.4;
             if (this.vx < -15)
             {
-                this.player.anims.play('dude-left', true);
+                this.player.play('dude-left', true);
             }
             else if (this.vx > 15)
             {
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
             }
             else
             {
-                this.player.anims.play('dude-turn');
+                this.player.play('dude-turn');
             }
             this.stateText.setText('AIRBORNE LAUNCH!  |  CLICK / SPACE TO RE-GRAPPLE').setColor('#ffd166');
 

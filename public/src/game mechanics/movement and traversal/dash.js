@@ -51,8 +51,8 @@ class Example extends Phaser.Scene
 
         //  Player
         this.player = this.physics.add.sprite(225, 434, 'knight').setScale(1.85).setOrigin(0.5, 1).setDepth(5);
-        this.player.body.setSize(30, 46).setOffset(24, 16);
-        this.player.body.setGravityY(1000);
+        this.player.setBodySize(30, 46).setOffset(24, 16);
+        this.player.setGravityY(1000);
         this.player.setCollideWorldBounds(true);
         this.player.play('run');
         this.physics.add.collider(this.player, this.platforms);
@@ -88,8 +88,16 @@ class Example extends Phaser.Scene
 
         //  State & controls
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.shiftKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.shiftKey = this.input.keyboard.addKey('SHIFT');
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
+
+        const onDash = () =>
+        {
+            this.manual = true;
+            this.triggerDash();
+        };
+        this.shiftKey.on('down', onDash);
+        this.spaceKey.on('down', onDash);
 
         this.facing = 1;
         this.dashTime = 0;
@@ -224,11 +232,6 @@ class Example extends Phaser.Scene
             {
                 this.player.setVelocityX(0);
                 this.player.play('idle', true);
-            }
-
-            if (Phaser.Input.Keyboard.JustDown(this.shiftKey) || Phaser.Input.Keyboard.JustDown(this.spaceKey))
-            {
-                this.triggerDash();
             }
         }
 

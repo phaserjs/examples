@@ -18,7 +18,7 @@ class Example extends Phaser.Scene
         this.boss = this.add.sprite(400, 195, 'boss').setScale(1.9).setFlipY(true).setDepth(4);
         this.ship = this.physics.add.sprite(400, 480, 'ship').setScale(0.88).setDepth(5);
         //  Tiny danmaku core hitbox (6x6 px) inside a much larger ship sprite
-        this.ship.body.setSize(6, 6);
+        this.ship.setBodySize(6, 6);
 
         this.hitboxGfx = this.add.graphics().setDepth(6);
         this.bullets = this.physics.add.group();
@@ -80,7 +80,7 @@ class Example extends Phaser.Scene
 
         this.cursors = this.input.keyboard.createCursorKeys();
         this.wasd = this.input.keyboard.addKeys('W,A,S,D');
-        this.shiftKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
+        this.shiftKey = this.input.keyboard.addKey('SHIFT');
 
         this.input.keyboard.on('keydown-ONE', () => this.setPattern(0));
         this.input.keyboard.on('keydown-TWO', () => this.setPattern(1));
@@ -178,7 +178,7 @@ class Example extends Phaser.Scene
     spawnOrb (angle, speed, key)
     {
         const b = this.bullets.create(this.boss.x, this.boss.y, key).setScale(0.65);
-        b.body.setCircle(6, 5, 5);
+        b.setCircle(6, 5, 5);
         this.physics.velocityFromRotation(angle, speed, b.body.velocity);
     }
 

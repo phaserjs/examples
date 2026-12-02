@@ -327,7 +327,7 @@ class Example extends Phaser.Scene
                     return;
                 }
             }
-            this.player.anims.play('dude-turn', true);
+            this.player.play('dude-turn', true);
             return;
         }
 
@@ -338,15 +338,15 @@ class Example extends Phaser.Scene
         const screenDx = (step.i - this.pi) - (step.j - this.pj);
         if (screenDx < -0.01)
         {
-            this.player.anims.play('dude-left', true);
+            this.player.play('dude-left', true);
         }
         else if (screenDx > 0.01)
         {
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
         else
         {
-            this.player.anims.play('dude-turn', true);
+            this.player.play('dude-turn', true);
         }
 
         this.tweens.add({

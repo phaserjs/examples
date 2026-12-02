@@ -268,10 +268,10 @@ export default class MainGame extends Phaser.Scene
 
         for (const ghost of this.ghosts)
         {
-            ghost.sprite.anims.stop();
+            ghost.sprite.stop();
         }
 
-        this.pacman.anims.stop();
+        this.pacman.stop();
         this.sound.play('death', { volume: 0.6 });
 
         this.time.delayedCall(350, () =>
@@ -305,7 +305,7 @@ export default class MainGame extends Phaser.Scene
     {
         this.state = 'levelclear';
         this.maze.hideFruit();
-        this.pacman.anims.stop();
+        this.pacman.stop();
         this.pacman.setFrame(2);
 
         for (const ghost of this.ghosts)

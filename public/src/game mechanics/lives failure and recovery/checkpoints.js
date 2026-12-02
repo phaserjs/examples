@@ -125,6 +125,11 @@ class Example extends Phaser.Scene
 
         this.cursors = this.input.keyboard.createCursorKeys();
         this.keyR = this.input.keyboard.addKey('R');
+        this.keyR.on('down', () =>
+        {
+            this.autoDemo = false;
+            this.resetToStart();
+        });
         this.input.keyboard.on('keydown', () =>
         {
             this.autoDemo = false;
@@ -263,13 +268,6 @@ class Example extends Phaser.Scene
 
     update (time, delta)
     {
-        if (Phaser.Input.Keyboard.JustDown(this.keyR))
-        {
-            this.autoDemo = false;
-            this.resetToStart();
-            return;
-        }
-
         const dt = delta / 1000;
 
         //  Patrol slime hazard

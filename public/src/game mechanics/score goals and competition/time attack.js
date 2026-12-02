@@ -84,6 +84,12 @@ class Example extends Phaser.Scene
 
         this.cursors = this.input.keyboard.createCursorKeys();
         this.keyR = this.input.keyboard.addKey('R');
+        this.keyR.on('down', () =>
+        {
+            this.progress = 0;
+            this.lapTime = 0;
+            this.s1Passed = false;
+        });
         this.input.on('pointerdown', () =>
         {
             this.boosting = true;
@@ -182,13 +188,6 @@ class Example extends Phaser.Scene
     update (time, delta)
     {
         const dt = delta / 1000;
-
-        if (Phaser.Input.Keyboard.JustDown(this.keyR))
-        {
-            this.progress = 0;
-            this.lapTime = 0;
-            this.s1Passed = false;
-        }
 
         //  Inner racing line = tighter radius = faster lap!
         if (this.cursors.up.isDown)

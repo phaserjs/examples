@@ -212,15 +212,15 @@ class Example extends Phaser.Scene
 
         if (vx < -0.1)
         {
-            this.player.anims.play('dude-left', true);
+            this.player.play('dude-left', true);
         }
         else if (vx > 0.1)
         {
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
         else
         {
-            this.player.anims.play('dude-turn', true);
+            this.player.play('dude-turn', true);
         }
 
         //  Discover landmarks in any order

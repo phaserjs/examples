@@ -78,6 +78,30 @@ class Example extends Phaser.Scene
         this.cursors = this.input.keyboard.createCursorKeys();
         this.keys = this.input.keyboard.addKeys('W,S,A,SPACE');
 
+        const doJump = () =>
+        {
+            this.autoDemo = false;
+            this.triggerAction('JUMP');
+        };
+        const doDuck = () =>
+        {
+            this.autoDemo = false;
+            this.triggerAction('DUCK');
+        };
+        const doBack = () =>
+        {
+            this.autoDemo = false;
+            this.triggerAction('BACK');
+        };
+
+        this.cursors.up.on('down', doJump);
+        this.keys.W.on('down', doJump);
+        this.keys.SPACE.on('down', doJump);
+        this.cursors.down.on('down', doDuck);
+        this.keys.S.on('down', doDuck);
+        this.cursors.left.on('down', doBack);
+        this.keys.A.on('down', doBack);
+
         this.attacks = [
             { name: 'HIGH FIRE BEAM', counter: 'DUCK', y: 365, h: 62, cue: 'TELEGRAPH: HIGH BEAM → DUCK!' },
             { name: 'LOW SHOCKWAVE', counter: 'JUMP', y: 446, h: 48, cue: 'TELEGRAPH: GROUND WAVE → JUMP!' },
@@ -124,23 +148,6 @@ class Example extends Phaser.Scene
     {
         const dt = delta / 1000;
         const atk = this.attacks[this.attackIdx];
-
-        //  Read player keyboard input
-        if (Phaser.Input.Keyboard.JustDown(this.cursors.up) || Phaser.Input.Keyboard.JustDown(this.keys.W) || Phaser.Input.Keyboard.JustDown(this.keys.SPACE))
-        {
-            this.autoDemo = false;
-            this.triggerAction('JUMP');
-        }
-        else if (Phaser.Input.Keyboard.JustDown(this.cursors.down) || Phaser.Input.Keyboard.JustDown(this.keys.S))
-        {
-            this.autoDemo = false;
-            this.triggerAction('DUCK');
-        }
-        else if (Phaser.Input.Keyboard.JustDown(this.cursors.left) || Phaser.Input.Keyboard.JustDown(this.keys.A))
-        {
-            this.autoDemo = false;
-            this.triggerAction('BACK');
-        }
 
         //  Update hero dodge pose
         if (this.playerTimer > 0)

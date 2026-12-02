@@ -237,15 +237,15 @@ class Example extends Phaser.Scene
         const dx = tx - this.farmer.x;
         if (dx < -2)
         {
-            this.farmer.anims.play('dude-left', true);
+            this.farmer.play('dude-left', true);
         }
         else if (dx > 2)
         {
-            this.farmer.anims.play('dude-right', true);
+            this.farmer.play('dude-right', true);
         }
         else
         {
-            this.farmer.anims.play('dude-turn');
+            this.farmer.play('dude-turn');
         }
 
         this.tweens.add({
@@ -255,7 +255,7 @@ class Example extends Phaser.Scene
             duration: 380,
             onComplete: () =>
             {
-                this.farmer.anims.play('dude-turn');
+                this.farmer.play('dude-turn');
                 if (onArrive)
                 {
                     onArrive();

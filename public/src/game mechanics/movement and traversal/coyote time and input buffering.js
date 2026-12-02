@@ -72,9 +72,9 @@ class Example extends Phaser.Scene
         //  Player starting at the ledge edge so Coyote Jump triggers immediately inside the green zone
         this.player = this.physics.add.sprite(318, 393, 'dude', 4).setScale(1.15);
         this.player.setCollideWorldBounds(true);
-        this.player.body.setGravityY(1150);
+        this.player.setGravityY(1150);
         this.player.setVelocityX(255);
-        this.player.anims.play('dude-right', true);
+        this.player.play('dude-right', true);
         this.physics.add.collider(this.player, this.platforms);
 
         //  Header & Grace Timer HUD
@@ -114,7 +114,7 @@ class Example extends Phaser.Scene
 
         //  Timers & controls
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.COYOTE_MAX = 160;
         this.BUFFER_MAX = 160;
         this.coyoteMs = this.COYOTE_MAX;
@@ -127,11 +127,15 @@ class Example extends Phaser.Scene
             this.manual = true;
         });
 
-        this.input.on('pointerdown', () =>
+        const bufferJump = () =>
         {
             this.manual = true;
             this.bufferMs = this.BUFFER_MAX;
-        });
+        };
+
+        this.spaceKey.on('down', bufferJump);
+        this.cursors.up.on('down', bufferJump);
+        this.input.on('pointerdown', bufferJump);
     }
 
     popCallout (msg, color, x, y)
@@ -167,9 +171,7 @@ class Example extends Phaser.Scene
 
     update (time, delta)
     {
-        const onFloor = this.player.body.blocked.down;
-
-        if (onFloor)
+        if (this.player.body.onFloor())
         {
             this.coyoteMs = this.COYOTE_MAX;
         }
@@ -187,15 +189,15 @@ class Example extends Phaser.Scene
         {
             //  Auto-demo: intentionally runs past edge into Coyote Zone, jumps late, then buffers next jump
             this.player.setVelocityX(255);
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
 
-            if (this.demoStep === 0 && !onFloor && this.player.x >= 352)
+            if (this.demoStep === 0 && !this.player.body.onFloor() && this.player.x >= 352)
             {
                 //  Late jump while airborne in coyote grace window!
                 this.bufferMs = this.BUFFER_MAX;
                 this.demoStep = 1;
             }
-            else if (this.demoStep === 1 && !onFloor && this.player.body.velocity.y > 420 && this.player.x > 520)
+            else if (this.demoStep === 1 && !this.player.body.onFloor() && this.player.body.velocity.y > 420 && this.player.x > 520)
             {
                 //  Early jump press buffered just before touchdown!
                 this.bufferMs = this.BUFFER_MAX;
@@ -214,22 +216,17 @@ class Example extends Phaser.Scene
             if (this.cursors.left.isDown)
             {
                 this.player.setVelocityX(-250);
-                this.player.anims.play('dude-left', true);
+                this.player.play('dude-left', true);
             }
             else if (this.cursors.right.isDown)
             {
                 this.player.setVelocityX(250);
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
             }
             else
             {
                 this.player.setVelocityX(0);
-                this.player.anims.play('dude-turn');
-            }
-
-            if (Phaser.Input.Keyboard.JustDown(this.spaceKey) || Phaser.Input.Keyboard.JustDown(this.cursors.up))
-            {
-                this.bufferMs = this.BUFFER_MAX;
+                this.player.play('dude-turn');
             }
 
             if (this.player.y > 555)
@@ -242,8 +239,8 @@ class Example extends Phaser.Scene
         //  Fire jump whenever BOTH buffer is active AND player is grounded or within coyote grace
         if (this.bufferMs > 0 && this.coyoteMs > 0)
         {
-            const isCoyote = !onFloor;
-            const isBuffered = onFloor && this.bufferMs < this.BUFFER_MAX - 16;
+            const isCoyote = !this.player.body.onFloor();
+            const isBuffered = this.player.body.onFloor() && this.bufferMs < this.BUFFER_MAX - delta - 2;
             this.executeJump(isCoyote, isBuffered);
         }
 
@@ -252,7 +249,7 @@ class Example extends Phaser.Scene
         this.bufferBar.width = 140 * (this.bufferMs / this.BUFFER_MAX);
 
         //  Draw jump trail
-        if (!onFloor)
+        if (!this.player.body.onFloor())
         {
             const last = this.trail[this.trail.length - 1];
             if (!last || Phaser.Math.Distance.Between(last.x, last.y, this.player.x, this.player.y) > 12)

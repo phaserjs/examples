@@ -95,6 +95,11 @@ class Example extends Phaser.Scene
 
         this.cursors = this.input.keyboard.createCursorKeys();
         this.tabKey = this.input.keyboard.addKey('TAB');
+        this.tabKey.on('down', () =>
+        {
+            this.autoDemo = false;
+            this.switchTurn(true);
+        });
 
         this.loadActiveWave();
         this.refreshHud();
@@ -205,12 +210,6 @@ class Example extends Phaser.Scene
         const dt = delta / 1000;
         const t = time / 1000;
         this.bg.tilePositionY -= 20 * dt;
-
-        if (Phaser.Input.Keyboard.JustDown(this.tabKey))
-        {
-            this.autoDemo = false;
-            this.switchTurn(true);
-        }
 
         //  March active player's invader formation
         const sway = Math.sin(t * 1.9) * 34;

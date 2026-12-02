@@ -209,7 +209,7 @@ class Example extends Phaser.Scene
         const startDescent = () =>
         {
             this.player.setPosition(p.x, 310);
-            this.player.anims.play('dude-turn', true);
+            this.player.play('dude-turn', true);
 
             //  Pause briefly atop pipe, then slide smoothly down into it
             this.tweens.add({
@@ -245,7 +245,7 @@ class Example extends Phaser.Scene
         {
             const startX = this.player.x;
             this.player.setPosition(startX, 310);
-            this.player.anims.play(dx < 0 ? 'dude-left' : 'dude-right', true);
+            this.player.play(dx < 0 ? 'dude-left' : 'dude-right', true);
             this.tweens.addCounter({
                 from: 0,
                 to: 1,

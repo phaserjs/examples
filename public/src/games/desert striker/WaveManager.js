@@ -88,20 +88,16 @@ export default class WaveManager
             return;
         }
 
-        orb.setActive(true).setVisible(true);
-        orb.body.enable = true;
-        orb.setPosition(x, y);
+        orb.enableBody(true, x, y, true, true);
         orb.setScale(1.8).setDepth(4);
-        orb.body.setCircle(4, 4, 4);
+        orb.setCircle(4, 4, 4);
         orb.play('enemyOrb');
         orb.setVelocity(vx, vy);
     }
 
     disableBullet (bullet)
     {
-        bullet.setActive(false).setVisible(false);
-        bullet.body.enable = false;
-        bullet.setVelocity(0, 0);
+        bullet.disableBody(true, true);
     }
 
     stop ()

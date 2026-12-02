@@ -95,6 +95,11 @@ class Example extends Phaser.Scene
         }).setOrigin(0.5);
 
         this.keyH = this.input.keyboard.addKey('H');
+        this.keyH.on('down', () =>
+        {
+            this.autoDemo = false;
+            this.takeHit();
+        });
         this.updateMultiplierUI();
     }
 
@@ -216,12 +221,6 @@ class Example extends Phaser.Scene
     {
         const dt = delta / 1000;
         this.bg.tilePositionY -= 24 * dt;
-
-        if (Phaser.Input.Keyboard.JustDown(this.keyH))
-        {
-            this.autoDemo = false;
-            this.takeHit();
-        }
 
         //  Bounce orbs and spinning mines inside arena
         for (const o of this.targets)

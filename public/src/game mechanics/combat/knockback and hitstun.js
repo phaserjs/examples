@@ -50,9 +50,9 @@ class Example extends Phaser.Scene
         this.physics.add.existing(floor, true);
 
         this.troll = this.physics.add.image(275, 345, 'monsters', 'troll').setScale(0.82).setFlipX(true);
-        this.troll.body.setCollideWorldBounds(true);
-        this.troll.body.setBounce(0.25, 0.25);
-        this.troll.body.setDragX(460);
+        this.troll.setCollideWorldBounds(true);
+        this.troll.setBounce(0.25, 0.25);
+        this.troll.setDragX(460);
         this.physics.add.collider(this.troll, floor);
 
         this.sparks = this.add.particles(0, 0, 'flares', {
@@ -161,7 +161,7 @@ class Example extends Phaser.Scene
     resetTarget ()
     {
         this.troll.setPosition(275, 345);
-        this.troll.body.setVelocity(0, 0);
+        this.troll.setVelocity(0, 0);
         this.troll.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
         this.hitstunTimer = 0;
         this.freezeTimer = 0;
@@ -181,7 +181,7 @@ class Example extends Phaser.Scene
         this.hitstunTimer = stunMs;
         this.hitstunMax = stunMs;
         this.pendingLaunch = { vx, vy };
-        this.troll.body.setVelocity(0, 0);
+        this.troll.setVelocity(0, 0);
         this.troll.setTint(0xfacc15).setTintMode(Phaser.TintModes.FILL);
 
         this.sparks.explode(22, this.troll.x - 30, this.troll.y - 10);
@@ -206,7 +206,7 @@ class Example extends Phaser.Scene
             if (this.freezeTimer <= 0 && this.pendingLaunch)
             {
                 this.troll.body.setAllowGravity(true);
-                this.troll.body.setVelocity(this.pendingLaunch.vx, this.pendingLaunch.vy);
+                this.troll.setVelocity(this.pendingLaunch.vx, this.pendingLaunch.vy);
                 this.pendingLaunch = null;
             }
         }

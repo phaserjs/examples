@@ -14,9 +14,6 @@ class Example extends Phaser.Scene
     {
         this.add.image(400, 300, 'bg');
 
-        const MatterBody = Phaser.Physics.Matter.Matter.Body;
-        this.MatterBody = MatterBody;
-
         //  Pinball playfield cabinet backdrop
         const tableGfx = this.add.graphics();
         tableGfx.fillStyle(0x11152c, 0.88);
@@ -88,8 +85,8 @@ class Example extends Phaser.Scene
             pointB: { x: 42, y: 0 }
         });
 
-        MatterBody.setAngle(this.leftFlipper, -0.46);
-        MatterBody.setAngle(this.rightFlipper, -0.44);
+        this.matter.body.setAngle(this.leftFlipper, -0.46);
+        this.matter.body.setAngle(this.rightFlipper, -0.44);
 
         this.leftUp = true;
         this.rightUp = false;
@@ -175,7 +172,7 @@ class Example extends Phaser.Scene
                     const dx = hitBall.position.x - hitBumper.position.x;
                     const dy = hitBall.position.y - hitBumper.position.y;
                     const len = Math.hypot(dx, dy) || 1;
-                    MatterBody.setVelocity(hitBall, { x: (dx / len) * 11.5, y: (dy / len) * 11.5 });
+                    this.matter.body.setVelocity(hitBall, { x: (dx / len) * 11.5, y: (dy / len) * 11.5 });
                 }
 
                 const hitLeft = bodyA.label === 'leftFlipper' || bodyB.label === 'leftFlipper';
@@ -183,12 +180,12 @@ class Example extends Phaser.Scene
 
                 if (hitBall && hitLeft && this.leftUp)
                 {
-                    MatterBody.setVelocity(hitBall, { x: Phaser.Math.Clamp(hitBall.velocity.x + 3.5, -6, 9), y: -15.5 });
+                    this.matter.body.setVelocity(hitBall, { x: Phaser.Math.Clamp(hitBall.velocity.x + 3.5, -6, 9), y: -15.5 });
                     this.sparks.explode(8, hitBall.position.x, hitBall.position.y);
                 }
                 else if (hitBall && hitRight && this.rightUp)
                 {
-                    MatterBody.setVelocity(hitBall, { x: Phaser.Math.Clamp(hitBall.velocity.x - 3.5, -9, 6), y: -15.5 });
+                    this.matter.body.setVelocity(hitBall, { x: Phaser.Math.Clamp(hitBall.velocity.x - 3.5, -9, 6), y: -15.5 });
                     this.sparks.explode(8, hitBall.position.x, hitBall.position.y);
                 }
             }
@@ -202,7 +199,7 @@ class Example extends Phaser.Scene
         {
             this.manual = true;
             this.cameras.main.shake(120, 0.008);
-            MatterBody.setVelocity(this.ball.body, {
+            this.matter.body.setVelocity(this.ball.body, {
                 x: this.ball.body.velocity.x + Phaser.Math.FloatBetween(-2.5, 2.5),
                 y: this.ball.body.velocity.y - 5
             });
@@ -268,7 +265,7 @@ class Example extends Phaser.Scene
         if (speed > 17)
         {
             const scale = 17 / speed;
-            this.MatterBody.setVelocity(this.ball.body, { x: v.x * scale, y: v.y * scale });
+            this.matter.body.setVelocity(this.ball.body, { x: v.x * scale, y: v.y * scale });
         }
 
         //  Relaunch ball if drained between flippers
@@ -292,8 +289,8 @@ class Example extends Phaser.Scene
     {
         const diff = targetAngle - body.angle;
         const nextAngle = body.angle + Phaser.Math.Clamp(diff, -0.26, 0.26);
-        this.MatterBody.setAngularVelocity(body, nextAngle - body.angle);
-        this.MatterBody.setAngle(body, nextAngle);
+        this.matter.body.setAngularVelocity(body, nextAngle - body.angle);
+        this.matter.body.setAngle(body, nextAngle);
     }
 
     renderDynamicParts (delta)

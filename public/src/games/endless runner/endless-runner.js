@@ -123,8 +123,8 @@ class EndlessRunner extends Phaser.Scene
         this.player.setDepth(7);
 
         //  Tight Arcade hitbox slightly narrower than the visual sprite for fair jumps
-        this.player.body.setSize(18, 40);
-        this.player.body.setOffset(7, 8);
+        this.player.setBodySize(18, 40);
+        this.player.setOffset(7, 8);
 
         this.obstacles = this.physics.add.group();
         this.stars = this.physics.add.group();
@@ -167,9 +167,15 @@ class EndlessRunner extends Phaser.Scene
             .setDepth(20);
 
         //  Jump inputs (Space, Up Arrow, W, and Mouse/Touch)
-        this.jumpKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-        this.upKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.UP);
-        this.wKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
+        this.jumpKey = this.input.keyboard.addKey('SPACE');
+        this.upKey = this.input.keyboard.addKey('UP');
+        this.wKey = this.input.keyboard.addKey('W');
+
+        const onJump = () => this.handleJumpInput();
+
+        this.jumpKey.on('down', onJump);
+        this.upKey.on('down', onJump);
+        this.wKey.on('down', onJump);
 
         //  Variable jump height: releasing jump early while ascending shortens the arc
         const cutJump = () =>
@@ -281,7 +287,7 @@ class EndlessRunner extends Phaser.Scene
             bomb.setImmovable(true);
             bomb.setVelocityX(-this.runSpeed);
             bomb.setAngularVelocity(-220);
-            bomb.body.setCircle(6, 1, 1);
+            bomb.setCircle(6, 1, 1);
             bomb.setDepth(6);
 
             this.createStar(spawnX, groundY - 26);
@@ -299,8 +305,8 @@ class EndlessRunner extends Phaser.Scene
 
         //  Slightly trimmed hitbox inside the wooden border for fair jump clearance
         const inset = Math.round(crate.width * 0.1);
-        crate.body.setSize(crate.width - (inset * 2), crate.height - (inset * 2));
-        crate.body.setOffset(inset, inset);
+        crate.setBodySize(crate.width - (inset * 2), crate.height - (inset * 2));
+        crate.setOffset(inset, inset);
 
         return crate;
     }
@@ -362,7 +368,7 @@ class EndlessRunner extends Phaser.Scene
         this.state = 'gameover';
         this.canRestartAt = this.time.now + 500;
 
-        this.player.anims.stop();
+        this.player.stop();
         this.player.setFrame(4);
         this.player.setTint(0xff4444).setTintMode(Phaser.TintModes.FILL);
         this.player.setVelocity(0, -260);
@@ -391,13 +397,6 @@ class EndlessRunner extends Phaser.Scene
 
     update (time, delta)
     {
-        if (Phaser.Input.Keyboard.JustDown(this.jumpKey) ||
-            Phaser.Input.Keyboard.JustDown(this.upKey) ||
-            Phaser.Input.Keyboard.JustDown(this.wKey))
-        {
-            this.handleJumpInput();
-        }
-
         if (this.state !== 'playing')
         {
             return;
@@ -418,7 +417,7 @@ class EndlessRunner extends Phaser.Scene
         this.player.anims.timeScale = speedMult;
 
         //  Reset double-jump count on landing with a small dust puff
-        const onGround = this.player.body.blocked.down;
+        const onGround = this.player.body.onFloor();
 
         if (onGround)
         {

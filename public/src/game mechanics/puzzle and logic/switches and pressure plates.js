@@ -147,15 +147,15 @@ class Example extends Phaser.Scene
 
         if (vx < 0)
         {
-            this.player.anims.play('dude-left', true);
+            this.player.play('dude-left', true);
         }
         else if (vx > 0)
         {
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
         else
         {
-            this.player.anims.play('dude-turn');
+            this.player.play('dude-turn');
         }
 
         if (vx !== 0)

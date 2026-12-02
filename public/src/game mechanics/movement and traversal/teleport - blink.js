@@ -43,7 +43,7 @@ class Example extends Phaser.Scene
 
         //  Hero Mage sprite
         this.player = this.physics.add.sprite(245, 420, 'monsters', 'hero-mage').setScale(0.64).setDepth(7);
-        this.player.body.setGravityY(1000);
+        this.player.setGravityY(1000);
         this.player.setCollideWorldBounds(true);
         this.physics.add.collider(this.player, this.solids);
 
@@ -77,7 +77,7 @@ class Example extends Phaser.Scene
 
         //  State & controls
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.maxRange = 320;
         this.cooldown = 0;
         this.facing = 1;
@@ -85,6 +85,12 @@ class Example extends Phaser.Scene
         this.manual = false;
         this.demoTimer = 0;
         this.demoSide = 0;
+
+        this.spaceKey.on('down', () =>
+        {
+            this.manual = true;
+            this.tryBlink(this.player.x + this.facing * 260, this.player.y);
+        });
 
         this.input.keyboard.on('keydown', () =>
         {
@@ -215,11 +221,6 @@ class Example extends Phaser.Scene
             else
             {
                 this.player.setVelocityX(0);
-            }
-
-            if (Phaser.Input.Keyboard.JustDown(this.spaceKey))
-            {
-                this.tryBlink(this.player.x + this.facing * 260, this.player.y);
             }
         }
 

@@ -83,7 +83,14 @@ class MissileCommand extends Phaser.Scene
             .setCenterAlign()
             .setDepth(20);
 
-        this.startKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.startKey = this.input.keyboard.addKey('SPACE');
+        this.startKey.on('down', () =>
+        {
+            if (this.state === 'title' || this.state === 'gameover')
+            {
+                this.startGame();
+            }
+        });
 
         this.input.on('pointermove', (pointer) =>
         {
@@ -528,11 +535,6 @@ class MissileCommand extends Phaser.Scene
     {
         if (this.state === 'title' || this.state === 'gameover')
         {
-            if (Phaser.Input.Keyboard.JustDown(this.startKey))
-            {
-                this.startGame();
-            }
-
             this.drawScene();
             return;
         }

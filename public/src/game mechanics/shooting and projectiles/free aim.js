@@ -80,7 +80,7 @@ class Example extends Phaser.Scene
             color: '#cbd5e1', stroke: '#000000', strokeThickness: 3
         }).setOrigin(0.5);
 
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
 
         this.input.on('pointermove', (pointer) =>
         {

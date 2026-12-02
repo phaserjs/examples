@@ -106,6 +106,7 @@ class Example extends Phaser.Scene
 
         this.input.on('pointerdown', () => this.kickShell());
         this.keySpace = this.input.keyboard.addKey('SPACE');
+        this.keySpace.on('down', () => this.kickShell());
     }
 
     spawnLineup ()
@@ -139,7 +140,7 @@ class Example extends Phaser.Scene
         this.shellActive = true;
         this.resetTimer = 0;
 
-        this.hero.anims.play('dude-right', true);
+        this.hero.play('dude-right', true);
         this.tweens.add({
             targets: this.hero,
             x: { from: 82, to: 66 },
@@ -147,7 +148,7 @@ class Example extends Phaser.Scene
             ease: 'Quad.easeOut',
             onComplete: () =>
             {
-                this.hero.anims.play('dude-turn');
+                this.hero.play('dude-turn');
             }
         });
     }
@@ -214,11 +215,6 @@ class Example extends Phaser.Scene
     update (time, delta)
     {
         const dt = delta / 1000;
-
-        if (Phaser.Input.Keyboard.JustDown(this.keySpace))
-        {
-            this.kickShell();
-        }
 
         //  Gentle bobbing for live slimes
         for (let i = 0; i < this.enemies.length; i++)

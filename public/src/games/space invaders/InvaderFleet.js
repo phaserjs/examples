@@ -190,9 +190,7 @@ export default class InvaderFleet
             return;
         }
 
-        bullet.setActive(true).setVisible(true);
-        bullet.body.enable = true;
-        bullet.setPosition(shooter.x, shooter.y + 18);
+        bullet.enableBody(true, shooter.x, shooter.y + 18, true, true);
         bullet.setScale(1.1);
         bullet.setTint(0xff66aa);
         bullet.setVelocity(0, Math.min(240 + ((this.wave - 1) * 20), 360));
@@ -200,9 +198,7 @@ export default class InvaderFleet
 
     disableBullet (bullet)
     {
-        bullet.setActive(false).setVisible(false);
-        bullet.body.enable = false;
-        bullet.setVelocity(0, 0);
+        bullet.disableBody(true, true);
     }
 
     clearBullets ()

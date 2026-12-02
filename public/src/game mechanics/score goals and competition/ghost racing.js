@@ -115,6 +115,7 @@ class Example extends Phaser.Scene
 
         this.cursors = this.input.keyboard.createCursorKeys();
         this.keyR = this.input.keyboard.addKey('R');
+        this.keyR.on('down', () => this.startLap());
         this.input.on('pointerdown', (p) =>
         {
             if (p.y > 125)
@@ -214,10 +215,6 @@ class Example extends Phaser.Scene
     {
         const dt = delta / 1000;
 
-        if (Phaser.Input.Keyboard.JustDown(this.keyR))
-        {
-            this.startLap();
-        }
         if (this.cursors.space.isDown)
         {
             this.autoDemo = false;

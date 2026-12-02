@@ -112,6 +112,15 @@ class Example extends Phaser.Scene
         });
 
         this.keys = this.input.keyboard.addKeys('ONE,TWO,THREE,FOUR');
+        [ this.keys.ONE, this.keys.TWO, this.keys.THREE, this.keys.FOUR ].forEach((key, i) =>
+        {
+            key.on('down', () =>
+            {
+                const pt = this.pingTypes[i];
+                this.autoDemo = false;
+                this.triggerPing(pt.x, pt.y, pt);
+            });
+        });
         this.autoDemo = true;
         this.demoTimer = 0;
         this.demoIdx = 0;
@@ -144,11 +153,6 @@ class Example extends Phaser.Scene
     update (time, delta)
     {
         const dt = delta / 1000;
-
-        if (Phaser.Input.Keyboard.JustDown(this.keys.ONE)) { this.autoDemo = false; this.triggerPing(505, 176, this.pingTypes[0]); }
-        if (Phaser.Input.Keyboard.JustDown(this.keys.TWO)) { this.autoDemo = false; this.triggerPing(560, 362, this.pingTypes[1]); }
-        if (Phaser.Input.Keyboard.JustDown(this.keys.THREE)) { this.autoDemo = false; this.triggerPing(315, 210, this.pingTypes[2]); }
-        if (Phaser.Input.Keyboard.JustDown(this.keys.FOUR)) { this.autoDemo = false; this.triggerPing(220, 280, this.pingTypes[3]); }
 
         if (this.autoDemo)
         {

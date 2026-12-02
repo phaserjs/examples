@@ -144,6 +144,9 @@ class Example extends Phaser.Scene
 
         this.cursors = this.input.keyboard.createCursorKeys();
         this.keyR = this.input.keyboard.addKey('R');
+        this.keyR.on('down', () => this.startRace());
+        this.cursors.left.on('down', () => this.setHandicap(this.handicapPct - 10));
+        this.cursors.right.on('down', () => this.setHandicap(this.handicapPct + 10));
     }
 
     setHandicap (pct)
@@ -161,8 +164,8 @@ class Example extends Phaser.Scene
         this.begGate.x = begStart;
         this.beginner.setPosition(begStart, 294);
         this.expert.setPosition(this.startX, 420);
-        this.beginner.anims.play('dude-right', true);
-        this.expert.anims.play('dude-right', true);
+        this.beginner.play('dude-right', true);
+        this.expert.play('dude-right', true);
         this.finished = false;
         this.restartDelay = 0;
 
@@ -196,22 +199,6 @@ class Example extends Phaser.Scene
     {
         const dt = delta / 1000;
 
-        if (Phaser.Input.Keyboard.JustDown(this.keyR))
-        {
-            this.startRace();
-            return;
-        }
-        if (Phaser.Input.Keyboard.JustDown(this.cursors.left))
-        {
-            this.setHandicap(this.handicapPct - 10);
-            return;
-        }
-        if (Phaser.Input.Keyboard.JustDown(this.cursors.right))
-        {
-            this.setHandicap(this.handicapPct + 10);
-            return;
-        }
-
         if (this.finished)
         {
             this.restartDelay -= dt;
@@ -238,8 +225,8 @@ class Example extends Phaser.Scene
             this.restartDelay = 1.6;
             this.beginner.y = 294;
             this.expert.y = 420;
-            this.beginner.anims.play('dude-turn');
-            this.expert.anims.play('dude-turn');
+            this.beginner.play('dude-turn');
+            this.expert.play('dude-turn');
             const gap = Math.abs(this.beginner.x - this.expert.x);
 
             if (gap < 26)

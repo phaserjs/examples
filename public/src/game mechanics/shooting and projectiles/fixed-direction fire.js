@@ -82,9 +82,9 @@ class Example extends Phaser.Scene
         }).setOrigin(0.5);
 
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.keyA = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
-        this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.keyA = this.input.keyboard.addKey('A');
+        this.keyD = this.input.keyboard.addKey('D');
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
 
         this.input.on('pointerdown', () =>
         {

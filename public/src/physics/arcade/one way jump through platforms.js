@@ -51,6 +51,16 @@ class Example extends Phaser.Scene
         this.cursors = this.input.keyboard.createCursorKeys();
         this.manual = false;
 
+        this.cursors.up.on('down', () =>
+        {
+            this.manual = true;
+
+            if (this.player.body.onFloor())
+            {
+                this.player.setVelocityY(-540);
+            }
+        });
+
         this.add.text(400, 574, 'Arrow Keys to move & jump UP through blue platforms (hold DOWN + UP to drop)', {
             fontFamily: 'Arial',
             fontSize: '14px',
@@ -63,7 +73,7 @@ class Example extends Phaser.Scene
             loop: true,
             callback: () =>
             {
-                if (!this.manual && this.player.body.blocked.down)
+                if (!this.manual && this.player.body.onFloor())
                 {
                     this.player.setVelocityY(-540);
                     this.player.setVelocityX(this.player.x < 400 ? 150 : -150);
@@ -94,11 +104,6 @@ class Example extends Phaser.Scene
             else
             {
                 this.player.setVelocityX(0);
-            }
-
-            if (Phaser.Input.Keyboard.JustDown(this.cursors.up) && this.player.body.blocked.down)
-            {
-                this.player.setVelocityY(-540);
             }
         }
     }

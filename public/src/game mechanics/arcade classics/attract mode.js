@@ -94,7 +94,7 @@ class Example extends Phaser.Scene
         this.fireShot(0, 400, 340);
 
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.input.keyboard.on('keydown-TAB', (ev) =>
         {
             ev.preventDefault();

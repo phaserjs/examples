@@ -142,7 +142,7 @@ class Example extends Phaser.Scene
             this.manual = true;
             this.visited.clear();
             this.trail = [ { r: this.pr, c: this.pc } ];
-            this.player.anims.play('dude-turn', true);
+            this.player.play('dude-turn', true);
             this.visitCell(this.pr, this.pc);
         });
 
@@ -180,7 +180,7 @@ class Example extends Phaser.Scene
         this.demoIdx = 11;
         this.pr = this.demoPath[11][0];
         this.pc = this.demoPath[11][1];
-        this.player.anims.play('dude-right', true);
+        this.player.play('dude-right', true);
         this.syncView();
     }
 
@@ -290,15 +290,15 @@ class Example extends Phaser.Scene
             this.manual = true;
             if (dc < 0)
             {
-                this.player.anims.play('dude-left', true);
+                this.player.play('dude-left', true);
             }
             else if (dc > 0)
             {
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
             }
             else
             {
-                this.player.anims.play('dude-turn', true);
+                this.player.play('dude-turn', true);
             }
 
             if (this.stepTimer >= 160)
@@ -316,7 +316,7 @@ class Example extends Phaser.Scene
         }
         else if (this.manual)
         {
-            this.player.anims.play('dude-turn', true);
+            this.player.play('dude-turn', true);
         }
         else if (!this.manual && this.stepTimer >= 260)
         {
@@ -333,15 +333,15 @@ class Example extends Phaser.Scene
             const stepDc = looped ? 0 : nc - this.pc;
             if (stepDc < 0)
             {
-                this.player.anims.play('dude-left', true);
+                this.player.play('dude-left', true);
             }
             else if (stepDc > 0)
             {
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
             }
             else
             {
-                this.player.anims.play('dude-turn', true);
+                this.player.play('dude-turn', true);
             }
             this.pr = nr;
             this.pc = nc;

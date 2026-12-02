@@ -165,7 +165,7 @@ class Example extends Phaser.Scene
         });
 
         this.hero.setPosition(90, 456);
-        this.hero.anims.play('dude-turn');
+        this.hero.play('dude-turn');
         this.countText.setText('0 / 8 STARS').setColor('#fde047');
     }
 
@@ -303,15 +303,15 @@ class Example extends Phaser.Scene
 
         if (animDir < 0)
         {
-            this.hero.anims.play('dude-left', true);
+            this.hero.play('dude-left', true);
         }
         else if (animDir > 0)
         {
-            this.hero.anims.play('dude-right', true);
+            this.hero.play('dude-right', true);
         }
         else
         {
-            this.hero.anims.play('dude-turn');
+            this.hero.play('dude-turn');
         }
 
         //  Check pickup proximity

@@ -83,7 +83,7 @@ class Example extends Phaser.Scene
 
         //  Controls
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.manual = false;
         this.pointerDown = false;
         this.demoTimer = 0;

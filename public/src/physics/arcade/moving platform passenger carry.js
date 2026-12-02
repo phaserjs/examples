@@ -46,6 +46,13 @@ class Example extends Phaser.Scene
         });
 
         this.cursors = this.input.keyboard.createCursorKeys();
+        this.cursors.up.on('down', () =>
+        {
+            if (this.player.body.onFloor())
+            {
+                this.player.setVelocityY(-520);
+            }
+        });
 
         this.add.text(400, 574, 'Arrow Keys to walk & jump — standing on the amber platform carries you automatically!', {
             fontFamily: 'Arial',
@@ -65,7 +72,7 @@ class Example extends Phaser.Scene
         this.platV.y = 300 + Math.sin(time * 0.0022) * 120;
 
         //  Carry player horizontally when standing on the horizontal platform
-        if (this.standingPlatform === this.platH && this.player.body.touching.down)
+        if (this.standingPlatform === this.platH && this.player.body.onFloor())
         {
             this.player.x += deltaX;
         }
@@ -84,11 +91,6 @@ class Example extends Phaser.Scene
         else
         {
             this.player.setVelocityX(0);
-        }
-
-        if (Phaser.Input.Keyboard.JustDown(this.cursors.up) && (this.player.body.blocked.down || this.player.body.touching.down))
-        {
-            this.player.setVelocityY(-520);
         }
     }
 }

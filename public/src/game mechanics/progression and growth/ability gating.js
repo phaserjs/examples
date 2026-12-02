@@ -84,7 +84,7 @@ class Example extends Phaser.Scene
         });
 
         this.hero = this.physics.add.sprite(335, 420, 'knight', 'idle/frame0000').setScale(1.85);
-        this.hero.body.setSize(26, 44).setOffset(26, 18);
+        this.hero.setBodySize(26, 44).setOffset(26, 18);
         this.hero.setCollideWorldBounds(true);
         this.physics.add.collider(this.hero, this.platforms);
 
@@ -156,7 +156,7 @@ class Example extends Phaser.Scene
             return;
         }
         this.hasDoubleJump = true;
-        this.relic.setVisible(false).body.enable = false;
+        this.relic.disableBody(true, true);
         this.relicLabel.setText('UNLOCKED!').setColor('#4ade80');
         this.sparks.explode(28, 125, 424);
         this.statusBanner.setText('NEW ABILITY: DOUBLE JUMP UNLOCKED!  (Press SPACE mid-air)').setColor('#4ade80');
@@ -166,7 +166,7 @@ class Example extends Phaser.Scene
     resetDemo ()
     {
         this.hasDoubleJump = false;
-        this.relic.setVisible(true).body.enable = true;
+        this.relic.enableBody(false, 0, 0, true, true);
         this.relicLabel.setText('DOUBLE JUMP\nRELIC').setColor('#facc15');
         this.hero.setPosition(335, 420).setVelocity(0, 0);
         this.statusBanner.setText('ABILITY LOCKED: Single jump cannot reach the high cliff').setColor('#fca5a5');
@@ -179,7 +179,7 @@ class Example extends Phaser.Scene
         {
             return;
         }
-        const isAirJump = !this.hero.body.blocked.down;
+        const isAirJump = !this.hero.body.onFloor();
         this.hero.setVelocityY(isAirJump ? -460 : -430);
         this.jumpsLeft--;
 
@@ -193,7 +193,7 @@ class Example extends Phaser.Scene
 
     update (time, delta)
     {
-        if (this.hero.body.blocked.down)
+        if (this.hero.body.onFloor())
         {
             this.jumpsLeft = this.hasDoubleJump ? 2 : 1;
         }
@@ -213,12 +213,12 @@ class Example extends Phaser.Scene
             else if (this.hasDoubleJump && this.hero.x < 575)
             {
                 this.hero.setVelocityX(205).setFlipX(false);
-                if (this.hero.x > 360 && this.hero.x < 405 && this.hero.body.blocked.down)
+                if (this.hero.x > 360 && this.hero.x < 405 && this.hero.body.onFloor())
                 {
                     this.tryJump();
                     this.time.delayedCall(280, () =>
                     {
-                        if (this.autoDemo && !this.hero.body.blocked.down)
+                        if (this.autoDemo && !this.hero.body.onFloor())
                         {
                             this.tryJump();
                         }
@@ -252,7 +252,7 @@ class Example extends Phaser.Scene
             }
         }
 
-        if (!this.hero.body.blocked.down)
+        if (!this.hero.body.onFloor())
         {
             this.hero.play('k-jump', true);
         }

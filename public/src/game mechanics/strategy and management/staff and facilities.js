@@ -122,7 +122,7 @@ class Example extends Phaser.Scene
 
         const curedP = this.createPatient(615, 192, 'leaving');
         curedP.sprite.setTint(0x4ade80);
-        curedP.sprite.anims.play('dude-right', true);
+        curedP.sprite.play('dude-right', true);
         curedP.badge.setTexture('match3', 'Match3_Icon_32').setDisplaySize(20, 20);
 
         //  Interactive management controls
@@ -316,15 +316,15 @@ class Example extends Phaser.Scene
                 p.sprite.y = Phaser.Math.Linear(p.sprite.y, ty, lerp);
                 if (dx < -4)
                 {
-                    p.sprite.anims.play('dude-left', true);
+                    p.sprite.play('dude-left', true);
                 }
                 else if (dx > 4)
                 {
-                    p.sprite.anims.play('dude-right', true);
+                    p.sprite.play('dude-right', true);
                 }
                 else
                 {
-                    p.sprite.anims.play('dude-turn', true);
+                    p.sprite.play('dude-turn', true);
                 }
             }
             else if (p.state === 'entering')
@@ -338,29 +338,29 @@ class Example extends Phaser.Scene
                 if (Phaser.Math.Distance.Between(p.sprite.x, p.sprite.y, tx, ty) < 8)
                 {
                     p.state = 'treating';
-                    p.sprite.anims.play('dude-turn', true);
+                    p.sprite.play('dude-turn', true);
                 }
                 else if (dx < -2)
                 {
-                    p.sprite.anims.play('dude-left', true);
+                    p.sprite.play('dude-left', true);
                 }
                 else if (dx > 2)
                 {
-                    p.sprite.anims.play('dude-right', true);
+                    p.sprite.play('dude-right', true);
                 }
                 else
                 {
-                    p.sprite.anims.play('dude-turn', true);
+                    p.sprite.play('dude-turn', true);
                 }
             }
             else if (p.state === 'treating')
             {
-                p.sprite.anims.play('dude-turn', true);
+                p.sprite.play('dude-turn', true);
             }
             else if (p.state === 'leaving')
             {
                 p.sprite.x += 125 * dt;
-                p.sprite.anims.play('dude-right', true);
+                p.sprite.play('dude-right', true);
                 if (p.sprite.x > 820)
                 {
                     p.sprite.destroy();

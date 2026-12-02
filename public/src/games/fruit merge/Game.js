@@ -87,7 +87,20 @@ export default class MainGame extends Phaser.Scene
     setupControls ()
     {
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.dropKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.dropKey = this.input.keyboard.addKey('SPACE');
+
+        const onDrop = () =>
+        {
+            if (this.container.isGameOver)
+            {
+                return;
+            }
+
+            this.dropFruit();
+        };
+
+        this.dropKey.on('down', onDrop);
+        this.cursors.down.on('down', onDrop);
 
         this.input.on('pointermove', (pointer) =>
         {
@@ -178,11 +191,6 @@ export default class MainGame extends Phaser.Scene
         else if (this.cursors.right.isDown)
         {
             this.container.setAimX(this.container.dropX + moveStep);
-        }
-
-        if (Phaser.Input.Keyboard.JustDown(this.dropKey) || Phaser.Input.Keyboard.JustDown(this.cursors.down))
-        {
-            this.dropFruit();
         }
 
         this.container.updateOverflow(time, delta, () => this.triggerGameOver());

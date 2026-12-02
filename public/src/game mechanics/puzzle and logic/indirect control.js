@@ -174,7 +174,7 @@ class Example extends Phaser.Scene
         {
             w.role = 'BLOCKER';
             w.spr.setTint(0xf87171);
-            w.spr.anims.play('dude-turn');
+            w.spr.play('dude-turn');
             w.badge.setText('BLOCK').setVisible(true);
             this.burst.explode(14, w.spr.x, w.spr.y);
         }
@@ -220,12 +220,12 @@ class Example extends Phaser.Scene
             {
                 w.vy += 580 * dt;
                 w.spr.y = Math.min(405, w.spr.y + w.vy * dt);
-                w.spr.anims.play('dude-turn');
+                w.spr.play('dude-turn');
                 continue;
             }
             if (w.role === 'BLOCKER')
             {
-                w.spr.anims.play('dude-turn');
+                w.spr.play('dude-turn');
                 continue;
             }
 
@@ -241,7 +241,7 @@ class Example extends Phaser.Scene
                 }
             }
 
-            w.spr.anims.play(w.dir < 0 ? 'dude-left' : 'dude-right', true);
+            w.spr.play(w.dir < 0 ? 'dude-left' : 'dude-right', true);
 
             //  Reached safe Exit portal
             if (w.spr.x <= this.exitX + 18)

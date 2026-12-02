@@ -70,6 +70,10 @@ class Example extends Phaser.Scene
         makeSkill(682, '4: BOSS SLAM', 'Test Tank Mitigation', 0xb91c1c, () => this.bossStrike());
 
         this.keys = this.input.keyboard.addKeys('ONE,TWO,THREE,FOUR');
+        this.keys.ONE.on('down', () => this.castHeal());
+        this.keys.TWO.on('down', () => this.fireDps());
+        this.keys.THREE.on('down', () => this.toggleShield());
+        this.keys.FOUR.on('down', () => this.bossStrike());
 
         //  Seed active mid-flight Heal arc & DPS bolt so all 3 roles show instantly
         this.castHeal(0.45);
@@ -179,11 +183,6 @@ class Example extends Phaser.Scene
         const dt = delta / 1000;
         const pulse = (Math.sin(time / 180) + 1) * 0.5;
         this.drawShield(pulse);
-
-        if (Phaser.Input.Keyboard.JustDown(this.keys.ONE)) this.castHeal();
-        if (Phaser.Input.Keyboard.JustDown(this.keys.TWO)) this.fireDps();
-        if (Phaser.Input.Keyboard.JustDown(this.keys.THREE)) this.toggleShield();
-        if (Phaser.Input.Keyboard.JustDown(this.keys.FOUR)) this.bossStrike();
 
         //  Automated Holy Trinity cadence
         this.autoTimer.heal += delta;

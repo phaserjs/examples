@@ -31,10 +31,10 @@ export default class Player extends Phaser.Physics.Arcade.Sprite
 
         this.cursors = scene.input.keyboard.createCursorKeys();
         this.wasd = scene.input.keyboard.addKeys({
-            left: Phaser.Input.Keyboard.KeyCodes.A,
-            right: Phaser.Input.Keyboard.KeyCodes.D
+            left: 'A',
+            right: 'D'
         });
-        this.fireKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.fireKey = scene.input.keyboard.addKey('SPACE');
     }
 
     fire (time)
@@ -46,9 +46,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite
             return;
         }
 
-        bullet.setActive(true).setVisible(true);
-        bullet.body.enable = true;
-        bullet.setPosition(this.x, this.y - 20);
+        bullet.enableBody(true, this.x, this.y - 20, true, true);
         bullet.setScale(1.6);
         bullet.setTint(0x55ff77);
         bullet.setVelocity(0, -540);
@@ -59,9 +57,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite
 
     disableBullet (bullet)
     {
-        bullet.setActive(false).setVisible(false);
-        bullet.body.enable = false;
-        bullet.setVelocity(0, 0);
+        bullet.disableBody(true, true);
     }
 
     clearBullets ()
@@ -73,9 +69,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite
     hit (onFinished)
     {
         this.isRespawning = true;
-        this.setVisible(false);
-        this.body.enable = false;
-        this.setVelocityX(0);
+        this.disableBody(false, true);
 
         //  Display the classic green cannon explosion sprite while waiting to respawn
         const explode = this.scene.add.image(this.x, this.y, 'explode').setScale(1.7);
@@ -93,9 +87,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite
 
     respawn ()
     {
-        this.setPosition(this.spawnX, this.spawnY);
-        this.setVisible(true);
-        this.body.enable = true;
+        this.enableBody(true, this.spawnX, this.spawnY, false, true);
         this.isRespawning = false;
     }
 

@@ -110,7 +110,7 @@ class Example extends Phaser.Scene
         }).setOrigin(0.5);
 
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.input.keyboard.on('keydown-A', () => this.toggleAutoSwitch());
         this.input.keyboard.on('keydown-SPACE', () =>
         {

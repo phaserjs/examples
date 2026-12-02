@@ -181,7 +181,7 @@ class Example extends Phaser.Scene
             {
                 const ch = this.template[r][c];
                 const { x, y } = this.cellPos(r, c);
-                if (ch === '@') { this.pr = r; this.pc = c; this.player.setPosition(x, y).anims.play('dude-turn'); }
+                if (ch === '@') { this.pr = r; this.pc = c; this.player.setPosition(x, y).play('dude-turn'); }
                 if (ch === '$')
                 {
                     const spr = this.add.image(x, y, 'crate').setDisplaySize(54, 54).setDepth(6);
@@ -220,7 +220,7 @@ class Example extends Phaser.Scene
         const pPos = this.cellPos(this.pr, this.pc);
         if (instant)
         {
-            this.player.setPosition(pPos.x, pPos.y).anims.play('dude-turn');
+            this.player.setPosition(pPos.x, pPos.y).play('dude-turn');
             if (crate)
             {
                 const cPos = this.cellPos(crate.r, crate.c);
@@ -232,15 +232,15 @@ class Example extends Phaser.Scene
 
         if (dc < 0)
         {
-            this.player.anims.play('dude-left', true);
+            this.player.play('dude-left', true);
         }
         else if (dc > 0)
         {
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
         else
         {
-            this.player.anims.play('dude-turn');
+            this.player.play('dude-turn');
         }
 
         this.moving = true;
@@ -249,7 +249,7 @@ class Example extends Phaser.Scene
             onComplete: () =>
             {
                 this.moving = false;
-                this.player.anims.play('dude-turn');
+                this.player.play('dude-turn');
                 this.refreshTargets();
             }
         });
@@ -277,7 +277,7 @@ class Example extends Phaser.Scene
         this.pr = h.pr;
         this.pc = h.pc;
         const pPos = this.cellPos(this.pr, this.pc);
-        this.player.setPosition(pPos.x, pPos.y).anims.play('dude-turn');
+        this.player.setPosition(pPos.x, pPos.y).play('dude-turn');
         if (h.crate)
         {
             h.crate.r = h.cr;

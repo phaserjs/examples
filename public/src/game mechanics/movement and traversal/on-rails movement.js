@@ -81,7 +81,12 @@ class Example extends Phaser.Scene
         this.autoFireTimer = 420;
         this.manual = false;
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
+        this.spaceKey.on('down', () =>
+        {
+            this.manual = true;
+            this.fireLaser();
+        });
 
         this.input.on('pointermove', (p) =>
         {
@@ -219,11 +224,6 @@ class Example extends Phaser.Scene
             if (this.cursors.down.isDown) this.aimY += step;
             this.aimX = Phaser.Math.Clamp(this.aimX, 110, 690);
             this.aimY = Phaser.Math.Clamp(this.aimY, 100, 440);
-
-            if (Phaser.Input.Keyboard.JustDown(this.spaceKey))
-            {
-                this.fireLaser();
-            }
         }
 
         //  Bank foreground ship cleanly with reticle offset

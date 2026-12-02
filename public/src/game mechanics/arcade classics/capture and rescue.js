@@ -97,7 +97,7 @@ class Example extends Phaser.Scene
 
         this.cursors = this.input.keyboard.createCursorKeys();
         this.wasd = this.input.keyboard.addKeys('A,D');
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.input.keyboard.on('keydown-R', () => this.resetCycle());
 
         this.input.on('pointermove', (p) =>
@@ -135,9 +135,8 @@ class Example extends Phaser.Scene
         this.bossHp = this.bossMaxHp;
         this.dualMode = false;
 
-        this.boss.setActive(true).setVisible(true).setPosition(400, 165);
+        this.boss.enableBody(true, 400, 165, true, true);
         this.boss.setTint(0x38bdf8).setTintMode(Phaser.TintModes.MULTIPLY);
-        this.boss.body.enable = true;
 
         this.capturedShip.setVisible(true).setPosition(400, 480).setRotation(0).clearTint();
         this.wingman.setVisible(false);
@@ -155,8 +154,7 @@ class Example extends Phaser.Scene
         this.cameras.main.shake(140, 0.008);
 
         //  Disable instead of destroy so pressing [R] can cleanly revive the Boss
-        this.boss.setActive(false).setVisible(false);
-        this.boss.body.enable = false;
+        this.boss.disableBody(true, true);
 
         this.capturedShip.clearTint();
         this.stateText.setText('PHASE: FIGHTER RESCUED!').setColor('#4ade80');

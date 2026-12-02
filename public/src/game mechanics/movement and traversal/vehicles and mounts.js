@@ -114,7 +114,7 @@ class Example extends Phaser.Scene
 
         //  State & controls
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.eKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
+        this.eKey = this.input.keyboard.addKey('E');
         this.mounted = false;
         this.manual = false;
         this.demoTimer = 0;
@@ -122,6 +122,12 @@ class Example extends Phaser.Scene
         this.input.keyboard.on('keydown', () =>
         {
             this.manual = true;
+        });
+
+        this.eKey.on('down', () =>
+        {
+            this.manual = true;
+            this.toggleMount();
         });
 
         this.input.on('pointerdown', () =>
@@ -138,7 +144,7 @@ class Example extends Phaser.Scene
             //  Dismount safely onto the runway
             this.mounted = false;
             this.player.setPosition(this.vehicle.x - 40, this.groundY - 25).setAngle(0);
-            this.player.anims.play('dude-turn');
+            this.player.play('dude-turn');
             this.vehicle.setPosition(this.vehicle.x, this.groundY - 28).setAngle(0);
             this.exhaust.explode(10, this.player.x, this.player.y);
         }
@@ -182,7 +188,7 @@ class Example extends Phaser.Scene
                     this.mounted = false;
                     this.vehicle.setPosition(285, this.groundY - 28).setAngle(0).setFlipX(false);
                     this.player.setPosition(165, this.groundY - 25);
-                    this.player.anims.play('dude-right', true);
+                    this.player.play('dude-right', true);
                     this.stars.forEach((s) => s.setVisible(true));
                     this.demoTimer = 0;
                 }
@@ -194,11 +200,6 @@ class Example extends Phaser.Scene
             else if (this.cursors.right.isDown) moveX = 1;
             if (this.cursors.up.isDown) moveY = -1;
             else if (this.cursors.down.isDown) moveY = 1;
-
-            if (Phaser.Input.Keyboard.JustDown(this.eKey))
-            {
-                this.toggleMount();
-            }
         }
 
         const fx = this.fxGfx;
@@ -218,7 +219,7 @@ class Example extends Phaser.Scene
 
             //  Seat player cleanly in the open cockpit
             this.player.setPosition(this.vehicle.x + (this.vehicle.flipX ? 8 : -8), this.vehicle.y - 16);
-            this.player.anims.play(this.vehicle.flipX ? 'dude-left' : 'dude-right', true);
+            this.player.play(this.vehicle.flipX ? 'dude-left' : 'dude-right', true);
 
             this.mountains.tilePositionX += (moveX !== 0 ? moveX : 1) * 260 * dt;
             this.exhaust.emitParticleAt(this.vehicle.x + (this.vehicle.flipX ? 46 : -46), this.vehicle.y + 4, 2);
@@ -256,17 +257,17 @@ class Example extends Phaser.Scene
             this.player.y = this.groundY - 25;
             if (moveX < 0)
             {
-                this.player.anims.play('dude-left', true);
+                this.player.play('dude-left', true);
                 this.mountains.tilePositionX += moveX * 45 * dt;
             }
             else if (moveX > 0)
             {
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
                 this.mountains.tilePositionX += moveX * 45 * dt;
             }
             else
             {
-                this.player.anims.play('dude-turn');
+                this.player.play('dude-turn');
             }
 
             const near = Math.abs(this.player.x - this.vehicle.x) < 120;

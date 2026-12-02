@@ -77,6 +77,11 @@ class Example extends Phaser.Scene
         }).setOrigin(0.5);
 
         this.cursors = this.input.keyboard.createCursorKeys();
+        this.cursors.space.on('down', () =>
+        {
+            this.autoPlay = false;
+            this.fireBullet();
+        });
         this.input.on('pointermove', (p) =>
         {
             this.autoPlay = false;
@@ -170,12 +175,6 @@ class Example extends Phaser.Scene
         {
             this.autoPlay = false;
             this.ship.x = Math.min(730, this.ship.x + 360 * dt);
-        }
-
-        if (Phaser.Input.Keyboard.JustDown(this.cursors.space))
-        {
-            this.autoPlay = false;
-            this.fireBullet();
         }
 
         //  Auto-demo tracks lowest alien and fires regularly

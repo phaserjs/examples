@@ -263,7 +263,7 @@ class Example extends Phaser.Scene
         if (this.nodeQueue.length === 0)
         {
             this.moving = false;
-            this.player.anims.play('dude-turn', true);
+            this.player.play('dude-turn', true);
             this.clearNode(this.currentIdx);
 
             if (!this.manual)
@@ -292,15 +292,15 @@ class Example extends Phaser.Scene
         const dx = dest.x - this.player.x;
         if (dx < -4)
         {
-            this.player.anims.play('dude-left', true);
+            this.player.play('dude-left', true);
         }
         else if (dx > 4)
         {
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
         else
         {
-            this.player.anims.play('dude-turn', true);
+            this.player.play('dude-turn', true);
         }
 
         this.tweens.add({

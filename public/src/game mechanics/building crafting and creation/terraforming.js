@@ -268,12 +268,12 @@ class Example extends Phaser.Scene
         if (this.explorerPause > 0)
         {
             this.explorerPause -= dt;
-            this.explorer.anims.play('dude-turn');
+            this.explorer.play('dude-turn');
         }
         else
         {
             this.explorer.x += this.explorerDir * 36 * dt;
-            this.explorer.anims.play(this.explorerDir < 0 ? 'dude-left' : 'dude-right', true);
+            this.explorer.play(this.explorerDir < 0 ? 'dude-left' : 'dude-right', true);
             if (this.explorer.x > 255)
             {
                 this.explorer.x = 255;

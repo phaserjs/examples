@@ -84,7 +84,7 @@ class Example extends Phaser.Scene
 
         this.player = this.physics.add.sprite(220, 488, 'dude', 4).setDepth(6);
         this.player.setCollideWorldBounds(true);
-        this.player.body.setSize(22, 42).setOffset(5, 6);
+        this.player.setBodySize(22, 42).setOffset(5, 6);
 
         this.isClimbing = false;
         this.activeLadder = null;
@@ -156,6 +156,27 @@ class Example extends Phaser.Scene
 
         this.cursors = this.input.keyboard.createCursorKeys();
         this.wasd = this.input.keyboard.addKeys('W,A,S,D,SPACE');
+        this.wasd.SPACE.on('down', () =>
+        {
+            this.manualControl = true;
+
+            if (this.clearing)
+            {
+                return;
+            }
+
+            if (this.isClimbing)
+            {
+                this.isClimbing = false;
+                this.activeLadder = null;
+                this.player.body.setAllowGravity(true);
+                this.player.setVelocityY(-430);
+            }
+            else if (this.player.body.onFloor())
+            {
+                this.player.setVelocityY(-440);
+            }
+        });
         this.input.keyboard.on('keydown-R', () => this.spawnStage(this.stage, false));
 
         this.spawnStage(1, true);
@@ -210,7 +231,7 @@ class Example extends Phaser.Scene
         this.activeLadder = null;
         this.player.body.setAllowGravity(true);
         this.player.setPosition(preProgress ? 260 : 95, 488).setVelocity(0, 0);
-        this.player.anims.play('turn');
+        this.player.play('turn');
         this.demoStep = 0;
 
         const coords = [
@@ -274,7 +295,6 @@ class Example extends Phaser.Scene
         const right = this.cursors.right.isDown || this.wasd.D.isDown;
         const up = this.cursors.up.isDown || this.wasd.W.isDown;
         const down = this.cursors.down.isDown || this.wasd.S.isDown;
-        const jumpPressed = Phaser.Input.Keyboard.JustDown(this.wasd.SPACE);
 
         if (left || right || up || down || this.wasd.SPACE.isDown)
         {
@@ -307,15 +327,8 @@ class Example extends Phaser.Scene
 
             if (this.isClimbing)
             {
-                //  Leave climbing if jumping off or stepping clear of the ladder
-                if (jumpPressed)
-                {
-                    this.isClimbing = false;
-                    this.activeLadder = null;
-                    this.player.body.setAllowGravity(true);
-                    this.player.setVelocityY(-430);
-                }
-                else if (!ladder)
+                //  Leave climbing if stepping clear of the ladder
+                if (!ladder)
                 {
                     this.isClimbing = false;
                     this.activeLadder = null;
@@ -351,9 +364,9 @@ class Example extends Phaser.Scene
                         this.player.body.setAllowGravity(true);
                     }
 
-                    if (vx < 0) this.player.anims.play('left', true);
-                    else if (vx > 0) this.player.anims.play('right', true);
-                    else this.player.anims.play('turn', true);
+                    if (vx < 0) this.player.play('left', true);
+                    else if (vx > 0) this.player.play('right', true);
+                    else this.player.play('turn', true);
                 }
             }
             else
@@ -362,12 +375,11 @@ class Example extends Phaser.Scene
                 const vx = (right ? 240 : 0) - (left ? 240 : 0);
                 this.player.setVelocityX(vx);
 
-                if (vx < 0) this.player.anims.play('left', true);
-                else if (vx > 0) this.player.anims.play('right', true);
-                else this.player.anims.play('turn', true);
+                if (vx < 0) this.player.play('left', true);
+                else if (vx > 0) this.player.play('right', true);
+                else this.player.play('turn', true);
 
-                const onFloor = this.player.body.blocked.down || this.player.body.touching.down;
-                if ((jumpPressed || (up && !ladder)) && onFloor)
+                if (up && !ladder && this.player.body.onFloor())
                 {
                     this.player.setVelocityY(-440);
                 }
@@ -384,7 +396,7 @@ class Example extends Phaser.Scene
             this.clearing = true;
             this.isClimbing = false;
             this.player.setVelocity(0, 0);
-            this.player.anims.play('turn');
+            this.player.play('turn');
             this.sparks.explode(30, this.exitPos.x, this.exitPos.y);
             this.banner.setText(`STAGE ${this.stage} CLEAR!`).setAlpha(1).setScale(0.75);
             this.tweens.add({
@@ -439,7 +451,7 @@ class Example extends Phaser.Scene
             {
                 const dir = dx > 0 ? 1 : -1;
                 this.player.setVelocityX(dir * 200);
-                this.player.anims.play(dir > 0 ? 'right' : 'left', true);
+                this.player.play(dir > 0 ? 'right' : 'left', true);
             }
         }
         else
@@ -448,7 +460,7 @@ class Example extends Phaser.Scene
             this.player.body.setAllowGravity(false);
             this.player.x = Phaser.Math.Linear(this.player.x, wp.ladderX, 0.3);
             this.player.setVelocity(0, -170);
-            this.player.anims.play('turn', true);
+            this.player.play('turn', true);
 
             if (this.player.body.bottom <= wp.targetFootY + 1)
             {

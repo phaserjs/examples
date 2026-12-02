@@ -66,7 +66,7 @@ class Example extends Phaser.Scene
         }
 
         this.player = this.physics.add.sprite(195, 488, 'player', 4).setScale(1.0).setDepth(6);
-        this.player.body.setSize(22, 42).setOffset(5, 6);
+        this.player.setBodySize(22, 42).setOffset(5, 6);
         this.player.setCollideWorldBounds(true);
         this.physics.add.collider(this.player, this.platforms);
 
@@ -139,7 +139,7 @@ class Example extends Phaser.Scene
 
         this.cursors = this.input.keyboard.createCursorKeys();
         this.wasd = this.input.keyboard.addKeys('W,A,S,D');
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.input.on('pointerdown', (p) =>
         {
             if (p.y > 70)
@@ -193,8 +193,7 @@ class Example extends Phaser.Scene
         e.dead = true;
         e.trapped = false;
         e.tag.setVisible(false);
-        e.sprite.setVisible(false);
-        e.sprite.body.enable = false;
+        e.sprite.disableBody(true, true);
 
         this.popped++;
         this.score += 1000;
@@ -213,9 +212,9 @@ class Example extends Phaser.Scene
         this.time.delayedCall(2800, () =>
         {
             e.dead = false;
-            e.sprite.body.enable = true;
+            e.sprite.setScale(0.42);
+            e.sprite.enableBody(true, Phaser.Math.Between(180, 620), 115, true, true);
             e.sprite.body.setAllowGravity(true);
-            e.sprite.setScale(0.42).setPosition(Phaser.Math.Between(180, 620), 115).setVisible(true);
         });
     }
 
@@ -245,7 +244,7 @@ class Example extends Phaser.Scene
             {
                 this.facing = Math.sign(vx);
             }
-            if (upDown && this.player.body.touching.down)
+            if (upDown && this.player.body.onFloor())
             {
                 this.player.setVelocityY(-540);
             }
@@ -271,7 +270,7 @@ class Example extends Phaser.Scene
                     {
                         this.facing = Math.sign(vx);
                     }
-                    if (target.sprite.y < this.player.y - 35 && this.player.body.touching.down)
+                    if (target.sprite.y < this.player.y - 35 && this.player.body.onFloor())
                     {
                         this.player.setVelocityY(-550);
                     }
@@ -289,15 +288,15 @@ class Example extends Phaser.Scene
         const pvx = this.player.body.velocity.x;
         if (pvx < -10)
         {
-            this.player.anims.play('dude-left', true);
+            this.player.play('dude-left', true);
         }
         else if (pvx > 10)
         {
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
         else
         {
-            this.player.anims.play('dude-turn');
+            this.player.play('dude-turn');
         }
 
         //  Update flying bubbles

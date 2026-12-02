@@ -135,6 +135,11 @@ class Example extends Phaser.Scene
         this.cursors = this.input.keyboard.createCursorKeys();
         this.wasd = this.input.keyboard.addKeys('W,A,D');
         this.keyR = this.input.keyboard.addKey('R');
+        this.keyR.on('down', () =>
+        {
+            this.autoDemo = false;
+            this.resetGame();
+        });
         this.input.keyboard.on('keydown', () =>
         {
             this.autoDemo = false;
@@ -174,13 +179,6 @@ class Example extends Phaser.Scene
 
     update ()
     {
-        if (Phaser.Input.Keyboard.JustDown(this.keyR))
-        {
-            this.autoDemo = false;
-            this.resetGame();
-            return;
-        }
-
         if (this.gameOver || this.isDying)
         {
             return;
@@ -189,27 +187,27 @@ class Example extends Phaser.Scene
         if (this.autoDemo)
         {
             this.player.setVelocityX(190);
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
         else
         {
             if (this.cursors.left.isDown || this.wasd.A.isDown)
             {
                 this.player.setVelocityX(-230);
-                this.player.anims.play('dude-left', true);
+                this.player.play('dude-left', true);
             }
             else if (this.cursors.right.isDown || this.wasd.D.isDown)
             {
                 this.player.setVelocityX(230);
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
             }
             else
             {
                 this.player.setVelocityX(0);
-                this.player.anims.play('dude-turn');
+                this.player.play('dude-turn');
             }
 
-            if ((this.cursors.up.isDown || this.wasd.W.isDown || this.cursors.space.isDown) && this.player.body.blocked.down)
+            if ((this.cursors.up.isDown || this.wasd.W.isDown || this.cursors.space.isDown) && this.player.body.onFloor())
             {
                 this.player.setVelocityY(-440);
             }
@@ -226,9 +224,7 @@ class Example extends Phaser.Scene
     {
         this.isDying = true;
         this.lives = Math.max(0, this.lives - 1);
-        this.player.setVelocity(0, 0);
-        this.player.body.enable = false;
-        this.player.setVisible(false);
+        this.player.disableBody(true, true);
 
         this.burst.explode(22, this.player.x, 505);
         this.cameras.main.shake(150, 0.008);
@@ -272,10 +268,8 @@ class Example extends Phaser.Scene
 
         this.time.delayedCall(850, () =>
         {
-            this.player.setPosition(this.autoDemo ? 290 : 120, 380);
-            this.player.anims.play('dude-turn');
-            this.player.setVisible(true);
-            this.player.body.enable = true;
+            this.player.enableBody(true, this.autoDemo ? 290 : 120, 380, true, true);
+            this.player.play('dude-turn');
             this.isDying = false;
             this.tweens.add({ targets: this.player, alpha: { from: 0.25, to: 1 }, duration: 120, repeat: 4, yoyo: true });
         });
@@ -313,11 +307,9 @@ class Example extends Phaser.Scene
         this.gameOverBox.setVisible(false);
         this.lifeIcons.forEach((icon) => icon.setAlpha(1).setScale(0.58));
         this.statusText.setText('3 TRIES REMAINING').setColor('#fef08a');
-        this.player.setPosition(this.autoDemo ? 310 : 120, 380);
-        this.player.setVelocity(0, 0);
-        this.player.anims.play('dude-turn');
-        this.player.setVisible(true).setAlpha(1);
-        this.player.body.enable = true;
+        this.player.enableBody(true, this.autoDemo ? 310 : 120, 380, true, true);
+        this.player.play('dude-turn');
+        this.player.setAlpha(1);
     }
 }
 

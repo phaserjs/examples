@@ -226,15 +226,15 @@ class Example extends Phaser.Scene
 
         if (dx < -4)
         {
-            this.player.anims.play('dude-left', true);
+            this.player.play('dude-left', true);
         }
         else if (dx > 4)
         {
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
         else
         {
-            this.player.anims.play('dude-turn', true);
+            this.player.play('dude-turn', true);
         }
 
         this.tweens.add({
@@ -247,7 +247,7 @@ class Example extends Phaser.Scene
             {
                 this.currentRoom = target;
                 this.moving = false;
-                this.player.anims.play('dude-turn', true);
+                this.player.play('dude-turn', true);
                 if (target === 5 && !this.shortcutOpen)
                 {
                     this.setShortcut(true);

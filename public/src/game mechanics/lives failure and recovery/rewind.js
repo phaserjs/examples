@@ -207,7 +207,7 @@ class Example extends Phaser.Scene
         if (wantRewind && this.history.length > 1)
         {
             this.setRewindVisuals(true);
-            this.player.anims.stop();
+            this.player.stop();
 
             //  Pop frames smoothly (~35 fps during auto-demo rewind so the reverse curve stays vivid!)
             this.rewindStepAcc += this.autoDemo ? dt * 36 : dt * 65;
@@ -238,7 +238,7 @@ class Example extends Phaser.Scene
             if (this.autoDemo)
             {
                 this.vx = 235;
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
                 if (this.autoJumpAfterRewind && this.onGround && this.player.x >= 365 && this.player.x <= 395)
                 {
                     this.vy = -490;
@@ -250,17 +250,17 @@ class Example extends Phaser.Scene
                 if (this.cursors.left.isDown || this.wasd.A.isDown)
                 {
                     this.vx = -245;
-                    this.player.anims.play('dude-left', true);
+                    this.player.play('dude-left', true);
                 }
                 else if (this.cursors.right.isDown || this.wasd.D.isDown)
                 {
                     this.vx = 245;
-                    this.player.anims.play('dude-right', true);
+                    this.player.play('dude-right', true);
                 }
                 else
                 {
                     this.vx = 0;
-                    this.player.anims.play('dude-turn');
+                    this.player.play('dude-turn');
                 }
 
                 if ((this.cursors.up.isDown || this.wasd.W.isDown || this.cursors.space.isDown) && this.onGround)

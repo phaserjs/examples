@@ -91,12 +91,12 @@ class Example extends Phaser.Scene
         this.roughDude = this.physics.add.sprite(110, 215, 'dude', 4).setScale(1.2);
         this.roughDude.setCollideWorldBounds(true).setBounceX(0.2);
         this.roughDude.setDragX(920).setMaxVelocity(520, 600);
-        this.roughDude.body.setGravityY(900);
+        this.roughDude.setGravityY(900);
 
         this.iceDude = this.physics.add.sprite(110, 396, 'dude', 4).setScale(1.2).setTint(0xbbeeff);
         this.iceDude.setCollideWorldBounds(true).setBounceX(0.35);
         this.iceDude.setDragX(55).setMaxVelocity(520, 600);
-        this.iceDude.body.setGravityY(900);
+        this.iceDude.setGravityY(900);
 
         this.physics.add.collider(this.roughDude, this.roughGround);
         this.physics.add.collider(this.iceDude, this.iceGround);
@@ -215,8 +215,8 @@ class Example extends Phaser.Scene
     {
         this.roughDude.setPosition(110, 215).setVelocity(470, 0);
         this.iceDude.setPosition(110, 396).setVelocity(470, 0);
-        this.roughDude.anims.play('dude-right', true);
-        this.iceDude.anims.play('dude-right', true);
+        this.roughDude.play('dude-right', true);
+        this.iceDude.play('dude-right', true);
         this.roughStart = 110;
         this.iceStart = 110;
         this.autoTimer = 0;
@@ -226,15 +226,15 @@ class Example extends Phaser.Scene
     {
         if (vx < -10)
         {
-            sprite.anims.play('dude-left', true);
+            sprite.play('dude-left', true);
         }
         else if (vx > 10)
         {
-            sprite.anims.play('dude-right', true);
+            sprite.play('dude-right', true);
         }
         else
         {
-            sprite.anims.play('dude-turn');
+            sprite.play('dude-turn');
         }
     }
 

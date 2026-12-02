@@ -48,7 +48,7 @@ class Example extends Phaser.Scene
 
         //  Lander with constant downward lunar gravity
         this.lander = this.physics.add.sprite(400, 250, 'lander').setScale(1.95);
-        this.lander.body.setGravityY(125);
+        this.lander.setGravityY(125);
         this.lander.setCollideWorldBounds(true);
 
         //  Header & Flight Telemetry HUD
@@ -92,8 +92,13 @@ class Example extends Phaser.Scene
 
         //  Controls & state
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-        this.rKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.R);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
+        this.rKey = this.input.keyboard.addKey('R');
+
+        this.rKey.on('down', () =>
+        {
+            this.resetLander();
+        });
 
         this.fuel = 100;
         this.landed = false;
@@ -130,11 +135,6 @@ class Example extends Phaser.Scene
     update (time, delta)
     {
         const dt = delta / 1000;
-
-        if (Phaser.Input.Keyboard.JustDown(this.rKey))
-        {
-            this.resetLander();
-        }
 
         if (this.landed)
         {
@@ -178,7 +178,7 @@ class Example extends Phaser.Scene
             const px = -by;
             const py = bx;
 
-            this.lander.body.setAcceleration(
+            this.lander.setAcceleration(
                 Math.cos(thrustAngle) * 285,
                 Math.sin(thrustAngle) * 285
             );
@@ -205,7 +205,7 @@ class Example extends Phaser.Scene
         }
         else
         {
-            this.lander.body.setAcceleration(0, 0);
+            this.lander.setAcceleration(0, 0);
         }
 
         //  Check landing / ground impact

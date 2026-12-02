@@ -73,7 +73,7 @@ class Example extends Phaser.Scene
         //  Player starting mid-shaft launching off the left wall
         this.player = this.physics.add.sprite(262, 342, 'dude', 4).setScale(1.1);
         this.player.setCollideWorldBounds(true);
-        this.player.body.setGravityY(1050);
+        this.player.setGravityY(1050);
         this.physics.add.collider(this.player, this.walls);
 
         //  Header & State Pill
@@ -105,12 +105,20 @@ class Example extends Phaser.Scene
 
         //  State & controls
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.manual = false;
         this.wallLockMs = 0;
         this.demoDir = 1;
         this.demoTimer = 0;
         this.sparkTimer = 0;
+
+        const onJump = () =>
+        {
+            this.manual = true;
+            this.tryJump();
+        };
+        this.spaceKey.on('down', onJump);
+        this.cursors.up.on('down', onJump);
 
         this.input.keyboard.on('keydown', () =>
         {
@@ -125,7 +133,7 @@ class Example extends Phaser.Scene
 
         //  Launch initial wall kick right away so zig-zag climbing is active immediately
         this.player.setVelocity(390, -500);
-        this.player.anims.play('dude-right', true);
+        this.player.play('dude-right', true);
         this.sparks.explode(14, 244, 342);
     }
 
@@ -135,7 +143,7 @@ class Example extends Phaser.Scene
         const nearLeft = b.blocked.left || b.left <= 243;
         const nearRight = b.blocked.right || b.right >= 557;
 
-        if (b.blocked.down)
+        if (b.onFloor())
         {
             this.player.setVelocityY(-520);
         }
@@ -143,7 +151,7 @@ class Example extends Phaser.Scene
         {
             //  Kick diagonally off left wall
             this.player.setVelocity(390, -510);
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
             this.wallLockMs = 160;
             this.sparks.explode(14, b.left, this.player.y);
             this.stateText.setText('WALL KICK →').setColor('#ffd166');
@@ -152,7 +160,7 @@ class Example extends Phaser.Scene
         {
             //  Kick diagonally off right wall
             this.player.setVelocity(-390, -510);
-            this.player.anims.play('dude-left', true);
+            this.player.play('dude-left', true);
             this.wallLockMs = 160;
             this.sparks.explode(14, b.right, this.player.y);
             this.stateText.setText('← WALL KICK').setColor('#ffd166');
@@ -162,7 +170,7 @@ class Example extends Phaser.Scene
     update (time, delta)
     {
         const b = this.player.body;
-        const onWall = !b.blocked.down && (b.blocked.left || b.blocked.right);
+        const onWall = !b.onFloor() && b.onWall();
 
         if (this.wallLockMs > 0)
         {
@@ -180,7 +188,7 @@ class Example extends Phaser.Scene
                 {
                     //  Reset cleanly after reaching the top
                     this.player.setPosition(256, 465).setVelocity(390, -510);
-                    this.player.anims.play('dude-right', true);
+                    this.player.play('dude-right', true);
                     this.trail = [];
                     this.demoDir = 1;
                 }
@@ -190,16 +198,16 @@ class Example extends Phaser.Scene
                     this.tryJump();
                 }
             }
-            else if (b.blocked.down)
+            else if (b.onFloor())
             {
                 this.player.setVelocity(390 * this.demoDir, -510);
-                this.player.anims.play(this.demoDir < 0 ? 'dude-left' : 'dude-right', true);
+                this.player.play(this.demoDir < 0 ? 'dude-left' : 'dude-right', true);
             }
             else
             {
                 //  Keep gentle horizontal press so rising wall contacts still slide cleanly
                 this.player.setVelocityX(390 * this.demoDir);
-                this.player.anims.play(this.demoDir < 0 ? 'dude-left' : 'dude-right', true);
+                this.player.play(this.demoDir < 0 ? 'dude-left' : 'dude-right', true);
             }
         }
         else
@@ -209,23 +217,18 @@ class Example extends Phaser.Scene
                 if (this.cursors.left.isDown)
                 {
                     this.player.setVelocityX(-260);
-                    this.player.anims.play('dude-left', true);
+                    this.player.play('dude-left', true);
                 }
                 else if (this.cursors.right.isDown)
                 {
                     this.player.setVelocityX(260);
-                    this.player.anims.play('dude-right', true);
+                    this.player.play('dude-right', true);
                 }
                 else
                 {
                     this.player.setVelocityX(0);
-                    this.player.anims.play('dude-turn');
+                    this.player.play('dude-turn');
                 }
-            }
-
-            if (Phaser.Input.Keyboard.JustDown(this.spaceKey) || Phaser.Input.Keyboard.JustDown(this.cursors.up))
-            {
-                this.tryJump();
             }
         }
 
@@ -243,7 +246,7 @@ class Example extends Phaser.Scene
                 this.sparks.emitParticleAt(sx, this.player.y, 2);
             }
         }
-        else if (b.blocked.down)
+        else if (b.onFloor())
         {
             this.stateText.setText('GROUNDED').setColor('#a8dadc');
         }

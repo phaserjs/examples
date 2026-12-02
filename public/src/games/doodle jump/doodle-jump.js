@@ -101,8 +101,8 @@ class DoodleJump extends Phaser.Scene
         this.player = this.physics.add.sprite(240, 500, 'dude', 4);
         this.player.setScale(1.25);
         this.player.setDepth(8);
-        this.player.body.setSize(20, 40);
-        this.player.body.setOffset(6, 8);
+        this.player.setBodySize(20, 40);
+        this.player.setOffset(6, 8);
         this.player.body.setAllowGravity(false);
 
         //  One-way bounce collider: only triggers while player is falling downward
@@ -152,10 +152,17 @@ class DoodleJump extends Phaser.Scene
         //  Controls
         this.cursors = this.input.keyboard.createCursorKeys();
         this.wasd = this.input.keyboard.addKeys({
-            left: Phaser.Input.Keyboard.KeyCodes.A,
-            right: Phaser.Input.Keyboard.KeyCodes.D
+            left: 'A',
+            right: 'D'
         });
-        this.startKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.startKey = this.input.keyboard.addKey('SPACE');
+        this.startKey.on('down', () =>
+        {
+            if (this.state !== 'playing')
+            {
+                this.startGame();
+            }
+        });
 
         this.input.on('pointerdown', () =>
         {
@@ -238,15 +245,13 @@ class DoodleJump extends Phaser.Scene
 
     configurePlatform (plat, x, y, type)
     {
-        plat.setPosition(x, y);
         plat.setDisplaySize(92, 18);
-        plat.setActive(true).setVisible(true);
+        plat.enableBody(true, x, y, true, true);
         plat.setAlpha(1);
         plat.setDepth(4);
         plat.setData('type', type);
 
         //  One-way platform collision: only top surface catches the falling player
-        plat.body.enable = true;
         plat.body.checkCollision.up = true;
         plat.body.checkCollision.down = false;
         plat.body.checkCollision.left = false;
@@ -376,11 +381,6 @@ class DoodleJump extends Phaser.Scene
     {
         if (this.state !== 'playing')
         {
-            if (Phaser.Input.Keyboard.JustDown(this.startKey))
-            {
-                this.startGame();
-            }
-
             return;
         }
 
@@ -407,7 +407,7 @@ class DoodleJump extends Phaser.Scene
         else
         {
             this.player.setVelocityX(this.player.body.velocity.x * 0.88);
-            this.player.anims.stop();
+            this.player.stop();
             this.player.setFrame(4);
         }
 

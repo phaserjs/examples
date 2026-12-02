@@ -85,7 +85,24 @@ class Example extends Phaser.Scene
         }).setOrigin(0.5);
 
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
+
+        this.spaceKey.on('down', () =>
+        {
+            this.manualControl = true;
+            this.charging = true;
+            this.charge = 0;
+        });
+
+        this.spaceKey.on('up', () =>
+        {
+            if (this.manualControl && this.charging)
+            {
+                this.releaseShot(this.charge, this.ship.x + 48, this.ship.y);
+                this.charging = false;
+                this.charge = 0;
+            }
+        });
 
         this.input.on('pointerdown', () =>
         {
@@ -149,7 +166,7 @@ class Example extends Phaser.Scene
     {
         const dt = delta / 1000;
 
-        if (this.cursors.up.isDown || this.cursors.down.isDown || Phaser.Input.Keyboard.JustDown(this.spaceKey))
+        if (this.cursors.up.isDown || this.cursors.down.isDown)
         {
             this.manualControl = true;
         }
@@ -162,20 +179,9 @@ class Example extends Phaser.Scene
             this.ship.setVelocityY(vy);
             this.ship.y = Phaser.Math.Clamp(this.ship.y, 95, 425);
 
-            if (Phaser.Input.Keyboard.JustDown(this.spaceKey))
-            {
-                this.charging = true;
-                this.charge = 0;
-            }
             if (this.charging)
             {
                 this.charge = Math.min(1, this.charge + dt * 0.72);
-            }
-            if (Phaser.Input.Keyboard.JustUp(this.spaceKey) && this.charging)
-            {
-                this.releaseShot(this.charge, this.ship.x + 48, this.ship.y);
-                this.charging = false;
-                this.charge = 0;
             }
         }
         else

@@ -57,7 +57,27 @@ class Example extends Phaser.Scene
         }).setOrigin(0.5);
 
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
+
+        //  Start Jump Buffer timer whenever jump is pressed
+        const bufferJump = () =>
+        {
+            this.jumpBufferTimer = this.BUFFER_MS;
+        };
+
+        //  Variable jump height: releasing jump early cuts upward velocity
+        const cutJump = () =>
+        {
+            if (this.player.body.velocity.y < -180)
+            {
+                this.player.setVelocityY(this.player.body.velocity.y * 0.45);
+            }
+        };
+
+        this.cursors.up.on('down', bufferJump);
+        this.spaceKey.on('down', bufferJump);
+        this.cursors.up.on('up', cutJump);
+        this.spaceKey.on('up', cutJump);
     }
 
     update (time, delta)
@@ -79,7 +99,7 @@ class Example extends Phaser.Scene
         }
 
         //  1. Refresh Coyote Time while grounded; count down once airborne
-        if (this.player.body.blocked.down)
+        if (this.player.body.onFloor())
         {
             this.coyoteTimer = this.COYOTE_MS;
         }
@@ -88,20 +108,10 @@ class Example extends Phaser.Scene
             this.coyoteTimer = Math.max(0, this.coyoteTimer - delta);
         }
 
-        //  2. Start Jump Buffer timer whenever jump is pressed
-        if (Phaser.Input.Keyboard.JustDown(this.cursors.up) || Phaser.Input.Keyboard.JustDown(this.spaceKey))
-        {
-            this.jumpBufferTimer = this.BUFFER_MS;
-        }
-        else
-        {
-            this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - delta);
-        }
-
-        //  3. Execute jump whenever BOTH timers are active
+        //  2. Execute jump whenever BOTH timers are active
         if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0)
         {
-            const wasCoyote = !this.player.body.blocked.down;
+            const wasCoyote = !this.player.body.onFloor();
             this.player.setVelocityY(-540);
             this.coyoteTimer = 0;
             this.jumpBufferTimer = 0;
@@ -109,12 +119,10 @@ class Example extends Phaser.Scene
             this.eventLabel.setText(wasCoyote ? 'COYOTE JUMP SAVED YOU!' : 'CRISP JUMP!');
             this.eventLabel.setColor(wasCoyote ? '#66ffaa' : '#ffee88');
         }
-
-        //  Variable jump height: releasing jump early cuts upward velocity
-        if ((Phaser.Input.Keyboard.JustUp(this.cursors.up) || Phaser.Input.Keyboard.JustUp(this.spaceKey)) &&
-            this.player.body.velocity.y < -180)
+        else if (this.jumpBufferTimer > 0)
         {
-            this.player.setVelocityY(this.player.body.velocity.y * 0.45);
+            //  3. Count down any buffered jump window
+            this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - delta);
         }
 
         this.coyoteBar.width = 158 * (this.coyoteTimer / this.COYOTE_MS);

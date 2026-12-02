@@ -27,11 +27,11 @@ class Example extends Phaser.Scene
             align: 'center'
         }).setOrigin(0.5);
 
-        //  2. Trimmed box using setSize() + setOffset() for forgiving player hitboxes
+        //  2. Trimmed box using setBodySize() + setOffset() for forgiving player hitboxes
         const s2 = this.physics.add.sprite(400, 280, 'spaceman').setScale(0.85);
-        s2.body.setSize(76, 125).setOffset(38, 28);
+        s2.setBodySize(76, 125).setOffset(38, 28);
         s2.setCollideWorldBounds(true).setBounce(1).setVelocity(-110, 95);
-        this.add.text(400, 490, 'Trimmed Box\nsetSize() + setOffset()', {
+        this.add.text(400, 490, 'Trimmed Box\nsetBodySize() + setOffset()', {
             fontFamily: 'Arial',
             fontSize: '15px',
             color: '#99ffbb',
@@ -40,7 +40,7 @@ class Example extends Phaser.Scene
 
         //  3. Circular body using setCircle(radius, offsetX, offsetY)
         const s3 = this.physics.add.sprite(630, 280, 'spikedball').setScale(1.3);
-        s3.body.setCircle(36, 12, 12);
+        s3.setCircle(36, 12, 12);
         s3.setCollideWorldBounds(true).setBounce(1).setVelocity(-95, -110);
         this.add.text(630, 490, 'Circular Body\nsetCircle(36, 12, 12)', {
             fontFamily: 'Arial',

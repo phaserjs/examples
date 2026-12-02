@@ -24,10 +24,10 @@ export default class Pacman extends Phaser.GameObjects.Sprite
         //  Bind both Arrow keys and WASD
         this.cursors = scene.input.keyboard.createCursorKeys();
         this.wasd = scene.input.keyboard.addKeys({
-            up: Phaser.Input.Keyboard.KeyCodes.W,
-            down: Phaser.Input.Keyboard.KeyCodes.S,
-            left: Phaser.Input.Keyboard.KeyCodes.A,
-            right: Phaser.Input.Keyboard.KeyCodes.D
+            up: 'W',
+            down: 'S',
+            left: 'A',
+            right: 'D'
         });
     }
 
@@ -35,7 +35,7 @@ export default class Pacman extends Phaser.GameObjects.Sprite
     {
         this.setPosition(this.spawnX, this.spawnY);
         this.setVisible(true);
-        this.anims.stop();
+        this.stop();
         this.setFrame(2);
         this.dir = 'left';
         this.nextDir = 'left';

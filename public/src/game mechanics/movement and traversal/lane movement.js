@@ -100,8 +100,8 @@ class Example extends Phaser.Scene
 
         //  Controls & state
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.wKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
-        this.sKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S);
+        this.wKey = this.input.keyboard.addKey('W');
+        this.sKey = this.input.keyboard.addKey('S');
         this.manual = false;
         this.dodged = 0;
         this.stars = 0;
@@ -112,6 +112,23 @@ class Example extends Phaser.Scene
         {
             this.manual = true;
         });
+
+        const moveUp = () =>
+        {
+            this.manual = true;
+            this.switchLane(this.currentLane - 1);
+        };
+
+        const moveDown = () =>
+        {
+            this.manual = true;
+            this.switchLane(this.currentLane + 1);
+        };
+
+        this.cursors.up.on('down', moveUp);
+        this.wKey.on('down', moveUp);
+        this.cursors.down.on('down', moveDown);
+        this.sKey.on('down', moveDown);
 
         //  Click anywhere on the road to snap directly to that lane
         this.input.on('pointerdown', (p) =>
@@ -178,19 +195,8 @@ class Example extends Phaser.Scene
             }
         }
 
-        //  Player input or smart lane-dodging auto-demo
-        if (this.manual)
-        {
-            if (Phaser.Input.Keyboard.JustDown(this.cursors.up) || Phaser.Input.Keyboard.JustDown(this.wKey))
-            {
-                this.switchLane(this.currentLane - 1);
-            }
-            else if (Phaser.Input.Keyboard.JustDown(this.cursors.down) || Phaser.Input.Keyboard.JustDown(this.sKey))
-            {
-                this.switchLane(this.currentLane + 1);
-            }
-        }
-        else
+        //  Smart lane-dodging auto-demo
+        if (!this.manual)
         {
             this.aiCooldown = Math.max(0, this.aiCooldown - delta);
             if (this.aiCooldown === 0)

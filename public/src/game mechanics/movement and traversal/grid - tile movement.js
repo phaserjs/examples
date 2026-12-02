@@ -201,15 +201,15 @@ class Example extends Phaser.Scene
 
         if (dc < 0)
         {
-            this.player.anims.play('dude-left', true);
+            this.player.play('dude-left', true);
         }
         else if (dc > 0)
         {
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
         else
         {
-            this.player.anims.play('dude-turn');
+            this.player.play('dude-turn');
         }
 
         this.col = nc;
@@ -301,7 +301,7 @@ class Example extends Phaser.Scene
             else if (this.cursors.right.isDown || this.wasd.D.isDown) this.tryStep(1, 0);
             else if (this.cursors.up.isDown || this.wasd.W.isDown) this.tryStep(0, -1);
             else if (this.cursors.down.isDown || this.wasd.S.isDown) this.tryStep(0, 1);
-            else this.player.anims.play('dude-turn');
+            else this.player.play('dude-turn');
         }
     }
 }

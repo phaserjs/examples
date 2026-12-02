@@ -70,7 +70,7 @@ class Example extends Phaser.Scene
         });
 
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.input.keyboard.on('keydown-D', () => this.launchRandomDive());
     }
 

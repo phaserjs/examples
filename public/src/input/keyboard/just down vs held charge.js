@@ -11,7 +11,7 @@ class Example extends Phaser.Scene
     {
         this.add.image(400, 300, 'bg');
 
-        this.add.text(400, 32, 'Keyboard JustDown (Tap) vs Held Key (Charge Shot)', {
+        this.add.text(400, 32, 'Keyboard Down Event (Tap) vs Held Key (Charge Shot)', {
             fontFamily: 'Arial',
             fontSize: '22px',
             color: '#ffffff'
@@ -23,9 +23,25 @@ class Example extends Phaser.Scene
         this.add.rectangle(140, 368, 124, 16, 0x111a2b).setStrokeStyle(2, 0x55aaff);
         this.chargeFill = this.add.rectangle(80, 368, 0, 12, 0x44eeff).setOrigin(0, 0.5);
 
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.shots = [];
         this.charge = 0;
+
+        //  'down' fires once on initial press (emitOnRepeat is false by default)
+        this.spaceKey.on('down', () =>
+        {
+            this.fireShot(false);
+        });
+
+        //  'up' fires the mega blast when released after charging
+        this.spaceKey.on('up', () =>
+        {
+            if (this.charge >= 0.45)
+            {
+                this.fireShot(true);
+            }
+            this.charge = 0;
+        });
 
         this.status = this.add.text(400, 540, 'Tap SPACE (or click) for rapid shot  |  Hold SPACE (or pointer) to charge mega blast!', {
             fontFamily: 'Arial',
@@ -68,26 +84,10 @@ class Example extends Phaser.Scene
     {
         const dt = delta / 1000;
 
-        //  JustDown fires EXACTLY once on the first frame SPACE is pressed
-        if (Phaser.Input.Keyboard.JustDown(this.spaceKey))
-        {
-            this.fireShot(false);
-        }
-
         //  Held state charges power meter over 1 second
         if (this.spaceKey.isDown || this.pointerHeld)
         {
             this.charge = Math.min(1, this.charge + dt);
-        }
-
-        //  JustUp fires the mega blast when released after charging
-        if (Phaser.Input.Keyboard.JustUp(this.spaceKey))
-        {
-            if (this.charge >= 0.45)
-            {
-                this.fireShot(true);
-            }
-            this.charge = 0;
         }
 
         this.chargeFill.width = 120 * this.charge;

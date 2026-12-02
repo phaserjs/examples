@@ -380,7 +380,7 @@ class Example extends Phaser.Scene
             }
         }
         this.player.setPosition(this.gx + sc * this.cell + 24, this.gy + sr * this.cell + 24).setVisible(true);
-        this.player.anims.play('dude-turn');
+        this.player.play('dude-turn');
         this.pVel = { x: 0, y: 0, onGround: false };
     }
 
@@ -412,15 +412,15 @@ class Example extends Phaser.Scene
         this.pVel.x = (right ? 220 : 0) - (left ? 220 : 0);
         if (this.pVel.x < 0)
         {
-            this.player.anims.play('dude-left', true);
+            this.player.play('dude-left', true);
         }
         else if (this.pVel.x > 0)
         {
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
         else
         {
-            this.player.anims.play('dude-turn');
+            this.player.play('dude-turn');
         }
         if (jump && this.pVel.onGround)
         {

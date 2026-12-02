@@ -134,6 +134,27 @@ class Example extends Phaser.Scene
         this.cursors = this.input.keyboard.createCursorKeys();
         this.keys = this.input.keyboard.addKeys('A,D,W,SPACE,R');
 
+        this.keys.R.on('down', () =>
+        {
+            this.autoDemo = false;
+            this.resetRun(false);
+        });
+
+        const onJump = () =>
+        {
+            this.autoDemo = false;
+
+            if (this.onGround)
+            {
+                this.vy = -545;
+                this.onGround = false;
+            }
+        };
+
+        this.cursors.up.on('down', onJump);
+        this.keys.W.on('down', onJump);
+        this.keys.SPACE.on('down', onJump);
+
         this.autoDemo = true;
         this.resetRun(true);
     }
@@ -178,7 +199,7 @@ class Example extends Phaser.Scene
 
     resetRun (preAdvance)
     {
-        this.player.setPosition(preAdvance ? 132 : 74, this.groundY - 30).anims.play('dude-turn');
+        this.player.setPosition(preAdvance ? 132 : 74, this.groundY - 30).play('dude-turn');
         this.vx = 0;
         this.vy = 0;
         this.onGround = true;
@@ -204,18 +225,10 @@ class Example extends Phaser.Scene
     {
         const dt = Math.min(delta / 1000, 0.04);
 
-        if (Phaser.Input.Keyboard.JustDown(this.keys.R))
-        {
-            this.autoDemo = false;
-            this.resetRun(false);
-            return;
-        }
-
         const left = this.cursors.left.isDown || this.keys.A.isDown;
         const right = this.cursors.right.isDown || this.keys.D.isDown;
-        const jump = Phaser.Input.Keyboard.JustDown(this.cursors.up) || Phaser.Input.Keyboard.JustDown(this.keys.W) || Phaser.Input.Keyboard.JustDown(this.keys.SPACE);
 
-        if (left || right || jump)
+        if (left || right)
         {
             this.autoDemo = false;
         }
@@ -243,24 +256,19 @@ class Example extends Phaser.Scene
         else
         {
             this.vx = left ? -210 : (right ? 210 : 0);
-            if (jump && this.onGround)
-            {
-                this.vy = -545;
-                this.onGround = false;
-            }
         }
 
         if (this.vx < 0)
         {
-            this.player.anims.play('dude-left', true);
+            this.player.play('dude-left', true);
         }
         else if (this.vx > 0)
         {
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
         else
         {
-            this.player.anims.play('dude-turn');
+            this.player.play('dude-turn');
         }
 
         this.vy += 1260 * dt;

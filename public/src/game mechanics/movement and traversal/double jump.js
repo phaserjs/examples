@@ -76,9 +76,9 @@ class Example extends Phaser.Scene
         //  Player starting mid-first-jump so the gold Double Jump pops right away
         this.player = this.physics.add.sprite(330, 390, 'dude', 4).setScale(1.15);
         this.player.setCollideWorldBounds(true);
-        this.player.body.setGravityY(1150);
+        this.player.setGravityY(1150);
         this.player.setVelocity(235, -360);
-        this.player.anims.play('dude-right', true);
+        this.player.play('dude-right', true);
         this.physics.add.collider(this.player, this.platforms);
 
         //  Header & Jump Pips HUD
@@ -120,7 +120,7 @@ class Example extends Phaser.Scene
 
         //  State & controls
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.maxJumps = 2;
         this.jumpsLeft = 1;
         this.jumpStage = 1;
@@ -132,6 +132,15 @@ class Example extends Phaser.Scene
         {
             this.manual = true;
         });
+
+        const onJump = () =>
+        {
+            this.manual = true;
+            this.performJump();
+        };
+
+        this.spaceKey.on('down', onJump);
+        this.cursors.up.on('down', onJump);
 
         this.input.on('pointerdown', () =>
         {
@@ -176,7 +185,7 @@ class Example extends Phaser.Scene
 
     update (time, delta)
     {
-        const onFloor = this.player.body.blocked.down;
+        const onFloor = this.player.body.onFloor();
 
         if (onFloor && this.player.body.velocity.y >= 0)
         {
@@ -192,7 +201,7 @@ class Example extends Phaser.Scene
             if (this.demoStep === 0)
             {
                 this.player.setVelocityX(235);
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
                 if (this.demoTimer >= 120 && onFloor)
                 {
                     this.performJump();
@@ -202,7 +211,7 @@ class Example extends Phaser.Scene
             else if (this.demoStep === 1)
             {
                 this.player.setVelocityX(235);
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
                 if (this.demoTimer >= 540)
                 {
                     this.performJump();
@@ -214,12 +223,12 @@ class Example extends Phaser.Scene
                 if (this.player.x < 640)
                 {
                     this.player.setVelocityX(235);
-                    this.player.anims.play('dude-right', true);
+                    this.player.play('dude-right', true);
                 }
                 else
                 {
                     this.player.setVelocityX(0);
-                    this.player.anims.play('dude-turn');
+                    this.player.play('dude-turn');
                 }
                 if (this.demoTimer >= 2600)
                 {
@@ -235,22 +244,17 @@ class Example extends Phaser.Scene
             if (this.cursors.left.isDown)
             {
                 this.player.setVelocityX(-235);
-                this.player.anims.play('dude-left', true);
+                this.player.play('dude-left', true);
             }
             else if (this.cursors.right.isDown)
             {
                 this.player.setVelocityX(235);
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
             }
             else
             {
                 this.player.setVelocityX(0);
-                this.player.anims.play('dude-turn');
-            }
-
-            if (Phaser.Input.Keyboard.JustDown(this.spaceKey) || Phaser.Input.Keyboard.JustDown(this.cursors.up))
-            {
-                this.performJump();
+                this.player.play('dude-turn');
             }
 
             if (this.player.y > 560)

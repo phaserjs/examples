@@ -108,6 +108,7 @@ class Example extends Phaser.Scene
 
         this.cursors = this.input.keyboard.createCursorKeys();
         this.keyR = this.input.keyboard.addKey('R');
+        this.keyR.on('down', () => this.triggerLoopReset());
         this.input.keyboard.on('keydown', () => { this.autoDemo = false; });
 
         //  Start on Loop #2 with Trap Knowledge already persisted so mechanics read immediately!
@@ -187,12 +188,6 @@ class Example extends Phaser.Scene
 
     update (time, delta)
     {
-        if (Phaser.Input.Keyboard.JustDown(this.keyR))
-        {
-            this.triggerLoopReset();
-            return;
-        }
-
         const dt = delta / 1000;
         this.saw.angle += 240 * dt;
 

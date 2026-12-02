@@ -134,7 +134,6 @@ class Example extends Phaser.Scene
             this.destroyRagdoll(this.ragdolls.shift());
         }
 
-        const MatterBody = Phaser.Physics.Matter.Matter.Body;
         const group = this.matter.world.nextGroup(true);
         const palette = [ 0x38bdf8, 0xf97316, 0x4ade80 ];
         const color = palette[this.ragdolls.length % palette.length];
@@ -177,10 +176,10 @@ class Example extends Phaser.Scene
         //  Give comical launch impulse & tumble spin
         for (const b of bodies)
         {
-            MatterBody.setVelocity(b, { x: vx, y: vy });
+            this.matter.body.setVelocity(b, { x: vx, y: vy });
         }
-        MatterBody.setAngularVelocity(torso, 0.16);
-        MatterBody.setVelocity(head, { x: vx + 1.5, y: vy - 1.5 });
+        this.matter.body.setAngularVelocity(torso, 0.16);
+        this.matter.body.setVelocity(head, { x: vx + 1.5, y: vy - 1.5 });
 
         this.ragdolls.push({
             color,

@@ -89,6 +89,13 @@ class Example extends Phaser.Scene
         this.autoJumpNext = false;
 
         this.cursors = this.input.keyboard.createCursorKeys();
+        const onJump = () =>
+        {
+            this.autoDemo = false;
+            this.tryJump();
+        };
+        this.cursors.up.on('down', onJump);
+        this.cursors.space.on('down', onJump);
         this.input.keyboard.on('keydown', () =>
         {
             this.autoDemo = false;
@@ -234,11 +241,6 @@ class Example extends Phaser.Scene
                 else if (this.cursors.right.isDown)
                 {
                     this.knight.x = Math.min(480, this.knight.x + 240 * dt);
-                }
-
-                if (Phaser.Input.Keyboard.JustDown(this.cursors.up) || Phaser.Input.Keyboard.JustDown(this.cursors.space))
-                {
-                    this.tryJump();
                 }
             }
 

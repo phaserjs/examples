@@ -87,7 +87,12 @@ class Example extends Phaser.Scene
         }).setOrigin(0.5);
 
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
+        this.spaceKey.on('down', () =>
+        {
+            this.manualControl = true;
+            this.fireShot(false);
+        });
         this.input.keyboard.on('keydown-ONE', () => this.setMaxShots(1));
         this.input.keyboard.on('keydown-TWO', () => this.setMaxShots(2));
 
@@ -156,7 +161,7 @@ class Example extends Phaser.Scene
 
     update (time)
     {
-        if (this.cursors.left.isDown || this.cursors.right.isDown || Phaser.Input.Keyboard.JustDown(this.spaceKey))
+        if (this.cursors.left.isDown || this.cursors.right.isDown)
         {
             this.manualControl = true;
         }
@@ -168,11 +173,6 @@ class Example extends Phaser.Scene
             else if (this.cursors.right.isDown) vx = 320;
             this.ship.setVelocityX(vx);
             this.ship.x = Phaser.Math.Clamp(this.ship.x, 60, 740);
-
-            if (Phaser.Input.Keyboard.JustDown(this.spaceKey))
-            {
-                this.fireShot(false);
-            }
         }
         else
         {

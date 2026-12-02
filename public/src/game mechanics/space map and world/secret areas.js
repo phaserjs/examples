@@ -200,7 +200,7 @@ class Example extends Phaser.Scene
         this.secretGlow.setAlpha(0);
         this.secretBanner.setAlpha(0);
         this.player.setPosition(330, 422);
-        this.player.anims.play('dude-turn', true);
+        this.player.play('dude-turn', true);
         this.hudText.setText('Spot the cracked brick wall — plant a bomb to uncover the hidden room!').setColor('#fde047');
         this.buildWall();
     }
@@ -259,7 +259,7 @@ class Example extends Phaser.Scene
         {
             if (!this.manual)
             {
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
                 this.autoWalkTween = this.tweens.add({
                     targets: this.player,
                     x: 565,
@@ -268,7 +268,7 @@ class Example extends Phaser.Scene
                     onComplete: () =>
                     {
                         this.autoWalkTween = null;
-                        this.player.anims.play('dude-turn', true);
+                        this.player.play('dude-turn', true);
                     }
                 });
             }
@@ -300,11 +300,11 @@ class Example extends Phaser.Scene
             }
             const maxX = this.broken ? 720 : 445;
             this.player.x = Phaser.Math.Clamp(this.player.x + vx * 240 * dt, 70, maxX);
-            this.player.anims.play(vx < 0 ? 'dude-left' : 'dude-right', true);
+            this.player.play(vx < 0 ? 'dude-left' : 'dude-right', true);
         }
         else if (this.manual)
         {
-            this.player.anims.play('dude-turn', true);
+            this.player.play('dude-turn', true);
         }
     }
 }

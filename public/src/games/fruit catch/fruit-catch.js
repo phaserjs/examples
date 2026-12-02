@@ -98,8 +98,8 @@ class FruitCatch extends Phaser.Scene
         this.basket.setDepth(5);
 
         //  Trim hitbox to the open rim of the basket so catches look natural
-        this.basket.body.setSize(68, 28);
-        this.basket.body.setOffset(14, 34);
+        this.basket.setBodySize(68, 28);
+        this.basket.setOffset(14, 34);
 
         //  Falling fruits and bombs group
         this.items = this.physics.add.group();
@@ -109,10 +109,17 @@ class FruitCatch extends Phaser.Scene
         //  Support both keyboard (Arrows / A-D) and smooth mouse/touch dragging
         this.cursors = this.input.keyboard.createCursorKeys();
         this.wasd = this.input.keyboard.addKeys({
-            left: Phaser.Input.Keyboard.KeyCodes.A,
-            right: Phaser.Input.Keyboard.KeyCodes.D
+            left: 'A',
+            right: 'D'
         });
-        this.startKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.startKey = this.input.keyboard.addKey('SPACE');
+        this.startKey.on('down', () =>
+        {
+            if (this.state !== 'playing')
+            {
+                this.startGame();
+            }
+        });
 
         this.input.on('pointermove', (pointer) =>
         {
@@ -224,7 +231,7 @@ class FruitCatch extends Phaser.Scene
         item.setData('points', spec.points);
         item.setVelocityY(spec.speed);
         item.setAngularVelocity(Phaser.Math.Between(-90, 90));
-        item.body.setCircle(20, 8, 8);
+        item.setCircle(20, 8, 8);
         item.setDepth(4);
     }
 
@@ -345,11 +352,6 @@ class FruitCatch extends Phaser.Scene
     {
         if (this.state !== 'playing')
         {
-            if (Phaser.Input.Keyboard.JustDown(this.startKey))
-            {
-                this.startGame();
-            }
-
             return;
         }
 

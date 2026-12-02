@@ -102,6 +102,21 @@ class Example extends Phaser.Scene
 
         this.cursors = this.input.keyboard.createCursorKeys();
         this.keyR = this.input.keyboard.addKey('R');
+        this.keyR.on('down', () => this.resetRun());
+        this.cursors.up.on('down', () =>
+        {
+            if (!this.gameOver)
+            {
+                this.laneIdx = Math.max(0, this.laneIdx - 1);
+            }
+        });
+        this.cursors.down.on('down', () =>
+        {
+            if (!this.gameOver)
+            {
+                this.laneIdx = Math.min(2, this.laneIdx + 1);
+            }
+        });
         this.input.on('pointerdown', (p) =>
         {
             if (p.y > 315 && p.y < 535)
@@ -157,12 +172,6 @@ class Example extends Phaser.Scene
 
     update (time, delta)
     {
-        if (Phaser.Input.Keyboard.JustDown(this.keyR))
-        {
-            this.resetRun();
-            return;
-        }
-
         if (this.gameOver)
         {
             return;
@@ -170,15 +179,6 @@ class Example extends Phaser.Scene
 
         const dt = delta / 1000;
 
-        //  Lane switching
-        if (Phaser.Input.Keyboard.JustDown(this.cursors.up))
-        {
-            this.laneIdx = Math.max(0, this.laneIdx - 1);
-        }
-        else if (Phaser.Input.Keyboard.JustDown(this.cursors.down))
-        {
-            this.laneIdx = Math.min(2, this.laneIdx + 1);
-        }
         this.car.y = Phaser.Math.Linear(this.car.y, this.lanes[this.laneIdx], Math.min(1, dt * 12));
 
         //  Speed and scrolling

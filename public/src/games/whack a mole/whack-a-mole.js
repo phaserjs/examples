@@ -196,7 +196,14 @@ class WhackAMole extends Phaser.Scene
             .setCenterAlign()
             .setDepth(35);
 
-        this.startKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.startKey = this.input.keyboard.addKey('SPACE');
+        this.startKey.on('down', () =>
+        {
+            if (this.state !== 'playing')
+            {
+                this.startGame();
+            }
+        });
     }
 
     startGame ()
@@ -472,11 +479,6 @@ class WhackAMole extends Phaser.Scene
     {
         if (this.state !== 'playing')
         {
-            if (Phaser.Input.Keyboard.JustDown(this.startKey))
-            {
-                this.startGame();
-            }
-
             return;
         }
 

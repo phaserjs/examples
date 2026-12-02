@@ -223,7 +223,7 @@ class Example extends Phaser.Scene
         //  Smoothly tilt central diverter gate
         const targetAngle = this.gateDir * 0.44;
         this.gateAngle = Phaser.Math.Linear(this.gateAngle, targetAngle, 0.14);
-        Phaser.Physics.Matter.Matter.Body.setAngle(this.gateBody, this.gateAngle);
+        this.matter.body.setAngle(this.gateBody, this.gateAngle);
         this.gateSprite.setRotation(this.gateAngle);
 
         //  Continuous stream pouring out of pipe spout

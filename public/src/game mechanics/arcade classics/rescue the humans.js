@@ -93,7 +93,7 @@ class Example extends Phaser.Scene
 
         this.cursors = this.input.keyboard.createCursorKeys();
         this.wasd = this.input.keyboard.addKeys('W,A,S,D');
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.input.on('pointerdown', (p) =>
         {
             if (p.y > 70)
@@ -324,15 +324,15 @@ class Example extends Phaser.Scene
             {
                 h.sprite.x += h.walkDir * 16 * dt;
                 if (h.sprite.x < 75 || h.sprite.x > 725) h.walkDir *= -1;
-                h.sprite.anims.play(h.walkDir < 0 ? 'dude-left' : 'dude-right', true);
+                h.sprite.play(h.walkDir < 0 ? 'dude-left' : 'dude-right', true);
             }
             else if (h.state === 'abducted')
             {
-                h.sprite.anims.play('dude-turn');
+                h.sprite.play('dude-turn');
             }
             else if (h.state === 'falling')
             {
-                h.sprite.anims.play('dude-turn');
+                h.sprite.play('dude-turn');
                 h.vy += 120 * dt;
                 h.sprite.y += h.vy * dt;
 
@@ -353,7 +353,7 @@ class Example extends Phaser.Scene
             }
             else if (h.state === 'carried')
             {
-                h.sprite.anims.play('dude-turn');
+                h.sprite.play('dude-turn');
                 h.sprite.setPosition(this.ship.x, this.ship.y + 30);
                 if (h.sprite.y >= 502)
                 {

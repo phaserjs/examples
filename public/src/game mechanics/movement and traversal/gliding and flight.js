@@ -82,9 +82,9 @@ class Example extends Phaser.Scene
 
         //  Player starting just off the high launch cliff, already gliding across the valley
         this.player = this.physics.add.sprite(195, 215, 'dude', 4).setScale(1.15).setDepth(7);
-        this.player.body.setGravityY(560);
+        this.player.setGravityY(560);
         this.player.setVelocity(180, 40);
-        this.player.anims.play('dude-right', true);
+        this.player.play('dude-right', true);
         this.player.setCollideWorldBounds(true);
         this.physics.add.collider(this.player, this.platforms);
         this.facing = 1;
@@ -118,10 +118,21 @@ class Example extends Phaser.Scene
 
         //  Controls
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        this.spaceKey = this.input.keyboard.addKey('SPACE');
         this.manual = false;
         this.pointerDown = false;
         this.isGliding = true;
+
+        const onJump = () =>
+        {
+            this.manual = true;
+            if (this.player.body.onFloor())
+            {
+                this.player.setVelocityY(-400);
+            }
+        };
+        this.spaceKey.on('down', onJump);
+        this.cursors.up.on('down', onJump);
 
         this.input.keyboard.on('keydown', () =>
         {
@@ -159,7 +170,7 @@ class Example extends Phaser.Scene
 
     update ()
     {
-        const onFloor = this.player.body.blocked.down;
+        const onFloor = this.player.body.onFloor();
 
         if (!this.manual)
         {
@@ -178,7 +189,7 @@ class Example extends Phaser.Scene
                 this.player.setVelocityX(185);
             }
             this.facing = 1;
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
             this.isGliding = !onFloor && this.player.body.velocity.y > -20;
         }
         else
@@ -187,30 +198,25 @@ class Example extends Phaser.Scene
             {
                 this.player.setVelocityX(-200);
                 this.facing = -1;
-                this.player.anims.play('dude-left', true);
+                this.player.play('dude-left', true);
             }
             else if (this.cursors.right.isDown)
             {
                 this.player.setVelocityX(200);
                 this.facing = 1;
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
             }
             else
             {
                 this.player.setVelocityX(this.isGliding ? this.facing * 120 : 0);
                 if (this.isGliding)
                 {
-                    this.player.anims.play(this.facing < 0 ? 'dude-left' : 'dude-right', true);
+                    this.player.play(this.facing < 0 ? 'dude-left' : 'dude-right', true);
                 }
                 else
                 {
-                    this.player.anims.play('dude-turn');
+                    this.player.play('dude-turn');
                 }
-            }
-
-            if (onFloor && (Phaser.Input.Keyboard.JustDown(this.spaceKey) || Phaser.Input.Keyboard.JustDown(this.cursors.up)))
-            {
-                this.player.setVelocityY(-400);
             }
 
             const holdGlide = this.spaceKey.isDown || this.cursors.up.isDown || this.pointerDown;

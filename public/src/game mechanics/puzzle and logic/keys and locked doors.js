@@ -133,7 +133,7 @@ class Example extends Phaser.Scene
 
     resetRoom ()
     {
-        this.player.setPosition(85, 396).anims.play('dude-turn');
+        this.player.setPosition(85, 396).play('dude-turn');
         this.facing = 1;
         this.won = false;
         this.treasure.setVisible(true);
@@ -179,16 +179,16 @@ class Example extends Phaser.Scene
         if (vx < 0)
         {
             this.facing = -1;
-            this.player.anims.play('dude-left', true);
+            this.player.play('dude-left', true);
         }
         else if (vx > 0)
         {
             this.facing = 1;
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
         else
         {
-            this.player.anims.play('dude-turn');
+            this.player.play('dude-turn');
         }
 
         if (vx !== 0)

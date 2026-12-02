@@ -123,6 +123,24 @@ class Example extends Phaser.Scene
         this.cursors = this.input.keyboard.createCursorKeys();
         this.keyE = this.input.keyboard.addKey('E');
         this.keyL = this.input.keyboard.addKey('L');
+        this.keyE.on('down', () =>
+        {
+            if (this.isSaving)
+            {
+                return;
+            }
+            this.autoDemo = false;
+            this.trySave();
+        });
+        this.keyL.on('down', () =>
+        {
+            if (this.isSaving)
+            {
+                return;
+            }
+            this.autoDemo = false;
+            this.loadLastSave('RELOADED LAST SAVE!');
+        });
         this.input.keyboard.on('keydown', () =>
         {
             this.autoDemo = false;
@@ -264,19 +282,6 @@ class Example extends Phaser.Scene
             {
                 this.finishSave();
             }
-            return;
-        }
-
-        if (Phaser.Input.Keyboard.JustDown(this.keyE))
-        {
-            this.autoDemo = false;
-            this.trySave();
-            return;
-        }
-        if (Phaser.Input.Keyboard.JustDown(this.keyL))
-        {
-            this.autoDemo = false;
-            this.loadLastSave('RELOADED LAST SAVE!');
             return;
         }
 

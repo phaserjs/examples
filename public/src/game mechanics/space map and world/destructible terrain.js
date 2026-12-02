@@ -196,7 +196,7 @@ class Example extends Phaser.Scene
         }
 
         this.hero.setPosition(110, this.hillY(110) - 28);
-        this.hero.anims.play('dude-turn', true);
+        this.hero.play('dude-turn', true);
         this.heroVy = 0;
         this.heroAimTimer = 0;
         this.hudText.setText('CRATERS CARVED: 0  |  CLICK HILLS TO BLAST');
@@ -251,7 +251,7 @@ class Example extends Phaser.Scene
         const vx = (targetX - sx) / flight;
         const vy = (targetY - sy - 0.5 * grav * flight * flight) / flight;
 
-        this.hero.anims.play(dir < 0 ? 'dude-left' : 'dude-right', true);
+        this.hero.play(dir < 0 ? 'dude-left' : 'dude-right', true);
         this.heroAimTimer = 320;
 
         const sprite = this.add.image(sx, sy, 'ball').setScale(1.1).setDepth(10);
@@ -287,11 +287,11 @@ class Example extends Phaser.Scene
             }
             if (climbed)
             {
-                this.hero.anims.play(moveDir < 0 ? 'dude-left' : 'dude-right', true);
+                this.hero.play(moveDir < 0 ? 'dude-left' : 'dude-right', true);
             }
             else
             {
-                this.hero.anims.play('dude-turn', true);
+                this.hero.play('dude-turn', true);
             }
         }
         else if (this.heroAimTimer > 0)
@@ -299,12 +299,12 @@ class Example extends Phaser.Scene
             this.heroAimTimer -= delta;
             if (this.heroAimTimer <= 0)
             {
-                this.hero.anims.play('dude-turn', true);
+                this.hero.play('dude-turn', true);
             }
         }
         else
         {
-            this.hero.anims.play('dude-turn', true);
+            this.hero.play('dude-turn', true);
         }
 
         //  Hero drops naturally if the terrain beneath is blasted away

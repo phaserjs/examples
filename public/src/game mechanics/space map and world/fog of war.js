@@ -207,7 +207,7 @@ class Example extends Phaser.Scene
             const tx = 95 + this.demoT * 610;
             const ty = 300 + Math.sin(this.demoT * 9) * 95;
             this.player.setPosition(tx, ty);
-            this.player.anims.play('dude-right', true);
+            this.player.play('dude-right', true);
         }
 
         if (vx !== 0 || vy !== 0)
@@ -216,20 +216,20 @@ class Example extends Phaser.Scene
             this.player.y = Phaser.Math.Clamp(this.player.y + vy * 210 * dt, 70, 535);
             if (vx < -0.1)
             {
-                this.player.anims.play('dude-left', true);
+                this.player.play('dude-left', true);
             }
             else if (vx > 0.1)
             {
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
             }
             else
             {
-                this.player.anims.play('dude-turn', true);
+                this.player.play('dude-turn', true);
             }
         }
         else if (this.manual)
         {
-            this.player.anims.play('dude-turn', true);
+            this.player.play('dude-turn', true);
         }
 
         //  Erase permanent unexplored fog & update dynamic active vision shroud

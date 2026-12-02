@@ -22,17 +22,13 @@ export default class Mothership extends Phaser.Physics.Arcade.Sprite
         const startX = fromLeft ? -40 : 840;
         const velocityX = fromLeft ? 150 : -150;
 
-        this.setPosition(startX, 68);
-        this.setActive(true).setVisible(true);
-        this.body.enable = true;
+        this.enableBody(true, startX, 68, true, true);
         this.setVelocity(velocityX, 0);
     }
 
     deactivate ()
     {
-        this.setActive(false).setVisible(false);
-        this.body.enable = false;
-        this.setVelocity(0, 0);
+        this.disableBody(true, true);
     }
 
     destroyAndScore ()

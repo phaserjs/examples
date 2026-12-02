@@ -402,7 +402,7 @@ export default class Ghost
     {
         if (this.mode === 'eaten' || this.mode === 'entering')
         {
-            this.sprite.anims.stop();
+            this.sprite.stop();
             this.sprite.setFrame(EYE_FRAMES[this.dir]);
             return;
         }

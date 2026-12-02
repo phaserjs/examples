@@ -130,6 +130,11 @@ class Example extends Phaser.Scene
 
         this.cursors = this.input.keyboard.createCursorKeys();
         this.keyD = this.input.keyboard.addKey('D');
+        this.keyD.on('down', () =>
+        {
+            this.autoDemo = false;
+            this.dieAndDropSouls();
+        });
         this.input.keyboard.on('keydown', () =>
         {
             this.autoDemo = false;
@@ -232,13 +237,6 @@ class Example extends Phaser.Scene
 
     update (time, delta)
     {
-        if (Phaser.Input.Keyboard.JustDown(this.keyD))
-        {
-            this.autoDemo = false;
-            this.dieAndDropSouls();
-            return;
-        }
-
         const dt = delta / 1000;
         if (this.invulnTimer > 0)
         {

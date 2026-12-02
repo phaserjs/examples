@@ -174,7 +174,7 @@ class Example extends Phaser.Scene
 
         //  Place player at the tunnel frontier
         const start = this.cellToWorld(13, 3);
-        this.player.setPosition(start.x, start.y).anims.play('dude-turn');
+        this.player.setPosition(start.x, start.y).play('dude-turn');
         this.autoWaypoints = [
             [ 16, 3 ], [ 16, 7 ], [ 12, 7 ], [ 12, 9 ], [ 4, 9 ], [ 4, 6 ], [ 8, 6 ]
         ];
@@ -316,21 +316,21 @@ class Example extends Phaser.Scene
             this.player.y = Phaser.Math.Clamp(this.player.y + vy * dt, 140, 522);
             if (vx < 0)
             {
-                this.player.anims.play('dude-left', true);
+                this.player.play('dude-left', true);
             }
             else if (vx > 0)
             {
-                this.player.anims.play('dude-right', true);
+                this.player.play('dude-right', true);
             }
             else
             {
-                this.player.anims.play('dude-turn');
+                this.player.play('dude-turn');
             }
             this.carveAt(this.player.x, this.player.y);
         }
         else
         {
-            this.player.anims.play('dude-turn');
+            this.player.play('dude-turn');
         }
 
         //  Collect unearthed diamonds

@@ -6227,6 +6227,11 @@
               "birthtimeMs": 1796156370786.1807
             },
             {
+              "path": "src/game objects/graphics/clean alpha.js",
+              "name": "clean alpha.js",
+              "birthtimeMs": 1796234464838.633
+            },
+            {
               "path": "src/game objects/graphics/fill rect.js",
               "name": "fill rect.js",
               "birthtimeMs": 1796156370786.2185
@@ -6257,6 +6262,11 @@
               "birthtimeMs": 1796156370786.4446
             },
             {
+              "path": "src/game objects/graphics/gradient fills.js",
+              "name": "gradient fills.js",
+              "birthtimeMs": 1796233526066.3608
+            },
+            {
               "path": "src/game objects/graphics/graphics in a container.js",
               "name": "graphics in a container.js",
               "birthtimeMs": 1796156370786.5078
@@ -6285,6 +6295,11 @@
               "path": "src/game objects/graphics/line thickness.js",
               "name": "line thickness.js",
               "birthtimeMs": 1796156370787.2898
+            },
+            {
+              "path": "src/game objects/graphics/many filled paths.js",
+              "name": "many filled paths.js",
+              "birthtimeMs": 1796232013620.3706
             },
             {
               "path": "src/game objects/graphics/many stars.js",

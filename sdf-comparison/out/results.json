@@ -116,13 +116,13 @@
   "canvas": true,
   "oldSdf": {
    "any": 1.718125,
-   "big": 0.18020833333333333,
-   "mean": 16.544561658785014
+   "big": 0.180625,
+   "mean": 16.55389838729235
   },
   "oldCanvas": {
    "any": 1.9525,
-   "big": 0.310625,
-   "mean": 18.30196329492104
+   "big": 0.31125,
+   "mean": 18.312526675202733
   },
   "sdfCanvas": {
    "any": 2,
@@ -204,13 +204,13 @@
   "canvas": true,
   "oldSdf": {
    "any": 1.228125,
-   "big": 0.20583333333333334,
-   "mean": 18.89821882951654
+   "big": 0.205625,
+   "mean": 18.895335029686176
   },
   "oldCanvas": {
    "any": 1.405625,
-   "big": 0.36645833333333333,
-   "mean": 22.089817696754114
+   "big": 0.36625,
+   "mean": 22.082258781680746
   },
   "sdfCanvas": {
    "any": 1.4420833333333334,
@@ -226,13 +226,13 @@
   "canvas": true,
   "oldSdf": {
    "any": 1.73875,
-   "big": 0.175625,
-   "mean": 16.316079559070214
+   "big": 0.17645833333333333,
+   "mean": 16.32530553558591
   },
   "oldCanvas": {
    "any": 2.3272916666666665,
-   "big": 0.3591666666666667,
-   "mean": 16.31116283233372
+   "big": 0.36,
+   "mean": 16.33040909497807
   },
   "sdfCanvas": {
    "any": 2.212083333333333,
@@ -432,13 +432,13 @@
   "canvas": true,
   "oldSdf": {
    "any": 1.6083333333333334,
-   "big": 0.20833333333333334,
-   "mean": 18.34261658031088
+   "big": 0.20854166666666665,
+   "mean": 18.34533678756477
   },
   "oldCanvas": {
    "any": 2.08,
-   "big": 0.31666666666666665,
-   "mean": 17.686197916666668
+   "big": 0.31708333333333333,
+   "mean": 17.693409455128204
   },
   "sdfCanvas": {
    "any": 2.0166666666666666,
@@ -810,6 +810,50 @@
    "any": 2.4458333333333333,
    "big": 0.004583333333333333,
    "mean": 5.391482112436115
+  },
+  "errors": []
+ },
+ {
+  "name": "gradient-fills",
+  "title": "Gradient fills: every shape which can be filled",
+  "note": "Top row: `fillLinearGradientStyle` with three colors, across a rectangle, a triangle, a circle, an ellipse, a rounded rectangle, a slice, an arc filled on its own, a star from `fillPoints` and a path with an arc in it. Second row: the same shapes with `fillRadialGradientStyle`. Third row: stripes made of stops which share an offset, on a rectangle and a circle; stops with alpha, over stripes; one gradient shared by five circles; and a ball, whose gradient is centered away from its middle. Bottom row: a gradient with 8 stops across the screen, at an angle.",
+  "canvas": true,
+  "oldSdf": {
+   "any": 0.886875,
+   "big": 0.08,
+   "mean": 13.980737608644585
+  },
+  "oldCanvas": {
+   "any": 19.55625,
+   "big": 0.27166666666666667,
+   "mean": 2.325098540534782
+  },
+  "sdfCanvas": {
+   "any": 19.562708333333333,
+   "big": 0.20666666666666667,
+   "mean": 2.1414681419793187
+  },
+  "errors": []
+ },
+ {
+  "name": "gradient-edge-cases",
+  "title": "Gradient fills: transforms, alpha and edge cases",
+  "note": "Top row: a Graphics object which is turned and scaled, with a linear and a radial gradient; the same drawn with `translateCanvas`, `rotateCanvas` and `scaleCanvas`; and a Graphics object with an alpha of 0.5, over stripes. Second row: a gradient with one stop; stops given out of order; a gradient which starts and ends inside the shape; a radial gradient whose inner radius is the larger; a linear gradient with no length and a radial one with equal radii, which draw nothing, so only the outlines show; and `fillStyle` after a gradient, which goes back to one color. Third row: 40 different gradients in one Graphics object, which is more than the texture has rows to begin with. Bottom: gradients on a `fillRect` larger than the screen, and on a tiny circle.",
+  "canvas": true,
+  "oldSdf": {
+   "any": 0.358125,
+   "big": 0.030416666666666668,
+   "mean": 14.85456660849331
+  },
+  "oldCanvas": {
+   "any": 19.967916666666667,
+   "big": 0.10666666666666667,
+   "mean": 1.5157648728168103
+  },
+  "sdfCanvas": {
+   "any": 19.966041666666666,
+   "big": 0.071875,
+   "mean": 1.4034349990087336
   },
   "errors": []
  }

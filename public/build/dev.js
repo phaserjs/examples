@@ -46834,6 +46834,202 @@ module.exports = BlendMode;
 
 /***/ },
 
+/***/ "./gameobjects/components/CleanAlpha.js"
+/*!**********************************************!*\
+  !*** ./gameobjects/components/CleanAlpha.js ***!
+  \**********************************************/
+(module) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+/**
+ * Provides the clean alpha property of a Game Object, which fades the
+ * whole object as one image, rather than fading each of the things it draws.
+ * Should be applied as a mixin and not used directly.
+ *
+ * It is for Game Objects which draw more than one thing, and which have the
+ * `AlphaSingle`, `Filters` and `RenderSteps` components.
+ *
+ * @namespace Phaser.GameObjects.Components.CleanAlpha
+ * @since 4.3.0
+ */
+var CleanAlpha = {
+
+    /**
+     * Private internal value. Holds the clean alpha setting.
+     *
+     * @name Phaser.GameObjects.Components.CleanAlpha#_cleanAlpha
+     * @type {boolean}
+     * @private
+     * @default false
+     * @since 4.3.0
+     */
+    _cleanAlpha: false,
+
+    /**
+     * Should this Game Object be faded as one image, when its alpha is below 1?
+     *
+     * The alpha of a Game Object is normally given to each thing it draws.
+     * So where two of them overlap, the one underneath shows through the one
+     * on top, and the overlap is darker than the rest. You see this where a
+     * line crosses a fill, such as the outline of a shape which is filled
+     * and stroked, and where two shapes of a Graphics object overlap.
+     *
+     * With clean alpha, the object is drawn at an alpha of 1 to a texture,
+     * and the texture is then drawn once, at the alpha of the object.
+     * What you see is the object as it looks at an alpha of 1, faded evenly.
+     *
+     * This only changes how the alpha of the Game Object is applied, which
+     * includes the alpha of a Container it is in. A fill or a line which has
+     * an alpha of its own, such as the one given to `Graphics.fillStyle`,
+     * still shows what is underneath it.
+     *
+     * It has a cost, so only set it on objects which need it. While the alpha
+     * of the object is below 1, it is drawn to a texture the size of the
+     * Camera, and that texture is then drawn to the screen. So the object
+     * can't share a draw call with the objects around it, its texture takes
+     * a draw call of its own, and the GPU draws an area the size of the
+     * Camera for each object. An object with an alpha of 1 is drawn as
+     * normal, at no cost.
+     *
+     * Clean alpha uses the filters of the Game Object, and calls
+     * `enableFilters` when it is set. If the object has filters of its own,
+     * they are drawn at an alpha of 1, and the result is faded.
+     * It has no effect while `renderFilters` is `false`.
+     *
+     * This is a WebGL only feature. It has no effect in the Canvas Renderer.
+     *
+     * @name Phaser.GameObjects.Components.CleanAlpha#cleanAlpha
+     * @type {boolean}
+     * @default false
+     * @webglOnly
+     * @since 4.3.0
+     */
+    cleanAlpha: {
+
+        get: function ()
+        {
+            return this._cleanAlpha;
+        },
+
+        set: function (value)
+        {
+            this._cleanAlpha = !!value;
+
+            var renderer = (this.scene) ? this.scene.renderer : null;
+
+            if (!value || !this.enableFilters || !renderer || !renderer.gl)
+            {
+                return;
+            }
+
+            this.enableFilters();
+
+            var steps = this._renderSteps;
+
+            if (steps.indexOf(this.renderWebGLCleanAlpha) === -1)
+            {
+                // This step has to run before the one which draws the filters.
+                this.addRenderStep(this.renderWebGLCleanAlpha, steps.indexOf(this.renderWebGLFilters));
+            }
+        }
+
+    },
+
+    /**
+     * Sets whether this Game Object is faded as one image, when its alpha
+     * is below 1. See the `cleanAlpha` property for details.
+     *
+     * @method Phaser.GameObjects.Components.CleanAlpha#setCleanAlpha
+     * @webglOnly
+     * @since 4.3.0
+     *
+     * @param {boolean} [value=true] - Should this Game Object be faded as one image?
+     *
+     * @return {this} This Game Object instance.
+     */
+    setCleanAlpha: function (value)
+    {
+        if (value === undefined) { value = true; }
+
+        this.cleanAlpha = value;
+
+        return this;
+    },
+
+    /**
+     * Renders this Game Object with clean alpha.
+     *
+     * It gives the alpha of the Game Object to its filter camera, which
+     * draws the object to a texture, and sets the alpha of the object to 1
+     * while it is drawn. Both are put back afterwards.
+     *
+     * This function's scope is not guaranteed, so it doesn't refer to `this`.
+     *
+     * @method Phaser.GameObjects.Components.CleanAlpha#renderWebGLCleanAlpha
+     * @webglOnly
+     * @since 4.3.0
+     *
+     * @param {Phaser.Renderer.WebGL.WebGLRenderer} renderer - The WebGL Renderer instance to render with.
+     * @param {Phaser.GameObjects.GameObject} gameObject - The Game Object being rendered.
+     * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The current drawing context.
+     * @param {Phaser.GameObjects.Components.TransformMatrix} [parentMatrix] - The parent matrix of the Game Object, if it has one.
+     * @param {number} [renderStep=0] - The index of this function in the Game Object's list of render processes.
+     * @param {Phaser.GameObjects.GameObject[]} [displayList] - The display list which is currently being rendered.
+     * @param {number} [displayListIndex] - The index of the Game Object within the display list.
+     */
+    renderWebGLCleanAlpha: function (renderer, gameObject, drawingContext, parentMatrix, renderStep, displayList, displayListIndex)
+    {
+        var alpha = gameObject.alpha;
+        var filterCamera = gameObject.filterCamera;
+
+        if (!gameObject._cleanAlpha || alpha >= 1 || !filterCamera || !gameObject.renderFilters)
+        {
+            gameObject.renderWebGLStep(renderer, gameObject, drawingContext, parentMatrix, renderStep + 1, displayList, displayListIndex);
+
+            return;
+        }
+
+        var cameraAlpha = filterCamera.alpha;
+        var forceComposite = gameObject.filtersForceComposite;
+        var focusContext = gameObject.filtersFocusContext;
+        var filters = filterCamera.filters;
+
+        if (
+            gameObject.filtersAutoFocus &&
+            filters.internal.getActive().length === 0 &&
+            filters.external.getActive().length === 0
+        )
+        {
+            // With no filters to draw, the texture can be the size of the
+            // Camera, so that nothing the object draws is cut off by it.
+            // A line reaches outside the size of a Shape, for one.
+            gameObject.filtersFocusContext = true;
+        }
+
+        gameObject.filtersForceComposite = true;
+        gameObject.alpha = 1;
+        filterCamera.alpha = cameraAlpha * alpha;
+
+        gameObject.renderWebGLStep(renderer, gameObject, drawingContext, parentMatrix, renderStep + 1, displayList, displayListIndex);
+
+        filterCamera.alpha = cameraAlpha;
+        gameObject.alpha = alpha;
+        gameObject.filtersForceComposite = forceComposite;
+        gameObject.filtersFocusContext = focusContext;
+    }
+
+};
+
+module.exports = CleanAlpha;
+
+
+/***/ },
+
 /***/ "./gameobjects/components/ComputedSize.js"
 /*!************************************************!*\
   !*** ./gameobjects/components/ComputedSize.js ***!
@@ -48809,6 +49005,21 @@ if (true)
                 (gameObject.scaleX === 1, gameObject.scaleY === 1)
             );
 
+            if (filtersFocusContext && gameObject.scrollFactorX !== undefined)
+            {
+                // The filter camera scrolls as the camera does, but the object
+                // is drawn with a scrollFactor of 1, below. So move the filter
+                // camera by the part of the scroll the object doesn't follow.
+                // This comes before the parent transform, as it does when
+                // the object is drawn without filters.
+                var filterMatrix = filterCamera.matrix.matrix;
+                var factorX = camera.scrollX * (1 - gameObject.scrollFactorX);
+                var factorY = camera.scrollY * (1 - gameObject.scrollFactorY);
+
+                filterMatrix[4] += filterMatrix[0] * factorX + filterMatrix[2] * factorY;
+                filterMatrix[5] += filterMatrix[1] * factorX + filterMatrix[3] * factorY;
+            }
+
             if (filtersAutoFocus && filtersFocusContext)
             {
                 var parent = gameObject.parentContainer;
@@ -48822,8 +49033,9 @@ if (true)
 
             // Get transform.
             var transformMatrix = gameObject._filtersMatrix;
+            var viewMatrix = camera.getViewMatrix(!drawingContext.useCanvas);
             var cameraMatrix = gameObject._filtersViewMatrix.copyWithScrollFactorFrom(
-                camera.getViewMatrix(!drawingContext.useCanvas),
+                viewMatrix,
                 camera.scrollX, camera.scrollY,
                 gameObject.scrollFactorX, gameObject.scrollFactorY
             );
@@ -48835,7 +49047,18 @@ if (true)
 
             if (filtersFocusContext)
             {
-                transformMatrix.loadIdentity();
+                // The filter camera has the scroll, zoom and rotation of the
+                // camera. All that is left is where the camera is on screen,
+                // which is only in the view matrix when the camera draws
+                // straight to the context.
+                if (viewMatrix === camera.matrixCombined)
+                {
+                    transformMatrix.copyFrom(camera.matrixExternal);
+                }
+                else
+                {
+                    transformMatrix.loadIdentity();
+                }
             }
             else
             {
@@ -48871,7 +49094,8 @@ if (true)
             // We can't accurately focus the camera on the object if it has a scrollFactor,
             // because the camera needs to be set further away,
             // going to infinity at scrollFactor 0.
-            // The scroll factor is baked into the transformMatrix, above.
+            // The scroll factor is baked into the transformMatrix, above,
+            // or into the filter camera when the filters focus on the context.
             var scrollX = gameObject.scrollFactorX;
             var scrollY = gameObject.scrollFactorY;
             gameObject.scrollFactorX = 1;
@@ -54344,6 +54568,7 @@ module.exports = {
     Alpha: __webpack_require__(/*! ./Alpha */ "./gameobjects/components/Alpha.js"),
     AlphaSingle: __webpack_require__(/*! ./AlphaSingle */ "./gameobjects/components/AlphaSingle.js"),
     BlendMode: __webpack_require__(/*! ./BlendMode */ "./gameobjects/components/BlendMode.js"),
+    CleanAlpha: __webpack_require__(/*! ./CleanAlpha */ "./gameobjects/components/CleanAlpha.js"),
     ComputedSize: __webpack_require__(/*! ./ComputedSize */ "./gameobjects/components/ComputedSize.js"),
     Crop: __webpack_require__(/*! ./Crop */ "./gameobjects/components/Crop.js"),
     Depth: __webpack_require__(/*! ./Depth */ "./gameobjects/components/Depth.js"),
@@ -59261,9 +59486,160 @@ module.exports = {
     ROTATE: 18,
     GRADIENT_FILL_STYLE: 21,
     GRADIENT_LINE_STYLE: 22,
-    MITER_LIMIT: 23
+    MITER_LIMIT: 23,
+    LINEAR_GRADIENT_FILL_STYLE: 24,
+    RADIAL_GRADIENT_FILL_STYLE: 25
 
 };
+
+
+/***/ },
+
+/***/ "./gameobjects/graphics/GetGradientStops.js"
+/*!**************************************************!*\
+  !*** ./gameobjects/graphics/GetGradientStops.js ***!
+  \**************************************************/
+(module) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+/**
+ * Takes the stops of a gradient as they are given to the
+ * `fillLinearGradientStyle` and `fillRadialGradientStyle` methods of a
+ * Graphics object, and returns them in the form the renderers use.
+ *
+ * Each stop is either a color, or an object with a `color`, an `alpha`
+ * and an `offset`, all of which are optional. A stop with no offset is
+ * spaced evenly between the stops on either side of it which have one.
+ * The first stop is at 0 and the last is at 1, unless they say otherwise.
+ * An offset is kept between 0 and 1, and is never lower than the one
+ * before it, so two stops in the same place make a hard edge.
+ *
+ * @function Phaser.GameObjects.Graphics.GetGradientStops
+ * @private
+ * @since 4.3.0
+ *
+ * @param {Array.<(number|Phaser.Types.GameObjects.Graphics.GradientStop)>} stops - The stops of the gradient, in order.
+ * @param {boolean} [reverse=false] - Turn the gradient round, so that it runs from its last stop to its first?
+ *
+ * @return {Phaser.Types.GameObjects.Graphics.GradientStops} The stops of the gradient.
+ */
+var GetGradientStops = function (stops, reverse)
+{
+    var offsets = [];
+    var colors = [];
+    var alphas = [];
+    var i;
+
+    if (!Array.isArray(stops))
+    {
+        stops = (stops === undefined || stops === null) ? [] : [ stops ];
+    }
+
+    var count = stops.length;
+
+    for (i = 0; i < count; i++)
+    {
+        var stop = stops[i];
+        var color = 0xffffff;
+        var alpha = 1;
+        var offset = NaN;
+
+        if (typeof stop === 'number')
+        {
+            color = stop;
+        }
+        else if (stop)
+        {
+            if (typeof stop.color === 'number') { color = stop.color; }
+            if (typeof stop.alpha === 'number') { alpha = stop.alpha; }
+            if (typeof stop.offset === 'number') { offset = stop.offset; }
+        }
+
+        colors.push(color & 0xffffff);
+        alphas.push(Math.min(Math.max(alpha, 0), 1));
+        offsets.push(Math.min(Math.max(offset, 0), 1));
+    }
+
+    if (count === 0)
+    {
+        // A gradient with nothing in it is white.
+        colors.push(0xffffff);
+        alphas.push(1);
+        offsets.push(0);
+
+        count = 1;
+    }
+
+    // The ends have a place, whether they were given one or not.
+    if (isNaN(offsets[0])) { offsets[0] = 0; }
+    if (isNaN(offsets[count - 1])) { offsets[count - 1] = (count === 1) ? offsets[0] : 1; }
+
+    // No stop is before the one in front of it.
+    var highest = 0;
+
+    for (i = 0; i < count; i++)
+    {
+        if (offsets[i] < highest)
+        {
+            offsets[i] = highest;
+        }
+        else if (offsets[i] > highest)
+        {
+            highest = offsets[i];
+        }
+    }
+
+    // Space the stops which have no offset evenly between
+    // the ones on either side of them which do.
+    for (i = 1; i < count - 1; i++)
+    {
+        if (isNaN(offsets[i]))
+        {
+            var next = i + 1;
+
+            while (isNaN(offsets[next]))
+            {
+                next++;
+            }
+
+            var from = offsets[i - 1];
+            var step = (offsets[next] - from) / (next - i + 1);
+
+            for (var j = i; j < next; j++)
+            {
+                offsets[j] = from + step * (j - i + 1);
+            }
+
+            i = next;
+        }
+    }
+
+    if (reverse)
+    {
+        offsets.reverse();
+        colors.reverse();
+        alphas.reverse();
+
+        for (i = 0; i < count; i++)
+        {
+            offsets[i] = 1 - offsets[i];
+        }
+    }
+
+    return {
+        offsets: offsets,
+        colors: colors,
+        alphas: alphas,
+        key: offsets.join(',') + '|' + colors.join(',') + '|' + alphas.join(',')
+    };
+};
+
+module.exports = GetGradientStops;
 
 
 /***/ },
@@ -59289,6 +59665,7 @@ var GameObject = __webpack_require__(/*! ../GameObject */ "./gameobjects/GameObj
 var DefaultGraphicsNodes = __webpack_require__(/*! ../../renderer/webgl/renderNodes/defaults/DefaultGraphicsNodes.js */ "./renderer/webgl/renderNodes/defaults/DefaultGraphicsNodes.js");
 var DefaultGraphicsSDFNodes = __webpack_require__(/*! ../../renderer/webgl/renderNodes/defaults/DefaultGraphicsSDFNodes.js */ "./renderer/webgl/renderNodes/defaults/DefaultGraphicsSDFNodes.js");
 var GetFastValue = __webpack_require__(/*! ../../utils/object/GetFastValue */ "./utils/object/GetFastValue.js");
+var GetGradientStops = __webpack_require__(/*! ./GetGradientStops */ "./gameobjects/graphics/GetGradientStops.js");
 var GetValue = __webpack_require__(/*! ../../utils/object/GetValue */ "./utils/object/GetValue.js");
 var MATH_CONST = __webpack_require__(/*! ../../math/const */ "./math/const.js");
 var Render = __webpack_require__(/*! ./GraphicsRender */ "./gameobjects/graphics/GraphicsRender.js");
@@ -59347,6 +59724,7 @@ var Render = __webpack_require__(/*! ./GraphicsRender */ "./gameobjects/graphics
  *
  * @extends Phaser.GameObjects.Components.AlphaSingle
  * @extends Phaser.GameObjects.Components.BlendMode
+ * @extends Phaser.GameObjects.Components.CleanAlpha
  * @extends Phaser.GameObjects.Components.Depth
  * @extends Phaser.GameObjects.Components.Lighting
  * @extends Phaser.GameObjects.Components.Mask
@@ -59365,6 +59743,7 @@ var Graphics = new Class({
     Mixins: [
         Components.AlphaSingle,
         Components.BlendMode,
+        Components.CleanAlpha,
         Components.Depth,
         Components.Lighting,
         Components.Mask,
@@ -59416,6 +59795,28 @@ var Graphics = new Class({
          * @since 3.0.0
          */
         this.commandBuffer = [];
+
+        /**
+         * The triangles of the paths this Graphics object has filled.
+         *
+         * A filled path is cut into triangles to draw it, which is slow.
+         * The WebGL Renderer keeps the triangles of each path here, in the
+         * order they are filled, along with the points they were made from.
+         * It only cuts a path up again when its points have changed, so a
+         * Graphics object which is drawn once and left alone is cut up once.
+         * You never need to clear this. The renderer checks every point of
+         * every path each time it renders, and drops what is no longer drawn.
+         *
+         * This is not used by circles, ellipses, arcs, slices, rectangles or
+         * triangles, which are not cut up, or by the Canvas Renderer.
+         *
+         * @name Phaser.GameObjects.Graphics#fillPathCache
+         * @type {object[]}
+         * @private
+         * @webglOnly
+         * @since 4.3.0
+         */
+        this.fillPathCache = [];
 
         /**
          * The default fill color for shapes rendered by this Graphics object.
@@ -59584,6 +59985,11 @@ var Graphics = new Class({
          * @since 4.3.0
          */
         this.hardEdges = GetValue(options, 'hardEdges', false);
+
+        if (GetValue(options, 'cleanAlpha', false))
+        {
+            this.cleanAlpha = true;
+        }
 
         this.lineStyle(1, 0, 0);
         this.fillStyle(0, 0);
@@ -59803,6 +60209,137 @@ var Graphics = new Class({
             Commands.GRADIENT_FILL_STYLE,
             alphaTopLeft, alphaTopRight, alphaBottomLeft, alphaBottomRight,
             topLeft, topRight, bottomLeft, bottomRight
+        );
+
+        return this;
+    },
+
+    /**
+     * Sets a linear gradient as the fill style. It is used to fill all
+     * of the shapes and paths drawn after calling this method. To go back
+     * to a single color, call `fillStyle`.
+     *
+     * The gradient runs along the straight line from `x0`, `y0` to `x1`,
+     * `y1`, with its first color at the start of the line and its last at
+     * the end. The colors run in bands, square on to the line. Before the
+     * start of the line everything is the first color, and after the end
+     * of it everything is the last.
+     *
+     * The line is in the coordinates of this Graphics object, the same as
+     * the shapes are. The gradient doesn't belong to a shape: it is a
+     * pattern which lies over the whole Graphics object, and each shape is
+     * a window on to it. So two shapes side by side share one gradient,
+     * and to give each shape a gradient of its own, call this method again
+     * before each one with a line across that shape.
+     *
+     * `stops` is the list of colors, in order. With nothing but colors in
+     * it, they are spaced evenly along the gradient:
+     *
+     * ```javascript
+     * graphics.fillLinearGradientStyle(100, 0, 500, 0, [ 0xff0000, 0xffff00, 0x00ff00 ]);
+     * graphics.fillRoundedRect(100, 100, 400, 200, 32);
+     * ```
+     *
+     * A stop can also be an object, with a `color`, an `alpha` and an
+     * `offset`, which is where it is along the gradient, from 0 to 1.
+     * All three are optional, and the two forms can be mixed. Two stops
+     * with the same offset make a hard edge:
+     *
+     * ```javascript
+     * graphics.fillLinearGradientStyle(0, 0, 0, 300, [
+     *     { color: 0x87ceeb },
+     *     { color: 0xffffff, offset: 0.6 },
+     *     { color: 0x2e8b57, offset: 0.6 },
+     *     { color: 0x145a32, alpha: 0.5 }
+     * ]);
+     * ```
+     *
+     * This works in both renderers, and with every shape and path which can
+     * be filled. If the line has no length, nothing is drawn, as with the
+     * Canvas API. The gradient moves, turns and scales with the Graphics
+     * object, and with `translateCanvas`, `scaleCanvas` and `rotateCanvas`.
+     *
+     * In WebGL the colors between the stops are 256 steps along the whole
+     * gradient, blended smoothly, so a hard edge is spread over a 256th of
+     * the length of the gradient. The colors are blended without being
+     * multiplied by their alpha first, as the Canvas API does.
+     *
+     * @method Phaser.GameObjects.Graphics#fillLinearGradientStyle
+     * @since 4.3.0
+     *
+     * @param {number} x0 - The x coordinate of the start of the gradient.
+     * @param {number} y0 - The y coordinate of the start of the gradient.
+     * @param {number} x1 - The x coordinate of the end of the gradient.
+     * @param {number} y1 - The y coordinate of the end of the gradient.
+     * @param {Array.<(number|Phaser.Types.GameObjects.Graphics.GradientStop)>} stops - The colors of the gradient, in order. Each is either a color, or an object with a color, an alpha and an offset.
+     *
+     * @return {this} This Game Object.
+     */
+    fillLinearGradientStyle: function (x0, y0, x1, y1, stops)
+    {
+        this.commandBuffer.push(
+            Commands.LINEAR_GRADIENT_FILL_STYLE,
+            x0, y0, x1, y1,
+            GetGradientStops(stops)
+        );
+
+        return this;
+    },
+
+    /**
+     * Sets a radial gradient as the fill style. It is used to fill all
+     * of the shapes and paths drawn after calling this method. To go back
+     * to a single color, call `fillStyle`.
+     *
+     * The gradient runs outwards from a circle of `innerRadius` to a
+     * circle of `outerRadius`, both centered on `x`, `y`. Its first color
+     * is on the inner circle, and everything inside that is the first
+     * color. Its last color is on the outer circle, and everything outside
+     * that is the last color. An `innerRadius` of 0 starts the gradient at
+     * the center.
+     *
+     * ```javascript
+     * graphics.fillRadialGradientStyle(400, 300, 0, 120, [ 0xffffff, 0xffcc00, { color: 0xff6600, alpha: 0 } ]);
+     * graphics.fillCircle(400, 300, 120);
+     * ```
+     *
+     * The center and the radii are in the coordinates of this Graphics
+     * object, and the gradient lies over the whole of it, as a linear one
+     * does. See `fillLinearGradientStyle` for that, and for what `stops`
+     * can be. The center doesn't have to be the middle of the shape which
+     * is filled. Moved up and to the left of the middle of a circle, it
+     * gives the circle the highlight of a ball.
+     *
+     * This works in both renderers, and with every shape and path which can
+     * be filled. If the two radii are the same, nothing is drawn, as with
+     * the Canvas API. If `innerRadius` is the larger, the two are swapped
+     * and the colors run the other way, so the first color is still on the
+     * circle of `innerRadius`.
+     *
+     * @method Phaser.GameObjects.Graphics#fillRadialGradientStyle
+     * @since 4.3.0
+     *
+     * @param {number} x - The x coordinate of the center of the gradient.
+     * @param {number} y - The y coordinate of the center of the gradient.
+     * @param {number} innerRadius - The radius of the circle the gradient starts on.
+     * @param {number} outerRadius - The radius of the circle the gradient ends on.
+     * @param {Array.<(number|Phaser.Types.GameObjects.Graphics.GradientStop)>} stops - The colors of the gradient, in order, from the inner circle to the outer one. Each is either a color, or an object with a color, an alpha and an offset.
+     *
+     * @return {this} This Game Object.
+     */
+    fillRadialGradientStyle: function (x, y, innerRadius, outerRadius, stops)
+    {
+        innerRadius = Math.max(innerRadius, 0);
+        outerRadius = Math.max(outerRadius, 0);
+
+        var reverse = (innerRadius > outerRadius);
+
+        this.commandBuffer.push(
+            Commands.RADIAL_GRADIENT_FILL_STYLE,
+            x, y,
+            (reverse) ? outerRadius : innerRadius,
+            (reverse) ? innerRadius : outerRadius,
+            GetGradientStops(stops, reverse)
         );
 
         return this;
@@ -61051,6 +61588,7 @@ var Graphics = new Class({
     preDestroy: function ()
     {
         this.commandBuffer = [];
+        this.fillPathCache = [];
     }
 
 });
@@ -61083,6 +61621,26 @@ module.exports = Graphics;
 
 var Commands = __webpack_require__(/*! ./Commands */ "./gameobjects/graphics/Commands.js");
 var SetTransform = __webpack_require__(/*! ../../renderer/canvas/utils/SetTransform */ "./renderer/canvas/utils/SetTransform.js");
+
+//  Gives a Canvas gradient the stops of a Graphics gradient, and returns it.
+var AddStops = function (gradient, stops)
+{
+    var offsets = stops.offsets;
+    var colors = stops.colors;
+    var alphas = stops.alphas;
+
+    for (var i = 0; i < offsets.length; i++)
+    {
+        var color = colors[i];
+
+        gradient.addColorStop(
+            offsets[i],
+            'rgba(' + ((color & 0xFF0000) >>> 16) + ',' + ((color & 0xFF00) >>> 8) + ',' + (color & 0xFF) + ',' + alphas[i] + ')'
+        );
+    }
+
+    return gradient;
+};
 
 /**
  * Renders this Game Object with the Canvas Renderer to the given Camera.
@@ -61316,6 +61874,35 @@ var GraphicsCanvasRenderer = function (renderer, src, camera, parentMatrix, rend
                 break;
 
             case Commands.GRADIENT_FILL_STYLE:
+                //  Four alphas and four colors, none of which are used in Canvas
+                index += 8;
+                break;
+
+            case Commands.LINEAR_GRADIENT_FILL_STYLE:
+                ctx.fillStyle = AddStops(
+                    ctx.createLinearGradient(
+                        commandBuffer[index + 1],
+                        commandBuffer[index + 2],
+                        commandBuffer[index + 3],
+                        commandBuffer[index + 4]
+                    ),
+                    commandBuffer[index + 5]
+                );
+                index += 5;
+                break;
+
+            case Commands.RADIAL_GRADIENT_FILL_STYLE:
+                ctx.fillStyle = AddStops(
+                    ctx.createRadialGradient(
+                        commandBuffer[index + 1],
+                        commandBuffer[index + 2],
+                        commandBuffer[index + 3],
+                        commandBuffer[index + 1],
+                        commandBuffer[index + 2],
+                        commandBuffer[index + 4]
+                    ),
+                    commandBuffer[index + 5]
+                );
                 index += 5;
                 break;
 
@@ -61521,21 +62108,70 @@ var GetPoint = function (x, y, width)
     return point;
 };
 
-var Path = function (x, y, width)
+//  A path, which is a list of points. `count` is how many it has.
+//  The list is used again every time the path comes out of the pool, and it
+//  is only cut to the length of the path when the path is drawn. So a path
+//  with as many points as it had the last time doesn't change the length of
+//  the list, and the list never has to grow again.
+var Path = function ()
 {
-    this.points = [ GetPoint(x, y, width) ];
+    this.points = [];
+    this.count = 0;
 };
 
 Path.prototype.addPoint = function (x, y, width)
 {
-    var point = this.points[this.points.length - 1];
+    var point = this.points[this.count - 1];
 
     if (point.x === x && point.y === y)
     {
         return;
     }
 
-    this.points.push(GetPoint(x, y, width));
+    this.points[this.count++] = GetPoint(x, y, width);
+};
+
+//  Closes the path, by adding its first point to the end of it.
+Path.prototype.close = function ()
+{
+    this.points[this.count++] = this.points[0];
+};
+
+//  Returns the points of the path, ready to be drawn.
+Path.prototype.getPoints = function ()
+{
+    var points = this.points;
+
+    if (points.length !== this.count)
+    {
+        points.length = this.count;
+    }
+
+    return points;
+};
+
+//  The paths being drawn come from a pool as well, so that the list of
+//  points each one has is used again, and doesn't have to grow every time.
+var pathPool = [];
+var pathPoolIndex = 0;
+
+var GetPath = function (x, y, width)
+{
+    var path = pathPool[pathPoolIndex];
+
+    if (!path)
+    {
+        path = new Path();
+
+        pathPool[pathPoolIndex] = path;
+    }
+
+    pathPoolIndex++;
+
+    path.points[0] = GetPoint(x, y, width);
+    path.count = 1;
+
+    return path;
 };
 
 var PI2 = Math.PI * 2;
@@ -61571,28 +62207,42 @@ var GetSweep = function (startAngle, endAngle, anticlockwise)
 };
 
 //  Adds the points of an arc to the last path, or starts a new path with them.
+//  Each point is the one before it, turned by the angle of one step, which
+//  is much quicker than working out a sine and a cosine for every point.
 var ArcTo = function (path, lastPath, x, y, radius, startAngle, sweep, overshoot, lineWidth)
 {
     var iteration = 0;
-    var ta;
+    var step = sweep * ITER_STEP;
+    var stepCos = Math.cos(step);
+    var stepSin = Math.sin(step);
+    var cos = Math.cos(startAngle);
+    var sin = Math.sin(startAngle);
+    var next;
 
     if (lastPath === null)
     {
-        lastPath = new Path(x + Math.cos(startAngle) * radius, y + Math.sin(startAngle) * radius, lineWidth);
+        lastPath = GetPath(x + cos * radius, y + sin * radius, lineWidth);
         path.push(lastPath);
         iteration += ITER_STEP;
+
+        next = cos * stepCos - sin * stepSin;
+        sin = sin * stepCos + cos * stepSin;
+        cos = next;
     }
 
     while (iteration < 1 + overshoot)
     {
-        ta = sweep * iteration + startAngle;
-
-        lastPath.addPoint(x + Math.cos(ta) * radius, y + Math.sin(ta) * radius, lineWidth);
+        lastPath.addPoint(x + cos * radius, y + sin * radius, lineWidth);
 
         iteration += ITER_STEP;
+
+        next = cos * stepCos - sin * stepSin;
+        sin = sin * stepCos + cos * stepSin;
+        cos = next;
     }
 
-    ta = sweep + startAngle;
+    // The last point is worked out on its own, so it is exactly on the end.
+    var ta = sweep + startAngle;
 
     lastPath.addPoint(x + Math.cos(ta) * radius, y + Math.sin(ta) * radius, lineWidth);
 
@@ -61617,7 +62267,7 @@ var BuildPath = function (commands, from, to, path, lineWidth)
                 x = commands[++i];
                 y = commands[++i];
 
-                lastPath = new Path(x, y, lineWidth);
+                lastPath = GetPath(x, y, lineWidth);
                 path.push(lastPath);
                 break;
             }
@@ -61633,7 +62283,7 @@ var BuildPath = function (commands, from, to, path, lineWidth)
                 }
                 else
                 {
-                    lastPath = new Path(x, y, lineWidth);
+                    lastPath = GetPath(x, y, lineWidth);
                     path.push(lastPath);
                 }
                 break;
@@ -61724,7 +62374,7 @@ var BuildShape = function (commands, path, lastPath)
 
     if (shape.closed)
     {
-        lastPath.points.push(lastPath.points[0]);
+        lastPath.close();
     }
 
     return lastPath;
@@ -61734,7 +62384,7 @@ var BuildShape = function (commands, path, lastPath)
 //  Kind 3 is the slice of the circle which the arc is the edge of, or the
 //  arc itself if it is stroked. Kind 4 is the circle on the arc's side of
 //  a straight line between its ends, which is an arc filled on its own.
-var BatchArc = function (shapeNode, currentContext, matrix, kind, halfStroke, tint, lighting, hardEdges)
+var BatchArc = function (shapeNode, currentContext, matrix, kind, halfStroke, tint, lighting, hardEdges, gradient)
 {
     var middle = shape.start + shape.sweep / 2;
     var half = Math.abs(shape.sweep) / 2;
@@ -61758,7 +62408,8 @@ var BatchArc = function (shapeNode, currentContext, matrix, kind, halfStroke, ti
         tint.BR,
         lighting,
         1, 0,
-        hardEdges
+        hardEdges,
+        gradient
     );
 };
 
@@ -61995,6 +62646,46 @@ var MatchStrokeRect = function (commands, index, lineWidth, out)
     return false;
 };
 
+//  The gradient which shapes are being filled with, as the eight values
+//  which `BatchHandlerShape.batchShape` takes. The first six take a position
+//  in the Graphics object to where it is in the gradient.
+var gradientValues = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
+
+//  A rectangle or a triangle which is filled with a gradient.
+var gradientIndexes = [ 0, 1, 2, 2, 3, 0 ];
+var gradientTriangle = [ 0, 1, 2 ];
+var gradientVertices = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
+var gradientCoords = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
+
+//  Fills a rectangle or a triangle with a gradient. `points` is the x and y
+//  of each of its corners, in the Graphics object.
+var BatchGradient = function (node, currentContext, matrix, points, count, gradient, tint, lighting)
+{
+    for (var i = 0; i < count * 2; i += 2)
+    {
+        var x = points[i];
+        var y = points[i + 1];
+
+        gradientVertices[i] = matrix.getX(x, y);
+        gradientVertices[i + 1] = matrix.getY(x, y);
+        gradientCoords[i] = gradient[0] * x + gradient[2] * y + gradient[4];
+        gradientCoords[i + 1] = gradient[1] * x + gradient[3] * y + gradient[5];
+    }
+
+    node.batchGradient(
+        currentContext,
+        (count === 4) ? gradientIndexes : gradientTriangle,
+        gradientVertices,
+        gradientCoords,
+        gradient[6],
+        gradient[7],
+        tint,
+        lighting
+    );
+};
+
+var gradientPoints = [ 0, 0, 0, 0, 0, 0, 0, 0 ];
+
 var matrixStack = [];
 var tempMatrix = new TransformMatrix();
 var renderMatrix = new TransformMatrix();
@@ -62023,8 +62714,14 @@ var trianglePath = [
  */
 var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
 {
+    //  The triangles of the paths which were filled the last time this rendered.
+    var fillPathCache = src.fillPathCache;
+    var fillPathIndex = 0;
+
     if (src.commandBuffer.length === 0)
     {
+        fillPathCache.length = 0;
+
         return;
     }
 
@@ -62063,6 +62760,13 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
     //  How long the point of a join may be. A path can be given its own.
     var miterLimit = src.defaultMiterLimit;
 
+    //  The gradient which shapes are filled with, if there is one, and the
+    //  node which draws it. A gradient which has no length draws nothing.
+    var fillGradient = null;
+    var fillNothing = false;
+    var gradientNode = null;
+    var gradientStops, gradientScale;
+
     var cmd;
     var end, points, halfStroke;
 
@@ -62072,6 +62776,7 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
     var lastPath = null;
 
     pointPoolIndex = 0;
+    pathPoolIndex = 0;
 
     shape.type = SHAPE_NONE;
 
@@ -62089,8 +62794,9 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                 lastPath = null;
                 pathOpen = true;
 
-                // Nothing refers to the points of the previous paths now.
+                // Nothing refers to the previous paths or their points now.
                 pointPoolIndex = 0;
+                pathPoolIndex = 0;
 
                 shape.type = SHAPE_NONE;
 
@@ -62182,15 +62888,20 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                     // The arc has no points to join up yet.
                     shape.closed = true;
                 }
-                else if (lastPath && lastPath.points.length)
+                else if (lastPath && lastPath.count)
                 {
-                    lastPath.points.push(lastPath.points[0]);
+                    lastPath.close();
                 }
                 break;
             }
 
             case Commands.FILL_PATH:
             {
+                if (fillNothing)
+                {
+                    break;
+                }
+
                 calcMatrix.multiply(currentMatrix, renderMatrix);
 
                 if (shape.type === SHAPE_ARC)
@@ -62200,7 +62911,7 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                     // between its ends.
                     if (shape.sweep !== 0)
                     {
-                        BatchArc(shapeNode, currentContext, renderMatrix, (shape.fromCenter || shape.toCenter) ? 3 : 4, 0, fillTint, lighting, hardEdges);
+                        BatchArc(shapeNode, currentContext, renderMatrix, (shape.fromCenter || shape.toCenter) ? 3 : 4, 0, fillTint, lighting, hardEdges, fillGradient);
                     }
                     break;
                 }
@@ -62228,7 +62939,8 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                             fillTint.BR,
                             lighting,
                             1, 0,
-                            hardEdges
+                            hardEdges,
+                            fillGradient
                         );
                         break;
                     }
@@ -62240,17 +62952,32 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
 
                 for (pathIndex = 0; pathIndex < path.length; pathIndex++)
                 {
+                    // Each path which is filled keeps its triangles in its
+                    // own place in the cache, in the order they are filled.
+                    var fillPathEntry = fillPathCache[fillPathIndex];
+
+                    if (!fillPathEntry)
+                    {
+                        fillPathEntry = {};
+
+                        fillPathCache[fillPathIndex] = fillPathEntry;
+                    }
+
+                    fillPathIndex++;
+
                     (customRenderNodes.FillPath || defaultRenderNodes.FillPath).run(
                         currentContext,
                         renderMatrix,
-                        submitterNode,
-                        path[pathIndex].points,
+                        (fillGradient) ? gradientNode : submitterNode,
+                        path[pathIndex].getPoints(),
                         fillTint.TL,
                         fillTint.TR,
                         fillTint.BL,
                         pathDetailThreshold,
                         lighting,
-                        (shapeNode) ? fillTint.BR : undefined
+                        (shapeNode) ? fillTint.BR : undefined,
+                        fillPathEntry,
+                        fillGradient || undefined
                     );
                 }
                 break;
@@ -62311,7 +63038,7 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
 
                 for (pathIndex = 0; pathIndex < path.length; pathIndex++)
                 {
-                    points = path[pathIndex].points;
+                    points = path[pathIndex].getPoints();
 
                     if (shapeNode && points.length === 2 && points[0].width === points[1].width)
                     {
@@ -62400,11 +63127,87 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                 fillTint.TR = fillTintColor;
                 fillTint.BL = fillTintColor;
                 fillTint.BR = fillTintColor;
+                fillGradient = null;
+                fillNothing = false;
+                break;
+            }
+
+            case Commands.LINEAR_GRADIENT_FILL_STYLE:
+            case Commands.RADIAL_GRADIENT_FILL_STYLE:
+            {
+                x = commands[++cmdIndex];
+                y = commands[++cmdIndex];
+
+                var gradientA = commands[++cmdIndex];
+                var gradientB = commands[++cmdIndex];
+
+                gradientStops = commands[++cmdIndex];
+
+                // The gradient is multiplied by white, with the alpha of this object.
+                fillTintColor = getTint(0xffffff, alpha);
+                fillTint.TL = fillTintColor;
+                fillTint.TR = fillTintColor;
+                fillTint.BL = fillTintColor;
+                fillTint.BR = fillTintColor;
+
+                fillGradient = gradientValues;
+                fillNothing = false;
+
+                if (cmd === Commands.LINEAR_GRADIENT_FILL_STYLE)
+                {
+                    // How far along the line a position is: 0 at the start
+                    // of the line and 1 at the end of it.
+                    gradientA -= x;
+                    gradientB -= y;
+                    gradientScale = gradientA * gradientA + gradientB * gradientB;
+
+                    fillGradient[0] = gradientA / gradientScale;
+                    fillGradient[1] = 0;
+                    fillGradient[2] = gradientB / gradientScale;
+                    fillGradient[3] = 0;
+                    fillGradient[4] = -(x * gradientA + y * gradientB) / gradientScale;
+                    fillGradient[5] = 0;
+                    fillGradient[6] = -1;
+                }
+                else
+                {
+                    // The way from the center to a position, in units
+                    // in which the two circles are 1 apart.
+                    gradientScale = gradientB - gradientA;
+
+                    fillGradient[0] = 1 / gradientScale;
+                    fillGradient[1] = 0;
+                    fillGradient[2] = 0;
+                    fillGradient[3] = 1 / gradientScale;
+                    fillGradient[4] = -x / gradientScale;
+                    fillGradient[5] = -y / gradientScale;
+                    fillGradient[6] = gradientA / gradientScale;
+                }
+
+                if (!(gradientScale > 0 && gradientScale < Infinity))
+                {
+                    // A gradient with no length draws nothing, as in Canvas.
+                    fillGradient = null;
+                    fillNothing = true;
+                    break;
+                }
+
+                if (!gradientNode)
+                {
+                    // The Submitter draws gradients if it can. If not,
+                    // they are drawn by the node which draws shapes.
+                    gradientNode = (submitterNode.batchGradient) ? submitterNode : renderer.renderNodes.getNode('BatchHandlerShape');
+                }
+
+                fillGradient[7] = gradientNode.getGradientRow(currentContext, gradientStops);
                 break;
             }
 
             case Commands.GRADIENT_FILL_STYLE:
             {
+                fillGradient = null;
+                fillNothing = false;
+
                 var alphaTL = commands[++cmdIndex] * alpha;
                 var alphaTR = commands[++cmdIndex] * alpha;
                 var alphaBL = commands[++cmdIndex] * alpha;
@@ -62467,7 +63270,7 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                 else if (
                     shapeNode && radius > 0 && overshoot === 0 && pathOpen &&
                     (path.length === 0 || (
-                        path.length === 1 && lastPath.points.length === 1 &&
+                        path.length === 1 && lastPath.count === 1 &&
                         lastPath.points[0].x === x && lastPath.points[0].y === y
                     ))
                 )
@@ -62497,7 +63300,34 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
 
             case Commands.FILL_RECT:
             {
+                if (fillNothing)
+                {
+                    cmdIndex += 4;
+                    break;
+                }
+
                 calcMatrix.multiply(currentMatrix, renderMatrix);
+
+                if (fillGradient)
+                {
+                    x = commands[++cmdIndex];
+                    y = commands[++cmdIndex];
+
+                    var rectRight = x + commands[++cmdIndex];
+                    var rectBottom = y + commands[++cmdIndex];
+
+                    gradientPoints[0] = x;
+                    gradientPoints[1] = y;
+                    gradientPoints[2] = x;
+                    gradientPoints[3] = rectBottom;
+                    gradientPoints[4] = rectRight;
+                    gradientPoints[5] = rectBottom;
+                    gradientPoints[6] = rectRight;
+                    gradientPoints[7] = y;
+
+                    BatchGradient(gradientNode, currentContext, renderMatrix, gradientPoints, 4, fillGradient, fillTint.TL, lighting);
+                    break;
+                }
 
                 (customRenderNodes.FillRect || defaultRenderNodes.FillRect).run(
                     currentContext,
@@ -62519,7 +63349,24 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
 
             case Commands.FILL_TRIANGLE:
             {
+                if (fillNothing)
+                {
+                    cmdIndex += 6;
+                    break;
+                }
+
                 calcMatrix.multiply(currentMatrix, renderMatrix);
+
+                if (fillGradient)
+                {
+                    for (pathIndex = 0; pathIndex < 6; pathIndex++)
+                    {
+                        gradientPoints[pathIndex] = commands[++cmdIndex];
+                    }
+
+                    BatchGradient(gradientNode, currentContext, renderMatrix, gradientPoints, 3, fillGradient, fillTint.TL, lighting);
+                    break;
+                }
 
                 (customRenderNodes.FillTri || defaultRenderNodes.FillTri).run(
                     currentContext,
@@ -62604,7 +63451,7 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                 }
                 else
                 {
-                    lastPath = new Path(x, y, lineWidth);
+                    lastPath = GetPath(x, y, lineWidth);
                     path.push(lastPath);
                 }
                 break;
@@ -62618,7 +63465,7 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                     BuildShape(commands, path, lastPath);
                 }
 
-                lastPath = new Path(commands[++cmdIndex], commands[++cmdIndex], lineWidth);
+                lastPath = GetPath(commands[++cmdIndex], commands[++cmdIndex], lineWidth);
                 path.push(lastPath);
                 break;
             }
@@ -62657,6 +63504,12 @@ var GraphicsWebGLRenderer = function (renderer, src, drawingContext, parentMatri
                 break;
             }
         }
+    }
+
+    //  Drop the triangles of the paths which are no longer filled.
+    if (fillPathCache.length > fillPathIndex)
+    {
+        fillPathCache.length = fillPathIndex;
     }
 };
 
@@ -85777,6 +86630,7 @@ var Line = __webpack_require__(/*! ../../geom/line/Line */ "./geom/line/Line.js"
  *
  * @extends Phaser.GameObjects.Components.AlphaSingle
  * @extends Phaser.GameObjects.Components.BlendMode
+ * @extends Phaser.GameObjects.Components.CleanAlpha
  * @extends Phaser.GameObjects.Components.Depth
  * @extends Phaser.GameObjects.Components.GetBounds
  * @extends Phaser.GameObjects.Components.Mask
@@ -85797,6 +86651,7 @@ var Shape = new Class({
     Mixins: [
         Components.AlphaSingle,
         Components.BlendMode,
+        Components.CleanAlpha,
         Components.Depth,
         Components.GetBounds,
         Components.Lighting,
@@ -199970,6 +200825,7 @@ var MakeApplyAlphaDiscard = __webpack_require__(/*! ../shaders/additionMakers/Ma
 var MakeApplyLighting = __webpack_require__(/*! ../shaders/additionMakers/MakeApplyLighting */ "./renderer/webgl/shaders/additionMakers/MakeApplyLighting.js");
 var MakeDefineLights = __webpack_require__(/*! ../shaders/additionMakers/MakeDefineLights */ "./renderer/webgl/shaders/additionMakers/MakeDefineLights.js");
 var MakeFlatNormal = __webpack_require__(/*! ../shaders/additionMakers/MakeFlatNormal */ "./renderer/webgl/shaders/additionMakers/MakeFlatNormal.js");
+var MakeShapeGradient = __webpack_require__(/*! ../shaders/additionMakers/MakeShapeGradient */ "./renderer/webgl/shaders/additionMakers/MakeShapeGradient.js");
 var ShaderSourceFS = __webpack_require__(/*! ../shaders/Shape-frag */ "./renderer/webgl/shaders/Shape-frag.js");
 var ShaderSourceVS = __webpack_require__(/*! ../shaders/Shape-vert */ "./renderer/webgl/shaders/Shape-vert.js");
 var BatchHandlerTriFlat = __webpack_require__(/*! ./BatchHandlerTriFlat */ "./renderer/webgl/renderNodes/BatchHandlerTriFlat.js");
@@ -199994,6 +200850,62 @@ var BlendTints = function (tintTL, tintTR, tintBL, tintBR, u, v)
 
 //  The number of floats in a vertex.
 var VERTEX_SIZE = 26;
+
+//  The colors of each gradient are a row of this many pixels in a texture.
+//  The shader has the same number in it.
+var RAMP_WIDTH = 256;
+
+//  The texture starts with this many rows, and doubles when it is full,
+//  until it has as many as the second number.
+var RAMP_ROWS = 16;
+var RAMP_ROWS_MAX = 256;
+
+//  Writes the colors of a gradient into a row of the texture.
+//  The first pixel is the start of the gradient, and the last is its end.
+//  The colors are not premultiplied by their alpha, so that the color of a
+//  stop which can't be seen still blends into the one beside it.
+var WriteRamp = function (data, row, offsets, colors, alphas)
+{
+    var count = offsets.length;
+    var last = count - 1;
+    var stop = 0;
+    var index = row * RAMP_WIDTH * 4;
+
+    for (var i = 0; i < RAMP_WIDTH; i++)
+    {
+        var position = i / (RAMP_WIDTH - 1);
+
+        // Find the last stop which is at or before this position. Where two
+        // stops are in the same place, that is the second of them, which
+        // gives a hard edge.
+        while (stop < last && offsets[stop + 1] <= position)
+        {
+            stop++;
+        }
+
+        var colorA = colors[stop];
+        var alphaA = alphas[stop];
+        var colorB = colorA;
+        var alphaB = alphaA;
+        var mix = 0;
+
+        if (stop < last && position >= offsets[stop])
+        {
+            colorB = colors[stop + 1];
+            alphaB = alphas[stop + 1];
+            mix = (position - offsets[stop]) / (offsets[stop + 1] - offsets[stop]);
+        }
+
+        var redA = (colorA >> 16) & 0xff;
+        var greenA = (colorA >> 8) & 0xff;
+        var blueA = colorA & 0xff;
+
+        data[index++] = Math.round(redA + (((colorB >> 16) & 0xff) - redA) * mix);
+        data[index++] = Math.round(greenA + (((colorB >> 8) & 0xff) - greenA) * mix);
+        data[index++] = Math.round(blueA + ((colorB & 0xff) - blueA) * mix);
+        data[index++] = Math.round((alphaA + (alphaB - alphaA) * mix) * 255);
+    }
+};
 
 /**
  * @classdesc
@@ -200026,6 +200938,16 @@ var VERTEX_SIZE = 26;
  * early. Otherwise they are passed on to `BatchHandlerTriFlat`. So a
  * Graphics object which draws nothing but paths costs what it always has,
  * and one which mixes paths with circles is still drawn in one go.
+ *
+ * Shapes and triangles can be filled with a gradient, which has any number
+ * of colors along it. A linear gradient runs along a straight line, and a
+ * radial one runs outwards from a circle to a larger one around it. A shape
+ * is given a gradient as the last parameter of `batchShape`, and triangles
+ * are given one with `batchGradient`. The colors of each gradient are
+ * written to a row of one small texture, which the fragment shader reads,
+ * so shapes with different gradients are still drawn in one batch, along
+ * with everything else. The shader only has the code to read it once this
+ * node has been given a gradient to draw.
  *
  * Optionally supports dynamic lighting, in the same way as
  * `BatchHandlerTriFlat`.
@@ -200095,6 +201017,92 @@ var BatchHandlerShape = new Class({
          * @since 4.3.0
          */
         this._fragToContext = [ 1, 1, 0, 0 ];
+
+        /**
+         * The texture which holds the colors of the gradients this node
+         * draws. Each gradient is one row of it. It is created the first
+         * time a gradient is drawn.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#rampTexture
+         * @type {?Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper}
+         * @since 4.3.0
+         */
+        this.rampTexture = null;
+
+        /**
+         * The pixels of `rampTexture`.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#_rampData
+         * @type {?Uint8Array}
+         * @private
+         * @since 4.3.0
+         */
+        this._rampData = null;
+
+        /**
+         * The number of rows in `rampTexture`.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#_rampHeight
+         * @type {number}
+         * @private
+         * @since 4.3.0
+         */
+        this._rampHeight = 0;
+
+        /**
+         * The row of `rampTexture` each gradient is in, by the `key` of the gradient.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#_rampRows
+         * @type {Object.<string, number>}
+         * @private
+         * @since 4.3.0
+         */
+        this._rampRows = {};
+
+        /**
+         * The `key` of the gradient in each row of `rampTexture`.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#_rampKeys
+         * @type {string[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._rampKeys = [];
+
+        /**
+         * When each row of `rampTexture` was last asked for, as a count
+         * of the times any row has been. When the texture is full, a new
+         * gradient takes the row which has waited the longest.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#_rampUsed
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._rampUsed = [];
+
+        /**
+         * The number of times a row of `rampTexture` has been asked for.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#_rampTick
+         * @type {number}
+         * @private
+         * @since 4.3.0
+         */
+        this._rampTick = 0;
+
+        /**
+         * Has `_rampData` changed since it was last sent to `rampTexture`?
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#_rampDirty
+         * @type {boolean}
+         * @private
+         * @since 4.3.0
+         */
+        this._rampDirty = false;
+
+        this.renderOptions.gradient = false;
+        this.nextRenderOptions.gradient = false;
     },
 
     defaultConfig: {
@@ -200109,7 +201117,8 @@ var BatchHandlerShape = new Class({
             MakeDefineLights(true),
             MakeFlatNormal(true),
             MakeApplyLighting(true),
-            MakeApplyAlphaDiscard(true)
+            MakeApplyAlphaDiscard(true),
+            MakeShapeGradient(true)
         ],
         indexBufferDynamic: true,
         vertexBufferLayout: {
@@ -200195,6 +201204,304 @@ var BatchHandlerShape = new Class({
         fragToContext[3] = (-1 - projection[13]) / projection[5];
 
         this.programManager.setUniform('uFragToContext', fragToContext);
+
+        if (this.renderOptions.gradient)
+        {
+            this.programManager.setUniform('uRampSampler', 0);
+        }
+    },
+
+    /**
+     * Compare the incoming render options against those of the current
+     * batch, and record whether they have changed. See `BatchHandlerTriFlat`.
+     *
+     * A gradient needs a shader which can read the texture its colors are
+     * in. That shader draws everything else as well, so once this node has
+     * been given a gradient, it uses that shader from then on, rather than
+     * drawing the batch and changing shader every time a gradient comes
+     * and goes.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#updateRenderOptions
+     * @since 4.3.0
+     * @param {object|false} lighting - The lighting configuration for the next draw call, or `false` if lighting is disabled.
+     * @param {string} alphaStrategy - The alpha strategy for the next draw call.
+     * @param {boolean} [gradient=false] - Is the next thing to be drawn filled with a gradient?
+     */
+    updateRenderOptions: function (lighting, alphaStrategy, gradient)
+    {
+        BatchHandlerTriFlat.prototype.updateRenderOptions.call(this, lighting, alphaStrategy);
+
+        if (gradient && !this.renderOptions.gradient)
+        {
+            this.nextRenderOptions.gradient = true;
+            this._renderOptionsChanged = true;
+        }
+    },
+
+    /**
+     * Apply any pending render option changes to the shader program.
+     * See `BatchHandlerTriFlat`.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#updateShaderConfig
+     * @since 4.3.0
+     */
+    updateShaderConfig: function ()
+    {
+        BatchHandlerTriFlat.prototype.updateShaderConfig.call(this);
+
+        if (this.nextRenderOptions.gradient && !this.renderOptions.gradient)
+        {
+            this.renderOptions.gradient = true;
+
+            var addition = this.programManager.getAddition('ShapeGradient');
+
+            if (addition)
+            {
+                addition.disable = false;
+            }
+        }
+    },
+
+    /**
+     * Draw the batch. See `BatchHandlerTriFlat`.
+     *
+     * The colors of any gradients which are new since the last batch
+     * are sent to the texture first.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#run
+     * @since 4.3.0
+     * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The current drawing context.
+     */
+    run: function (drawingContext)
+    {
+        if (this._rampDirty && this.instanceCount > 0)
+        {
+            var texture = this.rampTexture;
+
+            texture.update(this._rampData, RAMP_WIDTH, this._rampHeight, false, texture.wrapS, texture.wrapT, texture.minFilter, texture.magFilter, texture.format);
+
+            this._rampDirty = false;
+        }
+
+        BatchHandlerTriFlat.prototype.run.call(this, drawingContext);
+    },
+
+    /**
+     * Returns the row of `rampTexture` which holds the colors of a gradient,
+     * as the vertical texture coordinate of the middle of the row. This is
+     * the last of the values which `batchShape` and `batchGradient` are
+     * given to describe a gradient.
+     *
+     * A gradient which hasn't been seen before is written to the next row
+     * which is free. Two gradients with the same `key` share a row.
+     * The texture has 16 rows to begin with. When they are all taken it
+     * doubles in size, up to 256 rows. After that, a new gradient takes
+     * the row of the one which was drawn longest ago.
+     *
+     * Ask for the row again every time the gradient is drawn, or at least
+     * every frame, because the row can move when the texture grows, and can
+     * be taken when it is full. The batch is drawn before either happens,
+     * so a row which has been asked for stays good until the next time this
+     * is called with a gradient which hasn't been seen before.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#getGradientRow
+     * @since 4.3.0
+     * @param {Phaser.Renderer.WebGL.DrawingContext} currentContext - The current drawing context.
+     * @param {Phaser.Types.GameObjects.Graphics.GradientStops} stops - The colors of the gradient.
+     * @return {number} The vertical texture coordinate of the row.
+     */
+    getGradientRow: function (currentContext, stops)
+    {
+        var rows = this._rampRows;
+        var keys = this._rampKeys;
+        var used = this._rampUsed;
+        var key = stops.key;
+        var row = rows[key];
+
+        if (row === undefined)
+        {
+            row = keys.length;
+
+            if (!this.rampTexture)
+            {
+                // The first gradient this node has been given.
+                var renderer = this.manager.renderer;
+                var gl = renderer.gl;
+
+                this._rampHeight = RAMP_ROWS;
+                this._rampData = new Uint8Array(RAMP_WIDTH * RAMP_ROWS * 4);
+
+                this.rampTexture = renderer.createTexture2D(0, gl.LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE, gl.RGBA, this._rampData, RAMP_WIDTH, RAMP_ROWS, false, false, false);
+
+                this.textures = [ this.rampTexture ];
+            }
+            else if (row === this._rampHeight)
+            {
+                // Every row is taken. What is waiting in the batch has
+                // rows it was told about, so it has to be drawn first.
+                this.run(currentContext);
+
+                if (row < RAMP_ROWS_MAX)
+                {
+                    var data = new Uint8Array(RAMP_WIDTH * row * 2 * 4);
+
+                    data.set(this._rampData);
+
+                    this._rampData = data;
+                    this._rampHeight = row * 2;
+                }
+                else
+                {
+                    // Take the row which was asked for longest ago.
+                    row = 0;
+
+                    for (var i = 1; i < used.length; i++)
+                    {
+                        if (used[i] < used[row])
+                        {
+                            row = i;
+                        }
+                    }
+
+                    delete rows[keys[row]];
+                }
+            }
+
+            WriteRamp(this._rampData, row, stops.offsets, stops.colors, stops.alphas);
+
+            rows[key] = row;
+            keys[row] = key;
+
+            this._rampDirty = true;
+        }
+
+        used[row] = ++this._rampTick;
+
+        return (row + 0.5) / this._rampHeight;
+    },
+
+    /**
+     * Add triangles which are filled with a gradient to the batch.
+     *
+     * The data is composed of vertices and indexed triangles, as it is
+     * for `batch`. The triangles always go into this batch, and are never
+     * passed on to `BatchHandlerTriFlat`, which can't draw a gradient.
+     *
+     * Each vertex is given where it is in the gradient, as two values.
+     * For a linear gradient, the first value is how far along the gradient
+     * the vertex is, which is 0 at its start and 1 at its end, and can be
+     * outside those. The second isn't used. For a radial gradient, the two
+     * values are the way from the center of the gradient to the vertex, in
+     * units in which the inner and outer circles are 1 apart.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.BatchHandlerShape#batchGradient
+     * @since 4.3.0
+     * @param {Phaser.Renderer.WebGL.DrawingContext} currentContext - The current drawing context.
+     * @param {number[]} indexes - The index data. Each triangle is defined by three indices into the vertices array, so the length of this should be a multiple of 3.
+     * @param {number[]} vertices - The vertices data. Each vertex is defined by an x-coordinate and a y-coordinate.
+     * @param {number[]} coords - Where each vertex is in the gradient, as two values for each vertex.
+     * @param {number} inner - The radius of the inner circle of a radial gradient, in the units of `coords`. A negative value for a linear gradient.
+     * @param {number} row - The row the colors of the gradient are in, from `getGradientRow`.
+     * @param {number} tint - The tint to multiply the gradient by, as a Uint32 value. This is white, with the alpha of the Game Object.
+     * @param {object|false} lighting - The lighting configuration for the next draw call, or `false` if lighting is disabled.
+     */
+    batchGradient: function (currentContext, indexes, vertices, coords, inner, row, tint, lighting)
+    {
+        if (this.instanceCount === 0)
+        {
+            this.manager.setCurrentBatchNode(this, currentContext);
+        }
+
+        // Check render options and run the batch if they differ.
+        this.updateRenderOptions(lighting, currentContext.alphaStrategy, true);
+        if (this._renderOptionsChanged)
+        {
+            this.run(currentContext);
+            this.updateShaderConfig();
+        }
+
+        var instanceCompletion = 0;
+        var instancesPerBatch = this.instancesPerBatch;
+        var verticesPerInstance = this.verticesPerInstance;
+
+        var indexView16 = this.indexBuffer.viewU16;
+        var indexLength = indexView16.length;
+        var indexOffset16 = this.instanceCount * this.indicesPerInstance;
+
+        var vertexBuffer = this.vertexBufferLayout.buffer;
+        var vertexViewF32 = vertexBuffer.viewF32;
+        var vertexViewU32 = vertexBuffer.viewU32;
+        var vertexOffset32 = this.vertexCount * VERTEX_SIZE;
+
+        // A vertex is written to the vertex buffer the first time an index
+        // refers to it. After that, the triangles share it.
+        var passes = this._vertexPasses;
+        var slots = this._vertexSlots;
+        var passID = ++this._passID;
+        var vertexCount = this.vertexCount;
+        var instanceCount = this.instanceCount;
+        var length = indexes.length;
+
+        for (var i = 0; i < length; i++)
+        {
+            var index = indexes[i];
+
+            if (passes[index] !== passID)
+            {
+                var vertexIndex = index * 2;
+
+                // Kind 8 is a triangle which is filled with a gradient.
+                // The shader doesn't read the rest of the vertex.
+                vertexViewF32[vertexOffset32] = vertices[vertexIndex];
+                vertexViewF32[vertexOffset32 + 1] = vertices[vertexIndex + 1];
+                vertexViewF32[vertexOffset32 + 9] = 8;
+                vertexViewU32[vertexOffset32 + 14] = tint;
+                vertexViewF32[vertexOffset32 + 15] = coords[vertexIndex];
+                vertexViewF32[vertexOffset32 + 16] = coords[vertexIndex + 1];
+                vertexViewF32[vertexOffset32 + 17] = inner;
+                vertexViewF32[vertexOffset32 + 18] = row;
+
+                vertexOffset32 += VERTEX_SIZE;
+
+                passes[index] = passID;
+                slots[index] = vertexCount;
+
+                vertexCount++;
+            }
+
+            indexView16[indexOffset16++] = slots[index];
+
+            instanceCompletion++;
+            if (instanceCompletion === verticesPerInstance)
+            {
+                instanceCount++;
+                instanceCompletion = 0;
+
+                // Check whether the batch should be rendered immediately.
+                // This guarantees that none of the arrays are full above.
+                if (
+                    instanceCount === instancesPerBatch ||
+                    indexOffset16 + verticesPerInstance >= indexLength
+                )
+                {
+                    this.vertexCount = vertexCount;
+                    this.instanceCount = instanceCount;
+
+                    this.run(currentContext);
+
+                    // Now the batch is empty.
+                    // Vertices written before now can't be shared any more.
+                    passID = ++this._passID;
+                    vertexCount = 0;
+                    instanceCount = 0;
+                    indexOffset16 = 0;
+                    vertexOffset32 = 0;
+                }
+            }
+        }
+
+        this.vertexCount = vertexCount;
+        this.instanceCount = instanceCount;
     },
 
     /**
@@ -200388,8 +201695,9 @@ var BatchHandlerShape = new Class({
      * @param {number} [axisX=1] - The horizontal part of the direction the width of the shape lies along. The direction must have a length of 1.
      * @param {number} [axisY=0] - The vertical part of the direction the width of the shape lies along.
      * @param {boolean} [hardEdges=false] - Give the shape a hard edge, rather than smoothing it across one pixel?
+     * @param {number[]} [gradient] - A gradient to fill or stroke the shape with, in place of the tints, as eight values. The first six take a position in the space of the `matrix` to where it is in the gradient, as the values `a`, `b`, `c`, `d`, `e` and `f` of a transform matrix. The seventh and eighth are the `inner` and `row` values which `batchGradient` takes, and that method says what a position in a gradient is. The gradient is multiplied by `tintTL`, which should be white with the alpha of the Game Object.
      */
-    batchShape: function (currentContext, matrix, kind, x, y, halfWidth, halfHeight, halfStroke, radiusTL, radiusTR, radiusBR, radiusBL, tintTL, tintTR, tintBL, tintBR, lighting, axisX, axisY, hardEdges)
+    batchShape: function (currentContext, matrix, kind, x, y, halfWidth, halfHeight, halfStroke, radiusTL, radiusTR, radiusBR, radiusBL, tintTL, tintTR, tintBL, tintBR, lighting, axisX, axisY, hardEdges, gradient)
     {
         if (axisX === undefined)
         {
@@ -200428,7 +201736,7 @@ var BatchHandlerShape = new Class({
         }
 
         // Check render options and run the batch if they differ.
-        this.updateRenderOptions(lighting, currentContext.alphaStrategy);
+        this.updateRenderOptions(lighting, currentContext.alphaStrategy, !!gradient);
         if (this._renderOptionsChanged)
         {
             this.run(currentContext);
@@ -200492,12 +201800,31 @@ var BatchHandlerShape = new Class({
             vertexViewF32[offset + 6] = halfWidth;
             vertexViewF32[offset + 7] = halfHeight;
             vertexViewF32[offset + 8] = halfStroke;
-            vertexViewF32[offset + 9] = kind;
             vertexViewF32[offset + 10] = radiusTL;
             vertexViewF32[offset + 11] = radiusTR;
             vertexViewF32[offset + 12] = radiusBR;
             vertexViewF32[offset + 13] = radiusBL;
-            vertexViewU32[offset + 14] = (i === 0) ? tintTL : ((i === 1) ? tintBL : ((i === 2) ? tintBR : tintTR));
+
+            if (gradient)
+            {
+                // Where this corner is, before the matrix, and so where it
+                // is in the gradient. The shader knows a shape which has
+                // a gradient by the 8 which is added to its kind.
+                var cornerX = x + axisX * localX - axisY * localY;
+                var cornerY = y + axisY * localX + axisX * localY;
+
+                vertexViewF32[offset + 9] = kind + 8;
+                vertexViewU32[offset + 14] = tintTL;
+                vertexViewF32[offset + 15] = gradient[0] * cornerX + gradient[2] * cornerY + gradient[4];
+                vertexViewF32[offset + 16] = gradient[1] * cornerX + gradient[3] * cornerY + gradient[5];
+                vertexViewF32[offset + 17] = gradient[6];
+                vertexViewF32[offset + 18] = gradient[7];
+            }
+            else
+            {
+                vertexViewF32[offset + 9] = kind;
+                vertexViewU32[offset + 14] = (i === 0) ? tintTL : ((i === 1) ? tintBL : ((i === 2) ? tintBR : tintTR));
+            }
 
             offset += VERTEX_SIZE;
         }
@@ -201860,6 +203187,18 @@ var BatchHandlerTriFlat = new Class({
         this._emptyTextures = [];
 
         /**
+         * The textures which are bound when the batch is drawn.
+         * A batch of flat triangles has none, so this is an empty list.
+         * `BatchHandlerShape` gives it the texture which holds the colors
+         * of its gradients.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerTriFlat#textures
+         * @type {Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper[]}
+         * @since 4.3.0
+         */
+        this.textures = this._emptyTextures;
+
+        /**
          * The number of vertices currently in the batch.
          *
          * @name Phaser.Renderer.WebGL.RenderNodes.BatchHandlerTriFlat#vertexCount
@@ -202177,7 +203516,7 @@ var BatchHandlerTriFlat = new Class({
 
             renderer.drawElements(
                 drawingContext,
-                this._emptyTextures,
+                this.textures,
                 program,
                 vao,
                 instanceCount * indicesPerInstance,
@@ -203438,6 +204777,10 @@ var RenderNode = __webpack_require__(/*! ./RenderNode */ "./renderer/webgl/rende
  * The first and last points in the path are always preserved; interior
  * points may be skipped based on the `detail` threshold.
  *
+ * Earcut is the slow part of this. If `run` is given an object to keep the
+ * triangles in, Earcut only runs again when the points of the path change,
+ * or when the path is drawn at more than twice the size it was cut up for.
+ *
  * @class FillPath
  * @memberof Phaser.Renderer.WebGL.RenderNodes
  * @constructor
@@ -203469,6 +204812,42 @@ var FillPath = new Class({
     initialize: function FillPath (manager)
     {
         RenderNode.call(this, 'FillPath', manager);
+
+        /**
+         * The points of the path being filled, after they have been
+         * transformed. This is used again for every path which has a
+         * cache, so it is as long as the longest of them, and may hold
+         * values from another path after the end of this one.
+         * The triangles never refer to those.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.FillPath#_vertices
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._vertices = [];
+
+        /**
+         * The color of each point of the path being filled, when they are
+         * all the same. It is used again for every path, as `_vertices` is.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.FillPath#_colors
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._colors = [];
+
+        /**
+         * Where each point of the path being filled is in the gradient it
+         * is filled with. It is used again for every path, as `_vertices` is.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.FillPath#_coords
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._coords = [];
     },
 
     /**
@@ -203486,12 +204865,23 @@ var FillPath = new Class({
      * @param {number} detail - The level of detail to use when filling the path, in pixels. Any interior point whose x and y distances from the previous accepted point are both within this threshold is skipped. The first and last points are always kept. A value of 0 disables simplification and keeps all points.
      * @param {boolean} lighting - Whether to apply lighting effects to the path.
      * @param {number} [tintBR] - The bottom-right tint color. When this is given, the four tints are those of the corners of the bounds of the path, and blend smoothly across the whole of it. When it is left out, the first three tints are given to the corners of each triangle in turn.
+     * @param {object} [cache] - An object to keep the triangles of this path in, so they can be used again the next time it is filled. Give the same object every time the same path is filled, and a different one for every other path. It can start out empty. This node checks every point of the path against the ones the triangles were made from, so nothing needs to be done to the object when the path changes. When this is left out, the triangles are worked out every time. See `runCached` for how the `detail` threshold is applied when this is given. Added in 4.3.0.
+     * @param {number[]} [gradient] - A gradient to fill the path with, in place of the tints, as the eight values which `BatchHandlerShape.batchShape` takes. The Submitter must have a `batchGradient` method, as `BatchHandlerShape` does. The gradient is multiplied by `tintTL`, which should be white with the alpha of the Game Object. Added in 4.3.0.
      */
-    run: function (drawingContext, currentMatrix, submitterNode, path, tintTL, tintTR, tintBL, detail, lighting, tintBR)
+    run: function (drawingContext, currentMatrix, submitterNode, path, tintTL, tintTR, tintBL, detail, lighting, tintBR, cache, gradient)
     {
         this.onRunBegin(drawingContext);
 
         if (detail === undefined) { detail = 0; }
+
+        if (cache || gradient)
+        {
+            this.runCached(drawingContext, currentMatrix, submitterNode, path, tintTL, tintTR, tintBL, detail, lighting, tintBR, cache || {}, gradient);
+
+            this.onRunEnd(drawingContext);
+
+            return;
+        }
 
         var length = path.length;
         var index, pathIndex, point, polygonIndexArray, x, y;
@@ -203638,6 +205028,276 @@ var FillPath = new Class({
         }
 
         this.onRunEnd(drawingContext);
+    },
+
+    /**
+     * Fills a path, and keeps its triangles in the cache it is given.
+     * `run` calls this when it is given a cache. The path is drawn the same
+     * as it is without one, apart from which points the `detail` threshold
+     * skips.
+     *
+     * The triangles are made from the points of the path as they are given,
+     * before they are transformed, so they stay the same while the path is
+     * moved, turned or scaled. They are made again when any point of the
+     * path is different, when there are more or fewer of them, or when the
+     * `detail` threshold changes.
+     *
+     * Without a cache, the `detail` threshold skips the points which are
+     * close together on screen, so it skips different ones as a path turns
+     * or grows. Here, the points are chosen once, at the size the path is
+     * when its triangles are made. A point is skipped if it is within the
+     * threshold of the last one which was kept, at that size. The same
+     * points are used for as long as the path is that size or smaller,
+     * whichever way it is turned.
+     *
+     * When the path is drawn larger than that, the points are chosen again
+     * with room to grow: for twice the size it is now, so they are the ones
+     * which are more than half the threshold apart. Those are used until it
+     * is larger still. So a path which doesn't change is cut up once more
+     * each time it doubles in size, and never loses more detail than it
+     * does without a cache.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.FillPath#runCached
+     * @since 4.3.0
+     * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The context currently in use.
+     * @param {Phaser.GameObjects.Components.TransformMatrix} currentMatrix - The current transform matrix.
+     * @param {Phaser.Renderer.WebGL.RenderNodes.BatchHandlerTriFlat} submitterNode - The Submitter node to use.
+     * @param {Phaser.Types.GameObjects.Graphics.WidePoint[]} path - The points that define the line segments.
+     * @param {number} tintTL - The top-left tint color.
+     * @param {number} tintTR - The top-right tint color.
+     * @param {number} tintBL - The bottom-left tint color.
+     * @param {number} detail - The level of detail to use when filling the path, in pixels. A value of 0 keeps all points.
+     * @param {boolean} lighting - Whether to apply lighting effects to the path.
+     * @param {number} tintBR - The bottom-right tint color, or `undefined`. See `run`.
+     * @param {object} cache - The object to keep the triangles of this path in. See `run`.
+     * @param {number[]} [gradient] - A gradient to fill the path with, in place of the tints. See `run`.
+     */
+    runCached: function (drawingContext, currentMatrix, submitterNode, path, tintTL, tintTR, tintBL, detail, lighting, tintBR, cache, gradient)
+    {
+        var length = path.length;
+        var index, point, x, y;
+
+        // How much larger the transform makes the path.
+        var originX = currentMatrix.getX(0, 0);
+        var originY = currentMatrix.getY(0, 0);
+        var acrossX = currentMatrix.getX(1, 0) - originX;
+        var acrossY = currentMatrix.getY(1, 0) - originY;
+        var downX = currentMatrix.getX(0, 1) - originX;
+        var downY = currentMatrix.getY(0, 1) - originY;
+        var scale = Math.sqrt(Math.max(acrossX * acrossX + acrossY * acrossY, downX * downX + downY * downY));
+
+        // Every point the path was given, and the ones which were kept.
+        var source = cache.source;
+        var points = cache.points;
+
+        if (!source)
+        {
+            source = [];
+            points = [];
+
+            cache.source = source;
+            cache.points = points;
+            cache.indexes = null;
+            cache.colors = null;
+            cache.tints = [ 0, 0, 0, 0 ];
+        }
+
+        var same = (
+            cache.indexes !== null &&
+            cache.detail === detail &&
+            source.length === length * 2
+        );
+
+        for (index = 0; same && index < length; index++)
+        {
+            point = path[index];
+
+            same = (source[index * 2] === point.x && source[index * 2 + 1] === point.y);
+        }
+
+        var count = 0;
+
+        // The points which were kept are good for any size up to the one
+        // they were chosen for. The hundredth is so that a path which is
+        // only turning isn't seen to grow, when the sums don't come out even.
+        if (!same || (detail > 0 && scale > cache.scale * 1.01))
+        {
+            // A path which is the same as it was, but larger, is growing,
+            // so its points are chosen for twice the size it is now.
+            var chosenScale = (same) ? scale * 2 : scale;
+
+            // A point is skipped if it is this close to the last one kept.
+            // This is in the units of the path, not in pixels.
+            var limit = 0;
+
+            if (detail > 0)
+            {
+                limit = (chosenScale > 0) ? detail / chosenScale : Infinity;
+            }
+
+            var minX = Infinity;
+            var minY = Infinity;
+            var maxX = -Infinity;
+            var maxY = -Infinity;
+
+            source.length = length * 2;
+
+            for (index = 0; index < length; index++)
+            {
+                point = path[index];
+
+                x = point.x;
+                y = point.y;
+
+                source[index * 2] = x;
+                source[index * 2 + 1] = y;
+
+                if (x < minX) { minX = x; }
+                if (x > maxX) { maxX = x; }
+                if (y < minY) { minY = y; }
+                if (y > maxY) { maxY = y; }
+
+                if (
+                    index > 0 &&
+                    index < length - 1 &&
+                    Math.abs(x - points[count - 2]) <= limit &&
+                    Math.abs(y - points[count - 1]) <= limit
+                )
+                {
+                    continue;
+                }
+
+                points[count++] = x;
+                points[count++] = y;
+            }
+
+            points.length = count;
+
+            cache.indexes = Earcut(points);
+            cache.colors = null;
+            cache.detail = detail;
+            cache.scale = chosenScale;
+            cache.minX = minX;
+            cache.minY = minY;
+            cache.width = maxX - minX;
+            cache.height = maxY - minY;
+        }
+
+        var indexes = cache.indexes;
+        var vertices = this._vertices;
+
+        count = points.length;
+
+        for (index = 0; index < count; index += 2)
+        {
+            x = points[index];
+            y = points[index + 1];
+
+            vertices[index] = currentMatrix.getX(x, y);
+            vertices[index + 1] = currentMatrix.getY(x, y);
+        }
+
+        if (gradient)
+        {
+            // Each point is given where it is in the gradient, which is
+            // worked out from where it is in the path, not on screen.
+            var coords = this._coords;
+
+            for (index = 0; index < count; index += 2)
+            {
+                x = points[index];
+                y = points[index + 1];
+
+                coords[index] = gradient[0] * x + gradient[2] * y + gradient[4];
+                coords[index + 1] = gradient[1] * x + gradient[3] * y + gradient[5];
+            }
+
+            submitterNode.batchGradient(drawingContext, indexes, vertices, coords, gradient[6], gradient[7], tintTL, lighting);
+
+            return;
+        }
+
+        var colors;
+        var colorsIndex = 0;
+
+        if (tintTL === tintTR && tintTL === tintBL && (tintBR === undefined || tintTL === tintBR))
+        {
+            // The tint colors are all the same.
+            colors = this._colors;
+
+            for (index = 0; index < count; index += 2)
+            {
+                colors[colorsIndex++] = tintTL;
+            }
+        }
+        else if (tintBR !== undefined)
+        {
+            // Each point takes the color of where it is in the bounds.
+            // The colors are kept for as long as the tints stay the same.
+            var tints = cache.tints;
+
+            colors = cache.colors;
+
+            if (!colors || tints[0] !== tintTL || tints[1] !== tintTR || tints[2] !== tintBL || tints[3] !== tintBR)
+            {
+                var boundsX = cache.minX;
+                var boundsY = cache.minY;
+                var boundsWidth = cache.width;
+                var boundsHeight = cache.height;
+
+                colors = colors || [];
+
+                colors.length = count / 2;
+
+                for (index = 0; index < count; index += 2)
+                {
+                    colors[colorsIndex++] = BlendTints(
+                        tintTL, tintTR, tintBL, tintBR,
+                        (boundsWidth > 0) ? (points[index] - boundsX) / boundsWidth : 0,
+                        (boundsHeight > 0) ? (points[index + 1] - boundsY) / boundsHeight : 0
+                    );
+                }
+
+                tints[0] = tintTL;
+                tints[1] = tintTR;
+                tints[2] = tintBL;
+                tints[3] = tintBR;
+
+                cache.colors = colors;
+            }
+        }
+        else
+        {
+            // The three tints are given to the corners of each triangle
+            // in turn, so each triangle needs vertices of its own.
+            var indexLength = indexes.length;
+            var triangles = Array(indexLength);
+            var triangleVertices = Array(indexLength * 2);
+
+            colors = Array(indexLength);
+
+            for (index = 0; index < indexLength; index++)
+            {
+                var p = indexes[index] * 2;
+
+                triangleVertices[index * 2] = vertices[p];
+                triangleVertices[index * 2 + 1] = vertices[p + 1];
+
+                triangles[index] = index;
+            }
+
+            for (index = 0; index < indexLength; index += 3)
+            {
+                colors[index] = tintTL;
+                colors[index + 1] = tintTR;
+                colors[index + 2] = tintBL;
+            }
+
+            indexes = triangles;
+            vertices = triangleVertices;
+        }
+
+        submitterNode.batch(drawingContext, indexes, vertices, colors, lighting);
     }
 });
 
@@ -216114,6 +217774,9 @@ module.exports = [
     'uniform vec2 uResolution;',
     'uniform float uEdgeSoftness;',
     'uniform vec4 uFragToContext;',
+    '#ifdef FEATURE_GRADIENT',
+    'uniform sampler2D uRampSampler;',
+    '#endif',
     'varying vec4 outTint;',
     'varying vec4 outLocal;',
     'varying vec4 outShape;',
@@ -216253,7 +217916,15 @@ module.exports = [
     'void main ()',
     '{',
     '    float inside = 1.0;',
-    '    if (outShape.w > 4.5)',
+    '    float kind = outShape.w;',
+    '#ifdef FEATURE_GRADIENT',
+    '    bool gradient = (kind > 7.5);',
+    '    if (gradient)',
+    '    {',
+    '        kind -= 8.0;',
+    '    }',
+    '#endif',
+    '    if (kind > 4.5)',
     '    {',
     '        vec2 p = outLocal.xy;',
     '        float endJoin = floor((outShape.z + 0.5) / 4.0);',
@@ -216284,7 +217955,7 @@ module.exports = [
     '            discard;',
     '        }',
     '    }',
-    '    else if (outShape.w > 0.5)',
+    '    else if (kind > 0.5)',
     '    {',
     '        vec2 p = outLocal.xy;',
     '        vec2 pixel = outLocal.zw * uEdgeSoftness;',
@@ -216293,11 +217964,11 @@ module.exports = [
     '        vec2 normal;',
     '        vec2 far;',
     '        float dist;',
-    '        if (outShape.w < 1.5)',
+    '        if (kind < 1.5)',
     '        {',
     '            dist = boxDistance(p, halfSize, outRadii, normal);',
     '        }',
-    '        else if (outShape.w < 2.5)',
+    '        else if (kind < 2.5)',
     '        {',
     '            dist = ellipseDistance(p, halfSize, halfStroke + 2.0 * max(pixel.x, pixel.y), normal, far);',
     '        }',
@@ -216316,7 +217987,7 @@ module.exports = [
     '        {',
     '            inside = coverage(dist, pixelAcross);',
     '        }',
-    '        if (outShape.w > 3.5)',
+    '        if (kind > 3.5)',
     '        {',
     '            inside = corner(',
     '                inside,',
@@ -216324,11 +217995,11 @@ module.exports = [
     '                -outRadii.z',
     '            );',
     '        }',
-    '        else if (outShape.w > 2.5)',
+    '        else if (kind > 2.5)',
     '        {',
     '            inside *= wedgeCoverage(p, outRadii, pixel);',
     '        }',
-    '        else if (outShape.w > 1.5 && halfStroke <= 0.0)',
+    '        else if (kind > 1.5 && halfStroke <= 0.0)',
     '        {',
     '            inside = corner(inside, coverage(far.x, pixelAcross), far.y);',
     '        }',
@@ -216341,7 +218012,16 @@ module.exports = [
     '            discard;',
     '        }',
     '    }',
-    '    vec4 fragColor = outTint * inside;',
+    '    vec4 fill = outTint;',
+    '#ifdef FEATURE_GRADIENT',
+    '    if (gradient)',
+    '    {',
+    '        float along = (outLineA.z < 0.0) ? outLineA.x : length(outLineA.xy) - outLineA.z;',
+    '        vec4 ramp = texture2D(uRampSampler, vec2((clamp(along, 0.0, 1.0) * 255.0 + 0.5) / 256.0, outLineA.w));',
+    '        fill = vec4(ramp.rgb * ramp.a, ramp.a) * outTint;',
+    '    }',
+    '#endif',
+    '    vec4 fragColor = fill * inside;',
     '    #pragma phaserTemplate(fragmentProcess)',
     '    gl_FragColor = fragColor;',
     '}',
@@ -218048,6 +219728,48 @@ module.exports = MakeSampleNormal;
 
 /***/ },
 
+/***/ "./renderer/webgl/shaders/additionMakers/MakeShapeGradient.js"
+/*!********************************************************************!*\
+  !*** ./renderer/webgl/shaders/additionMakers/MakeShapeGradient.js ***!
+  \********************************************************************/
+(module) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+/**
+ * Return a ShaderAdditionConfig which lets the `Shape` shader fill a shape
+ * with a gradient. The colors of the gradient are read from a texture,
+ * so the shader needs a sampler, which it has no use for otherwise.
+ *
+ * `BatchHandlerShape` creates this disabled, and enables it the first time
+ * it is given a gradient to draw.
+ *
+ * @function Phaser.Renderer.WebGL.ShaderAdditionMakers.MakeShapeGradient
+ * @since 4.3.0
+ * @param {boolean} [disable=false] - Whether to disable the shader addition on creation.
+ * @returns {Phaser.Types.Renderer.WebGL.ShaderAdditionConfig} The shader addition configuration.
+ */
+var MakeShapeGradient = function (disable)
+{
+    return {
+        name: 'ShapeGradient',
+        additions: {
+            fragmentDefine: '#define FEATURE_GRADIENT'
+        },
+        tags: [ 'GRADIENT' ],
+        disable: !!disable
+    };
+};
+
+module.exports = MakeShapeGradient;
+
+
+/***/ },
+
 /***/ "./renderer/webgl/shaders/additionMakers/MakeSmoothPixelArt.js"
 /*!*********************************************************************!*\
   !*** ./renderer/webgl/shaders/additionMakers/MakeSmoothPixelArt.js ***!
@@ -218210,6 +219932,7 @@ module.exports = {
     MakeOutInverseRotation: __webpack_require__(/*! ./MakeOutInverseRotation */ "./renderer/webgl/shaders/additionMakers/MakeOutInverseRotation.js"),
     MakeRotationDatum: __webpack_require__(/*! ./MakeRotationDatum */ "./renderer/webgl/shaders/additionMakers/MakeRotationDatum.js"),
     MakeSampleNormal: __webpack_require__(/*! ./MakeSampleNormal */ "./renderer/webgl/shaders/additionMakers/MakeSampleNormal.js"),
+    MakeShapeGradient: __webpack_require__(/*! ./MakeShapeGradient */ "./renderer/webgl/shaders/additionMakers/MakeShapeGradient.js"),
     MakeSmoothPixelArt: __webpack_require__(/*! ./MakeSmoothPixelArt */ "./renderer/webgl/shaders/additionMakers/MakeSmoothPixelArt.js"),
     MakeTexCoordFrameClamp: __webpack_require__(/*! ./MakeTexCoordFrameClamp */ "./renderer/webgl/shaders/additionMakers/MakeTexCoordFrameClamp.js"),
     MakeTexCoordFrameWrap: __webpack_require__(/*! ./MakeTexCoordFrameWrap */ "./renderer/webgl/shaders/additionMakers/MakeTexCoordFrameWrap.js")

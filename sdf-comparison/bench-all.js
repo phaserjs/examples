@@ -10,6 +10,7 @@ var scenarios = [
     'gfx-fill-rrect', 'gfx-stroke-rrect', 'gfx-line', 'gfx-stroke-rect', 'gfx-fill-rect', 'gfx-fill-ellipse', 'gfx-stroke-ellipse',
     'gfx-arc-stroke', 'gfx-slice-fill', 'gfx-arc-fill',
     'gfx-polyline', 'gfx-stroke-triangle', 'gfx-slice-stroke', 'gfx-curve', 'star-stroke', 'arc-part-stroke-closed',
+    'gfx-fill-path-8', 'gfx-fill-path-24', 'gfx-fill-path-64', 'gfx-fill-path-arcs',
     'arc-fill-32', 'arc-stroke-32', 'arc-part-fill', 'arc-part-stroke', 'ellipse-fill', 'rrect-shape', 'line-shape', 'images'
 ];
 

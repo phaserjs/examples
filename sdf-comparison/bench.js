@@ -129,6 +129,39 @@ S.scenarios['gfx-curve'] = {
         return { g: g };
     }
 };
+//  Filled paths, which are cut into triangles. Each has the given number of points.
+[ 8, 24, 64 ].forEach(function (count)
+{
+    S.scenarios['gfx-fill-path-' + count] = gfx(function (g, x, y, i)
+    {
+        g.fillStyle(0xff8800, 1);
+        g.beginPath();
+
+        for (var p = 0; p < count; p++)
+        {
+            var angle = p / count * Math.PI * 2;
+            var radius = (p % 2) ? 14 + (i % 5) : 30;
+
+            if (p === 0) { g.moveTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius); }
+            else { g.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius); }
+        }
+
+        g.closePath();
+        g.fillPath();
+    });
+});
+//  A path with two arcs in it, which is 200 points or so.
+S.scenarios['gfx-fill-path-arcs'] = gfx(function (g, x, y)
+{
+    g.fillStyle(0xff8800, 1);
+    g.beginPath();
+    g.moveTo(x - 30, y);
+    g.arc(x, y, 30, Math.PI, 0);
+    g.lineTo(x + 12, y + 30);
+    g.arc(x, y + 30, 12, 0, Math.PI);
+    g.closePath();
+    g.fillPath();
+});
 S.scenarios['star-stroke'] = {
     title: 'stars',
     create: function (scene, rnd)

@@ -2246,6 +2246,195 @@ SCENES.push({
     }
 });
 
+SCENES.push({
+    name: 'gradient-fills',
+    title: 'Gradient fills: every shape which can be filled',
+    note: 'Top row: `fillLinearGradientStyle` with three colors, across a rectangle, a triangle, a circle, an ellipse, a rounded rectangle, a slice, an arc filled on its own, a star from `fillPoints` and a path with an arc in it. Second row: the same shapes with `fillRadialGradientStyle`. Third row: stripes made of stops which share an offset, on a rectangle and a circle; stops with alpha, over stripes; one gradient shared by five circles; and a ball, whose gradient is centered away from its middle. Bottom row: a gradient with 8 stops across the screen, at an angle.',
+    create: function (scene)
+    {
+        var g = scene.add.graphics();
+        var three = [ 0xff3366, 0xffcc00, 0x33ccff ];
+
+        function shapes (y, style)
+        {
+            var star = [];
+
+            for (var i = 0; i < 10; i++)
+            {
+                var r = (i % 2) ? 16 : 38;
+                var a = i * Math.PI / 5 - Math.PI / 2;
+
+                star.push({ x: 660 + Math.cos(a) * r, y: y + Math.sin(a) * r });
+            }
+
+            style(10, 80); g.fillRect(10, y - 35, 70, 70);
+            style(95, 165); g.fillTriangle(95, y + 35, 130, y - 35, 165, y + 35);
+            style(180, 250); g.fillCircle(215, y, 35);
+            style(265, 345); g.fillEllipse(305, y, 80, 50);
+            style(360, 440); g.fillRoundedRect(360, y - 30, 80, 60, 16);
+            style(455, 525); g.slice(490, y, 35, 0.5, 5.2); g.fillPath();
+            style(540, 610); g.beginPath(); g.arc(575, y, 35, 2.4, 0.7); g.fillPath();
+            style(622, 698); g.fillPoints(star, true);
+            style(715, 790);
+            g.beginPath();
+            g.moveTo(715, y + 30);
+            g.lineTo(715, y - 10);
+            g.arc(752, y - 10, 37, Math.PI, 0);
+            g.lineTo(790, y + 30);
+            g.closePath();
+            g.fillPath();
+        }
+
+        shapes(60, function (left, right)
+        {
+            g.fillLinearGradientStyle(left, 0, right, 0, three);
+        });
+
+        shapes(160, function (left, right)
+        {
+            g.fillRadialGradientStyle((left + right) / 2, 160, 4, (right - left) / 2, three);
+        });
+
+        //  Hard edges
+        var bands = [];
+
+        [ 0xffffff, 0xff3366, 0xffcc00, 0x33ccff, 0x66ff99 ].forEach(function (color, i)
+        {
+            bands.push({ color: color, offset: i / 5 }, { color: color, offset: (i + 1) / 5 });
+        });
+
+        g.fillLinearGradientStyle(10, 230, 130, 330, bands);
+        g.fillRect(10, 230, 120, 100);
+        g.fillRadialGradientStyle(200, 280, 0, 50, bands);
+        g.fillCircle(200, 280, 50);
+
+        //  Alpha, over stripes
+        for (var i = 0; i < 9; i++)
+        {
+            g.fillStyle((i % 2) ? 0x222222 : 0xdddddd, 1);
+            g.fillRect(270 + i * 20, 230, 20, 100);
+        }
+
+        g.fillLinearGradientStyle(270, 0, 450, 0, [ { color: 0xff0000, alpha: 0 }, { color: 0xff0000, alpha: 1 }, { color: 0x0000ff, alpha: 0.25 } ]);
+        g.fillRoundedRect(270, 240, 180, 80, 20);
+
+        //  One gradient, five circles
+        g.fillLinearGradientStyle(470, 0, 690, 0, [ 0xff3366, 0xffcc00, 0x66ff99, 0x33ccff ]);
+
+        for (i = 0; i < 5; i++)
+        {
+            g.fillCircle(490 + i * 45, 280, 20);
+        }
+
+        //  A ball
+        g.fillRadialGradientStyle(730, 262, 2, 70, [ 0xffffff, { color: 0x33ccff, offset: 0.3 }, 0x06283d ]);
+        g.fillCircle(745, 280, 42);
+
+        //  Many stops, at an angle
+        g.fillLinearGradientStyle(10, 360, 790, 520, [ 0xff0000, 0xff8800, 0xffff00, 0x00ff00, 0x00ffff, 0x0000ff, 0x8800ff, 0xff00ff ]);
+        g.fillRoundedRect(10, 360, 780, 220, 40);
+    }
+});
+
+SCENES.push({
+    name: 'gradient-edge-cases',
+    title: 'Gradient fills: transforms, alpha and edge cases',
+    note: 'Top row: a Graphics object which is turned and scaled, with a linear and a radial gradient; the same drawn with `translateCanvas`, `rotateCanvas` and `scaleCanvas`; and a Graphics object with an alpha of 0.5, over stripes. Second row: a gradient with one stop; stops given out of order; a gradient which starts and ends inside the shape; a radial gradient whose inner radius is the larger; a linear gradient with no length and a radial one with equal radii, which draw nothing, so only the outlines show; and `fillStyle` after a gradient, which goes back to one color. Third row: 40 different gradients in one Graphics object, which is more than the texture has rows to begin with. Bottom: gradients on a `fillRect` larger than the screen, and on a tiny circle.',
+    create: function (scene)
+    {
+        var three = [ 0xff3366, 0xffcc00, 0x33ccff ];
+
+        //  Turned and scaled
+        var turned = scene.add.graphics({ x: 90, y: 80 });
+
+        turned.fillLinearGradientStyle(-50, 0, 50, 0, three);
+        turned.fillRoundedRect(-50, -30, 100, 60, 14);
+        turned.setRotation(0.5).setScale(1.3, 0.9);
+
+        var turned2 = scene.add.graphics({ x: 250, y: 80 });
+
+        turned2.fillRadialGradientStyle(0, 0, 5, 50, three);
+        turned2.fillRect(-50, -30, 100, 60);
+        turned2.setRotation(-0.4).setScale(0.9, 1.4);
+
+        //  The same, with the transform in the command list
+        var g = scene.add.graphics();
+
+        g.save();
+        g.translateCanvas(410, 80);
+        g.rotateCanvas(0.5);
+        g.scaleCanvas(1.3, 0.9);
+        g.fillLinearGradientStyle(-50, 0, 50, 0, three);
+        g.fillRoundedRect(-50, -30, 100, 60, 14);
+        g.restore();
+
+        g.save();
+        g.translateCanvas(560, 80);
+        g.rotateCanvas(-0.4);
+        g.scaleCanvas(0.9, 1.4);
+        g.fillRadialGradientStyle(0, 0, 5, 50, three);
+        g.fillRect(-50, -30, 100, 60);
+        g.restore();
+
+        //  Alpha of the object
+        for (var i = 0; i < 7; i++)
+        {
+            g.fillStyle((i % 2) ? 0x222222 : 0xdddddd, 1);
+            g.fillRect(650 + i * 20, 30, 20, 100);
+        }
+
+        var faded = scene.add.graphics().setAlpha(0.5);
+
+        faded.fillLinearGradientStyle(650, 0, 790, 0, three);
+        faded.fillCircle(720, 80, 48);
+
+        //  Second row
+        g.fillLinearGradientStyle(10, 0, 110, 0, [ 0x66ff99 ]);
+        g.fillRect(10, 180, 100, 70);
+
+        g.fillLinearGradientStyle(130, 0, 230, 0, [ { color: 0xff3366, offset: 0.8 }, { color: 0xffcc00, offset: 0.2 }, { color: 0x33ccff, offset: 0.5 }, 0xffffff ]);
+        g.fillRect(130, 180, 100, 70);
+
+        g.fillLinearGradientStyle(290, 0, 310, 0, three);
+        g.fillRect(250, 180, 100, 70);
+
+        g.fillRadialGradientStyle(420, 215, 50, 5, three);
+        g.fillRect(370, 180, 100, 70);
+
+        g.lineStyle(2, 0xffffff, 1);
+        g.fillLinearGradientStyle(540, 215, 540, 215, three);
+        g.fillRect(490, 180, 100, 70);
+        g.strokeRect(490, 180, 100, 70);
+        g.fillRadialGradientStyle(650, 215, 30, 30, three);
+        g.fillCircle(650, 215, 35);
+        g.fillTriangle(600, 250, 650, 180, 700, 250);
+        g.strokeCircle(650, 215, 35);
+
+        g.fillStyle(0xff3366, 1);
+        g.fillCircle(750, 215, 35);
+
+        //  More gradients than rows
+        for (i = 0; i < 40; i++)
+        {
+            g.fillLinearGradientStyle(0, 290, 0, 370, [ Phaser.Display.Color.HSVToRGB(i / 40, 1, 1).color, 0x000000, Phaser.Display.Color.HSVToRGB((i / 40 + 0.5) % 1, 1, 1).color ]);
+            g.fillRect(10 + i * 19.5, 290, 17, 80);
+        }
+
+        //  Larger than the screen, and tiny
+        g.fillLinearGradientStyle(0, 0, 800, 0, [ 0x000000, 0xffffff, 0x000000, 0xffffff, 0x000000 ]);
+        g.fillRect(-2000, 400, 5000, 60);
+
+        g.fillRadialGradientStyle(400, 520, 0, 600, [ 0xffffff, 0xff3366, 0x33ccff, 0x000000 ]);
+        g.fillRect(-2000, 480, 5000, 80);
+
+        g.fillRadialGradientStyle(40, 580, 0, 3, [ 0xffffff, 0xff0000 ]);
+        g.fillCircle(40, 580, 3);
+        g.fillLinearGradientStyle(58, 0, 62, 0, [ 0xffffff, 0xff0000 ]);
+        g.fillCircle(60, 580, 2);
+        g.fillRect(70, 578, 4, 4);
+    }
+});
+
 if (typeof module !== 'undefined')
 {
     module.exports = SCENES;

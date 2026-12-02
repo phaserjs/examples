@@ -66490,7 +66490,6 @@ module.exports = GameObjects;
 var BlendModes = __webpack_require__(/*! ../../renderer/BlendModes */ "./renderer/BlendModes.js");
 var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
 var Components = __webpack_require__(/*! ../components */ "./gameobjects/components/index.js");
-var EventEmitter = __webpack_require__(/*! eventemitter3 */ "../node_modules/eventemitter3/index.js");
 var GameObject = __webpack_require__(/*! ../GameObject */ "./gameobjects/GameObject.js");
 var GameObjectEvents = __webpack_require__(/*! ../events */ "./gameobjects/events/index.js");
 var List = __webpack_require__(/*! ../../structs/List */ "./structs/List.js");
@@ -66542,7 +66541,10 @@ var StableSort = __webpack_require__(/*! ../../utils/array/StableSort */ "./util
  * They can be children of layers, but not of anything else.
  *
  * Until Phaser version 4.1.0, Layer was not a true GameObject.
- * It is now a true GameObject.
+ * It is now a true GameObject. Since Phaser version 4.3.0 it also extends
+ * the GameObject class, so `layer instanceof Phaser.GameObjects.GameObject`
+ * is `true`. The methods for managing its children come from `Phaser.Structs.List`,
+ * which is mixed in, so `layer instanceof Phaser.Structs.List` is `false`.
  *
  * @class Layer
  * @extends Phaser.GameObjects.GameObject
@@ -66561,11 +66563,10 @@ var StableSort = __webpack_require__(/*! ../../utils/array/StableSort */ "./util
  */
 var Layer = new Class({
 
-    Extends: List,
+    Extends: GameObject,
 
     Mixins: [
-        EventEmitter,
-        GameObject,
+        List,
         Components.AlphaSingle,
         Components.BlendMode,
         Components.Depth,
@@ -66579,7 +66580,6 @@ var Layer = new Class({
     function Layer (scene, children)
     {
         List.call(this, scene);
-        EventEmitter.call(this);
         GameObject.call(this, scene, 'Layer');
 
         /**
@@ -119559,6 +119559,16 @@ var InputPlugin = new Class({
         this._tempZones = [];
 
         /**
+         * Used to temporarily store the position a dragged Game Object is moved to.
+         *
+         * @name Phaser.Input.InputPlugin#_dragPosition
+         * @type {Phaser.Types.Math.Vector2Like}
+         * @private
+         * @since 4.3.0
+         */
+        this._dragPosition = { x: 0, y: 0 };
+
+        /**
          * A list of all Game Objects that have been set to be interactive in the Scene this Input Plugin is managing.
          *
          * @name Phaser.Input.InputPlugin#_list
@@ -120684,32 +120694,9 @@ var InputPlugin = new Class({
                 this.emit(Events.DRAG_ENTER, pointer, gameObject, target);
             }
 
-            var dragX;
-            var dragY;
-
-            var dragWorldXY = pointer.positionToCamera(input.dragStartCamera);
-
-            if (!gameObject.parentContainer)
-            {
-                dragX = dragWorldXY.x - input.dragX;
-                dragY = dragWorldXY.y - input.dragY;
-            }
-            else
-            {
-                var dx = dragWorldXY.x - input.dragStartXGlobal;
-                var dy = dragWorldXY.y - input.dragStartYGlobal;
-
-                var rotation = gameObject.getParentRotation();
-
-                var dxRotated = dx * Math.cos(rotation) + dy * Math.sin(rotation);
-                var dyRotated = dy * Math.cos(rotation) - dx * Math.sin(rotation);
-
-                dxRotated *= (1 / gameObject.parentContainer.scaleX);
-                dyRotated *= (1 / gameObject.parentContainer.scaleY);
-
-                dragX = dxRotated + input.dragStartX;
-                dragY = dyRotated + input.dragStartY;
-            }
+            var dragPosition = this.getDragPosition(pointer, gameObject);
+            var dragX = dragPosition.x;
+            var dragY = dragPosition.y;
 
             gameObject.emit(Events.GAMEOBJECT_DRAG, pointer, dragX, dragY);
 
@@ -120717,6 +120704,58 @@ var InputPlugin = new Class({
         }
 
         return list.length;
+    },
+
+    /**
+     * Works out the position a Game Object being dragged by the given Pointer should be
+     * moved to, so that the Pointer stays over the same point of it as when the drag started.
+     *
+     * The position is in the same space as the position of the Game Object: world space,
+     * or the space of its parent Container if it has one. It is the `dragX` and `dragY`
+     * of the `drag` and `dragend` events.
+     *
+     * The object returned is reused, so copy its values if you need to keep them.
+     *
+     * @method Phaser.Input.InputPlugin#getDragPosition
+     * @private
+     * @since 4.3.0
+     *
+     * @param {Phaser.Input.Pointer} pointer - The Pointer dragging the Game Object.
+     * @param {Phaser.GameObjects.GameObject} gameObject - The Game Object being dragged.
+     *
+     * @return {Phaser.Types.Math.Vector2Like} The position to move the Game Object to.
+     */
+    getDragPosition: function (pointer, gameObject)
+    {
+        var input = gameObject.input;
+        var out = this._dragPosition;
+
+        var dragWorldXY = pointer.positionToCamera(input.dragStartCamera);
+
+        if (!gameObject.parentContainer)
+        {
+            //  While dragging, input.dragX and dragY hold the distance from the Game Object to the Pointer.
+            out.x = dragWorldXY.x - input.dragX;
+            out.y = dragWorldXY.y - input.dragY;
+        }
+        else
+        {
+            var dx = dragWorldXY.x - input.dragStartXGlobal;
+            var dy = dragWorldXY.y - input.dragStartYGlobal;
+
+            var rotation = gameObject.getParentRotation();
+
+            var dxRotated = dx * Math.cos(rotation) + dy * Math.sin(rotation);
+            var dyRotated = dy * Math.cos(rotation) - dx * Math.sin(rotation);
+
+            dxRotated *= (1 / gameObject.parentContainer.scaleX);
+            dyRotated *= (1 / gameObject.parentContainer.scaleY);
+
+            out.x = dxRotated + input.dragStartX;
+            out.y = dyRotated + input.dragStartY;
+        }
+
+        return out;
     },
 
     /**
@@ -120755,8 +120794,11 @@ var InputPlugin = new Class({
             {
                 input.dragState = 0;
 
-                input.dragX = input.localX - gameObject.displayOriginX;
-                input.dragY = input.localY - gameObject.displayOriginY;
+                //  Where the Pointer has dragged the Game Object to, as in the drag event.
+                var dragPosition = this.getDragPosition(pointer, gameObject);
+
+                input.dragX = dragPosition.x;
+                input.dragY = dragPosition.y;
 
                 input.dragStartCamera = null;
 
@@ -124448,14 +124490,18 @@ module.exports = 'dragenter';
  *
  * To listen for this event from a _specific_ Game Object, use the [GAMEOBJECT_DRAG]{@linkcode Phaser.Input.Events#event:GAMEOBJECT_DRAG} event instead.
  *
+ * The `dragX` and `dragY` values are the position to move the Game Object to, so that the Pointer stays over
+ * the same point of it as when the drag started: `gameObject.setPosition(dragX, dragY)`. They are in the same
+ * space as the position of the Game Object, which is world space, or the space of its parent Container if it has one.
+ *
  * @event Phaser.Input.Events#DRAG
  * @type {'drag'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
  * @param {Phaser.GameObjects.GameObject} gameObject - The interactive Game Object that this pointer is dragging.
- * @param {number} dragX - The x coordinate where the Pointer is currently dragging the Game Object, in world space.
- * @param {number} dragY - The y coordinate where the Pointer is currently dragging the Game Object, in world space.
+ * @param {number} dragX - The x coordinate to move the Game Object to, in the same space as its position.
+ * @param {number} dragY - The y coordinate to move the Game Object to, in the same space as its position.
  */
 module.exports = 'drag';
 
@@ -124675,13 +124721,18 @@ module.exports = 'gameobjectdown';
  * To receive this event, the Game Object must have been set as interactive and enabled for drag.
  * See [GameObject.setInteractive](Phaser.GameObjects.GameObject#setInteractive) for more details.
  *
+ * The `dragX` and `dragY` values are the same as those of the `drag` event, worked out from where the Pointer
+ * was released: the position to move the Game Object to, in the same space as its position. So you can call
+ * `gameObject.setPosition(dragX, dragY)` here too, or snap them to a grid. Before Phaser 4.3 they were the
+ * position of the Pointer within the Game Object.
+ *
  * @event Phaser.Input.Events#GAMEOBJECT_DRAG_END
  * @type {'dragend'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
- * @param {number} dragX - The x coordinate where the Pointer stopped dragging the Game Object, in world space.
- * @param {number} dragY - The y coordinate where the Pointer stopped dragging the Game Object, in world space.
+ * @param {number} dragX - The x coordinate to move the Game Object to, in the same space as its position, as in the `drag` event.
+ * @param {number} dragY - The y coordinate to move the Game Object to, in the same space as its position, as in the `drag` event.
  * @param {boolean} dropped - Whether the Game Object was dropped onto a target.
  */
 module.exports = 'dragend';
@@ -124747,13 +124798,17 @@ module.exports = 'dragenter';
  * To receive this event, the Game Object must have been set as interactive and enabled for drag.
  * See [GameObject.setInteractive]{@link Phaser.GameObjects.GameObject#setInteractive} for more details.
  *
+ * The `dragX` and `dragY` values are the position to move the Game Object to, so that the Pointer stays over
+ * the same point of it as when the drag started: `gameObject.setPosition(dragX, dragY)`. They are in the same
+ * space as the position of the Game Object, which is world space, or the space of its parent Container if it has one.
+ *
  * @event Phaser.Input.Events#GAMEOBJECT_DRAG
  * @type {'drag'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
- * @param {number} dragX - The x coordinate where the Pointer is currently dragging the Game Object, in world space.
- * @param {number} dragY - The y coordinate where the Pointer is currently dragging the Game Object, in world space.
+ * @param {number} dragX - The x coordinate to move the Game Object to, in the same space as its position.
+ * @param {number} dragY - The y coordinate to move the Game Object to, in the same space as its position.
  */
 module.exports = 'drag';
 
@@ -124859,13 +124914,17 @@ module.exports = 'dragover';
  * There are lots of useful drag related properties that are set within the Game Object when dragging occurs.
  * For example, `gameObject.input.dragStartX`, `dragStartY` and so on.
  *
+ * The `dragX` and `dragY` values are not a position. They are the distance from the position of the Game Object
+ * to the Pointer, when the drag starts: `pointer.worldX - gameObject.x` and `pointer.worldY - gameObject.y`.
+ * The `drag` and `dragend` events give the position to move the Game Object to.
+ *
  * @event Phaser.Input.Events#GAMEOBJECT_DRAG_START
  * @type {'dragstart'}
  * @since 3.0.0
  *
  * @param {Phaser.Input.Pointer} pointer - The Pointer responsible for triggering this event.
- * @param {number} dragX - The x coordinate where the Pointer is currently dragging the Game Object, in world space.
- * @param {number} dragY - The y coordinate where the Pointer is currently dragging the Game Object, in world space.
+ * @param {number} dragX - The horizontal distance from the position of the Game Object to the Pointer: `pointer.worldX - gameObject.x`.
+ * @param {number} dragY - The vertical distance from the position of the Game Object to the Pointer: `pointer.worldY - gameObject.y`.
  */
 module.exports = 'dragstart';
 
@@ -133726,6 +133785,22 @@ var File = new Class({
         this.url = url;
 
         /**
+         * The base URL of the Loader when this file was created, which is when it
+         * was added to the Loader. If the `url` of this file is relative, it is
+         * prepended to it when the file loads.
+         *
+         * It is kept with the file, as the `path` and `prefix` are, so changing the
+         * base URL of the Loader afterwards doesn't change where this file loads from.
+         * This is what lets a section of a pack file, or a multi atlas, have a base
+         * URL of its own.
+         *
+         * @name Phaser.Loader.File#baseURL
+         * @type {string}
+         * @since 4.3.0
+         */
+        this.baseURL = loader.baseURL;
+
+        /**
          * The final URL this file will load from, including baseURL and path.
          * Set automatically when the Loader calls 'load' on this file.
          *
@@ -133946,7 +134021,7 @@ var File = new Class({
         {
             this.state = CONST.FILE_LOADING;
 
-            this.src = GetURL(this, this.loader.baseURL);
+            this.src = GetURL(this, this.baseURL);
 
             if (!this.src)
             {
@@ -134812,8 +134887,9 @@ var LoaderPlugin = new Class({
      *
      * Useful if allowing the asset base url to be configured outside of the game code.
      *
-     * Once a base URL is set it will affect every file loaded by the Loader from that point on. It does _not_ change any
-     * file _already_ being loaded. To reset it, call this method with no arguments.
+     * Once a base URL is set it will affect every file added to the Loader from that point on. It does _not_ change any
+     * file which has _already_ been added, as each file keeps the base URL it was added with, in its `baseURL` property.
+     * So call this before you add the files it is for. To reset it, call this method with no arguments.
      *
      * @method Phaser.Loader.LoaderPlugin#setBaseURL
      * @since 3.0.0
@@ -139840,7 +139916,7 @@ var FontFile = new Class({
     {
         this.state = CONST.FILE_PROCESSING;
 
-        this.src = GetURL(this, this.loader.baseURL);
+        this.src = GetURL(this, this.baseURL);
 
         var font;
         var key = this.key;
@@ -140367,7 +140443,7 @@ var HTML5AudioFile = new Class({
         for (i = 0; i < this.data.length; i++)
         {
             audio = this.data[i];
-            audio.src = GetURL(this, this.loader.baseURL);
+            audio.src = GetURL(this, this.baseURL);
 
             if (!this.locked)
             {
@@ -141015,7 +141091,7 @@ var ImageFile = new Class({
     {
         this.state = CONST.FILE_LOADING;
 
-        this.src = GetURL(this, this.loader.baseURL);
+        this.src = GetURL(this, this.baseURL);
 
         this.data = new Image();
 
@@ -142598,7 +142674,7 @@ var PackFile = new Class({
  * @since 3.7.0
  *
  * @param {(string|Phaser.Types.Loader.FileTypes.PackFileConfig|Phaser.Types.Loader.FileTypes.PackFileConfig[])} key - The key to use for this file, or a file configuration object, or array of them.
- * @param {string} [url] - The absolute or relative URL to load this file from. If undefined or `null` it will be set to `<key>.json`, i.e. if `key` was "alien" then the URL will be "alien.json".
+ * @param {(string|any)} [url] - The absolute or relative URL to load this file from, or a ready formed pack object. If undefined or `null` it will be set to `<key>.json`, i.e. if `key` was "alien" then the URL will be "alien.json".
  * @param {string} [dataKey] - When the JSON file loads only this property will be stored in the Cache.
  * @param {Phaser.Types.Loader.XHRSettingsObject} [xhrSettings] - An XHR Settings configuration object. Used in replacement of the Loaders default XHR Settings.
  *
@@ -145134,7 +145210,7 @@ var VideoFile = new Class({
     {
         //  We set these, but we don't actually load anything (the Video Game Object does that)
 
-        this.src = GetURL(this, this.loader.baseURL);
+        this.src = GetURL(this, this.baseURL);
 
         this.state = CONST.FILE_LOADED;
 
@@ -195760,6 +195836,7 @@ var ProgramManager = new Class({
             key: '',
             baseName: '',
             additions: [],
+            names: [],
             disabled: [],
             features: []
         };
@@ -195807,12 +195884,18 @@ var ProgramManager = new Class({
         {
             var same = true;
             var lastAdditions = last.additions;
+            var lastNames = last.names;
             var lastDisabled = last.disabled;
             var lastFeatures = last.features;
 
+            //  The key is made from the name of each addition, and a render node
+            //  may rename an addition to pick a variant of its shader, such as
+            //  the blend mode of the Blend filter, so the names are compared too.
             for (i = 0; i < additions.length; i++)
             {
-                if (lastAdditions[i] !== additions[i] || lastDisabled[i] !== !!additions[i].disable)
+                var addition = additions[i];
+
+                if (lastAdditions[i] !== addition || lastNames[i] !== addition.name || lastDisabled[i] !== !!addition.disable)
                 {
                     same = false;
                     break;
@@ -195869,12 +195952,14 @@ var ProgramManager = new Class({
             last.key = key;
             last.baseName = config.base.name;
             last.additions.length = additions.length;
+            last.names.length = additions.length;
             last.disabled.length = additions.length;
             last.features.length = features.length;
 
             for (i = 0; i < additions.length; i++)
             {
                 last.additions[i] = additions[i];
+                last.names[i] = additions[i].name;
                 last.disabled[i] = !!additions[i].disable;
             }
 

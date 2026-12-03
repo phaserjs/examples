@@ -7,15 +7,8 @@ export default class MainMenu extends Phaser.Scene
 
     create ()
     {
-        //  Subtle starfield background
-        for (let i = 0; i < 70; i++)
-        {
-            const x = Phaser.Math.Between(0, 800);
-            const y = Phaser.Math.Between(0, 600);
-            const size = Phaser.Math.Between(1, 2);
-            const alpha = Phaser.Math.FloatBetween(0.25, 0.85);
-            this.add.rectangle(x, y, size, size, 0xffffff, alpha);
-        }
+        //  A starfield which drifts down the screen
+        this.add.sky(0x050510).addStars({ count: 70, speedY: 16, size: 2, farSize: 1 });
 
         const highscore = this.registry.get('highscore') || 0;
 

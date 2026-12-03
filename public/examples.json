@@ -9533,6 +9533,103 @@
           "birthtimeMs": 1796156370813.2878
         },
         {
+          "path": "src/game objects/world3d",
+          "name": "world3d",
+          "children": [
+            {
+              "path": "src/game objects/world3d/billboards.js",
+              "name": "billboards.js",
+              "birthtimeMs": 1796303954709.8206
+            },
+            {
+              "path": "src/game objects/world3d/crashcat physics.js",
+              "name": "crashcat physics.js",
+              "birthtimeMs": 1796304176922.3506
+            },
+            {
+              "path": "src/game objects/world3d/custom geometry.js",
+              "name": "custom geometry.js",
+              "birthtimeMs": 1796304064350.2153
+            },
+            {
+              "path": "src/game objects/world3d/free control.js",
+              "name": "free control.js",
+              "birthtimeMs": 1796308116083.7424
+            },
+            {
+              "path": "src/game objects/world3d/high resolution dungeon.js",
+              "name": "high resolution dungeon.js",
+              "birthtimeMs": 1796308116084.4207
+            },
+            {
+              "path": "src/game objects/world3d/high resolution.js",
+              "name": "high resolution.js",
+              "birthtimeMs": 1796308116084.1907
+            },
+            {
+              "path": "src/game objects/world3d/lights and fog.js",
+              "name": "lights and fog.js",
+              "birthtimeMs": 1796303954710.2437
+            },
+            {
+              "path": "src/game objects/world3d/load obj model.js",
+              "name": "load obj model.js",
+              "birthtimeMs": 1796304064351.1946
+            },
+            {
+              "path": "src/game objects/world3d/low resolution.js",
+              "name": "low resolution.js",
+              "birthtimeMs": 1796304064351.5747
+            },
+            {
+              "path": "src/game objects/world3d/orbit control.js",
+              "name": "orbit control.js",
+              "birthtimeMs": 1796308116083.5288
+            },
+            {
+              "path": "src/game objects/world3d/orthographic camera.js",
+              "name": "orthographic camera.js",
+              "birthtimeMs": 1796304266322.66
+            },
+            {
+              "path": "src/game objects/world3d/particles.js",
+              "name": "particles.js",
+              "birthtimeMs": 1796308116083.949
+            },
+            {
+              "path": "src/game objects/world3d/picking.js",
+              "name": "picking.js",
+              "birthtimeMs": 1796304064351.7952
+            },
+            {
+              "path": "src/game objects/world3d/shapes.js",
+              "name": "shapes.js",
+              "birthtimeMs": 1796303480654.6228
+            },
+            {
+              "path": "src/game objects/world3d/stress test.js",
+              "name": "stress test.js",
+              "birthtimeMs": 1796304266323.304
+            },
+            {
+              "path": "src/game objects/world3d/texture repeat and scroll.js",
+              "name": "texture repeat and scroll.js",
+              "birthtimeMs": 1796303954710.8484
+            },
+            {
+              "path": "src/game objects/world3d/tilemap dungeon.js",
+              "name": "tilemap dungeon.js",
+              "birthtimeMs": 1796303849808.151
+            },
+            {
+              "path": "src/game objects/world3d/transparency.js",
+              "name": "transparency.js",
+              "birthtimeMs": 1796304064355.968
+            }
+          ],
+          "birthtimeMs": 1796303456205.6458
+        },
+        {
           "path": "src/game objects/zone",
           "name": "zone",
           "children": [

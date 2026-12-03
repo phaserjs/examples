@@ -16943,7 +16943,7 @@ var CONST = {
      * @type {string}
      * @since 3.0.0
      */
-    VERSION: '4.2.1',
+    VERSION: '4.3.0',
 
     /**
      * Phaser Release Version as displayed in the console.log header URL.
@@ -16953,7 +16953,7 @@ var CONST = {
      * @type {string}
      * @since 3.87.0
      */
-    LOG_VERSION: 'v4021',
+    LOG_VERSION: 'v403',
 
     BlendModes: __webpack_require__(/*! ./renderer/BlendModes */ "./renderer/BlendModes.js"),
 
@@ -196259,6 +196259,8 @@ var ProgramManager = new Class({
             suite: null,
             key: '',
             baseName: '',
+            vertexShader: '',
+            fragmentShader: '',
             additions: [],
             names: [],
             disabled: [],
@@ -196301,6 +196303,8 @@ var ProgramManager = new Class({
         if (
             lastSuite &&
             last.baseName === config.base.name &&
+            last.vertexShader === config.base.vertexShader &&
+            last.fragmentShader === config.base.fragmentShader &&
             last.additions.length === additions.length &&
             last.features.length === features.length &&
             this.programs[last.key] === lastSuite
@@ -196375,6 +196379,8 @@ var ProgramManager = new Class({
         {
             last.key = key;
             last.baseName = config.base.name;
+            last.vertexShader = config.base.vertexShader;
+            last.fragmentShader = config.base.fragmentShader;
             last.additions.length = additions.length;
             last.names.length = additions.length;
             last.disabled.length = additions.length;
@@ -196675,7 +196681,7 @@ var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
 
 /**
  * @typedef {object} BaseShaderConfig
- * @property {string} name - The name of the shader program, used as a key.
+ * @property {string} name - The name of the shader program, used as its key. Shaders with the same name but different source are given keys of their own, so the name doesn't need to be unique.
  * @property {string} vertexShader - The vertex shader source code.
  * @property {string} fragmentShader - The fragment shader source code.
  */
@@ -196722,6 +196728,30 @@ var ShaderProgramFactory = new Class({
          * @since 4.0.0
          */
         this.programs = {};
+
+        /**
+         * The base shaders seen by `getBaseKey`, in a map of base shader
+         * names. Each name maps to an array of the base shaders with that name,
+         * as objects holding their `vertexShader` and `fragmentShader` source,
+         * and the `key` they are cached under.
+         *
+         * @name Phaser.Renderer.WebGL.ShaderProgramFactory#_baseShaders
+         * @type {Map.<string, object[]>}
+         * @private
+         * @since 4.3.0
+         */
+        this._baseShaders = new Map();
+
+        /**
+         * The keys given to base shaders by `getBaseKey`, so that no two
+         * base shaders are given the same key.
+         *
+         * @name Phaser.Renderer.WebGL.ShaderProgramFactory#_baseKeys
+         * @type {Set.<string>}
+         * @private
+         * @since 4.3.0
+         */
+        this._baseKeys = new Set();
     },
 
     /**
@@ -196766,11 +196796,76 @@ var ShaderProgramFactory = new Class({
     },
 
     /**
+     * Returns the key of a base shader, which starts the key of every
+     * shader program made from it.
+     *
+     * The first base shader with a given name is keyed by its name.
+     * A base shader with the same name, but a different vertex or fragment
+     * source, is given a key of its own, made by adding a number to the name,
+     * such as `ShaderQuad_1`. This means that each one compiles its own shader
+     * program, rather than drawing with the program of the first one.
+     * For example, every Shader Game Object created without a name has
+     * the name `ShaderQuad`.
+     *
+     * @method Phaser.Renderer.WebGL.ShaderProgramFactory#getBaseKey
+     * @since 4.3.0
+     * @param {BaseShaderConfig} base - The base shader configuration.
+     * @return {string} The key of the base shader.
+     */
+    getBaseKey: function (base)
+    {
+        var name = base.name;
+        var vertexShader = base.vertexShader;
+        var fragmentShader = base.fragmentShader;
+
+        var shaders = this._baseShaders.get(name);
+
+        if (!shaders)
+        {
+            shaders = [];
+
+            this._baseShaders.set(name, shaders);
+        }
+
+        for (var i = 0; i < shaders.length; i++)
+        {
+            var shader = shaders[i];
+
+            if (shader.vertexShader === vertexShader && shader.fragmentShader === fragmentShader)
+            {
+                return shader.key;
+            }
+        }
+
+        //  Find a key that no other base shader has, starting with the name itself
+        var baseKeys = this._baseKeys;
+        var key = name;
+        var count = Math.max(1, shaders.length);
+
+        while (baseKeys.has(key))
+        {
+            key = name + '_' + count;
+
+            count++;
+        }
+
+        baseKeys.add(key);
+
+        shaders.push({
+            vertexShader: vertexShader,
+            fragmentShader: fragmentShader,
+            key: key
+        });
+
+        return key;
+    },
+
+    /**
      * Returns a unique key for a shader program based on the given configuration settings.
      *
      * The key is made up of the following components:
      *
-     * - The key of the base shader program.
+     * - The key of the base shader program, from `getBaseKey`.
      * - The key of each shader addition, in addition order.
      * - The key of each enabled shader feature, sorted alphabetically.
      *
@@ -196783,7 +196878,7 @@ var ShaderProgramFactory = new Class({
      */
     getKey: function (base, additions, features)
     {
-        var key = base.name;
+        var key = this.getBaseKey(base);
 
         if (additions && additions.length > 0)
         {
@@ -276306,7 +276401,6 @@ module.exports = Tween;
  * @license      {@link https://opensource.org/licenses/MIT|MIT License}
  */
 
-var ArrayRemove = __webpack_require__(/*! ../../utils/array/Remove */ "./utils/array/Remove.js");
 var BaseTween = __webpack_require__(/*! ./BaseTween */ "./tweens/tween/BaseTween.js");
 var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
 var Events = __webpack_require__(/*! ../events */ "./tweens/events/index.js");
@@ -276444,7 +276538,10 @@ var TweenChain = new Class({
      * The removed tween is _not_ destroyed. It is just removed from this Tween Chain.
      *
      * If the given Tween is currently playing then the chain will automatically move
-     * to the next tween in the chain. If there are no more tweens, this chain will complete.
+     * to the next tween in the chain. If it was the last tween in the chain, the chain
+     * will loop or complete on its next update, as if the tween had finished.
+     *
+     * If the given Tween isn't in this Tween Chain, nothing happens.
      *
      * To remove this Tween Chain from the Tween Manager, call its `remove` method instead.
      *
@@ -276457,17 +276554,40 @@ var TweenChain = new Class({
      */
     removeTween: function (tween)
     {
+        var data = this.data;
+        var index = data.indexOf(tween);
+
+        if (index === -1)
+        {
+            return this;
+        }
+
         //  Remove it immediately
-        ArrayRemove(this.data, tween);
+        data.splice(index, 1);
+
+        this.totalData = data.length;
 
         tween.setRemovedState();
 
-        if (tween === this.currentTween)
+        if (index < this.currentIndex)
         {
-            this.nextTween();
+            //  The current Tween has moved down one place in the chain
+            this.currentIndex--;
         }
-
-        this.totalData = this.data.length;
+        else if (tween === this.currentTween)
+        {
+            if (index < this.totalData)
+            {
+                //  The next Tween in the chain now has the index of the removed one
+                this.setCurrentTween(index);
+            }
+            else
+            {
+                //  It was the last Tween in the chain, so `update` will loop or complete the chain
+                this.currentIndex = index;
+                this.currentTween = null;
+            }
+        }
 
         return this;
     },
@@ -276592,7 +276712,8 @@ var TweenChain = new Class({
      */
     nextState: function ()
     {
-        if (this.loopCounter > 0)
+        //  A chain with no Tweens left in it can't loop
+        if (this.loopCounter > 0 && this.totalData > 0)
         {
             this.loopCounter--;
 
@@ -276742,11 +276863,19 @@ var TweenChain = new Class({
 
         var remove = false;
 
-        if (this.isActive() && this.currentTween)
+        if (this.isActive())
         {
-            if (this.currentTween.update(delta))
+            var currentTween = this.currentTween;
+
+            if (!currentTween)
             {
-                //  This tween has finished playback, so move to the next one
+                //  The last Tween was removed from the chain while it played, so the chain has reached its end
+                this.nextState();
+            }
+            else if (currentTween.update(delta) && currentTween === this.currentTween)
+            {
+                //  This tween has finished playback, so move to the next one.
+                //  If it was removed from the chain during its update, `removeTween` has already done this.
                 if (this.nextTween())
                 {
                     this.nextState();
@@ -276798,6 +276927,9 @@ var TweenChain = new Class({
      * Sets the current active Tween to the given index, based on its
      * entry in the TweenChain data array.
      *
+     * If there is no Tween at the given index, such as when every Tween
+     * has been removed from the chain, `currentTween` is set to `null`.
+     *
      * @method Phaser.Tweens.TweenChain#setCurrentTween
      * @since 3.60.0
      *
@@ -276805,11 +276937,16 @@ var TweenChain = new Class({
      */
     setCurrentTween: function (index)
     {
+        var tween = this.data[index];
+
         this.currentIndex = index;
 
-        this.currentTween = this.data[index];
+        this.currentTween = (tween) ? tween : null;
 
-        this.currentTween.setActiveState();
+        if (tween)
+        {
+            tween.setActiveState();
+        }
     },
 
     /**

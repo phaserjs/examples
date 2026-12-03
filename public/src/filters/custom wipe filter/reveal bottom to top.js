@@ -49,7 +49,7 @@ const config = {
     parent: 'phaser-example',
     scene: Example,
     renderNodes: {
-        FilterWipe: FilterWipe.Filter
+        FilterCustomWipe: FilterWipe.Filter
     }
 };
 

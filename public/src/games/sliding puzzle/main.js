@@ -13,7 +13,7 @@ const config = {
     scene: [ Preloader, MainMenu, Game ],
     renderNodes: {
         FilterShine: FilterShine.Filter,
-        FilterWipe: FilterWipe.Filter
+        FilterCustomWipe: FilterWipe.Filter
     }
 };
 

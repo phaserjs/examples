@@ -1,4 +1,4 @@
-const FILTER_NAME = 'FilterWipe';
+const FILTER_NAME = 'FilterCustomWipe';
 
 const fragShader = `
 #define SHADER_NAME WIPE_FS

@@ -75,17 +75,8 @@ export default class MainGame extends Phaser.Scene
 
     createBackdrop ()
     {
-        for (let i = 0; i < 60; i++)
-        {
-            this.add.rectangle(
-                Phaser.Math.Between(0, 800),
-                Phaser.Math.Between(48, 560),
-                Phaser.Math.Between(1, 2),
-                Phaser.Math.Between(1, 2),
-                0xffffff,
-                Phaser.Math.FloatBetween(0.15, 0.55)
-            );
-        }
+        //  A starfield which drifts down the screen, between the HUD and the ground line
+        this.add.sky(0x050510, 0, 48, 800, 512).addStars({ count: 60, speedY: 16, size: 2, farSize: 1 });
 
         //  Classic green ground line above the lives bar
         this.add.rectangle(400, 564, 760, 2, 0x33ff55);

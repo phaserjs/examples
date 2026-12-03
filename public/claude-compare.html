@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Phaser build pixel compare</title>
+    <style type="text/css">
+        body { margin: 0; background-color: #000; color: #fff; font-family: monospace; }
+        iframe { width: 800px; height: 600px; border: 0; }
+        #result { padding: 8px; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div id="result">Comparing...</div>
+    <iframe id="a"></iframe>
+    <iframe id="b"></iframe>
+    <script type="text/javascript">
+    var params = new URLSearchParams(window.location.search);
+    var src = params.get('src');
+    var frameA = document.getElementById('a');
+    var frameB = document.getElementById('b');
+
+    frameA.src = 'claude-test.html?v=' + params.get('a') + '&src=' + encodeURIComponent(src);
+    frameB.src = 'claude-test.html?v=' + params.get('b') + '&src=' + encodeURIComponent(src);
+
+    var timer = setInterval(function ()
+    {
+        var pa = frameA.contentWindow && frameA.contentWindow.snapPixels;
+        var pb = frameB.contentWindow && frameB.contentWindow.snapPixels;
+
+        if (!pa || !pb)
+        {
+            return;
+        }
+
+        clearInterval(timer);
+
+        var differentPixels = 0;
+        var maxDiff = 0;
+
+        for (var i = 0; i < pa.length; i += 4)
+        {
+            var d = Math.max(Math.abs(pa[i] - pb[i]), Math.abs(pa[i + 1] - pb[i + 1]), Math.abs(pa[i + 2] - pb[i + 2]), Math.abs(pa[i + 3] - pb[i + 3]));
+
+            if (d > 0)
+            {
+                differentPixels++;
+                maxDiff = Math.max(maxDiff, d);
+            }
+        }
+
+        window.compareResult = { pixels: pa.length / 4, differentPixels: differentPixels, maxChannelDiff: maxDiff };
+        document.getElementById('result').textContent = JSON.stringify(window.compareResult);
+    }, 200);
+    </script>
+</body>
+</html>

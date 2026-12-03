@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Phaser dev build test</title>
+    <style type="text/css">
+        body { margin: 0; background-color: #000; }
+    </style>
+</head>
+<body>
+    <div id="phaser-example"></div>
+    <script type="text/javascript">
+    var params = new URLSearchParams(window.location.search);
+    var src = params.get('src');
+    var build = params.get('v') || 'dev';
+
+    var phaser = document.createElement('script');
+
+    phaser.onload = function ()
+    {
+        fetch(src).then(function (response) { return response.text(); }).then(function (code)
+        {
+            var script = document.createElement('script');
+
+            if (code.substr(0, 10) === '// #module')
+            {
+                script.type = 'module';
+            }
+
+            script.text = code;
+            document.body.appendChild(script);
+        });
+    };
+
+    phaser.src = './build/' + build + '.js';
+    document.head.appendChild(phaser);
+    </script>
+</body>
+</html>

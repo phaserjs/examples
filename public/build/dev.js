@@ -58282,6 +58282,9 @@ module.exports = 'created';
  *
  * This event is dispatched when a Video tries to play a source that does not exist, or is the wrong file type.
  *
+ * It is also dispatched when the WebGL Renderer can't copy a frame of the video to its texture, because the
+ * video is from another domain and wasn't loaded with CORS. The error is then a `SecurityError`.
+ *
  * Listen for it from a Video Game Object instance using `Video.on('error', listener)`.
  *
  * @event Phaser.GameObjects.Events#VIDEO_ERROR
@@ -103867,44 +103870,55 @@ var Video = new Class({
         var textureSource = this.videoTextureSource;
         var newVideo = (!texture || textureSource.source !== video);
 
-        if (newVideo)
+        //  Making or updating the texture copies the video frame to WebGL, which
+        //  throws a SecurityError if the video is from another domain without CORS
+        try
         {
-            //  First frame of a new video
-            this._codePaused = video.paused;
-            this._codeMuted = video.muted;
-
-            if (!texture)
+            if (newVideo)
             {
-                texture = this.scene.sys.textures.create(this._key, video, width, height);
+                //  First frame of a new video
+                this._codePaused = video.paused;
+                this._codeMuted = video.muted;
 
-                texture.add('__BASE', 0, 0, 0, width, height);
+                if (!texture)
+                {
+                    texture = this.scene.sys.textures.create(this._key, video, width, height);
 
-                this.setTexture(texture);
+                    texture.add('__BASE', 0, 0, 0, width, height);
 
-                this.videoTexture = texture;
-                this.videoTextureSource = texture.source[0];
+                    this.setTexture(texture);
 
-                this.videoTextureSource.setFlipY(this.glFlipY);
+                    this.videoTexture = texture;
+                    this.videoTextureSource = texture.source[0];
 
-                this.emit(Events.VIDEO_TEXTURE, this, texture);
+                    this.videoTextureSource.setFlipY(this.glFlipY);
+
+                    this.emit(Events.VIDEO_TEXTURE, this, texture);
+                }
+                else
+                {
+                    //  Re-use the existing texture
+                    textureSource.source = video;
+                    textureSource.width = width;
+                    textureSource.height = height;
+
+                    //  Resize base frame
+                    texture.get().setSize(width, height);
+                }
+
+                this.setSizeToFrame();
+                this.updateDisplayOrigin();
             }
             else
             {
-                //  Re-use the existing texture
-                textureSource.source = video;
-                textureSource.width = width;
-                textureSource.height = height;
-
-                //  Resize base frame
-                texture.get().setSize(width, height);
+                textureSource.update();
             }
-
-            this.setSizeToFrame();
-            this.updateDisplayOrigin();
         }
-        else
+        catch (error)
         {
-            textureSource.update();
+            this.textureErrorHandler(error);
+
+            return;
         }
 
         this.isStalled = false;
@@ -104544,6 +104558,40 @@ var Video = new Class({
         this.stop(false);
 
         this.emit(Events.VIDEO_ERROR, this, event);
+    },
+
+    /**
+     * This internal method is called automatically if a frame of the video can't be copied
+     * to its texture.
+     *
+     * The WebGL Renderer copies each frame of a video to a texture. Browsers don't allow this
+     * for a video from another domain, unless it was loaded with CORS, and throw a `SecurityError`.
+     * To load a video with CORS, set the `crossOrigin` of the Loader, such as with
+     * `this.load.setCORS('anonymous')`, and serve it from a server which allows it.
+     *
+     * For a `SecurityError`, this method stops the video, logs a warning saying how to load it
+     * with CORS, and emits the `VIDEO_ERROR` event with the error. Any other error is thrown again.
+     *
+     * @method Phaser.GameObjects.Video#textureErrorHandler
+     * @fires Phaser.GameObjects.Events#VIDEO_ERROR
+     * @since 4.3.0
+     *
+     * @param {Error} error - The error thrown when the texture was made or updated.
+     */
+    textureErrorHandler: function (error)
+    {
+        if (!error || error.name !== 'SecurityError')
+        {
+            throw error;
+        }
+
+        var video = this.video;
+
+        this.stop(false);
+
+        console.warn('Video ' + ((video && video.currentSrc) || this._key) + ' is from another domain, so WebGL can\'t use it. Load it with CORS, such as with this.load.setCORS(\'anonymous\'), from a server which allows it.');
+
+        this.emit(Events.VIDEO_ERROR, this, error);
     },
 
     /**

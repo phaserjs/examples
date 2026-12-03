@@ -12,6 +12,7 @@ class Example extends Phaser.Scene
     preload ()
     {
         // this.load.setBaseURL('https://cdn.phaserfiles.com/v385');
+        this.load.setCORS('anonymous');
         this.load.video('robot', 'assets/video/robot-dance.webm');
         this.load.audio('tune', 'assets/audio/aquakitty-kittyrock.m4a');
         this.load.glsl('gridback', 'assets/shaders/gridback.frag');

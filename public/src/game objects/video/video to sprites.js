@@ -11,6 +11,7 @@ class Example extends Phaser.Scene
     preload ()
     {
         // this.load.setBaseURL('https://cdn.phaserfiles.com/v385');
+        this.load.setCORS('anonymous');
         this.load.video('skeletonSequence', 'assets/video/skeleton.webm', true);
         this.load.audio('tune', 'assets/audio/mag-overkill.m4a');
         this.load.glsl('Fire Buffer A', 'assets/shaders/fire-buffer-a.frag');

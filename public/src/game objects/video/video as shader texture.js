@@ -8,6 +8,7 @@ class Example extends Phaser.Scene
     preload ()
     {
         // this.load.setBaseURL('https://cdn.phaserfiles.com/v385');
+        this.load.setCORS('anonymous');
         this.load.video('trainSequence', 'assets/video/train512x256.mp4', true);
         this.load.image('noise', 'assets/tests/rgba-noise-medium.png');
         this.load.glsl('hue-shift', 'assets/shaders/hue-shift.frag');

@@ -896,6 +896,11 @@
           "birthtimeMs": 1796156370752.2268
         },
         {
+          "path": "src/bugs/4963 physics editor debug outline.js",
+          "name": "4963 physics editor debug outline.js",
+          "birthtimeMs": 1796258262847.9548
+        },
+        {
           "path": "src/bugs/5222 points.js",
           "name": "5222 points.js",
           "birthtimeMs": 1796156370752.27
@@ -1426,6 +1431,11 @@
           "birthtimeMs": 1796156370758.2988
         },
         {
+          "path": "src/bugs/6417 html5 audio unlock.js",
+          "name": "6417 html5 audio unlock.js",
+          "birthtimeMs": 1796260194245.8926
+        },
+        {
           "path": "src/bugs/6425 particles.js",
           "name": "6425 particles.js",
           "birthtimeMs": 1796156370758.3474
@@ -1596,6 +1606,11 @@
           "birthtimeMs": 1796156370760.1477
         },
         {
+          "path": "src/bugs/6806 filter drawn to dynamic texture.js",
+          "name": "6806 filter drawn to dynamic texture.js",
+          "birthtimeMs": 1796258990779.8127
+        },
+        {
           "path": "src/bugs/6807 bitmapText setMaxWidth.js",
           "name": "6807 bitmapText setMaxWidth.js",
           "birthtimeMs": 1796156370760.1929
@@ -1741,9 +1756,34 @@
           "birthtimeMs": 1796156370761.3103
         },
         {
+          "path": "src/bugs/6917 video in firefox.js",
+          "name": "6917 video in firefox.js",
+          "birthtimeMs": 1796263266167.718
+        },
+        {
+          "path": "src/bugs/6927 abutting images seams.js",
+          "name": "6927 abutting images seams.js",
+          "birthtimeMs": 1796259361482.9614
+        },
+        {
+          "path": "src/bugs/6929 destroy many animated sprites.js",
+          "name": "6929 destroy many animated sprites.js",
+          "birthtimeMs": 1796256265862.8909
+        },
+        {
+          "path": "src/bugs/6942 matter flipped tile collision.js",
+          "name": "6942 matter flipped tile collision.js",
+          "birthtimeMs": 1796253942096.5857
+        },
+        {
           "path": "src/bugs/6962 grid outline style.js",
           "name": "6962 grid outline style.js",
           "birthtimeMs": 1796156370761.3484
+        },
+        {
+          "path": "src/bugs/6971 loader abort signal.js",
+          "name": "6971 loader abort signal.js",
+          "birthtimeMs": 1796260932640.32
         },
         {
           "path": "src/bugs/6972 ignore destroy.js",
@@ -1759,6 +1799,11 @@
           "path": "src/bugs/6980 spine scene rendering.js",
           "name": "6980 spine scene rendering.js",
           "birthtimeMs": 1796156370761.4666
+        },
+        {
+          "path": "src/bugs/6986 cursor after scene sleep.js",
+          "name": "6986 cursor after scene sleep.js",
+          "birthtimeMs": 1796253162249.2422
         },
         {
           "path": "src/bugs/6986 cursor does not change.js",
@@ -1784,6 +1829,11 @@
           "path": "src/bugs/6996 crop wrong math.js",
           "name": "6996 crop wrong math.js",
           "birthtimeMs": 1796156370761.6672
+        },
+        {
+          "path": "src/bugs/7000 mask drawn to dynamic texture.js",
+          "name": "7000 mask drawn to dynamic texture.js",
+          "birthtimeMs": 1796253181066.889
         },
         {
           "path": "src/bugs/7001 scale matter gameobject.js",
@@ -1836,9 +1886,24 @@
           "birthtimeMs": 1796156370762.7446
         },
         {
+          "path": "src/bugs/7021 tileset from multiatlas frames.js",
+          "name": "7021 tileset from multiatlas frames.js",
+          "birthtimeMs": 1796256506265.5745
+        },
+        {
+          "path": "src/bugs/7026 video cross origin.js",
+          "name": "7026 video cross origin.js",
+          "birthtimeMs": 1796264770580.379
+        },
+        {
           "path": "src/bugs/7027 limit expand scale mode.js",
           "name": "7027 limit expand scale mode.js",
           "birthtimeMs": 1796156370762.7886
+        },
+        {
+          "path": "src/bugs/7028 drag end position.js",
+          "name": "7028 drag end position.js",
+          "birthtimeMs": 1796249139044.223
         },
         {
           "path": "src/bugs/7028 drag gameobject.js",
@@ -1854,6 +1919,11 @@
           "path": "src/bugs/7034 arcade physics categories.js",
           "name": "7034 arcade physics categories.js",
           "birthtimeMs": 1796156370762.9263
+        },
+        {
+          "path": "src/bugs/7041 pack section base url.js",
+          "name": "7041 pack section base url.js",
+          "birthtimeMs": 1796249095414.7603
         },
         {
           "path": "src/bugs/7045 error stopping scene.js",
@@ -1901,9 +1971,19 @@
           "birthtimeMs": 1796156370763.2844
         },
         {
+          "path": "src/bugs/7088 world wrap padding y.js",
+          "name": "7088 world wrap padding y.js",
+          "birthtimeMs": 1796259453456.6973
+        },
+        {
           "path": "src/bugs/7093 tween chain delay.js",
           "name": "7093 tween chain delay.js",
           "birthtimeMs": 1796156370763.3218
+        },
+        {
+          "path": "src/bugs/7101 inverted mask filter.js",
+          "name": "7101 inverted mask filter.js",
+          "birthtimeMs": 1796258939536.3416
         },
         {
           "path": "src/bugs/7125 matter fixed rotation.js",
@@ -1931,9 +2011,24 @@
           "birthtimeMs": 1796156370763.398
         },
         {
+          "path": "src/bugs/7151 global plugin new game.js",
+          "name": "7151 global plugin new game.js",
+          "birthtimeMs": 1796253842179.762
+        },
+        {
+          "path": "src/bugs/7153 pointer lock position.js",
+          "name": "7153 pointer lock position.js",
+          "birthtimeMs": 1796253075168.077
+        },
+        {
           "path": "src/bugs/7159 timeline waits for tweens.js",
           "name": "7159 timeline waits for tweens.js",
           "birthtimeMs": 1796171506040.9524
+        },
+        {
+          "path": "src/bugs/7164 odd canvas size follow.js",
+          "name": "7164 odd canvas size follow.js",
+          "birthtimeMs": 1796259279249.4487
         },
         {
           "path": "src/bugs/7175 css rotated canvas input.js",
@@ -1956,9 +2051,24 @@
           "birthtimeMs": 1796164041445.7324
         },
         {
+          "path": "src/bugs/7247 matter negative scale.js",
+          "name": "7247 matter negative scale.js",
+          "birthtimeMs": 1796253075196.4065
+        },
+        {
           "path": "src/bugs/7252 arcade tile separation subpixel.js",
           "name": "7252 arcade tile separation subpixel.js",
           "birthtimeMs": 1796165683045.1655
+        },
+        {
+          "path": "src/bugs/7285 extern raw webgl.js",
+          "name": "7285 extern raw webgl.js",
+          "birthtimeMs": 1796250501467.2283
+        },
+        {
+          "path": "src/bugs/7295 layer is a game object.js",
+          "name": "7295 layer is a game object.js",
+          "birthtimeMs": 1796249356371.1602
         },
         {
           "path": "src/bugs/7296 tilemap layer destroy leak.js",
@@ -2016,14 +2126,34 @@
           "birthtimeMs": 1796163589571.3557
         },
         {
+          "path": "src/bugs/animation play over chain.js",
+          "name": "animation play over chain.js",
+          "birthtimeMs": 1796296875074.8972
+        },
+        {
           "path": "src/bugs/audit engine fixes.js",
           "name": "audit engine fixes.js",
           "birthtimeMs": 1796169875461.1235
         },
         {
+          "path": "src/bugs/bitmaptext tint2.js",
+          "name": "bitmaptext tint2.js",
+          "birthtimeMs": 1796296830203.5168
+        },
+        {
+          "path": "src/bugs/fit to region array.js",
+          "name": "fit to region array.js",
+          "birthtimeMs": 1796296830211.655
+        },
+        {
           "path": "src/bugs/loader prefix game config.js",
           "name": "loader prefix game config.js",
           "birthtimeMs": 1796170374187.4807
+        },
+        {
+          "path": "src/bugs/loader xhr settings.js",
+          "name": "loader xhr settings.js",
+          "birthtimeMs": 1796296842947.7537
         },
         {
           "path": "src/bugs/matter attractor.js",
@@ -2039,6 +2169,26 @@
           "path": "src/bugs/polygon rays.js",
           "name": "polygon rays.js",
           "birthtimeMs": 1796156370763.5144
+        },
+        {
+          "path": "src/bugs/random seed string.js",
+          "name": "random seed string.js",
+          "birthtimeMs": 1796296875095.125
+        },
+        {
+          "path": "src/bugs/shader same name.js",
+          "name": "shader same name.js",
+          "birthtimeMs": 1796295675230.7356
+        },
+        {
+          "path": "src/bugs/spatial audio listener.js",
+          "name": "spatial audio listener.js",
+          "birthtimeMs": 1796298020677.628
+        },
+        {
+          "path": "src/bugs/tween chain remove tween.js",
+          "name": "tween chain remove tween.js",
+          "birthtimeMs": 1796295675252.5837
         }
       ],
       "birthtimeMs": 1796156370750.7476
@@ -3246,27 +3396,27 @@
             {
               "path": "src/filters/custom wipe filter/reveal bottom to top.js",
               "name": "reveal bottom to top.js",
-              "birthtimeMs": 1796156370772.7512
+              "birthtimeMs": 1796296347462.0103
             },
             {
               "path": "src/filters/custom wipe filter/reveal left to right.js",
               "name": "reveal left to right.js",
-              "birthtimeMs": 1796156370772.7966
+              "birthtimeMs": 1796296347465.1152
             },
             {
               "path": "src/filters/custom wipe filter/reveal right to left.js",
               "name": "reveal right to left.js",
-              "birthtimeMs": 1796156370772.8296
+              "birthtimeMs": 1796296347467.8752
             },
             {
               "path": "src/filters/custom wipe filter/reveal text.js",
               "name": "reveal text.js",
-              "birthtimeMs": 1796156370772.865
+              "birthtimeMs": 1796296347470.3787
             },
             {
               "path": "src/filters/custom wipe filter/reveal top to bottom.js",
               "name": "reveal top to bottom.js",
-              "birthtimeMs": 1796156370772.9062
+              "birthtimeMs": 1796296347472.611
             }
           ],
           "birthtimeMs": 1796156370772.7207
@@ -8566,6 +8716,68 @@
           "birthtimeMs": 1796156370805.838
         },
         {
+          "path": "src/game objects/sky",
+          "name": "sky",
+          "children": [
+            {
+              "path": "src/game objects/sky/3d starfield.js",
+              "name": "3d starfield.js",
+              "birthtimeMs": 1796302015825.935
+            },
+            {
+              "path": "src/game objects/sky/band height and smoothness.js",
+              "name": "band height and smoothness.js",
+              "birthtimeMs": 1796302015825.4795
+            },
+            {
+              "path": "src/game objects/sky/scrolling colors.js",
+              "name": "scrolling colors.js",
+              "birthtimeMs": 1796302015825.618
+            },
+            {
+              "path": "src/game objects/sky/sky filled text.js",
+              "name": "sky filled text.js",
+              "birthtimeMs": 1796302079488.7847
+            },
+            {
+              "path": "src/game objects/sky/sky presets.js",
+              "name": "sky presets.js",
+              "birthtimeMs": 1796302015825.4146
+            },
+            {
+              "path": "src/game objects/sky/starfield.js",
+              "name": "starfield.js",
+              "birthtimeMs": 1796302015825.6707
+            },
+            {
+              "path": "src/game objects/sky/sunset sky.js",
+              "name": "sunset sky.js",
+              "birthtimeMs": 1796301921962.886
+            },
+            {
+              "path": "src/game objects/sky/tall sky follows camera.js",
+              "name": "tall sky follows camera.js",
+              "birthtimeMs": 1796302015825.5535
+            },
+            {
+              "path": "src/game objects/sky/textured stars.js",
+              "name": "textured stars.js",
+              "birthtimeMs": 1796302015825.9956
+            },
+            {
+              "path": "src/game objects/sky/two color sky.js",
+              "name": "two color sky.js",
+              "birthtimeMs": 1796302015825.2947
+            },
+            {
+              "path": "src/game objects/sky/vertical starfield.js",
+              "name": "vertical starfield.js",
+              "birthtimeMs": 1796302015825.8582
+            }
+          ],
+          "birthtimeMs": 1796301921962.0334
+        },
+        {
           "path": "src/game objects/sprite gpu layer",
           "name": "sprite gpu layer",
           "children": [
@@ -10168,7 +10380,7 @@
             {
               "path": "src/games/sliding puzzle/FilterWipe.js",
               "name": "FilterWipe.js",
-              "birthtimeMs": 1796156370829.182
+              "birthtimeMs": 1796296347458.0818
             },
             {
               "path": "src/games/sliding puzzle/Game.js",
@@ -10193,7 +10405,7 @@
             {
               "path": "src/games/sliding puzzle/main.js",
               "name": "main.js",
-              "birthtimeMs": 1796156370829.3914
+              "birthtimeMs": 1796296347474.6538
             }
           ],
           "birthtimeMs": 1796156370829.1047
@@ -10376,7 +10588,7 @@
             {
               "path": "src/games/space invaders/Game.js",
               "name": "Game.js",
-              "birthtimeMs": 1796165429111.9001
+              "birthtimeMs": 1796302743779.3518
             },
             {
               "path": "src/games/space invaders/InvaderFleet.js",
@@ -10386,7 +10598,7 @@
             {
               "path": "src/games/space invaders/MainMenu.js",
               "name": "MainMenu.js",
-              "birthtimeMs": 1796165428501.7605
+              "birthtimeMs": 1796302743781.8464
             },
             {
               "path": "src/games/space invaders/Mothership.js",

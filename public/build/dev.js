@@ -66519,6 +66519,10 @@ if (true)
     GameObjects.NoiseSimplex2D = __webpack_require__(/*! ./noise/noisesimplex2d/NoiseSimplex2D */ "./gameobjects/noise/noisesimplex2d/NoiseSimplex2D.js");
     GameObjects.NoiseSimplex3D = __webpack_require__(/*! ./noise/noisesimplex3d/NoiseSimplex3D */ "./gameobjects/noise/noisesimplex3d/NoiseSimplex3D.js");
     GameObjects.Shader = __webpack_require__(/*! ./shader/Shader */ "./gameobjects/shader/Shader.js");
+    GameObjects.Sky = __webpack_require__(/*! ./sky/Sky */ "./gameobjects/sky/Sky.js");
+    GameObjects.SkyStars = __webpack_require__(/*! ./sky/SkyStars */ "./gameobjects/sky/SkyStars.js");
+    GameObjects.GetSkyStops = __webpack_require__(/*! ./sky/GetSkyStops */ "./gameobjects/sky/GetSkyStops.js");
+    GameObjects.BakeSkyRamp = __webpack_require__(/*! ./sky/BakeSkyRamp */ "./gameobjects/sky/BakeSkyRamp.js");
     GameObjects.NineSlice = __webpack_require__(/*! ./nineslice/NineSlice */ "./gameobjects/nineslice/NineSlice.js");
     GameObjects.PointLight = __webpack_require__(/*! ./pointlight/PointLight */ "./gameobjects/pointlight/PointLight.js");
     GameObjects.SpriteGPULayer = __webpack_require__(/*! ./spritegpulayer/SpriteGPULayer */ "./gameobjects/spritegpulayer/SpriteGPULayer.js");
@@ -66536,6 +66540,7 @@ if (true)
     GameObjects.Factories.NoiseSimplex2D = __webpack_require__(/*! ./noise/noisesimplex2d/NoiseSimplex2DFactory */ "./gameobjects/noise/noisesimplex2d/NoiseSimplex2DFactory.js");
     GameObjects.Factories.NoiseSimplex3D = __webpack_require__(/*! ./noise/noisesimplex3d/NoiseSimplex3DFactory */ "./gameobjects/noise/noisesimplex3d/NoiseSimplex3DFactory.js");
     GameObjects.Factories.Shader = __webpack_require__(/*! ./shader/ShaderFactory */ "./gameobjects/shader/ShaderFactory.js");
+    GameObjects.Factories.Sky = __webpack_require__(/*! ./sky/SkyFactory */ "./gameobjects/sky/SkyFactory.js");
     GameObjects.Factories.NineSlice = __webpack_require__(/*! ./nineslice/NineSliceFactory */ "./gameobjects/nineslice/NineSliceFactory.js");
     GameObjects.Factories.PointLight = __webpack_require__(/*! ./pointlight/PointLightFactory */ "./gameobjects/pointlight/PointLightFactory.js");
     GameObjects.Factories.SpriteGPULayer = __webpack_require__(/*! ./spritegpulayer/SpriteGPULayerFactory */ "./gameobjects/spritegpulayer/SpriteGPULayerFactory.js");
@@ -66553,6 +66558,7 @@ if (true)
     GameObjects.Creators.NoiseSimplex2D = __webpack_require__(/*! ./noise/noisesimplex2d/NoiseSimplex2DCreator */ "./gameobjects/noise/noisesimplex2d/NoiseSimplex2DCreator.js");
     GameObjects.Creators.NoiseSimplex3D = __webpack_require__(/*! ./noise/noisesimplex3d/NoiseSimplex3DCreator */ "./gameobjects/noise/noisesimplex3d/NoiseSimplex3DCreator.js");
     GameObjects.Creators.Shader = __webpack_require__(/*! ./shader/ShaderCreator */ "./gameobjects/shader/ShaderCreator.js");
+    GameObjects.Creators.Sky = __webpack_require__(/*! ./sky/SkyCreator */ "./gameobjects/sky/SkyCreator.js");
     GameObjects.Creators.NineSlice = __webpack_require__(/*! ./nineslice/NineSliceCreator */ "./gameobjects/nineslice/NineSliceCreator.js");
     GameObjects.Creators.PointLight = __webpack_require__(/*! ./pointlight/PointLightCreator */ "./gameobjects/pointlight/PointLightCreator.js");
     GameObjects.Creators.SpriteGPULayer = __webpack_require__(/*! ./spritegpulayer/SpriteGPULayerCreator */ "./gameobjects/spritegpulayer/SpriteGPULayerCreator.js");
@@ -94823,6 +94829,1630 @@ var TriangleWebGLRenderer = function (renderer, src, drawingContext, parentMatri
 };
 
 module.exports = TriangleWebGLRenderer;
+
+
+/***/ },
+
+/***/ "./gameobjects/sky/BakeSkyRamp.js"
+/*!****************************************!*\
+  !*** ./gameobjects/sky/BakeSkyRamp.js ***!
+  \****************************************/
+(module) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+//  The color used when there are no stops
+var CLEAR = { position: 0, r: 0, g: 0, b: 0, a: 0 };
+
+/**
+ * Bakes a list of Sky stops into a row of pixels, blending smoothly from each
+ * stop to the next. The first pixel is the color at the top of the Sky and the
+ * last pixel is the color at the bottom.
+ *
+ * The pixels are RGBA, and the colors are multiplied by their alpha.
+ *
+ * @function Phaser.GameObjects.BakeSkyRamp
+ * @since 4.3.0
+ *
+ * @param {Phaser.Types.GameObjects.Sky.SkyStop[]} stops - The stops to bake, sorted by position, as given by `GetSkyStops`.
+ * @param {Uint8Array} [data] - The pixels to write to. Its length sets how many are baked. If not given, 256 pixels are created.
+ *
+ * @return {Uint8Array} The pixels.
+ */
+var BakeSkyRamp = function (stops, data)
+{
+    if (data === undefined) { data = new Uint8Array(1024); }
+
+    var size = data.length / 4;
+    var last = stops.length - 1;
+    var index = 0;
+
+    for (var i = 0; i < size; i++)
+    {
+        var t = (size > 1) ? i / (size - 1) : 0;
+
+        //  Move to the last stop at or before this pixel
+        while (index < last && stops[index + 1].position <= t)
+        {
+            index++;
+        }
+
+        var a = stops[index];
+        var b = a;
+        var f = 0;
+
+        if (!a)
+        {
+            //  With no stops, the ramp is clear
+            a = b = CLEAR;
+        }
+        else if (index < last && a.position <= t)
+        {
+            b = stops[index + 1];
+            f = (t - a.position) / (b.position - a.position);
+        }
+
+        var alpha = a.a + (b.a - a.a) * f;
+        var offset = i * 4;
+
+        data[offset] = Math.round((a.r + (b.r - a.r) * f) * alpha);
+        data[offset + 1] = Math.round((a.g + (b.g - a.g) * f) * alpha);
+        data[offset + 2] = Math.round((a.b + (b.b - a.b) * f) * alpha);
+        data[offset + 3] = Math.round(alpha * 255);
+    }
+
+    return data;
+};
+
+module.exports = BakeSkyRamp;
+
+
+/***/ },
+
+/***/ "./gameobjects/sky/GetSkyStops.js"
+/*!****************************************!*\
+  !*** ./gameobjects/sky/GetSkyStops.js ***!
+  \****************************************/
+(module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var ValueToColor = __webpack_require__(/*! ../../display/color/ValueToColor */ "./display/color/ValueToColor.js");
+var SkyPresets = __webpack_require__(/*! ./SkyPresets */ "./gameobjects/sky/SkyPresets.js");
+
+/**
+ * Sorts two stops by their position.
+ *
+ * @ignore
+ */
+var SortStops = function (a, b)
+{
+    return a.position - b.position;
+};
+
+/**
+ * Turns the colors given to a Sky into a list of stops, sorted from the top
+ * of the Sky to the bottom.
+ *
+ * The colors can be the name of a preset in `Phaser.GameObjects.Sky.Presets`,
+ * a single color, or an array of colors. Each entry in the array is either a
+ * color, an array of `[ color, percent, alpha ]`, or a `SkyColorStop` object.
+ *
+ * A color given without a percent is spaced evenly between its neighbors.
+ * The first defaults to 0 percent, and the last to 100.
+ *
+ * @function Phaser.GameObjects.GetSkyStops
+ * @since 4.3.0
+ *
+ * @param {(string|Phaser.Types.GameObjects.Sky.SkyColor|Phaser.Types.GameObjects.Sky.SkyColor[])} [colors='day'] - The colors to read.
+ *
+ * @return {Phaser.Types.GameObjects.Sky.SkyStop[]} The stops, sorted by position.
+ */
+var GetSkyStops = function (colors)
+{
+    if (colors === undefined || colors === null) { colors = 'day'; }
+
+    if (typeof colors === 'string' && SkyPresets[colors])
+    {
+        colors = SkyPresets[colors];
+    }
+
+    if (!Array.isArray(colors))
+    {
+        colors = [ colors ];
+    }
+
+    var stops = [];
+    var i;
+    var percent;
+    var alpha;
+
+    for (i = 0; i < colors.length; i++)
+    {
+        var entry = colors[i];
+        var value = entry;
+
+        percent = undefined;
+        alpha = undefined;
+
+        if (Array.isArray(entry))
+        {
+            value = entry[0];
+            percent = entry[1];
+            alpha = entry[2];
+        }
+        else if (entry && entry.color !== undefined)
+        {
+            value = entry.color;
+            percent = entry.percent;
+            alpha = entry.alpha;
+        }
+
+        var color = ValueToColor(value);
+
+        stops.push({
+            position: (typeof percent === 'number') ? percent / 100 : -1,
+            r: color.red,
+            g: color.green,
+            b: color.blue,
+            a: (typeof alpha === 'number') ? alpha : 1
+        });
+    }
+
+    var last = stops.length - 1;
+
+    if (last < 0)
+    {
+        return stops;
+    }
+
+    if (stops[0].position < 0)
+    {
+        stops[0].position = 0;
+    }
+
+    if (stops[last].position < 0)
+    {
+        stops[last].position = 1;
+    }
+
+    //  Space the stops which weren't given a percent evenly between those which were.
+    var from = 0;
+
+    for (i = 1; i <= last; i++)
+    {
+        if (stops[i].position >= 0)
+        {
+            for (var j = from + 1; j < i; j++)
+            {
+                stops[j].position = stops[from].position + (stops[i].position - stops[from].position) * (j - from) / (i - from);
+            }
+
+            from = i;
+        }
+    }
+
+    return stops.sort(SortStops);
+};
+
+module.exports = GetSkyStops;
+
+
+/***/ },
+
+/***/ "./gameobjects/sky/Sky.js"
+/*!********************************!*\
+  !*** ./gameobjects/sky/Sky.js ***!
+  \********************************/
+(module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var SubmitterSkyStars = __webpack_require__(/*! ../../renderer/webgl/renderNodes/submitter/SubmitterSkyStars */ "./renderer/webgl/renderNodes/submitter/SubmitterSkyStars.js");
+var SkyFrag = __webpack_require__(/*! ../../renderer/webgl/shaders/Sky-frag */ "./renderer/webgl/shaders/Sky-frag.js");
+var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
+var GetFastValue = __webpack_require__(/*! ../../utils/object/GetFastValue */ "./utils/object/GetFastValue.js");
+var UUID = __webpack_require__(/*! ../../utils/string/UUID */ "./utils/string/UUID.js");
+var Components = __webpack_require__(/*! ../components */ "./gameobjects/components/index.js");
+var Shader = __webpack_require__(/*! ../shader/Shader */ "./gameobjects/shader/Shader.js");
+var BakeSkyRamp = __webpack_require__(/*! ./BakeSkyRamp */ "./gameobjects/sky/BakeSkyRamp.js");
+var GetSkyStops = __webpack_require__(/*! ./GetSkyStops */ "./gameobjects/sky/GetSkyStops.js");
+var SkyPresets = __webpack_require__(/*! ./SkyPresets */ "./gameobjects/sky/SkyPresets.js");
+var SkyRender = __webpack_require__(/*! ./SkyRender */ "./gameobjects/sky/SkyRender.js");
+var SkyStars = __webpack_require__(/*! ./SkyStars */ "./gameobjects/sky/SkyStars.js");
+
+/**
+ * @classdesc
+ * A Sky Game Object.
+ *
+ * A Sky is a rectangle filled with a vertical gradient which is cut into
+ * chunky horizontal bands, like the raster skies of 16-bit games. It can also
+ * draw fields of stars over itself.
+ *
+ * You only give it the key colors, as you would the stops of a gradient in
+ * an art package, and it blends between them. Each band is `bandHeight`
+ * pixels tall, and is a single flat color.
+ *
+ * ```javascript
+ * //  Two colors, from the top of the screen to the bottom
+ * this.add.sky([ 0x1e6fd9, 0xd8f1ff ]);
+ *
+ * //  Colors placed at a percentage of the way down, in bands 32 pixels tall
+ * this.add.sky([ [ '#1b1446', 0 ], [ '#d9455f', 60 ], [ '#ffd166', 100 ] ]).setBandHeight(32);
+ *
+ * //  A preset, with stars
+ * this.add.sky('night').addStars();
+ * ```
+ *
+ * By default a Sky fills the game, has its origin at its top-left, and has a
+ * scroll factor of 0, so it stays still as the Camera moves. Being a
+ * rectangle, you can give it another position and size, and change its
+ * scroll factor.
+ *
+ * Although a Sky doesn't move, its colors can follow the Camera's vertical
+ * scroll. Make the colors cover more pixels than the Sky is tall with
+ * `setGradientHeight`, and say how much of the Camera's scroll they follow.
+ * The Sky then shows a part of the gradient, which changes as the Camera
+ * moves up and down, such as a sky which darkens as the player drops into a
+ * pit. The Camera's horizontal scroll never changes the colors.
+ *
+ * The colors can also be scrolled by hand with `scrollY`, or at a constant
+ * speed with `scrollSpeed`. Set `repeat` to have them wrap around forever.
+ *
+ * The colors are held in a texture 256 pixels wide and 1 pixel tall, which
+ * is all the texture memory a Sky uses. It is drawn in a single draw call,
+ * as is each set of stars. A Sky has no Canvas renderer.
+ *
+ * Like any Game Object, a Sky can be masked, such as with a Text object
+ * to fill the text with its bands, or drawn to a Dynamic Texture.
+ *
+ * @class Sky
+ * @extends Phaser.GameObjects.Shader
+ * @memberof Phaser.GameObjects
+ * @constructor
+ * @webglOnly
+ * @since 4.3.0
+ *
+ * @extends Phaser.GameObjects.Components.AlphaSingle
+ *
+ * @param {Phaser.Scene} scene - The Scene to which this Game Object belongs.
+ * @param {(string|Phaser.Types.GameObjects.Sky.SkyColor[]|Phaser.Types.GameObjects.Sky.SkyConfig)} [config='day'] - The colors of the Sky, from top to bottom: an array of colors, or the name of a preset. Or, a configuration object.
+ * @param {number} [x=0] - The horizontal position of this Game Object.
+ * @param {number} [y=0] - The vertical position of this Game Object.
+ * @param {number} [width] - The width of the Game Object. The default is the width of the game.
+ * @param {number} [height] - The height of the Game Object. The default is the height of the game.
+ */
+var Sky = new Class({
+
+    Extends: Shader,
+
+    Mixins: [
+        Components.AlphaSingle,
+        SkyRender
+    ],
+
+    initialize:
+
+    function Sky (scene, config, x, y, width, height)
+    {
+        //  Anything but a configuration object is the colors
+        if (!config || typeof config !== 'object' || Array.isArray(config))
+        {
+            config = { colors: config };
+        }
+
+        if (width === undefined) { width = scene.sys.scale.width; }
+        if (height === undefined) { height = scene.sys.scale.height; }
+
+        Shader.call(this, scene, {
+            name: 'Sky',
+            fragmentSource: SkyFrag,
+            initialUniforms: {
+                uRampSampler: 0
+            },
+            setupUniforms: this._setupUniforms
+        }, x, y, width, height);
+
+        this.type = 'Sky';
+
+        /**
+         * The colors of the Sky, as the stops they were read into,
+         * sorted from the top of the Sky to the bottom.
+         *
+         * To change the colors, call `setColors`.
+         *
+         * @name Phaser.GameObjects.Sky#stops
+         * @type {Phaser.Types.GameObjects.Sky.SkyStop[]}
+         * @readonly
+         * @since 4.3.0
+         */
+        this.stops = [];
+
+        /**
+         * The height of each band of color, in pixels.
+         *
+         * Set this to 0 for a smooth gradient with no bands.
+         *
+         * @name Phaser.GameObjects.Sky#bandHeight
+         * @type {number}
+         * @default 16
+         * @since 4.3.0
+         */
+        this.bandHeight = GetFastValue(config, 'bandHeight', 16);
+
+        /**
+         * How much each band blends towards the next, from 0 to 1.
+         * At 0 each band is one flat color, and at 1 the Sky is a smooth gradient.
+         *
+         * @name Phaser.GameObjects.Sky#smoothness
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.smoothness = GetFastValue(config, 'smoothness', 0);
+
+        /**
+         * How many pixels the colors cover, from the first to the last.
+         *
+         * At 0, which is the default, they cover the height of the Sky.
+         * Set it higher than the Sky is tall and the Sky shows a part of
+         * the colors, which `scrollY` and `cameraFactor` then move through.
+         *
+         * @name Phaser.GameObjects.Sky#gradientHeight
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.gradientHeight = GetFastValue(config, 'gradientHeight', 0);
+
+        /**
+         * How far down the colors the top of the Sky is, in pixels.
+         * Change this to scroll the colors by hand.
+         *
+         * @name Phaser.GameObjects.Sky#scrollY
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.scrollY = GetFastValue(config, 'scrollY', 0);
+
+        /**
+         * How fast `scrollY` changes by itself, in pixels per second.
+         * A positive value moves the colors up the Sky, and a negative value moves them down.
+         *
+         * @name Phaser.GameObjects.Sky#scrollSpeed
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.scrollSpeed = GetFastValue(config, 'scrollSpeed', 0);
+
+        /**
+         * How much of the Camera's vertical scroll is added to `scrollY`.
+         *
+         * At 0 the Camera doesn't change the colors. At 1 the colors move
+         * as fast as the world does, so if `gradientHeight` is the height
+         * of your world, each color belongs to a height in it.
+         *
+         * The Camera's horizontal scroll never changes the colors.
+         *
+         * @name Phaser.GameObjects.Sky#cameraFactor
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.cameraFactor = GetFastValue(config, 'cameraFactor', 0);
+
+        /**
+         * What moves when the colors scroll.
+         *
+         * If `false`, the bands stay where they are and the colors move through them.
+         * If `true`, the bands themselves move, as a tall image of them would.
+         *
+         * @name Phaser.GameObjects.Sky#scrollBands
+         * @type {boolean}
+         * @default false
+         * @since 4.3.0
+         */
+        this.scrollBands = GetFastValue(config, 'scrollBands', false);
+
+        /**
+         * Do the colors repeat when they are scrolled past their end?
+         * If not, the first and last colors carry on forever.
+         *
+         * For colors which repeat without a seam, make the last color the same as the first.
+         *
+         * @name Phaser.GameObjects.Sky#repeat
+         * @type {boolean}
+         * @default false
+         * @since 4.3.0
+         */
+        this.repeat = GetFastValue(config, 'repeat', false);
+
+        /**
+         * The fields of stars drawn over this Sky, in the order they are drawn.
+         * Add to this with `addStars`.
+         *
+         * @name Phaser.GameObjects.Sky#stars
+         * @type {Phaser.GameObjects.SkyStars[]}
+         * @since 4.3.0
+         */
+        this.stars = [];
+
+        /**
+         * The RenderNode which draws the stars. It is shared by every Sky.
+         * It is `null` until this Sky is given stars.
+         *
+         * @name Phaser.GameObjects.Sky#starsNode
+         * @type {?Phaser.Renderer.WebGL.RenderNodes.SubmitterSkyStars}
+         * @since 4.3.0
+         */
+        this.starsNode = null;
+
+        /**
+         * The Camera which is drawing this Sky.
+         * This is not the Camera its filters use, so the Sky can follow the Camera of the Scene.
+         *
+         * @name Phaser.GameObjects.Sky#_camera
+         * @type {?Phaser.Cameras.Scene2D.Camera}
+         * @private
+         * @since 4.3.0
+         */
+        this._camera = null;
+
+        /**
+         * The pixels of the texture which holds the colors.
+         *
+         * @name Phaser.GameObjects.Sky#_ramp
+         * @type {Uint8Array}
+         * @private
+         * @since 4.3.0
+         */
+        this._ramp = new Uint8Array(1024);
+
+        /**
+         * The values of the `uSky` uniform.
+         *
+         * @name Phaser.GameObjects.Sky#_uSky
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._uSky = [ 0, 0, 0, 0 ];
+
+        /**
+         * The values of the `uScroll` uniform.
+         *
+         * @name Phaser.GameObjects.Sky#_uScroll
+         * @type {number[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._uScroll = [ 0, 0, 0, 0 ];
+
+        this.setOrigin(0, 0);
+        this.setScrollFactor(0, 0);
+        this.setAlpha(GetFastValue(config, 'alpha', 1));
+        this.setColors(config.colors);
+
+        var stars = config.stars;
+
+        if (stars)
+        {
+            if (!Array.isArray(stars))
+            {
+                stars = [ stars ];
+            }
+
+            for (var i = 0; i < stars.length; i++)
+            {
+                this.addStars(stars[i]);
+            }
+        }
+    },
+
+    //  Overrides Game Object method
+    addedToScene: function ()
+    {
+        this.scene.sys.updateList.add(this);
+    },
+
+    //  Overrides Game Object method
+    removedFromScene: function ()
+    {
+        this.scene.sys.updateList.remove(this);
+    },
+
+    /**
+     * Sets the colors of the Sky, from its top to its bottom.
+     *
+     * You only need to give the key colors, and the Sky blends between them.
+     * Give it an array, where each entry is one of:
+     *
+     * - A color, such as `0xff0000` or `'#ff0000'`. These are spaced evenly.
+     * - An array of a color and how far down the Sky it is, as a percentage, such as `[ 0xff0000, 25 ]`.
+     *   It can have an alpha too, from 0 to 1, as a third entry.
+     * - An object with `color`, `percent` and `alpha` properties.
+     *
+     * Or, give it the name of a preset from `Phaser.GameObjects.Sky.Presets`:
+     * `day`, `dawn`, `sunset`, `dusk`, `night` or `rainbow`.
+     *
+     * Two colors at the same percentage make a hard edge.
+     *
+     * This updates a small texture, so the colors can be changed as often as you like.
+     *
+     * @method Phaser.GameObjects.Sky#setColors
+     * @since 4.3.0
+     *
+     * @param {(string|Phaser.Types.GameObjects.Sky.SkyColor|Phaser.Types.GameObjects.Sky.SkyColor[])} [colors='day'] - The colors, or the name of a preset.
+     *
+     * @return {this} This Sky instance.
+     */
+    setColors: function (colors)
+    {
+        this.stops = GetSkyStops(colors);
+
+        var data = BakeSkyRamp(this.stops, this._ramp);
+        var width = data.length / 4;
+        var texture = this.textures[0];
+
+        if (texture)
+        {
+            var glTexture = texture.source[0].glTexture;
+
+            glTexture.update(data, width, 1, false, glTexture.wrapS, glTexture.wrapT, glTexture.minFilter, glTexture.magFilter, glTexture.format);
+        }
+        else
+        {
+            var renderer = this.scene.sys.renderer;
+            var textures = this.scene.sys.textures;
+            var gl = renderer.gl;
+            var key = UUID();
+
+            while (textures.exists(key))
+            {
+                key = UUID();
+            }
+
+            //  The colors are blended across the pixels, even in a pixel art game
+            this.setTextures([
+                textures.addGLTexture(key, renderer.createTexture2D(0, gl.LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE, gl.RGBA, data, width, 1, false, false, false))
+            ]);
+        }
+
+        return this;
+    },
+
+    /**
+     * Sets the alpha of this Sky and its stars.
+     *
+     * A Shader can't have its alpha set, but a Sky can.
+     *
+     * @method Phaser.GameObjects.Sky#setAlpha
+     * @since 4.3.0
+     *
+     * @param {number} [value=1] - The alpha, from 0 to 1.
+     *
+     * @return {this} This Sky instance.
+     */
+    setAlpha: function (value)
+    {
+        if (value === undefined) { value = 1; }
+
+        this.alpha = value;
+
+        return this;
+    },
+
+    /**
+     * Sets the height of each band of color, in pixels.
+     *
+     * @method Phaser.GameObjects.Sky#setBandHeight
+     * @since 4.3.0
+     *
+     * @param {number} [height=16] - The height of each band. Use 0 for a smooth gradient.
+     *
+     * @return {this} This Sky instance.
+     */
+    setBandHeight: function (height)
+    {
+        if (height === undefined) { height = 16; }
+
+        this.bandHeight = height;
+
+        return this;
+    },
+
+    /**
+     * Sets how many bands the colors are cut into, from the first color to the last.
+     *
+     * This sets `bandHeight` from the height the colors cover now. Call it
+     * again if you change the height of the Sky, or its `gradientHeight`.
+     *
+     * @method Phaser.GameObjects.Sky#setBands
+     * @since 4.3.0
+     *
+     * @param {number} count - The number of bands.
+     *
+     * @return {this} This Sky instance.
+     */
+    setBands: function (count)
+    {
+        this.bandHeight = (this.gradientHeight || this.height) / Math.max(count, 1);
+
+        return this;
+    },
+
+    /**
+     * Sets how many pixels the colors cover, and how much of the Camera's
+     * vertical scroll they follow.
+     *
+     * For example, in a world 2400 pixels tall, `setGradientHeight(2400, 1)`
+     * gives each color a height in the world. The Sky shows the colors for
+     * the part of the world the Camera is looking at.
+     *
+     * @method Phaser.GameObjects.Sky#setGradientHeight
+     * @since 4.3.0
+     *
+     * @param {number} [height=0] - The height the colors cover, in pixels. Use 0 for the height of the Sky.
+     * @param {number} [cameraFactor] - How much of the Camera's vertical scroll the colors follow. If not given, this doesn't change.
+     *
+     * @return {this} This Sky instance.
+     */
+    setGradientHeight: function (height, cameraFactor)
+    {
+        if (height === undefined) { height = 0; }
+
+        this.gradientHeight = height;
+
+        if (cameraFactor !== undefined)
+        {
+            this.cameraFactor = cameraFactor;
+        }
+
+        return this;
+    },
+
+    /**
+     * Scrolls the colors of the Sky.
+     *
+     * @method Phaser.GameObjects.Sky#setScrollY
+     * @since 4.3.0
+     *
+     * @param {number} [y=0] - How far down the colors the top of the Sky is, in pixels.
+     * @param {number} [speed] - How fast this then changes by itself, in pixels per second. If not given, this doesn't change.
+     *
+     * @return {this} This Sky instance.
+     */
+    setScrollY: function (y, speed)
+    {
+        if (y === undefined) { y = 0; }
+
+        this.scrollY = y;
+
+        if (speed !== undefined)
+        {
+            this.scrollSpeed = speed;
+        }
+
+        return this;
+    },
+
+    /**
+     * Adds a field of stars to this Sky. They are drawn over its colors,
+     * and over any stars which were added before.
+     *
+     * With no settings you get 200 white stars, a pixel each, in 3 layers
+     * which scroll at half the speed of the Camera, or slower.
+     *
+     * This returns the stars, not the Sky, so you can change them later.
+     *
+     * @method Phaser.GameObjects.Sky#addStars
+     * @since 4.3.0
+     *
+     * @param {Phaser.Types.GameObjects.Sky.SkyStarsConfig} [config] - The settings of the stars.
+     *
+     * @return {Phaser.GameObjects.SkyStars} The stars which were added.
+     */
+    addStars: function (config)
+    {
+        if (!this.starsNode)
+        {
+            var manager = this.scene.sys.renderer.renderNodes;
+
+            if (!manager.hasNode('SubmitterSkyStars'))
+            {
+                manager.addNodeConstructor('SubmitterSkyStars', SubmitterSkyStars);
+            }
+
+            this.starsNode = manager.getNode('SubmitterSkyStars');
+        }
+
+        var stars = new SkyStars(this, config);
+
+        this.stars.push(stars);
+
+        return stars;
+    },
+
+    /**
+     * Removes every field of stars from this Sky.
+     * To remove just one, call its `destroy` method.
+     *
+     * @method Phaser.GameObjects.Sky#removeStars
+     * @since 4.3.0
+     *
+     * @return {this} This Sky instance.
+     */
+    removeStars: function ()
+    {
+        var stars = this.stars;
+
+        while (stars.length > 0)
+        {
+            stars[stars.length - 1].destroy();
+        }
+
+        return this;
+    },
+
+    /**
+     * Scrolls the colors and moves the stars by their speeds.
+     * This is called automatically by the Scene.
+     *
+     * @method Phaser.GameObjects.Sky#preUpdate
+     * @protected
+     * @since 4.3.0
+     *
+     * @param {number} time - The current timestamp.
+     * @param {number} delta - The delta time, in ms, elapsed since the last frame.
+     */
+    preUpdate: function (time, delta)
+    {
+        this.scrollY += this.scrollSpeed * delta / 1000;
+
+        var stars = this.stars;
+
+        for (var i = 0; i < stars.length; i++)
+        {
+            stars[i].update(delta);
+        }
+    },
+
+    /**
+     * Remembers the Camera which is drawing this Sky, then runs the render step.
+     *
+     * The first step is run by whatever draws the Sky, so it has that Camera.
+     * A later step may have the Camera of the Sky's own filters instead,
+     * which doesn't scroll as the Scene's Camera does.
+     *
+     * @method Phaser.GameObjects.Sky#renderWebGLStep
+     * @webglOnly
+     * @since 4.3.0
+     *
+     * @param {Phaser.Renderer.WebGL.WebGLRenderer} renderer - The WebGL Renderer instance to render with.
+     * @param {Phaser.GameObjects.GameObject} gameObject - The Game Object being rendered.
+     * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The current drawing context.
+     * @param {Phaser.GameObjects.Components.TransformMatrix} [parentMatrix] - The parent matrix of the Game Object, if it has one.
+     * @param {number} [renderStep=0] - Which step of the rendering process should be run?
+     * @param {Phaser.GameObjects.GameObject[]} [displayList] - The display list which is currently being rendered.
+     * @param {number} [displayListIndex] - The index of the Game Object within the display list.
+     */
+    renderWebGLStep: function (renderer, gameObject, drawingContext, parentMatrix, renderStep, displayList, displayListIndex)
+    {
+        if (!renderStep)
+        {
+            this._camera = drawingContext.camera;
+        }
+
+        Shader.prototype.renderWebGLStep.call(this, renderer, gameObject, drawingContext, parentMatrix, renderStep, displayList, displayListIndex);
+    },
+
+    /**
+     * The function which sets uniforms for the shader.
+     * This is provided to the Shader base class as `setupUniforms`.
+     * You should not override `setupUniforms` on a Sky.
+     *
+     * @method Phaser.GameObjects.Sky#_setupUniforms
+     * @private
+     * @since 4.3.0
+     *
+     * @param {function} setUniform - The function which sets uniforms. `(name: string, value: any) => void`.
+     * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - A reference to the current drawing context.
+     */
+    _setupUniforms: function (setUniform, drawingContext)
+    {
+        var camera = this._camera || drawingContext.camera;
+        var height = this.height;
+        var range = this.gradientHeight || height;
+        var band = this.bandHeight;
+        var smoothness = this.smoothness;
+        var scroll = this.scrollY + camera.scrollY * this.cameraFactor;
+        var sky = this._uSky;
+        var uScroll = this._uScroll;
+
+        if (band <= 0)
+        {
+            //  No bands, so the whole Sky is a smooth gradient
+            band = 1;
+            smoothness = 1;
+        }
+
+        sky[0] = height;
+        sky[1] = band;
+        sky[2] = smoothness;
+        sky[3] = this.alpha;
+
+        //  Either the bands scroll, or the colors scroll within them
+        uScroll[0] = this.scrollBands ? scroll : 0;
+        uScroll[1] = this.scrollBands ? 0 : scroll;
+
+        //  A band takes the color at its top. When the colors don't repeat,
+        //  they are stretched by a band, so that the last band is the last color.
+        if (this.repeat)
+        {
+            uScroll[2] = 1 / range;
+        }
+        else
+        {
+            uScroll[2] = (range > band) ? 1 / (range - band) : 0;
+        }
+
+        uScroll[3] = 1 / range;
+
+        setUniform('uSky', sky);
+        setUniform('uScroll', uScroll);
+        setUniform('uRepeat', this.repeat ? 1 : 0);
+    },
+
+    /**
+     * Internal destroy handler, called as part of the destroy process.
+     *
+     * @method Phaser.GameObjects.Sky#preDestroy
+     * @protected
+     * @since 4.3.0
+     */
+    preDestroy: function ()
+    {
+        this.removeStars();
+
+        this.starsNode = null;
+        this._camera = null;
+
+        var texture = this.textures[0];
+
+        if (texture)
+        {
+            texture.destroy();
+        }
+
+        Shader.prototype.preDestroy.call(this);
+    }
+
+});
+
+/**
+ * The sets of colors a Sky can be given by name, such as `scene.add.sky('sunset')`.
+ * Each is a list of colors, from the top of the Sky to the bottom.
+ *
+ * The colors of `rainbow` end where they start, so they repeat without a seam.
+ *
+ * You can add your own to this object, and then use its name in the same way.
+ *
+ * @constant {Object.<string, Phaser.Types.GameObjects.Sky.SkyColor[]>} Presets
+ * @memberof Phaser.GameObjects.Sky
+ * @since 4.3.0
+ */
+Sky.Presets = SkyPresets;
+
+module.exports = Sky;
+
+
+/***/ },
+
+/***/ "./gameobjects/sky/SkyCreator.js"
+/*!***************************************!*\
+  !*** ./gameobjects/sky/SkyCreator.js ***!
+  \***************************************/
+(__unused_webpack_module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var BuildGameObject = __webpack_require__(/*! ../BuildGameObject */ "./gameobjects/BuildGameObject.js");
+var GameObjectCreator = __webpack_require__(/*! ../GameObjectCreator */ "./gameobjects/GameObjectCreator.js");
+var GetAdvancedValue = __webpack_require__(/*! ../../utils/object/GetAdvancedValue */ "./utils/object/GetAdvancedValue.js");
+var Sky = __webpack_require__(/*! ./Sky */ "./gameobjects/sky/Sky.js");
+
+/**
+ * Creates a new Sky Game Object and returns it.
+ *
+ * A Sky is a rectangle filled with a vertical gradient cut into chunky bands of color,
+ * which can also draw fields of stars. By default it fills the game and stays still as the Camera moves.
+ *
+ * Note: This method will only be available if the Sky Game Object and WebGL support have been built into Phaser.
+ *
+ * @method Phaser.GameObjects.GameObjectCreator#sky
+ * @webglOnly
+ * @since 4.3.0
+ *
+ * @param {Phaser.Types.GameObjects.Sky.SkyCreatorConfig} config - The configuration object this Game Object will use to create itself.
+ * @param {boolean} [addToScene] - Add this Game Object to the Scene after creating it? If set this argument overrides the `add` property in the config object.
+ *
+ * @return {Phaser.GameObjects.Sky} The Game Object that was created.
+ */
+if (true)
+{
+    GameObjectCreator.register('sky', function (config, addToScene)
+    {
+        if (config === undefined) { config = {}; }
+
+        var skyConfig = GetAdvancedValue(config, 'config', null);
+        var x = GetAdvancedValue(config, 'x', 0);
+        var y = GetAdvancedValue(config, 'y', 0);
+        var width = GetAdvancedValue(config, 'width', undefined);
+        var height = GetAdvancedValue(config, 'height', undefined);
+
+        var sky = new Sky(this.scene, skyConfig, x, y, width, height);
+
+        if (addToScene !== undefined)
+        {
+            config.add = addToScene;
+        }
+
+        BuildGameObject(this.scene, sky, config);
+
+        return sky;
+    });
+}
+
+//  When registering a factory function 'this' refers to the GameObjectCreator context.
+
+
+/***/ },
+
+/***/ "./gameobjects/sky/SkyFactory.js"
+/*!***************************************!*\
+  !*** ./gameobjects/sky/SkyFactory.js ***!
+  \***************************************/
+(__unused_webpack_module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var Sky = __webpack_require__(/*! ./Sky */ "./gameobjects/sky/Sky.js");
+var GameObjectFactory = __webpack_require__(/*! ../GameObjectFactory */ "./gameobjects/GameObjectFactory.js");
+
+/**
+ * Creates a new Sky Game Object and adds it to the Scene.
+ *
+ * A Sky is a rectangle filled with a vertical gradient cut into chunky bands of color,
+ * which can also draw fields of stars. By default it fills the game and stays still as the Camera moves.
+ *
+ * Note: This method will only be available if the Sky Game Object and WebGL support have been built into Phaser.
+ *
+ * @method Phaser.GameObjects.GameObjectFactory#sky
+ * @webglOnly
+ * @since 4.3.0
+ *
+ * @param {(string|Phaser.Types.GameObjects.Sky.SkyColor[]|Phaser.Types.GameObjects.Sky.SkyConfig)} [config='day'] - The colors of the Sky, from top to bottom: an array of colors, or the name of a preset. Or, a configuration object.
+ * @param {number} [x=0] - The horizontal position of this Game Object.
+ * @param {number} [y=0] - The vertical position of this Game Object.
+ * @param {number} [width] - The width of the Game Object. The default is the width of the game.
+ * @param {number} [height] - The height of the Game Object. The default is the height of the game.
+ *
+ * @return {Phaser.GameObjects.Sky} The Game Object that was created.
+ */
+if (true)
+{
+    GameObjectFactory.register('sky', function (config, x, y, width, height)
+    {
+        return this.displayList.add(new Sky(this.scene, config, x, y, width, height));
+    });
+}
+
+
+/***/ },
+
+/***/ "./gameobjects/sky/SkyPresets.js"
+/*!***************************************!*\
+  !*** ./gameobjects/sky/SkyPresets.js ***!
+  \***************************************/
+(module) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+//  The sets of colors a Sky can be given by name. Documented in Sky.js, as Phaser.GameObjects.Sky.Presets.
+var SkyPresets = {
+
+    day: [ 0x1e6fd9, 0x6ec3f4, 0xd8f1ff ],
+
+    dawn: [ 0x2b2d6e, 0x8e5aa8, 0xf08a6c, 0xffd59a ],
+
+    sunset: [ 0x1b1446, 0x6a2c70, 0xd9455f, 0xff8a3d, 0xffd166 ],
+
+    dusk: [ 0x0b0c2a, 0x2a1b5c, 0x7b3f8c, 0xe07a5f ],
+
+    night: [ 0x000008, 0x050a24, 0x10204a ],
+
+    rainbow: [ 0xff0000, 0xff8000, 0xffff00, 0x00ff00, 0x00ffff, 0x0000ff, 0xff00ff, 0xff0000 ]
+
+};
+
+module.exports = SkyPresets;
+
+
+/***/ },
+
+/***/ "./gameobjects/sky/SkyRender.js"
+/*!**************************************!*\
+  !*** ./gameobjects/sky/SkyRender.js ***!
+  \**************************************/
+(module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var NOOP = __webpack_require__(/*! ../../utils/NOOP */ "./utils/NOOP.js");
+var renderWebGL = NOOP;
+var renderCanvas = NOOP;
+
+if (true)
+{
+    renderWebGL = __webpack_require__(/*! ./SkyWebGLRenderer */ "./gameobjects/sky/SkyWebGLRenderer.js");
+}
+
+module.exports = {
+
+    renderWebGL: renderWebGL,
+    renderCanvas: renderCanvas
+
+};
+
+
+/***/ },
+
+/***/ "./gameobjects/sky/SkyStars.js"
+/*!*************************************!*\
+  !*** ./gameobjects/sky/SkyStars.js ***!
+  \*************************************/
+(module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var ValueToColor = __webpack_require__(/*! ../../display/color/ValueToColor */ "./display/color/ValueToColor.js");
+var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
+var GetFastValue = __webpack_require__(/*! ../../utils/object/GetFastValue */ "./utils/object/GetFastValue.js");
+
+/**
+ * @classdesc
+ * A field of stars drawn over a Sky. You don't create this directly: call
+ * `Sky.addStars`, which returns one.
+ *
+ * The stars are placed and moved on the GPU. Nothing is stored for each star,
+ * and they cost the same to draw whether they move or not.
+ *
+ * By default the stars are spread over several layers which scroll at
+ * different speeds, the furthest being the slowest and the dimmest. They
+ * scroll as the Camera does, by the amount set in `cameraFactorX` and
+ * `cameraFactorY`, and at a speed of their own, set in `speedX` and `speedY`.
+ *
+ * If `is3D` is set they instead fly out from a point on the Sky, as if you
+ * were travelling through them, at the speed set in `speedZ`.
+ *
+ * Each star is a single white pixel, tinted by `color`, unless a texture is given.
+ * Stars are always drawn on whole pixels of the Sky, so they stay sharp.
+ *
+ * @class SkyStars
+ * @memberof Phaser.GameObjects
+ * @constructor
+ * @since 4.3.0
+ *
+ * @param {Phaser.GameObjects.Sky} sky - The Sky these stars belong to.
+ * @param {Phaser.Types.GameObjects.Sky.SkyStarsConfig} [config] - The settings of the stars.
+ */
+var SkyStars = new Class({
+
+    initialize:
+
+    function SkyStars (sky, config)
+    {
+        if (config === undefined) { config = {}; }
+
+        var cameraFactor = GetFastValue(config, 'cameraFactor', 0.5);
+
+        /**
+         * The Sky these stars belong to.
+         *
+         * @name Phaser.GameObjects.SkyStars#sky
+         * @type {Phaser.GameObjects.Sky}
+         * @since 4.3.0
+         */
+        this.sky = sky;
+
+        /**
+         * Are the stars drawn?
+         *
+         * @name Phaser.GameObjects.SkyStars#visible
+         * @type {boolean}
+         * @default true
+         * @since 4.3.0
+         */
+        this.visible = GetFastValue(config, 'visible', true);
+
+        /**
+         * How many stars there are. You can change this at any time.
+         * Stars are added and removed from the end, so the rest stay where they are.
+         *
+         * @name Phaser.GameObjects.SkyStars#count
+         * @type {number}
+         * @default 200
+         * @since 4.3.0
+         */
+        this.count = GetFastValue(config, 'count', 200);
+
+        /**
+         * How many layers the stars are spread over. The nearest layer scrolls
+         * the fastest and the furthest the slowest. This is not used by 3D stars.
+         *
+         * @name Phaser.GameObjects.SkyStars#layers
+         * @type {number}
+         * @default 3
+         * @since 4.3.0
+         */
+        this.layers = GetFastValue(config, 'layers', 3);
+
+        /**
+         * The seed which places the stars. Stars with the same seed are in the same places.
+         * By default each set of stars added to a Sky has a different seed.
+         *
+         * @name Phaser.GameObjects.SkyStars#seed
+         * @type {number}
+         * @since 4.3.0
+         */
+        this.seed = GetFastValue(config, 'seed', sky.stars.length);
+
+        /**
+         * The color of the nearest stars.
+         *
+         * @name Phaser.GameObjects.SkyStars#color
+         * @type {number}
+         * @default 0xffffff
+         * @since 4.3.0
+         */
+        this.color = 0xffffff;
+
+        /**
+         * The color of the furthest stars. Those between blend from one color to the other.
+         *
+         * @name Phaser.GameObjects.SkyStars#farColor
+         * @type {number}
+         * @default 0xffffff
+         * @since 4.3.0
+         */
+        this.farColor = 0xffffff;
+
+        /**
+         * The alpha of the nearest stars.
+         *
+         * @name Phaser.GameObjects.SkyStars#alpha
+         * @type {number}
+         * @default 1
+         * @since 4.3.0
+         */
+        this.alpha = GetFastValue(config, 'alpha', 1);
+
+        /**
+         * The alpha of the furthest stars, so they fade as they get further away.
+         *
+         * @name Phaser.GameObjects.SkyStars#farAlpha
+         * @type {number}
+         * @default 0.3
+         * @since 4.3.0
+         */
+        this.farAlpha = GetFastValue(config, 'farAlpha', 0.3);
+
+        /**
+         * The width of the nearest stars, in pixels. The height keeps the shape of the texture frame.
+         *
+         * @name Phaser.GameObjects.SkyStars#size
+         * @type {number}
+         * @since 4.3.0
+         */
+        this.size = 1;
+
+        /**
+         * The width of the furthest stars, in pixels.
+         *
+         * @name Phaser.GameObjects.SkyStars#farSize
+         * @type {number}
+         * @since 4.3.0
+         */
+        this.farSize = 1;
+
+        /**
+         * How fast the nearest stars move across the Sky, in pixels per second.
+         * A positive value moves them right.
+         *
+         * @name Phaser.GameObjects.SkyStars#speedX
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.speedX = GetFastValue(config, 'speedX', 0);
+
+        /**
+         * How fast the nearest stars move down the Sky, in pixels per second.
+         * A negative value moves them up.
+         *
+         * @name Phaser.GameObjects.SkyStars#speedY
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.speedY = GetFastValue(config, 'speedY', 0);
+
+        /**
+         * How fast 3D stars fly towards you. At 1 a star takes a second to pass.
+         * A negative value makes them fall away instead. This is only used by 3D stars.
+         *
+         * @name Phaser.GameObjects.SkyStars#speedZ
+         * @type {number}
+         * @default 0.25
+         * @since 4.3.0
+         */
+        this.speedZ = GetFastValue(config, 'speedZ', 0.25);
+
+        /**
+         * How fast the furthest layer moves, compared to the nearest.
+         * The layers between are spread evenly. At 1, every layer moves together.
+         *
+         * @name Phaser.GameObjects.SkyStars#farSpeed
+         * @type {number}
+         * @default 0.25
+         * @since 4.3.0
+         */
+        this.farSpeed = GetFastValue(config, 'farSpeed', 0.25);
+
+        /**
+         * How far the nearest stars have scrolled horizontally, in pixels.
+         * As with a Camera, the stars move left as this goes up.
+         * `speedX` changes this for you. Set it yourself to scroll the stars by hand.
+         *
+         * @name Phaser.GameObjects.SkyStars#scrollX
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.scrollX = GetFastValue(config, 'scrollX', 0);
+
+        /**
+         * How far the nearest stars have scrolled vertically, in pixels.
+         * As with a Camera, the stars move up as this goes up.
+         * `speedY` changes this for you. Set it yourself to scroll the stars by hand.
+         *
+         * @name Phaser.GameObjects.SkyStars#scrollY
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.scrollY = GetFastValue(config, 'scrollY', 0);
+
+        /**
+         * How far 3D stars have travelled, from 0 to 1, where they are back where they started.
+         * `speedZ` changes this for you.
+         *
+         * @name Phaser.GameObjects.SkyStars#scrollZ
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.scrollZ = 0;
+
+        /**
+         * How much of the Camera's horizontal scroll moves the nearest stars.
+         * At 0 the Camera doesn't move them, and at 1 they move as the world does.
+         *
+         * @name Phaser.GameObjects.SkyStars#cameraFactorX
+         * @type {number}
+         * @default 0.5
+         * @since 4.3.0
+         */
+        this.cameraFactorX = GetFastValue(config, 'cameraFactorX', cameraFactor);
+
+        /**
+         * How much of the Camera's vertical scroll moves the nearest stars.
+         * At 0 the Camera doesn't move them, and at 1 they move as the world does.
+         *
+         * @name Phaser.GameObjects.SkyStars#cameraFactorY
+         * @type {number}
+         * @default 0.5
+         * @since 4.3.0
+         */
+        this.cameraFactorY = GetFastValue(config, 'cameraFactorY', cameraFactor);
+
+        /**
+         * Do the stars fly out from a point, rather than scroll in layers?
+         *
+         * @name Phaser.GameObjects.SkyStars#is3D
+         * @type {boolean}
+         * @default false
+         * @since 4.3.0
+         */
+        this.is3D = GetFastValue(config, 'is3D', false);
+
+        /**
+         * The horizontal point 3D stars fly out from, where 0 is the left of the Sky and 1 is the right.
+         *
+         * @name Phaser.GameObjects.SkyStars#originX
+         * @type {number}
+         * @default 0.5
+         * @since 4.3.0
+         */
+        this.originX = GetFastValue(config, 'originX', 0.5);
+
+        /**
+         * The vertical point 3D stars fly out from, where 0 is the top of the Sky and 1 is the bottom.
+         *
+         * @name Phaser.GameObjects.SkyStars#originY
+         * @type {number}
+         * @default 0.5
+         * @since 4.3.0
+         */
+        this.originY = GetFastValue(config, 'originY', 0.5);
+
+        /**
+         * The texture frame each star is drawn with.
+         *
+         * @name Phaser.GameObjects.SkyStars#frame
+         * @type {Phaser.Textures.Frame}
+         * @since 4.3.0
+         */
+        this.frame = null;
+
+        this.setTexture(GetFastValue(config, 'key', '__WHITE'), GetFastValue(config, 'frame'));
+
+        var color = GetFastValue(config, 'color', 0xffffff);
+
+        this.setColor(color, GetFastValue(config, 'farColor', color));
+
+        var size = GetFastValue(config, 'size', (config.key) ? this.frame.width : 1);
+
+        this.setSize(size, GetFastValue(config, 'farSize', size));
+    },
+
+    /**
+     * Sets the color of the stars.
+     *
+     * @method Phaser.GameObjects.SkyStars#setColor
+     * @since 4.3.0
+     *
+     * @param {(string|number|Phaser.Types.Display.InputColorObject)} color - The color of the nearest stars.
+     * @param {(string|number|Phaser.Types.Display.InputColorObject)} [farColor] - The color of the furthest stars. If not given, they are all the same color.
+     *
+     * @return {this} This SkyStars instance.
+     */
+    setColor: function (color, farColor)
+    {
+        if (farColor === undefined) { farColor = color; }
+
+        this.color = ValueToColor(color).color;
+        this.farColor = ValueToColor(farColor).color;
+
+        return this;
+    },
+
+    /**
+     * Sets the size of the stars, in pixels.
+     *
+     * @method Phaser.GameObjects.SkyStars#setSize
+     * @since 4.3.0
+     *
+     * @param {number} size - The width of the nearest stars.
+     * @param {number} [farSize] - The width of the furthest stars. If not given, they are all the same size.
+     *
+     * @return {this} This SkyStars instance.
+     */
+    setSize: function (size, farSize)
+    {
+        if (farSize === undefined) { farSize = size; }
+
+        this.size = size;
+        this.farSize = farSize;
+
+        return this;
+    },
+
+    /**
+     * Sets how fast the stars move, in pixels per second.
+     *
+     * @method Phaser.GameObjects.SkyStars#setSpeed
+     * @since 4.3.0
+     *
+     * @param {number} [x=0] - How fast the nearest stars move right. A negative value moves them left.
+     * @param {number} [y=0] - How fast the nearest stars move down. A negative value moves them up.
+     *
+     * @return {this} This SkyStars instance.
+     */
+    setSpeed: function (x, y)
+    {
+        if (x === undefined) { x = 0; }
+        if (y === undefined) { y = 0; }
+
+        this.speedX = x;
+        this.speedY = y;
+
+        return this;
+    },
+
+    /**
+     * Sets the texture each star is drawn with. It is tinted by the color of the stars.
+     * Call this with no arguments to go back to a single pixel.
+     *
+     * This doesn't change the size of the stars. Call `setSize` for that.
+     *
+     * @method Phaser.GameObjects.SkyStars#setTexture
+     * @since 4.3.0
+     *
+     * @param {string} [key='__WHITE'] - The key of the texture.
+     * @param {(string|number)} [frame] - The frame of the texture.
+     *
+     * @return {this} This SkyStars instance.
+     */
+    setTexture: function (key, frame)
+    {
+        if (key === undefined) { key = '__WHITE'; }
+
+        this.frame = this.sky.scene.sys.textures.get(key).get(frame);
+
+        return this;
+    },
+
+    /**
+     * Moves the stars on by their speed. The Sky calls this every frame.
+     *
+     * @method Phaser.GameObjects.SkyStars#update
+     * @since 4.3.0
+     *
+     * @param {number} delta - The time since the last frame, in milliseconds.
+     */
+    update: function (delta)
+    {
+        var seconds = delta / 1000;
+
+        this.scrollX -= this.speedX * seconds;
+        this.scrollY -= this.speedY * seconds;
+
+        if (this.is3D)
+        {
+            var z = this.scrollZ + this.speedZ * seconds;
+
+            this.scrollZ = z - Math.floor(z);
+        }
+    },
+
+    /**
+     * Removes these stars from their Sky.
+     *
+     * @method Phaser.GameObjects.SkyStars#destroy
+     * @since 4.3.0
+     */
+    destroy: function ()
+    {
+        var sky = this.sky;
+
+        if (sky)
+        {
+            var index = sky.stars.indexOf(this);
+
+            if (index !== -1)
+            {
+                sky.stars.splice(index, 1);
+            }
+        }
+
+        this.sky = null;
+        this.frame = null;
+    }
+
+});
+
+module.exports = SkyStars;
+
+
+/***/ },
+
+/***/ "./gameobjects/sky/SkyWebGLRenderer.js"
+/*!*********************************************!*\
+  !*** ./gameobjects/sky/SkyWebGLRenderer.js ***!
+  \*********************************************/
+(module) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+/**
+ * Renders this Game Object with the WebGL Renderer to the given Camera.
+ * The object will not render if any of its renderFlags are set or it is being actively filtered out by the Camera.
+ * This method should not be called directly. It is a utility function of the Render module.
+ *
+ * @method Phaser.GameObjects.Sky#renderWebGL
+ * @since 4.3.0
+ * @private
+ *
+ * @param {Phaser.Renderer.WebGL.WebGLRenderer} renderer - A reference to the current active WebGL renderer.
+ * @param {Phaser.GameObjects.Sky} src - The Game Object being rendered in this call.
+ * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The current drawing context.
+ * @param {Phaser.GameObjects.Components.TransformMatrix} parentMatrix - This transform matrix is defined if the game object is nested
+ */
+var SkyWebGLRenderer = function (renderer, src, drawingContext, parentMatrix)
+{
+    var camera = src._camera || drawingContext.camera;
+    var renderToTexture = src.renderToTexture;
+    var renderNode = src.renderNode;
+
+    drawingContext.camera.addToRenderList(src);
+
+    if (renderToTexture)
+    {
+        drawingContext = src.drawingContext;
+
+        if (drawingContext.width !== src.width || drawingContext.height !== src.height)
+        {
+            drawingContext.resize(src.width, src.height);
+            drawingContext.camera.setSize(src.width, src.height);
+        }
+
+        drawingContext.use();
+    }
+
+    renderNode.run(drawingContext, src, parentMatrix);
+
+    if (src.stars.length > 0)
+    {
+        //  The stars are drawn in the space of the Sky, which the bands have just been drawn in
+        src.starsNode.run(drawingContext, src, camera, (renderToTexture) ? null : renderNode.transformerNode.quad);
+    }
+
+    if (renderToTexture)
+    {
+        drawingContext.release();
+    }
+};
+
+module.exports = SkyWebGLRenderer;
 
 
 /***/ },
@@ -213008,6 +214638,7 @@ var RenderNodes = {
     StrokePath: __webpack_require__(/*! ./StrokePath */ "./renderer/webgl/renderNodes/StrokePath.js"),
     SubmitterMeshToQuad: __webpack_require__(/*! ./submitter/SubmitterMeshToQuad */ "./renderer/webgl/renderNodes/submitter/SubmitterMeshToQuad.js"),
     SubmitterQuad: __webpack_require__(/*! ./submitter/SubmitterQuad */ "./renderer/webgl/renderNodes/submitter/SubmitterQuad.js"),
+    SubmitterSkyStars: __webpack_require__(/*! ./submitter/SubmitterSkyStars */ "./renderer/webgl/renderNodes/submitter/SubmitterSkyStars.js"),
     SubmitterSpriteGPULayer: __webpack_require__(/*! ./submitter/SubmitterSpriteGPULayer */ "./renderer/webgl/renderNodes/submitter/SubmitterSpriteGPULayer.js"),
     SubmitterTile: __webpack_require__(/*! ./submitter/SubmitterTile */ "./renderer/webgl/renderNodes/submitter/SubmitterTile.js"),
     SubmitterTilemapGPULayer: __webpack_require__(/*! ./submitter/SubmitterTilemapGPULayer */ "./renderer/webgl/renderNodes/submitter/SubmitterTilemapGPULayer.js"),
@@ -213706,6 +215337,350 @@ var SubmitterQuad = new Class({
 });
 
 module.exports = SubmitterQuad;
+
+
+/***/ },
+
+/***/ "./renderer/webgl/renderNodes/submitter/SubmitterSkyStars.js"
+/*!*******************************************************************!*\
+  !*** ./renderer/webgl/renderNodes/submitter/SubmitterSkyStars.js ***!
+  \*******************************************************************/
+(module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var Class = __webpack_require__(/*! ../../../../utils/Class */ "./utils/Class.js");
+var ProgramManager = __webpack_require__(/*! ../../ProgramManager */ "./renderer/webgl/ProgramManager.js");
+var WebGLVertexBufferLayoutWrapper = __webpack_require__(/*! ../../wrappers/WebGLVertexBufferLayoutWrapper */ "./renderer/webgl/wrappers/WebGLVertexBufferLayoutWrapper.js");
+var RenderNode = __webpack_require__(/*! ../RenderNode */ "./renderer/webgl/renderNodes/RenderNode.js");
+
+var ShaderSourceFS = __webpack_require__(/*! ../../shaders/SkyStars-frag */ "./renderer/webgl/shaders/SkyStars-frag.js");
+var ShaderSourceVS = __webpack_require__(/*! ../../shaders/SkyStars-vert */ "./renderer/webgl/shaders/SkyStars-vert.js");
+
+//  How many stars are drawn in one call
+var BATCH_SIZE = 2048;
+
+/**
+ * @classdesc
+ * This RenderNode draws the stars of a Sky Game Object.
+ *
+ * The stars are instances of a single quad. The only thing stored for each one
+ * is its index, which the vertex shader turns into a position, a layer and a
+ * color. The same small buffer of indices is shared by every Sky, so stars
+ * take no memory of their own, however many there are.
+ *
+ * It is a Stand-Alone Render Node, meaning that it does not batch with other objects.
+ * It draws each set of stars in one call, or one for every 2048 stars.
+ *
+ * @class SubmitterSkyStars
+ * @extends Phaser.Renderer.WebGL.RenderNodes.RenderNode
+ * @memberof Phaser.Renderer.WebGL.RenderNodes
+ * @constructor
+ * @since 4.3.0
+ *
+ * @param {Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager} manager - The manager that owns this RenderNode.
+ */
+var SubmitterSkyStars = new Class({
+
+    Extends: RenderNode,
+
+    initialize:
+
+    function SubmitterSkyStars (manager)
+    {
+        RenderNode.call(this, 'SubmitterSkyStars', manager);
+
+        var renderer = manager.renderer;
+        var i;
+
+        /**
+         * The vertex buffer layout for this RenderNode.
+         * It holds the 4 corners of a star.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.SubmitterSkyStars#vertexBufferLayout
+         * @type {Phaser.Renderer.WebGL.Wrappers.WebGLVertexBufferLayoutWrapper}
+         * @since 4.3.0
+         * @readonly
+         */
+        this.vertexBufferLayout = new WebGLVertexBufferLayoutWrapper(
+            renderer,
+            {
+                usage: 'STATIC_DRAW',
+                count: 4,
+                layout: [
+                    {
+                        name: 'inVertex',
+                        size: 1,
+                        type: 'FLOAT',
+                        normalized: false
+                    }
+                ]
+            },
+            null
+        );
+
+        /**
+         * The instance buffer layout for this RenderNode.
+         * It holds the index of each star in a draw call.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.SubmitterSkyStars#instanceBufferLayout
+         * @type {Phaser.Renderer.WebGL.Wrappers.WebGLVertexBufferLayoutWrapper}
+         * @since 4.3.0
+         * @readonly
+         */
+        this.instanceBufferLayout = new WebGLVertexBufferLayoutWrapper(
+            renderer,
+            {
+                usage: 'STATIC_DRAW',
+                instanceDivisor: 1,
+                count: BATCH_SIZE,
+                layout: [
+                    {
+                        name: 'inIndex',
+                        size: 1,
+                        type: 'FLOAT',
+                        normalized: false
+                    }
+                ]
+            },
+            null
+        );
+
+        var vertexBuffer = this.vertexBufferLayout.buffer;
+
+        for (i = 0; i < 4; i++)
+        {
+            vertexBuffer.viewF32[i] = i;
+        }
+
+        vertexBuffer.update();
+
+        var instanceBuffer = this.instanceBufferLayout.buffer;
+
+        for (i = 0; i < BATCH_SIZE; i++)
+        {
+            instanceBuffer.viewF32[i] = i;
+        }
+
+        instanceBuffer.update();
+
+        /**
+         * The program manager used to create and manage the shader program.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.SubmitterSkyStars#programManager
+         * @type {Phaser.Renderer.WebGL.ProgramManager}
+         * @since 4.3.0
+         */
+        this.programManager = new ProgramManager(
+            renderer,
+            [ this.vertexBufferLayout, this.instanceBufferLayout ]
+        );
+
+        this.programManager.setBaseShader('SkyStars', ShaderSourceVS, ShaderSourceFS);
+        this.programManager.setUniform('uMainSampler', 0);
+
+        /**
+         * The values of the uniforms, kept so that no arrays are created as the stars are drawn.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.SubmitterSkyStars#_uniforms
+         * @type {object}
+         * @private
+         * @since 4.3.0
+         */
+        this._uniforms = {
+            uOrigin: [ 0, 0 ],
+            uAxes: [ 1, 0, 0, 1 ],
+            uSize: [ 0, 0, 0, 0 ],
+            uScroll: [ 0, 0, 0, 0 ],
+            uField: [ 0, 0, 0, 0 ],
+            uStar: [ 0, 0, 0, 0 ],
+            uColorNear: [ 0, 0, 0, 0 ],
+            uColorFar: [ 0, 0, 0, 0 ],
+            uFrame: [ 0, 0, 0, 0 ]
+        };
+
+        /**
+         * The texture of the stars being drawn.
+         *
+         * @name Phaser.Renderer.WebGL.RenderNodes.SubmitterSkyStars#_textures
+         * @type {Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper[]}
+         * @private
+         * @since 4.3.0
+         */
+        this._textures = [ null ];
+    },
+
+    /**
+     * Draws all of the stars of a Sky.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.SubmitterSkyStars#run
+     * @since 4.3.0
+     *
+     * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The current drawing context.
+     * @param {Phaser.GameObjects.Sky} sky - The Sky being rendered.
+     * @param {Phaser.Cameras.Scene2D.Camera} camera - The Camera the stars scroll with.
+     * @param {Float32Array} [quad] - The corners of the Sky in the framebuffer: top-left, bottom-left, bottom-right and top-right. If not given, the Sky is drawn at its own size from the top-left of the framebuffer.
+     */
+    run: function (drawingContext, sky, camera, quad)
+    {
+        var programManager = this.programManager;
+        var programSuite = programManager.getCurrentProgramSuite();
+
+        if (!programSuite)
+        {
+            return;
+        }
+
+        this.manager.startStandAloneRender();
+
+        this.onRunBegin(drawingContext);
+
+        var renderer = this.manager.renderer;
+        var program = programSuite.program;
+        var uniforms = this._uniforms;
+        var textures = this._textures;
+        var width = sky.width;
+        var height = sky.height;
+        var key;
+
+        var origin = uniforms.uOrigin;
+        var axes = uniforms.uAxes;
+        var size = uniforms.uSize;
+        var scroll = uniforms.uScroll;
+        var field = uniforms.uField;
+        var star = uniforms.uStar;
+
+        if (quad)
+        {
+            origin[0] = quad[0];
+            origin[1] = quad[1];
+            axes[0] = (quad[6] - quad[0]) / width;
+            axes[1] = (quad[7] - quad[1]) / width;
+            axes[2] = (quad[2] - quad[0]) / height;
+            axes[3] = (quad[3] - quad[1]) / height;
+        }
+        else
+        {
+            origin[0] = 0;
+            origin[1] = 0;
+            axes[0] = 1;
+            axes[1] = 0;
+            axes[2] = 0;
+            axes[3] = 1;
+        }
+
+        size[0] = width;
+        size[1] = height;
+
+        renderer.setProjectionMatrixFromDrawingContext(drawingContext);
+
+        programManager.setUniform('uProjectionMatrix', renderer.projectionMatrix.val);
+
+        for (var i = 0; i < sky.stars.length; i++)
+        {
+            var stars = sky.stars[i];
+            var count = Math.floor(stars.count);
+            var frame = stars.frame;
+
+            if (!stars.visible || count < 1)
+            {
+                continue;
+            }
+
+            var x = stars.originX * width;
+            var y = stars.originY * height;
+            var ratio = frame.cutHeight / frame.cutWidth;
+
+            size[2] = x;
+            size[3] = y;
+
+            scroll[0] = stars.scrollX + camera.scrollX * stars.cameraFactorX;
+            scroll[1] = stars.scrollY + camera.scrollY * stars.cameraFactorY;
+            scroll[2] = stars.scrollZ;
+
+            field[0] = Math.max(1, Math.floor(stars.layers));
+            field[1] = (stars.seed * 0.618034) % 1;
+            field[2] = stars.farSpeed;
+            field[3] = 0;
+
+            if (stars.is3D)
+            {
+                //  How far the furthest corner of the Sky is from the point the stars come from
+                x = Math.max(x, width - x);
+                y = Math.max(y, height - y);
+
+                field[3] = Math.sqrt(x * x + y * y);
+            }
+
+            star[0] = stars.size;
+            star[1] = stars.size * ratio;
+            star[2] = stars.farSize;
+            star[3] = stars.farSize * ratio;
+
+            this.setColor(uniforms.uColorNear, stars.color, stars.alpha * sky.alpha);
+            this.setColor(uniforms.uColorFar, stars.farColor, stars.farAlpha * sky.alpha);
+
+            uniforms.uFrame[0] = frame.u0;
+            uniforms.uFrame[1] = frame.v0;
+            uniforms.uFrame[2] = frame.u1;
+            uniforms.uFrame[3] = frame.v1;
+
+            textures[0] = frame.glTexture;
+
+            for (var first = 0; first < count; first += BATCH_SIZE)
+            {
+                scroll[3] = first;
+
+                for (key in uniforms)
+                {
+                    programManager.setUniform(key, uniforms[key]);
+                }
+
+                programManager.applyUniforms(program);
+
+                renderer.drawInstancedArrays(
+                    drawingContext,
+                    textures,
+                    program,
+                    programSuite.vao,
+                    0,
+                    4,
+                    Math.min(BATCH_SIZE, count - first)
+                );
+            }
+        }
+
+        textures[0] = null;
+
+        this.onRunEnd(drawingContext);
+    },
+
+    /**
+     * Writes a color and an alpha into a uniform.
+     *
+     * @method Phaser.Renderer.WebGL.RenderNodes.SubmitterSkyStars#setColor
+     * @private
+     * @since 4.3.0
+     *
+     * @param {number[]} out - The uniform to write to.
+     * @param {number} color - The color, as 0xRRGGBB.
+     * @param {number} alpha - The alpha.
+     */
+    setColor: function (out, color, alpha)
+    {
+        out[0] = ((color >> 16) & 0xff) / 255;
+        out[1] = ((color >> 8) & 0xff) / 255;
+        out[2] = (color & 0xff) / 255;
+        out[3] = alpha;
+    }
+
+});
+
+module.exports = SubmitterSkyStars;
 
 
 /***/ },
@@ -220085,6 +222060,129 @@ module.exports = [
 
 /***/ },
 
+/***/ "./renderer/webgl/shaders/Sky-frag.js"
+/*!********************************************!*\
+  !*** ./renderer/webgl/shaders/Sky-frag.js ***!
+  \********************************************/
+(module) {
+
+module.exports = [
+    '#pragma phaserTemplate(shaderName)',
+    '#ifdef GL_FRAGMENT_PRECISION_HIGH',
+    'precision highp float;',
+    '#else',
+    'precision mediump float;',
+    '#endif',
+    'uniform sampler2D uRampSampler;',
+    'uniform vec4 uSky;',
+    'uniform vec4 uScroll;',
+    'uniform float uRepeat;',
+    'varying vec2 outTexCoord;',
+    'void main ()',
+    '{',
+    '    float y = (1.0 - outTexCoord.y) * uSky.x + uScroll.x;',
+    '    float band = floor(y / uSky.y) * uSky.y;',
+    '    float t = mix((band + uScroll.y) * uScroll.z, (y + uScroll.y) * uScroll.w, uSky.z);',
+    '    t = mix(clamp(t, 0.0, 1.0), fract(t), uRepeat);',
+    '    gl_FragColor = texture2D(uRampSampler, vec2((t * 255.0 + 0.5) / 256.0, 0.5)) * uSky.w;',
+    '}',
+].join('\n');
+
+
+/***/ },
+
+/***/ "./renderer/webgl/shaders/SkyStars-frag.js"
+/*!*************************************************!*\
+  !*** ./renderer/webgl/shaders/SkyStars-frag.js ***!
+  \*************************************************/
+(module) {
+
+module.exports = [
+    '#pragma phaserTemplate(shaderName)',
+    'precision mediump float;',
+    'uniform sampler2D uMainSampler;',
+    'varying vec2 outTexCoord;',
+    'varying vec4 outTint;',
+    'void main ()',
+    '{',
+    '    gl_FragColor = texture2D(uMainSampler, outTexCoord) * outTint;',
+    '}',
+].join('\n');
+
+
+/***/ },
+
+/***/ "./renderer/webgl/shaders/SkyStars-vert.js"
+/*!*************************************************!*\
+  !*** ./renderer/webgl/shaders/SkyStars-vert.js ***!
+  \*************************************************/
+(module) {
+
+module.exports = [
+    '#pragma phaserTemplate(shaderName)',
+    'precision highp float;',
+    'uniform mat4 uProjectionMatrix;',
+    'uniform vec2 uOrigin;',
+    'uniform vec4 uAxes;',
+    'uniform vec4 uSize;',
+    'uniform vec4 uScroll;',
+    'uniform vec4 uField;',
+    'uniform vec4 uStar;',
+    'uniform vec4 uColorNear;',
+    'uniform vec4 uColorFar;',
+    'uniform vec4 uFrame;',
+    'attribute float inVertex;',
+    'attribute float inIndex;',
+    'varying vec2 outTexCoord;',
+    'varying vec4 outTint;',
+    'vec3 hash (float n)',
+    '{',
+    '    vec3 p = fract(vec3(n) * vec3(0.1031, 0.1030, 0.0973) + uField.y);',
+    '    p += dot(p, p.yzx + 33.33);',
+    '    return fract((p.xxy + p.yzz) * p.zyx);',
+    '}',
+    'void main ()',
+    '{',
+    '    float index = inIndex + uScroll.w;',
+    '    vec3 rnd = hash(index);',
+    '    float depth = 0.0;',
+    '    float fade = 1.0;',
+    '    vec2 size;',
+    '    vec2 pos;',
+    '    if (uField.w > 0.0)',
+    '    {',
+    '        float phase = fract(rnd.z + uScroll.z);',
+    '        float angle = rnd.x * 6.2831853;',
+    '        float radius = uField.w * mix(0.05, 0.5, rnd.y) / mix(1.0, 0.05, phase);',
+    '        depth = 1.0 - phase;',
+    '        fade = min(1.0, phase * 8.0);',
+    '        size = floor(mix(uStar.xy, uStar.zw, depth) + 0.5);',
+    '        pos = uSize.zw + vec2(cos(angle), sin(angle)) * radius - size * 0.5;',
+    '    }',
+    '    else',
+    '    {',
+    '        if (uField.x > 1.0)',
+    '        {',
+    '            depth = floor(mod(index, uField.x)) / (uField.x - 1.0);',
+    '        }',
+    '        size = floor(mix(uStar.xy, uStar.zw, depth) + 0.5);',
+    '        vec2 area = uSize.xy + size;',
+    '        pos = mod(rnd.xy * area - uScroll.xy * mix(1.0, uField.z, depth), area) - size;',
+    '    }',
+    '    pos = floor(pos);',
+    '    vec2 corner = vec2(floor(inVertex * 0.5), 1.0 - mod(inVertex, 2.0));',
+    '    vec2 point = clamp(pos + corner * size, vec2(0.0), uSize.xy);',
+    '    outTexCoord = mix(uFrame.xy, uFrame.zw, (point - pos) / size);',
+    '    vec4 color = mix(uColorNear, uColorFar, depth);',
+    '    float alpha = color.a * fade;',
+    '    outTint = vec4(color.rgb * alpha, alpha);',
+    '    gl_Position = uProjectionMatrix * vec4(uOrigin + uAxes.xy * point.x + uAxes.zw * point.y, 1.0, 1.0);',
+    '}',
+].join('\n');
+
+
+/***/ },
+
 /***/ "./renderer/webgl/shaders/SpriteGPULayer-frag.js"
 /*!*******************************************************!*\
   !*** ./renderer/webgl/shaders/SpriteGPULayer-frag.js ***!
@@ -221995,6 +224093,9 @@ module.exports = {
     ShapeFrag: __webpack_require__(/*! ./Shape-frag.js */ "./renderer/webgl/shaders/Shape-frag.js"),
     ShapeVert: __webpack_require__(/*! ./Shape-vert.js */ "./renderer/webgl/shaders/Shape-vert.js"),
     SimpleTextureVert: __webpack_require__(/*! ./SimpleTexture-vert.js */ "./renderer/webgl/shaders/SimpleTexture-vert.js"),
+    SkyFrag: __webpack_require__(/*! ./Sky-frag.js */ "./renderer/webgl/shaders/Sky-frag.js"),
+    SkyStarsFrag: __webpack_require__(/*! ./SkyStars-frag.js */ "./renderer/webgl/shaders/SkyStars-frag.js"),
+    SkyStarsVert: __webpack_require__(/*! ./SkyStars-vert.js */ "./renderer/webgl/shaders/SkyStars-vert.js"),
     SpriteGPULayerFrag: __webpack_require__(/*! ./SpriteGPULayer-frag.js */ "./renderer/webgl/shaders/SpriteGPULayer-frag.js"),
     SpriteGPULayerVert: __webpack_require__(/*! ./SpriteGPULayer-vert.js */ "./renderer/webgl/shaders/SpriteGPULayer-vert.js"),
     TilemapGPULayerFrag: __webpack_require__(/*! ./TilemapGPULayer-frag.js */ "./renderer/webgl/shaders/TilemapGPULayer-frag.js"),

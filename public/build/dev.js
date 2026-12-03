@@ -1098,22 +1098,23 @@ var GetFastValue = __webpack_require__(/*! ../utils/object/GetFastValue */ "./ut
  * @param {Phaser.Types.Math.RectangleLike} [region] - The region to fit. If not defined, it will be inferred from the first item's scene scale.
  * @param {Phaser.Types.Actions.FitToRegionItemCoverage} [itemCoverage] - Override or define the region covered by the item. This is intended to provide dimensions for objects which don't have them, such as Containers, allowing them to resize.
  *
- * @return {Phaser.GameObjects.GameObject[]} - The items that were fitted.
+ * @return {Phaser.GameObjects.GameObject[]} - The items that were fitted. This is the array of items given, or the Game Object, if a single one was given.
  */
 var FitToRegion = function (items, scaleMode, region, itemCoverage)
 {
-    if (!Array.isArray(items)) { items = [ items ]; }
+    var list = (Array.isArray(items)) ? items : [ items ];
+
     if (scaleMode === undefined) { scaleMode = 0; }
     if (!region)
     {
-        var scene = items[0].scene;
+        var scene = list[0].scene;
         region = new Rectangle(0, 0, scene.scale.width, scene.scale.height);
     }
     if (!itemCoverage) { itemCoverage = {}; }
 
-    for (var i = 0; i < items.length; i++)
+    for (var i = 0; i < list.length; i++)
     {
-        var item = items[i];
+        var item = list[i];
         var itemWidth = GetFastValue(itemCoverage, 'width', GetFastValue(item, 'width', 1));
         var itemHeight = GetFastValue(itemCoverage, 'height', GetFastValue(item, 'height', 1));
         var itemOriginX = GetFastValue(itemCoverage, 'originX', GetFastValue(item, 'originX', 0.5));
@@ -1149,7 +1150,7 @@ var FitToRegion = function (items, scaleMode, region, itemCoverage)
         }
     }
 
-    return item;
+    return items;
 };
 
 module.exports = FitToRegion;
@@ -3570,22 +3571,18 @@ module.exports = Shuffle;
 var MathSmoothStep = __webpack_require__(/*! ../math/SmoothStep */ "./math/SmoothStep.js");
 
 /**
- * Takes an array of Game Objects and distributes values across the specified property using
- * smoothstep interpolation. Each item in the array is assigned a smoothstep-interpolated value
- * based on its position, creating a smooth ease-in/ease-out transition across the items.
+ * Takes an array of Game Objects and sets the given property of each one to a value from the
+ * smoothstep function, `Phaser.Math.SmoothStep`, based on its position in the array.
  *
- * Smoothstep is a sigmoid-like interpolation and clamping function.
+ * The values are between 0 and 1, not between `min` and `max`. `min` and `max` are the left
+ * and right edges of the smoothstep, which returns 0 for an input at or below `min`, 1 for an
+ * input at or above `max`, and eases between 0 and 1 in between.
  *
- * The function depends on three parameters, the input x, the "left edge"
- * and the "right edge", with the left edge being assumed smaller than the right edge.
- *
- * The function receives a real number x as an argument and returns 0 if x is less than
- * or equal to the left edge, 1 if x is greater than or equal to the right edge, and smoothly
- * interpolates, using a Hermite polynomial, between 0 and 1 otherwise. The slope of the
- * smoothstep function is zero at both edges.
- *
- * This is convenient for creating a sequence of transitions using smoothstep to interpolate
- * each segment as an alternative to using more sophisticated or expensive interpolation techniques.
+ * The input for each Game Object is `index * step`, where `step` is `Math.abs(max - min) / items.length`.
+ * The inputs start at 0, not at `min`, so every Game Object whose input is at or below `min` is given 0,
+ * and the last Game Object is given less than 1. To give the Game Objects values from 0 to just below 1,
+ * use a `min` of 0. To spread values between two numbers, multiply the results, or use
+ * `Phaser.Actions.Spread`.
  *
  * @function Phaser.Actions.SmoothStep
  * @since 3.0.0
@@ -3593,7 +3590,7 @@ var MathSmoothStep = __webpack_require__(/*! ../math/SmoothStep */ "./math/Smoot
  * @generic {Phaser.GameObjects.GameObject[]} G - [items,$return]
  *
  * @param {(array|Phaser.GameObjects.GameObject[])} items - An array of Game Objects. The contents of this array are updated by this Action.
- * @param {string} property - The property of the Game Object to interpolate.
+ * @param {string} property - The property of the Game Object to set, or to increment if `inc` is `true`.
  * @param {number} min - The left edge of the smoothstep. This value should be smaller than `max`.
  * @param {number} max - The right edge of the smoothstep. This value should be larger than `min`.
  * @param {boolean} [inc=false] - Should the property value be incremented (`true`) or set (`false`)?
@@ -3645,13 +3642,18 @@ module.exports = SmoothStep;
 var MathSmootherStep = __webpack_require__(/*! ../math/SmootherStep */ "./math/SmootherStep.js");
 
 /**
- * Takes an array of Game Objects and distributes values across the specified property using
- * smootherstep interpolation. Each item in the array is assigned a smootherstep-interpolated
- * value based on its position, creating an even smoother transition than SmoothStep.
+ * Takes an array of Game Objects and sets the given property of each one to a value from the
+ * smootherstep function, `Phaser.Math.SmootherStep`, based on its position in the array.
  *
- * Smootherstep is a sigmoid-like interpolation and clamping function.
+ * The values are between 0 and 1, not between `min` and `max`. `min` and `max` are the left
+ * and right edges of the smootherstep, which returns 0 for an input at or below `min`, 1 for an
+ * input at or above `max`, and eases between 0 and 1 in between.
  *
- * The function depends on three parameters, the input x, the "left edge" and the "right edge", with the left edge being assumed smaller than the right edge. The function receives a real number x as an argument and returns 0 if x is less than or equal to the left edge, 1 if x is greater than or equal to the right edge, and smoothly interpolates, using a Hermite polynomial, between 0 and 1 otherwise. The slope of the smootherstep function is zero at both edges. This is convenient for creating a sequence of transitions using smootherstep to interpolate each segment as an alternative to using more sophisticated or expensive interpolation techniques.
+ * The input for each Game Object is `index * step`, where `step` is `Math.abs(max - min) / items.length`.
+ * The inputs start at 0, not at `min`, so every Game Object whose input is at or below `min` is given 0,
+ * and the last Game Object is given less than 1. To give the Game Objects values from 0 to just below 1,
+ * use a `min` of 0. To spread values between two numbers, multiply the results, or use
+ * `Phaser.Actions.Spread`.
  *
  * @function Phaser.Actions.SmootherStep
  * @since 3.0.0
@@ -3659,9 +3661,9 @@ var MathSmootherStep = __webpack_require__(/*! ../math/SmootherStep */ "./math/S
  * @generic {Phaser.GameObjects.GameObject[]} G - [items,$return]
  *
  * @param {(array|Phaser.GameObjects.GameObject[])} items - An array of Game Objects. The contents of this array are updated by this Action.
- * @param {string} property - The property of the Game Object to interpolate.
- * @param {number} min - The minimum interpolation value.
- * @param {number} max - The maximum interpolation value.
+ * @param {string} property - The property of the Game Object to set, or to increment if `inc` is `true`.
+ * @param {number} min - The left edge of the smootherstep. This value should be smaller than `max`.
+ * @param {number} max - The right edge of the smootherstep. This value should be larger than `min`.
  * @param {boolean} [inc=false] - If `true`, the values are incremented. If `false` (default), the values are set.
  *
  * @return {(array|Phaser.GameObjects.GameObject[])} The array of Game Objects that was passed to this Action.
@@ -6804,7 +6806,16 @@ var AnimationState = new Class({
     {
         if (this.isPlaying)
         {
-            this.stop();
+            //  Stop the current animation, but don't play the next animation in the chain,
+            //  as `stop` would. It stays in the chain, to play after the new animation.
+            this._pendingStop = 0;
+            this.isPlaying = false;
+            this.delayCounter = 0;
+
+            if (this.currentAnim)
+            {
+                this.handleStop();
+            }
         }
 
         var manager = this.animationManager;
@@ -7072,6 +7083,9 @@ var AnimationState = new Class({
      *
      * Also, see the documentation in the Animation Manager for further details on creating animations.
      *
+     * If another animation is playing, it is stopped, and the `ANIMATION_STOP` event is emitted.
+     * Any animations queued with `chain` stay in the chain, and play after this one.
+     *
      * @method Phaser.Animations.AnimationState#play
      * @fires Phaser.Animations.Events#ANIMATION_START
      * @since 3.0.0
@@ -7166,6 +7180,9 @@ var AnimationState = new Class({
      * See the documentation for the `PlayAnimationConfig` config object for more details about this.
      *
      * Also, see the documentation in the Animation Manager for further details on creating animations.
+     *
+     * If another animation is playing, it is stopped, and the `ANIMATION_STOP` event is emitted.
+     * Any animations queued with `chain` stay in the chain, and play after this one.
      *
      * @method Phaser.Animations.AnimationState#playReverse
      * @fires Phaser.Animations.Events#ANIMATION_START
@@ -42593,7 +42610,11 @@ var tempTintData1 = {
     tintTopLeft: 0,
     tintTopRight: 0,
     tintBottomLeft: 0,
-    tintBottomRight: 0
+    tintBottomRight: 0,
+    tint2TopLeft: 0,
+    tint2TopRight: 0,
+    tint2BottomLeft: 0,
+    tint2BottomRight: 0
 };
 
 /**
@@ -42651,11 +42672,17 @@ var DynamicBitmapTextWebGLRenderer = function (renderer, src, drawingContext, pa
 
     tempTextureData.frame = src.frame;
 
-    var tintMode = TintModes.MULTIPLY;
+    var tintMode = src.tintMode;
     var tintTL = Utils.getTintAppendFloatAlpha(src.tintTopLeft, src._alphaTL);
     var tintTR = Utils.getTintAppendFloatAlpha(src.tintTopRight, src._alphaTR);
     var tintBL = Utils.getTintAppendFloatAlpha(src.tintBottomLeft, src._alphaBL);
     var tintBR = Utils.getTintAppendFloatAlpha(src.tintBottomRight, src._alphaBR);
+
+    //  The secondary tint, used by the two-color tint modes, such as `MULTIPLY_TWO`
+    tempTintData1.tint2TopLeft = src.tint2TopLeft;
+    tempTintData1.tint2TopRight = src.tint2TopRight;
+    tempTintData1.tint2BottomLeft = src.tint2BottomLeft;
+    tempTintData1.tint2BottomRight = src.tint2BottomRight;
 
     var xAdvance = 0;
     var yAdvance = 0;
@@ -44564,7 +44591,11 @@ var tempTintData1 = {
     tintTopLeft: 0,
     tintTopRight: 0,
     tintBottomLeft: 0,
-    tintBottomRight: 0
+    tintBottomRight: 0,
+    tint2TopLeft: 0,
+    tint2TopRight: 0,
+    tint2BottomLeft: 0,
+    tint2BottomRight: 0
 };
 
 var tempTintData2 = {
@@ -44572,7 +44603,11 @@ var tempTintData2 = {
     tintTopLeft: 0,
     tintTopRight: 0,
     tintBottomLeft: 0,
-    tintBottomRight: 0
+    tintBottomRight: 0,
+    tint2TopLeft: 0,
+    tint2TopRight: 0,
+    tint2BottomLeft: 0,
+    tint2BottomRight: 0
 };
 
 /**
@@ -44620,6 +44655,18 @@ var BitmapTextWebGLRenderer = function (renderer, src, drawingContext, parentMat
     tempTintData1.tintTopRight = getTint(src.tintTopRight, src._alphaTR);
     tempTintData1.tintBottomLeft = getTint(src.tintBottomLeft, src._alphaBL);
     tempTintData1.tintBottomRight = getTint(src.tintBottomRight, src._alphaBR);
+
+    //  The secondary tint, used by the two-color tint modes, such as `MULTIPLY_TWO`.
+    //  Characters with a tint of their own use it too. The drop shadow ignores it.
+    tempTintData1.tint2TopLeft = src.tint2TopLeft;
+    tempTintData1.tint2TopRight = src.tint2TopRight;
+    tempTintData1.tint2BottomLeft = src.tint2BottomLeft;
+    tempTintData1.tint2BottomRight = src.tint2BottomRight;
+
+    tempTintData2.tint2TopLeft = src.tint2TopLeft;
+    tempTintData2.tint2TopRight = src.tint2TopRight;
+    tempTintData2.tint2BottomLeft = src.tint2BottomLeft;
+    tempTintData2.tint2BottomRight = src.tint2BottomRight;
 
     //  Update the bounds - skipped internally if not dirty
     var bounds = src.getTextBounds(false);
@@ -52507,7 +52554,7 @@ var Tint = {
      * @webglOnly
      * @since 4.2.0
      *
-     * @param {number} [topLeft=0xffffff] - The secondary tint being applied to the top-left of the Game Object. If no other values are given this value is applied evenly, tinting the whole Game Object.
+     * @param {number} [topLeft=0x000000] - The secondary tint being applied to the top-left of the Game Object. If no other values are given this value is applied evenly, tinting the whole Game Object.
      * @param {number} [topRight] - The secondary tint being applied to the top-right of the Game Object.
      * @param {number} [bottomLeft] - The secondary tint being applied to the bottom-left of the Game Object.
      * @param {number} [bottomRight] - The secondary tint being applied to the bottom-right of the Game Object.
@@ -134033,9 +134080,12 @@ var File = new Class({
          */
         this.xhrSettings = XHRSettings(GetFastValue(fileConfig, 'responseType', undefined));
 
-        //  Preserve unspecified credentials so they can inherit from the Loader settings.
+        //  Leave the settings this File doesn't set undefined, so they inherit from the Loader settings.
+        this.xhrSettings.async = undefined;
         this.xhrSettings.user = undefined;
         this.xhrSettings.password = undefined;
+        this.xhrSettings.timeout = undefined;
+        this.xhrSettings.withCredentials = undefined;
 
         if (GetFastValue(fileConfig, 'xhrSettings', false))
         {
@@ -158934,12 +158984,16 @@ var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
  * If you create your own instance of this class you should provide a seed for it.
  * If no seed is given it will use a 'random' one based on Date.now.
  *
+ * The seed can be an array of seeds, such as `[ 'level1' ]`, or a single seed,
+ * such as `'level1'` or `42`. A string which starts with `!rnd` is a state,
+ * as returned by the `state` method, and restores the generator to that state.
+ *
  * @class RandomDataGenerator
  * @memberof Phaser.Math
  * @constructor
  * @since 3.0.0
  *
- * @param {(string|string[])} [seeds] - The seeds to use for the random number generator.
+ * @param {(string|number|string[])} [seeds] - The seeds to use for the random number generator.
  */
 var RandomDataGenerator = new Class({
 
@@ -159013,10 +159067,7 @@ var RandomDataGenerator = new Class({
          */
         this.signs = [ -1, 1 ];
 
-        if (seeds)
-        {
-            this.init(seeds);
-        }
+        this.init(seeds);
     },
 
     /**
@@ -159078,16 +159129,25 @@ var RandomDataGenerator = new Class({
     /**
      * Initialize the state of the random data generator.
      *
+     * The seeds can be an array of seeds, which is given to `sow`, or a single
+     * seed, such as a string or a number, which is sown as an array of one seed.
+     * A string which starts with `!rnd` is a state, as returned by the `state`
+     * method, and restores the generator to that state.
+     *
      * @method Phaser.Math.RandomDataGenerator#init
      * @since 3.0.0
      *
-     * @param {(string|string[])} seeds - The seeds to initialize the random data generator with.
+     * @param {(string|number|string[])} seeds - The seeds to initialize the random data generator with.
      */
     init: function (seeds)
     {
-        if (typeof seeds === 'string')
+        if (typeof seeds === 'string' && seeds.indexOf('!rnd') === 0)
         {
             this.state(seeds);
+        }
+        else if (seeds !== undefined && seeds !== null && !Array.isArray(seeds))
+        {
+            this.sow([ seeds ]);
         }
         else
         {
@@ -238994,11 +239054,29 @@ var WebAudioSound = new Class({
         /**
          * The Stereo Spatial Panner node.
          *
+         * Only a sound played with a spatial `source` in its config goes through this node.
+         * See the `isSpatial` property.
+         *
          * @name Phaser.Sound.WebAudioSound#spatialNode
          * @type {?PannerNode}
          * @since 3.60.0
          */
         this.spatialNode = null;
+
+        /**
+         * Is this sound going through the Spatial Panner node, `spatialNode`?
+         *
+         * It is when the sound is played with a spatial `source` in its config. Any other
+         * sound skips the Spatial Panner node, so that it doesn't get quieter, or pan to
+         * one side, as the listener moves away from it.
+         *
+         * @name Phaser.Sound.WebAudioSound#isSpatial
+         * @type {boolean}
+         * @readonly
+         * @default false
+         * @since 4.3.0
+         */
+        this.isSpatial = false;
 
         /**
          * If the Spatial Panner node has been set to track a vector or
@@ -239090,36 +239168,25 @@ var WebAudioSound = new Class({
 
         this.muteNode.connect(this.volumeNode);
 
-        if (manager.context.createPanner)
-        {
-            this.spatialNode = manager.context.createPanner();
-
-            this.volumeNode.connect(this.spatialNode);
-        }
-
         if (manager.context.createStereoPanner)
         {
             this.pannerNode = manager.context.createStereoPanner();
 
-            if (manager.context.createPanner)
-            {
-                this.spatialNode.connect(this.pannerNode);
-            }
-            else
-            {
-                this.volumeNode.connect(this.pannerNode);
-            }
-
             this.pannerNode.connect(manager.destination);
         }
-        else if (manager.context.createPanner)
+
+        var output = (this.pannerNode) ? this.pannerNode : manager.destination;
+
+        //  The Spatial Panner node is connected to the output, but the volume node is only
+        //  connected to it when the sound has a spatial source. See `setSpatialConnection`.
+        if (manager.context.createPanner)
         {
-            this.spatialNode.connect(manager.destination);
+            this.spatialNode = manager.context.createPanner();
+
+            this.spatialNode.connect(output);
         }
-        else
-        {
-            this.volumeNode.connect(manager.destination);
-        }
+
+        this.volumeNode.connect(output);
 
         this.duration = this.audioBuffer.duration;
 
@@ -239387,7 +239454,13 @@ var WebAudioSound = new Class({
             rate: 1
         });
 
-        var source = this.currentConfig.source;
+        //  A marker's config doesn't have the spatial source of the sound, so use the sound's
+        var source = this.currentConfig.source || this.config.source;
+
+        if (this.spatialNode)
+        {
+            this.setSpatialConnection(!!source);
+        }
 
         if (source && this.manager.context.createPanner)
         {
@@ -239414,8 +239487,51 @@ var WebAudioSound = new Class({
                 node.positionZ.value = GetFastValue(source, 'z', 0);
             }
         }
+        else
+        {
+            this.spatialSource = null;
+        }
 
         BaseSound.prototype.applyConfig.call(this);
+    },
+
+    /**
+     * Connects this sound to the Spatial Panner node, `spatialNode`, or connects it
+     * straight to the output, skipping it. This is called by `applyConfig`, which
+     * connects a sound to the Spatial Panner node only when its config has a spatial `source`.
+     *
+     * The Spatial Panner node places the sound in relation to the listener, as set with
+     * `WebAudioSoundManager.setListenerPosition`, so a sound without a spatial source of
+     * its own skips it. Otherwise it would get quieter, and pan to one side, as the
+     * listener moves away from it.
+     *
+     * @method Phaser.Sound.WebAudioSound#setSpatialConnection
+     * @private
+     * @since 4.3.0
+     *
+     * @param {boolean} spatial - `true` to connect this sound to the Spatial Panner node, or `false` to skip it.
+     */
+    setSpatialConnection: function (spatial)
+    {
+        if (spatial === this.isSpatial || !this.spatialNode)
+        {
+            return;
+        }
+
+        var volumeNode = this.volumeNode;
+
+        volumeNode.disconnect();
+
+        if (spatial)
+        {
+            volumeNode.connect(this.spatialNode);
+        }
+        else
+        {
+            volumeNode.connect((this.pannerNode) ? this.pannerNode : this.manager.destination);
+        }
+
+        this.isSpatial = spatial;
     },
 
     /**

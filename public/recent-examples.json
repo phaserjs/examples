@@ -1,5 +1,20 @@
 [
     {
+        "path": "src/game objects/world3d/shadows.js",
+        "name": "shadows.js",
+        "birthtimeMs": 1796332338263.6072
+    },
+    {
+        "path": "src/game objects/world3d/reflections.js",
+        "name": "reflections.js",
+        "birthtimeMs": 1796332338263.2456
+    },
+    {
+        "path": "src/game objects/world3d/sky.js",
+        "name": "sky.js",
+        "birthtimeMs": 1796332269273.9846
+    },
+    {
         "path": "src/game objects/world3d/high resolution dungeon.js",
         "name": "high resolution dungeon.js",
         "birthtimeMs": 1796308116084.4207
@@ -133,20 +148,5 @@
         "path": "src/game objects/sky/tall sky follows camera.js",
         "name": "tall sky follows camera.js",
         "birthtimeMs": 1796302015825.5535
-    },
-    {
-        "path": "src/game objects/sky/band height and smoothness.js",
-        "name": "band height and smoothness.js",
-        "birthtimeMs": 1796302015825.4795
-    },
-    {
-        "path": "src/game objects/sky/sky presets.js",
-        "name": "sky presets.js",
-        "birthtimeMs": 1796302015825.4146
-    },
-    {
-        "path": "src/game objects/sky/two color sky.js",
-        "name": "two color sky.js",
-        "birthtimeMs": 1796302015825.2947
     }
 ]

@@ -9602,9 +9602,24 @@
               "birthtimeMs": 1796304064351.7952
             },
             {
+              "path": "src/game objects/world3d/reflections.js",
+              "name": "reflections.js",
+              "birthtimeMs": 1796332338263.2456
+            },
+            {
+              "path": "src/game objects/world3d/shadows.js",
+              "name": "shadows.js",
+              "birthtimeMs": 1796332338263.6072
+            },
+            {
               "path": "src/game objects/world3d/shapes.js",
               "name": "shapes.js",
               "birthtimeMs": 1796303480654.6228
+            },
+            {
+              "path": "src/game objects/world3d/sky.js",
+              "name": "sky.js",
+              "birthtimeMs": 1796332269273.9846
             },
             {
               "path": "src/game objects/world3d/stress test.js",

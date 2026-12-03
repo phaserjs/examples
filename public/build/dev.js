@@ -107486,6 +107486,15 @@ var Batch3D = new Class({
         this.doubleSided = mesh.doubleSided;
 
         /**
+         * Do the meshes in this batch cast shadows?
+         *
+         * @name Phaser.GameObjects.Batch3D#castShadow
+         * @type {boolean}
+         * @since 4.3.0
+         */
+        this.castShadow = mesh.castShadow;
+
+        /**
          * The blend mode of the meshes in this batch.
          *
          * @name Phaser.GameObjects.Batch3D#blendMode
@@ -107835,6 +107844,9 @@ var Billboard3D = new Class({
         EventEmitter.call(this);
 
         this.type = 'Billboard3D';
+
+        //  A billboard turns with the camera, and so would its shadow, so it casts none unless asked to.
+        this.castShadow = false;
 
         /**
          * The Scene of the World3D this billboard belongs to.
@@ -110467,6 +110479,32 @@ var Mesh3D = new Class({
         this.transparent = false;
 
         /**
+         * How much this mesh reflects, from 0, for not at all, to 1, for a mirror.
+         *
+         * Set it with `setReflection`.
+         *
+         * @name Phaser.GameObjects.Mesh3D#reflection
+         * @type {number}
+         * @readonly
+         * @default 0
+         * @since 4.3.0
+         */
+        this.reflection = 0;
+
+        /**
+         * Does this mesh cast a shadow, when its world has shadows? A transparent mesh never does.
+         *
+         * Set it with `setCastShadow`.
+         *
+         * @name Phaser.GameObjects.Mesh3D#castShadow
+         * @type {boolean}
+         * @readonly
+         * @default true
+         * @since 4.3.0
+         */
+        this.castShadow = true;
+
+        /**
          * The blend mode of this mesh.
          *
          * Set it with `setBlendMode`.
@@ -111069,6 +111107,60 @@ var Mesh3D = new Class({
     },
 
     /**
+     * Sets how much this mesh reflects.
+     *
+     * A mesh which reflects shows the environment of its world in its surface:
+     * the sky, or the texture given to `World3D.setEnvironment`. The reflection
+     * takes the color of the mesh, as it does on metal, so a white mesh at 1 is
+     * chrome, and a yellow one is gold. A little, such as 0.2, suits a polished
+     * floor. It also catches a highlight from each light, even with no
+     * environment to reflect.
+     *
+     * @method Phaser.GameObjects.Mesh3D#setReflection
+     * @since 4.3.0
+     *
+     * @param {number} [value=1] - How much this mesh reflects, from 0 to 1.
+     *
+     * @return {this} This mesh.
+     */
+    setReflection: function (value)
+    {
+        if (value === undefined) { value = 1; }
+
+        this.reflection = value;
+
+        this.setDirty();
+
+        return this;
+    },
+
+    /**
+     * Sets if this mesh casts a shadow.
+     *
+     * Shadows are cast by the directional light of the world, once they are
+     * turned on with `World3D.setShadows`. A mesh casts one by default, and a
+     * billboard doesn't. A mesh drawn in the transparent pass never does.
+     * Every mesh which is lit receives them.
+     *
+     * @method Phaser.GameObjects.Mesh3D#setCastShadow
+     * @since 4.3.0
+     *
+     * @param {boolean} [value=true] - Does this mesh cast a shadow?
+     *
+     * @return {this} This mesh.
+     */
+    setCastShadow: function (value)
+    {
+        if (value === undefined) { value = true; }
+
+        this.castShadow = value;
+
+        this.setDirty(true);
+
+        return this;
+    },
+
+    /**
      * Sets the blend mode of this mesh.
      *
      * A mesh with a blend mode other than `NORMAL` is drawn in the transparent
@@ -111225,7 +111317,10 @@ var Mesh3D = new Class({
             this._u === 0 && this._uw === 1 && (this._v === 0 || this._v === 1) && Math.abs(this._vh) === 1
         );
 
-        u32[offset + 21] = ((this.lighting) ? 0 : 0xff) | ((tiles) ? 0xff00 : 0) | ((wraps) ? 0xff0000 : 0);
+        //  The fourth is how much the mesh reflects.
+        var reflection = Math.max(0, Math.min(255, Math.round(this.reflection * 255)));
+
+        u32[offset + 21] = (((this.lighting) ? 0 : 0xff) | ((tiles) ? 0xff00 : 0) | ((wraps) ? 0xff0000 : 0) | (reflection << 24)) >>> 0;
     },
 
     /**
@@ -113493,8 +113588,8 @@ var SetColor = function (out, offset, color, scale)
  *
  * It is made for games in the style of the first 3D consoles and of early first
  * person shooters: a modest number of simple, textured shapes, drawn very
- * quickly. It is not a general 3D engine. It has no model loader, no shadows,
- * no skeletal animation and no physics.
+ * quickly. It is not a general 3D engine. It has no model loader, no
+ * skeletal animation and no physics.
  *
  * ```js
  * const world = this.add.world3D(400, 300, 800, 600);
@@ -113528,6 +113623,10 @@ var SetColor = function (out, offset, color, scale)
  * below 0.5 are left out, which suits sprites. Meshes which are transparent
  * (see `Mesh3D.setTransparent`) are drawn afterwards, sorted from the furthest
  * to the nearest.
+ *
+ * A world can have a sky (see `setSky`), meshes which reflect it (see
+ * `Mesh3D.setReflection`), and shadows cast by its directional light (see
+ * `setShadows`). A world which uses none of them pays nothing for them.
  *
  * A World3D can only be used with the WebGL Renderer.
  *
@@ -113786,6 +113885,103 @@ var World3D = new Class({
         this.backgroundAlpha = 0;
 
         /**
+         * The sky of this world, or `null` if it has none. See `setSky`.
+         *
+         * It is a sphere around the camera, with the texture of the sky on the
+         * inside. You can scroll its texture, repeat it, tint it, turn it with
+         * `rotationY`, and hide it. The world sets its position and its size.
+         *
+         * @name Phaser.GameObjects.World3D#sky
+         * @type {?Phaser.GameObjects.Mesh3D}
+         * @readonly
+         * @since 4.3.0
+         */
+        this.sky = null;
+
+        /**
+         * The batch the sky is drawn with.
+         *
+         * @name Phaser.GameObjects.World3D#skyBatch
+         * @type {?Phaser.GameObjects.Batch3D}
+         * @private
+         * @since 4.3.0
+         */
+        this.skyBatch = null;
+
+        /**
+         * The frame of the texture which meshes that reflect show in their
+         * surface, or `null`, in which case they show the sky. See `setEnvironment`.
+         *
+         * @name Phaser.GameObjects.World3D#environment
+         * @type {?Phaser.Textures.Frame}
+         * @readonly
+         * @since 4.3.0
+         */
+        this.environment = null;
+
+        /**
+         * The Drawing Context the shadow map is drawn to, or `null` if this world has no shadows. See `setShadows`.
+         *
+         * @name Phaser.GameObjects.World3D#shadowContext
+         * @type {?Phaser.Renderer.WebGL.DrawingContext}
+         * @readonly
+         * @since 4.3.0
+         */
+        this.shadowContext = null;
+
+        /**
+         * The width and depth of the part of the world which has shadows, in
+         * the units of the world, or 0 if this world has no shadows. See `setShadows`.
+         *
+         * The shadow map is spread over it, so a smaller size gives sharper shadows.
+         *
+         * @name Phaser.GameObjects.World3D#shadowSize
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.shadowSize = 0;
+
+        /**
+         * How dark the shadows are, from 0 to 1. At 1, a shadow gets none of
+         * the directional light, and only the ambient color and the point lights reach it.
+         *
+         * @name Phaser.GameObjects.World3D#shadowStrength
+         * @type {number}
+         * @default 1
+         * @since 4.3.0
+         */
+        this.shadowStrength = 1;
+
+        /**
+         * How far a surface is moved towards the light before it is tested
+         * against the shadow map, as a multiple of the size of a texel of the map.
+         *
+         * If lit surfaces show stripes of shadow, make it larger. If a shadow
+         * doesn't meet the foot of what casts it, make it smaller.
+         *
+         * @name Phaser.GameObjects.World3D#shadowBias
+         * @type {number}
+         * @default 1
+         * @since 4.3.0
+         */
+        this.shadowBias = 1;
+
+        /**
+         * The middle of the part of the world which has shadows: any object with
+         * `x`, `y` and `z` properties, such as a Mesh3D, to keep the shadows
+         * around the player, or a Vector3.
+         *
+         * If this is `null`, which is the default, the shadows stay in front of the camera.
+         *
+         * @name Phaser.GameObjects.World3D#shadowTarget
+         * @type {?Phaser.Types.Math.Vector3Like}
+         * @default null
+         * @since 4.3.0
+         */
+        this.shadowTarget = null;
+
+        /**
          * The number of draw calls it took to draw the world in the last frame.
          *
          * @name Phaser.GameObjects.World3D#drawCalls
@@ -113871,7 +114067,14 @@ var World3D = new Class({
         this._ray = this.camera.getRay(0, 0);
         this._sorted = [];
         this._lights = [];
-        this._textures = [];
+        this._textures = [ null, null, null ];
+        this._envFrame = [ 0, 0, 0, 0 ];
+        this._envRepeat = [ 1, 1, 0, 0 ];
+        this._shadow = [ 0, 1, 0 ];
+        this._shadowMatrix = new Float32Array(16);
+        this._shadowClip = new Float32Array(16);
+        this._shadowOffset = 0;
+        this._noFog = [ 0, 0 ];
         this._scratch = new Uint32Array(INSTANCE_SIZE * 64);
         this._cameraPosition = [ 0, 0, 0 ];
         this._ambient = [ 1, 1, 1 ];
@@ -114378,6 +114581,11 @@ var World3D = new Class({
      */
     remove: function (mesh)
     {
+        if (mesh === this.sky)
+        {
+            return this.clearSky();
+        }
+
         var meshes = this.meshes;
         var index = meshes.lastIndexOf(mesh);
 
@@ -114588,6 +114796,186 @@ var World3D = new Class({
 
         this.backgroundColor = color;
         this.backgroundAlpha = alpha;
+
+        return this;
+    },
+
+    /**
+     * Gives this world a sky: a texture which is drawn behind everything, and
+     * turns as the camera turns, but never gets nearer or further away.
+     *
+     * The texture is wrapped around the inside of a sphere. Its middle is
+     * ahead of a camera which hasn't turned, its top edge is straight up and
+     * its bottom edge is straight down, so the horizon is half way down it. An
+     * image twice as wide as it is high, made as a 360 degree panorama, fits
+     * without being stretched.
+     *
+     * The sky is the Mesh3D in the `sky` property. To use an image of the sky
+     * above the horizon only, repeat it twice down the sphere, and as often
+     * around it as suits the image: `world.sky.setTextureRepeat(4, 2)`. To
+     * drift the clouds, change its `textureScrollX`, or its `rotationY`.
+     *
+     * The sky isn't lit, and fog doesn't hide it. It isn't drawn by an orthographic camera.
+     *
+     * Meshes which reflect show the sky, unless you call `setEnvironment`.
+     *
+     * @method Phaser.GameObjects.World3D#setSky
+     * @since 4.3.0
+     *
+     * @param {(string|Phaser.Textures.Texture)} texture - The key of the texture of the sky, or the Texture.
+     * @param {(string|number)} [frame] - The name or index of the frame of the texture.
+     *
+     * @return {this} This World3D.
+     */
+    setSky: function (texture, frame)
+    {
+        var sky = this.sky;
+
+        if (!sky)
+        {
+            //  A fine sphere, so the image isn't pinched much where it meets, straight up and down.
+            sky = new Mesh3D(this, this.getGeometry('sphere64'));
+
+            sky.lighting = false;
+
+            this.sky = sky;
+        }
+
+        sky.setTexture(texture, frame);
+
+        return this;
+    },
+
+    /**
+     * Removes the sky of this world.
+     *
+     * @method Phaser.GameObjects.World3D#clearSky
+     * @since 4.3.0
+     *
+     * @return {this} This World3D.
+     */
+    clearSky: function ()
+    {
+        if (this.skyBatch)
+        {
+            this.skyBatch.destroy();
+        }
+
+        if (this.sky)
+        {
+            this.sky.world = null;
+        }
+
+        this.sky = null;
+        this.skyBatch = null;
+
+        return this;
+    },
+
+    /**
+     * Sets the texture which meshes that reflect show in their surface. See `Mesh3D.setReflection`.
+     *
+     * It is laid out as the sky is: a panorama, twice as wide as it is high.
+     * A world with a sky needs no environment, as the sky is reflected. Set one
+     * to reflect something else, such as a blurred copy of the sky, or the
+     * inside of a room, or for a world with no sky.
+     *
+     * It reflects a picture, not the world, so a mesh isn't seen in another.
+     *
+     * Call this with no arguments to go back to reflecting the sky.
+     *
+     * @method Phaser.GameObjects.World3D#setEnvironment
+     * @since 4.3.0
+     *
+     * @param {(string|Phaser.Textures.Texture)} [texture] - The key of the texture to reflect, or the Texture.
+     * @param {(string|number)} [frame] - The name or index of the frame of the texture.
+     *
+     * @return {this} This World3D.
+     */
+    setEnvironment: function (texture, frame)
+    {
+        this.environment = (texture) ? this.scene.sys.textures.get(texture).get(frame) : null;
+
+        return this;
+    },
+
+    /**
+     * Turns on shadows, which the directional light casts. See `setDirectionalLight`.
+     *
+     * Each frame, the meshes which cast shadows are drawn once more, from the
+     * light, to a texture: the shadow map. Every lit mesh then tests itself
+     * against it. A solid mesh casts a shadow unless you call
+     * `setCastShadow(false)` on it. Billboards don't, unless you ask them to,
+     * and transparent meshes and particles never do. Point lights cast none.
+     *
+     * The shadow map covers a square of the world, `size` units across, in
+     * front of the camera, or around the `shadowTarget` if you set one. Beyond
+     * it nothing is in shadow, and shadows fade out towards its edge. Make it
+     * as small as your view allows, as the shadows get sharper: a size of 32
+     * with a map of 1024 gives 32 texels to each unit of the world.
+     *
+     * The shadow map uses memory on the GPU, of 8 bytes for each texel: 8 MB
+     * at 1024, and 32 MB at 2048. It should have a power of two size.
+     *
+     * @method Phaser.GameObjects.World3D#setShadows
+     * @since 4.3.0
+     *
+     * @param {number} [size=32] - The width and depth of the part of the world which has shadows, in the units of the world.
+     * @param {number} [resolution=1024] - The width and height of the shadow map, in texels.
+     * @param {number} [strength=1] - How dark the shadows are, from 0 to 1.
+     *
+     * @return {this} This World3D.
+     */
+    setShadows: function (size, resolution, strength)
+    {
+        if (size === undefined) { size = 32; }
+        if (resolution === undefined) { resolution = 1024; }
+        if (strength === undefined) { strength = 1; }
+
+        this.shadowSize = size;
+        this.shadowStrength = strength;
+
+        var context = this.shadowContext;
+
+        if (context)
+        {
+            if (context.width !== resolution)
+            {
+                context.resize(resolution, resolution);
+            }
+        }
+        else if (this.drawingContext)
+        {
+            //  A texel which nothing is drawn to holds the furthest depth there is.
+            this.shadowContext = new DrawingContext(this.renderer, {
+                width: resolution,
+                height: resolution,
+                depthBuffer: true,
+                autoClear: false,
+                clearColor: [ 1, 1, 1, 1 ]
+            });
+        }
+
+        return this;
+    },
+
+    /**
+     * Turns off shadows, and destroys the shadow map.
+     *
+     * @method Phaser.GameObjects.World3D#clearShadows
+     * @since 4.3.0
+     *
+     * @return {this} This World3D.
+     */
+    clearShadows: function ()
+    {
+        if (this.shadowContext)
+        {
+            this.shadowContext.destroy();
+        }
+
+        this.shadowContext = null;
+        this.shadowSize = 0;
 
         return this;
     },
@@ -114846,9 +115234,9 @@ var World3D = new Class({
 
             mesh._dirty = false;
 
-            if (!mesh.world)
+            if (!mesh.world || mesh === this.sky)
             {
-                //  It was removed after it changed.
+                //  It was removed after it changed, or it's the sky, which is drawn by itself.
                 continue;
             }
 
@@ -114861,7 +115249,7 @@ var World3D = new Class({
                 var frame = mesh.frame;
 
                 var key = mesh.geometry.id + '|' + frame.texture.key + '|' + frame.sourceIndex + '|' + mesh.getBatchType() +
-                    ((mesh.isTransparent()) ? 'T' : 'S') + ((mesh.doubleSided) ? 'D' : 'F') + mesh.blendMode;
+                    ((mesh.isTransparent()) ? 'T' : 'S') + ((mesh.doubleSided) ? 'D' : 'F') + ((mesh.castShadow) ? 'C' : 'N') + mesh.blendMode;
 
                 if (!batch || batch.key !== key)
                 {
@@ -115054,21 +115442,6 @@ var World3D = new Class({
         //  Finish whatever the Scene was drawing, then switch to the texture of the world.
         renderer.renderNodes.finishBatch();
 
-        var alpha = this.backgroundAlpha;
-        var clearColor = drawingContext.state.colorClearValue;
-
-        SetColor(clearColor, 0, this.backgroundColor, alpha);
-
-        clearColor[3] = alpha;
-
-        drawingContext.beginDraw();
-
-        glWrapper.updateColorClearValue(drawingContext.state, true);
-        glWrapper.updateDepthTest({ depthTest: true });
-
-        gl.depthMask(true);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-
         this._cameraPosition[0] = camera.x;
         this._cameraPosition[1] = camera.y;
         this._cameraPosition[2] = camera.z;
@@ -115106,14 +115479,100 @@ var World3D = new Class({
         this._facingUp[1] = up.y;
         this._facingUp[2] = up.z;
 
-        program.setUniform('uViewProjection', camera.matrix.val);
         program.setUniform('uCameraPosition', this._cameraPosition);
+        program.setUniform('uMainSampler', 0);
+        program.setUniform('uEnvSampler', 1);
+        program.setUniform('uShadowSampler', 2);
+
+        var textures = this._textures;
+        var shadowContext = this.shadowContext;
+
+        textures[1] = renderer.whiteTexture;
+        textures[2] = renderer.whiteTexture;
+
+        this._shadow[0] = 0;
+
+        //  The shadow map is drawn first, as the world is then drawn with it.
+        if (shadowContext && this.shadowSize > 0 && this.lightIntensity > 0)
+        {
+            this.drawShadows(entry);
+
+            textures[2] = shadowContext.texture;
+        }
+
+        //  What meshes which reflect show: the environment, or else the sky.
+        var sky = this.sky;
+        var environment = this.environment;
+        var envFrame = this._envFrame;
+        var envRepeat = this._envRepeat;
+
+        envFrame[2] = 0;
+
+        if (environment)
+        {
+            envFrame[0] = environment.u0;
+            envFrame[1] = environment.v0;
+            envFrame[2] = environment.u1 - environment.u0;
+            envFrame[3] = environment.v1 - environment.v0;
+
+            envRepeat[0] = 1;
+            envRepeat[1] = 1;
+            envRepeat[2] = 0;
+            envRepeat[3] = 0;
+
+            textures[1] = environment.source.glTexture;
+        }
+        else if (sky)
+        {
+            envFrame[0] = sky._u;
+            envFrame[1] = sky._v;
+            envFrame[2] = sky._uw;
+            envFrame[3] = sky._vh;
+
+            //  The reflection turns and scrolls as the sky does.
+            envRepeat[0] = sky._repeatX;
+            envRepeat[1] = sky._repeatY;
+            envRepeat[2] = sky._scrollX + sky._rotationY / (Math.PI * 2) * sky._repeatX;
+            envRepeat[3] = sky._scrollY;
+
+            textures[1] = sky._source.glTexture;
+        }
+
+        var alpha = this.backgroundAlpha;
+        var clearColor = drawingContext.state.colorClearValue;
+
+        SetColor(clearColor, 0, this.backgroundColor, alpha);
+
+        clearColor[3] = alpha;
+
+        drawingContext.beginDraw();
+
+        glWrapper.updateColorClearValue(drawingContext.state, true);
+        glWrapper.updateDepthTest({ depthTest: true });
+        glWrapper.updateBlendEnabled({ blend: { enabled: false } });
+
+        gl.depthMask(true);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        program.setUniform('uViewProjection', camera.matrix.val);
         program.setUniform('uAmbientColor', this._ambient);
         program.setUniform('uSunDirection', this._sunDirection);
         program.setUniform('uSunColor', this._sunColor);
         program.setUniform('uFogColor', this._fogColor);
+        program.setUniform('uEnvFrame', envFrame);
+        program.setUniform('uEnvRepeat', envRepeat);
+        program.setUniform('uShadow', this._shadow);
+        program.setUniform('uShadowMatrix', this._shadowMatrix);
+        program.setUniform('uShadowOffset', this._shadowOffset);
+        program.setUniform('uShadowPass', 0);
+
+        //  The sky, behind everything. An orthographic camera sees along one direction only, so it has none.
+        if (sky && sky._visible && camera.orthographicHeight <= 0)
+        {
+            this.drawSky(entry);
+        }
+
         program.setUniform('uFogRange', this._fogRange);
-        program.setUniform('uMainSampler', 0);
 
         if (entry.id > 0)
         {
@@ -115131,8 +115590,6 @@ var World3D = new Class({
         //  The solid meshes, in any order: the depth buffer sorts them out.
 
         program.setUniform('uAlphaTest', 0.5);
-
-        glWrapper.updateBlendEnabled({ blend: { enabled: false } });
 
         sorted.length = 0;
 
@@ -115371,6 +115828,206 @@ var World3D = new Class({
     },
 
     /**
+     * Draws the sky: a sphere around the camera, which nothing is tested against.
+     *
+     * @method Phaser.GameObjects.World3D#drawSky
+     * @private
+     * @since 4.3.0
+     *
+     * @param {object} entry - The shader program, from `getProgram`.
+     */
+    drawSky: function (entry)
+    {
+        var renderer = this.renderer;
+        var gl = renderer.gl;
+        var glWrapper = renderer.glWrapper;
+        var program = entry.program;
+        var camera = this.camera;
+        var sky = this.sky;
+        var batch = this.skyBatch;
+
+        if (!batch)
+        {
+            batch = new Batch3D(this, 'sky', sky);
+
+            batch.add(sky);
+
+            this.skyBatch = batch;
+        }
+
+        //  As it isn't tested against the depth buffer, any size between the near and far planes will do.
+        var size = camera.near + camera.far;
+
+        sky._x = camera.x;
+        sky._y = camera.y;
+        sky._z = camera.z;
+
+        sky._width = size;
+        sky._height = size;
+
+        //  It is turned inside out, which puts the texture on the inside, the right way round.
+        sky._depth = -size;
+
+        batch.source = sky._source;
+
+        batch.write(sky);
+        batch.upload();
+
+        glWrapper.updateDepthTest({ depthTest: false });
+
+        gl.depthMask(false);
+
+        program.setUniform('uFogRange', this._noFog);
+        program.setUniform('uAlphaTest', 0);
+
+        this.drawBatch(batch, entry, 1);
+
+        glWrapper.updateDepthTest({ depthTest: true });
+
+        gl.depthMask(true);
+    },
+
+    /**
+     * Draws the shadow map: the depth of every mesh which casts a shadow, as
+     * the directional light sees it, and works out the matrix which takes a
+     * position in the world to its place in the map.
+     *
+     * @method Phaser.GameObjects.World3D#drawShadows
+     * @private
+     * @since 4.3.0
+     *
+     * @param {object} entry - The shader program, from `getProgram`.
+     */
+    drawShadows: function (entry)
+    {
+        var renderer = this.renderer;
+        var gl = renderer.gl;
+        var glWrapper = renderer.glWrapper;
+        var program = entry.program;
+        var context = this.shadowContext;
+        var camera = this.camera;
+        var size = this.shadowSize;
+        var resolution = context.width;
+        var texel = size / resolution;
+
+        //  The map is twice as deep as it is wide, to take in what stands above its edges.
+        var depth = size * 2;
+
+        //  The axes of the light: the way it shines, then across and up the map.
+        var fx = -this._sunDirection[0];
+        var fy = -this._sunDirection[1];
+        var fz = -this._sunDirection[2];
+
+        var ux = 0;
+        var uy = (Math.abs(fy) > 0.99) ? 0 : 1;
+        var uz = 1 - uy;
+
+        var rx = fy * uz - fz * uy;
+        var ry = fz * ux - fx * uz;
+        var rz = fx * uy - fy * ux;
+
+        var length = Math.sqrt(rx * rx + ry * ry + rz * rz);
+
+        rx /= length;
+        ry /= length;
+        rz /= length;
+
+        ux = ry * fz - rz * fy;
+        uy = rz * fx - rx * fz;
+        uz = rx * fy - ry * fx;
+
+        //  The middle of the map.
+        var target = this.shadowTarget;
+        var x;
+        var y;
+        var z;
+
+        if (target)
+        {
+            x = target.x;
+            y = target.y;
+            z = target.z;
+        }
+        else
+        {
+            var forward = camera.forward;
+            var reach = size * 0.35;
+
+            x = camera.x + forward.x * reach;
+            y = camera.y + forward.y * reach;
+            z = camera.z + forward.z * reach;
+        }
+
+        //  It moves across the map a whole texel at a time, or the edges of the shadows would shimmer as it moved.
+        var right = Math.round((rx * x + ry * y + rz * z) / texel) * texel;
+        var up = Math.round((ux * x + uy * y + uz * z) / texel) * texel;
+        var along = fx * x + fy * y + fz * z;
+
+        var matrix = this._shadowMatrix;
+
+        matrix[0] = rx / size;
+        matrix[1] = ux / size;
+        matrix[2] = fx / depth;
+        matrix[4] = ry / size;
+        matrix[5] = uy / size;
+        matrix[6] = fy / depth;
+        matrix[8] = rz / size;
+        matrix[9] = uz / size;
+        matrix[10] = fz / depth;
+        matrix[12] = 0.5 - right / size;
+        matrix[13] = 0.5 - up / size;
+        matrix[14] = 0.5 - along / depth;
+        matrix[15] = 1;
+
+        //  The same, from -1 to 1, to draw the map with.
+        var clip = this._shadowClip;
+
+        for (var i = 0; i < 15; i++)
+        {
+            clip[i] = matrix[i] * 2;
+        }
+
+        clip[12] -= 1;
+        clip[13] -= 1;
+        clip[14] -= 1;
+        clip[15] = 1;
+
+        this._shadow[0] = this.shadowStrength;
+        this._shadow[1] = resolution;
+        this._shadow[2] = this.shadowBias * texel / depth;
+
+        this._shadowOffset = this.shadowBias * texel * 1.5;
+
+        context.beginDraw();
+
+        glWrapper.updateColorClearValue(context.state, true);
+        glWrapper.updateDepthTest({ depthTest: true });
+        glWrapper.updateBlendEnabled({ blend: { enabled: false } });
+
+        gl.depthMask(true);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        program.setUniform('uViewProjection', clip);
+        program.setUniform('uShadowPass', 1);
+        program.setUniform('uAlphaTest', 0.5);
+
+        var batchList = this.batchList;
+
+        for (i = 0; i < batchList.length; i++)
+        {
+            var batch = batchList[i];
+            var count = batch.meshes.length;
+
+            if (count > 0 && batch.castShadow && !batch.transparent)
+            {
+                batch.upload();
+
+                this.drawBatch(batch, entry, count);
+            }
+        }
+    },
+
+    /**
      * Destroys the meshes, geometries, buffers and texture of this world.
      *
      * @method Phaser.GameObjects.World3D#preDestroy
@@ -115395,6 +116052,9 @@ var World3D = new Class({
         {
             this.renderer.deleteProgram(this.particleProgram);
         }
+
+        this.clearSky();
+        this.clearShadows();
 
         this.removeAll();
 
@@ -115692,7 +116352,8 @@ module.exports = [
     'varying vec2 outTexCoord;',
     'varying vec4 outFrame;',
     'varying vec4 outTint;',
-    'varying vec3 outFlags;',
+    'varying vec4 outFlags;',
+    'varying vec3 outShadowCoord;',
     'void main ()',
     '{',
     '    float age = uTime - inStart.w;',
@@ -115711,7 +116372,8 @@ module.exports = [
     '    outTexCoord = inTexCoord;',
     '    outFrame = inFrame;',
     '    outTint = mix(uColorStart, uColorEnd, t);',
-    '    outFlags = vec3(1.0, 0.0, 0.0);',
+    '    outFlags = vec4(1.0, 0.0, 0.0, 0.0);',
+    '    outShadowCoord = vec3(0.0);',
     '    gl_Position = uViewProjection * vec4(worldPosition, 1.0);',
     '    if (life <= 0.0 || age < 0.0 || age >= life)',
     '    {',
@@ -115739,6 +116401,22 @@ module.exports = [
 //
 //  `LIGHT_COUNT` is defined by the World3D, which compiles one program
 //  for each number of lights it draws with.
+//
+//  The flags of a mesh are: x, it isn't lit. y, its texture repeats. z, the
+//  GPU does the repeating. w, how much it reflects.
+//
+//  The shadow map is drawn with this shader too, with `uShadowPass` set. It
+//  holds the depth of each pixel, as seen from the directional light, spread
+//  over the four channels of the pixel, as WebGL1 has no depth textures. It is
+//  read at the middle of four texels, and blended here, to soften the edges.
+//
+//  `uShadow` is the strength, the size of the map in texels, and the bias.
+//
+//  The environment is a panorama, as the sky is. Where it wraps around, the
+//  GPU would pick its smallest mipmap, and show a seam, so the mipmaps aren't
+//  used close to an edge of it, nor close to straight up or down, where the GPU
+//  would blend the top of it with the bottom. A width of 0 in `uEnvFrame` means
+//  there is none.
 
 module.exports = [
     '#ifdef GL_FRAGMENT_PRECISION_HIGH',
@@ -115747,12 +116425,18 @@ module.exports = [
     'precision mediump float;',
     '#endif',
     'uniform sampler2D uMainSampler;',
+    'uniform sampler2D uEnvSampler;',
+    'uniform sampler2D uShadowSampler;',
     'uniform vec3 uCameraPosition;',
     'uniform vec3 uAmbientColor;',
     'uniform vec3 uSunDirection;',
     'uniform vec3 uSunColor;',
     'uniform vec3 uFogColor;',
     'uniform vec2 uFogRange;',
+    'uniform vec4 uEnvFrame;',
+    'uniform vec4 uEnvRepeat;',
+    'uniform vec3 uShadow;',
+    'uniform float uShadowPass;',
     'uniform float uAlphaTest;',
     '#if LIGHT_COUNT > 0',
     'uniform vec4 uLightPosition[LIGHT_COUNT];',
@@ -115763,7 +116447,16 @@ module.exports = [
     'varying vec2 outTexCoord;',
     'varying vec4 outFrame;',
     'varying vec4 outTint;',
-    'varying vec3 outFlags;',
+    'varying vec4 outFlags;',
+    'varying vec3 outShadowCoord;',
+    'float shadowTap (vec2 coord, float depth)',
+    '{',
+    '    return step(depth, dot(texture2D(uShadowSampler, coord), vec4(1.0, 0.00392157, 0.0000153787, 0.0000000603086)));',
+    '}',
+    'float highlight (vec3 normal, vec3 toLight, vec3 view)',
+    '{',
+    '    return pow(max(dot(normal, normalize(toLight - view)), 0.0), 48.0);',
+    '}',
     'void main ()',
     '{',
     '    vec2 texCoord = mix(clamp(outTexCoord, 0.0, 1.0), fract(outTexCoord), outFlags.y);',
@@ -115773,22 +116466,72 @@ module.exports = [
     '    {',
     '        discard;',
     '    }',
+    '    if (uShadowPass > 0.5)',
+    '    {',
+    '        vec4 bytes = fract(gl_FragCoord.z * vec4(1.0, 255.0, 65025.0, 16581375.0));',
+    '        gl_FragColor = bytes - bytes.yzww * vec4(0.00392157, 0.00392157, 0.00392157, 0.0);',
+    '        return;',
+    '    }',
     '    vec3 normal = normalize(outNormal);',
     '    if (!gl_FrontFacing)',
     '    {',
     '        normal = -normal;',
     '    }',
-    '    vec3 light = uAmbientColor + uSunColor * max(dot(normal, uSunDirection), 0.0);',
+    '    vec3 view = normalize(outWorldPosition - uCameraPosition);',
+    '    float shine = outFlags.w;',
+    '    float sun = max(dot(normal, uSunDirection), 0.0);',
+    '    float edge = min(min(outShadowCoord.x, 1.0 - outShadowCoord.x), min(outShadowCoord.y, 1.0 - outShadowCoord.y));',
+    '    if (uShadow.x > 0.0 && sun > 0.0 && edge > 0.0 && outShadowCoord.z < 1.0)',
+    '    {',
+    '        vec2 point = outShadowCoord.xy * uShadow.y - 0.5;',
+    '        vec2 blend = fract(point);',
+    '        vec2 texel = (floor(point) + 0.5) / uShadow.y;',
+    '        float size = 1.0 / uShadow.y;',
+    '        float depth = outShadowCoord.z - uShadow.z;',
+    '        float lit = mix(',
+    '            mix(shadowTap(texel, depth), shadowTap(texel + vec2(size, 0.0), depth), blend.x),',
+    '            mix(shadowTap(texel + vec2(0.0, size), depth), shadowTap(texel + vec2(size), depth), blend.x),',
+    '            blend.y',
+    '        );',
+    '        sun *= 1.0 - uShadow.x * (1.0 - lit) * min(edge * 8.0, 1.0);',
+    '    }',
+    '    vec3 light = uAmbientColor + uSunColor * sun;',
+    '    vec3 glint = vec3(0.0);',
+    '    if (shine > 0.0)',
+    '    {',
+    '        glint = uSunColor * (min(sun * 4.0, 1.0) * highlight(normal, uSunDirection, view));',
+    '    }',
     '#if LIGHT_COUNT > 0',
     '    for (int i = 0; i < LIGHT_COUNT; i++)',
     '    {',
     '        vec3 toLight = uLightPosition[i].xyz - outWorldPosition;',
     '        float range = max(length(toLight), 0.0001);',
     '        float falloff = max(1.0 - range / uLightPosition[i].w, 0.0);',
-    '        light += uLightColor[i] * (falloff * falloff * max(dot(normal, toLight / range), 0.0));',
+    '        float facing = max(dot(normal, toLight / range), 0.0);',
+    '        falloff *= falloff;',
+    '        light += uLightColor[i] * (falloff * facing);',
+    '        if (shine > 0.0)',
+    '        {',
+    '            glint += uLightColor[i] * (falloff * min(facing * 4.0, 1.0) * highlight(normal, toLight / range, view));',
+    '        }',
     '    }',
     '#endif',
+    '    vec3 base = color.rgb;',
     '    color.rgb *= mix(light, vec3(1.0), outFlags.x);',
+    '    if (shine > 0.0)',
+    '    {',
+    '        if (uEnvFrame.z != 0.0)',
+    '        {',
+    '            vec3 bounce = reflect(view, normal);',
+    '            vec2 env = vec2(atan(bounce.x, -bounce.z) * 0.15915494 + 0.5, acos(clamp(bounce.y, -1.0, 1.0)) * 0.31830989);',
+    '            float pole = min(env.y, 1.0 - env.y);',
+    '            env = fract(env * uEnvRepeat.xy + uEnvRepeat.zw);',
+    '            env.y = clamp(env.y, 0.001, 0.999);',
+    '            float seam = min(min(env.x, 1.0 - env.x), pole * 0.16);',
+    '            color.rgb = mix(color.rgb, base * texture2D(uEnvSampler, uEnvFrame.xy + env * uEnvFrame.zw, (seam < 0.01) ? -16.0 : 0.0).rgb, shine);',
+    '        }',
+    '        color.rgb += glint * (shine * color.a * (1.0 - outFlags.x));',
+    '    }',
     '    float fog = clamp((distance(outWorldPosition, uCameraPosition) - uFogRange.x) * uFogRange.y, 0.0, 1.0);',
     '    color.rgb = mix(color.rgb, uFogColor * color.a, fog);',
     '    gl_FragColor = color;',
@@ -115816,14 +116559,20 @@ module.exports = [
 //  A billboard instance holds its position and rotation in the first row,
 //  its size and origin in the second, and the part of it which its frame
 //  covers, once trimmed, in the third.
+//
+//  `uShadowMatrix` takes a position in the world to its place in the shadow
+//  map. The position is moved along the normal first, by `uShadowOffset`, so a
+//  surface doesn't shadow itself.
 
 module.exports = [
     'precision highp float;',
     'uniform mat4 uViewProjection;',
+    'uniform mat4 uShadowMatrix;',
     'uniform vec3 uCameraPosition;',
     'uniform vec3 uBillboardRight;',
     'uniform vec3 uBillboardUp;',
     'uniform float uBillboard;',
+    'uniform float uShadowOffset;',
     'attribute vec3 inPosition;',
     'attribute vec3 inNormal;',
     'attribute vec2 inTexCoord;',
@@ -115840,7 +116589,8 @@ module.exports = [
     'varying vec2 outTexCoord;',
     'varying vec4 outFrame;',
     'varying vec4 outTint;',
-    'varying vec3 outFlags;',
+    'varying vec4 outFlags;',
+    'varying vec3 outShadowCoord;',
     'void main ()',
     '{',
     '    vec3 worldPosition;',
@@ -115868,7 +116618,8 @@ module.exports = [
     '    outTexCoord = inTexCoord * inRepeatScroll.xy + inRepeatScroll.zw;',
     '    outFrame = inFrame;',
     '    outTint = vec4(inTint.rgb * inTint.a, inTint.a) * vec4(inColor.rgb * inColor.a, inColor.a);',
-    '    outFlags = inFlags.xyz;',
+    '    outFlags = inFlags;',
+    '    outShadowCoord = (uShadowMatrix * vec4(worldPosition + normal * (uShadowOffset / max(length(normal), 0.0001)), 1.0)).xyz;',
     '    gl_Position = uViewProjection * vec4(worldPosition, 1.0);',
     '}'
 ].join('\n');

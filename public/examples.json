@@ -9542,9 +9542,19 @@
               "birthtimeMs": 1796303954709.8206
             },
             {
+              "path": "src/game objects/world3d/box frames.js",
+              "name": "box frames.js",
+              "birthtimeMs": 1796337913158.255
+            },
+            {
               "path": "src/game objects/world3d/crashcat physics.js",
               "name": "crashcat physics.js",
               "birthtimeMs": 1796304176922.3506
+            },
+            {
+              "path": "src/game objects/world3d/culling.js",
+              "name": "culling.js",
+              "birthtimeMs": 1796337913158.8362
             },
             {
               "path": "src/game objects/world3d/custom geometry.js",
@@ -9552,9 +9562,19 @@
               "birthtimeMs": 1796304064350.2153
             },
             {
+              "path": "src/game objects/world3d/decals.js",
+              "name": "decals.js",
+              "birthtimeMs": 1796337913159.345
+            },
+            {
               "path": "src/game objects/world3d/free control.js",
               "name": "free control.js",
               "birthtimeMs": 1796308116083.7424
+            },
+            {
+              "path": "src/game objects/world3d/glow.js",
+              "name": "glow.js",
+              "birthtimeMs": 1796337913159.8093
             },
             {
               "path": "src/game objects/world3d/high resolution dungeon.js",
@@ -9565,6 +9585,11 @@
               "path": "src/game objects/world3d/high resolution.js",
               "name": "high resolution.js",
               "birthtimeMs": 1796308116084.1907
+            },
+            {
+              "path": "src/game objects/world3d/lathe and extrude.js",
+              "name": "lathe and extrude.js",
+              "birthtimeMs": 1796337481119.707
             },
             {
               "path": "src/game objects/world3d/lights and fog.js",
@@ -9582,6 +9607,11 @@
               "birthtimeMs": 1796304064351.5747
             },
             {
+              "path": "src/game objects/world3d/normal maps.js",
+              "name": "normal maps.js",
+              "birthtimeMs": 1796337481120.602
+            },
+            {
               "path": "src/game objects/world3d/orbit control.js",
               "name": "orbit control.js",
               "birthtimeMs": 1796308116083.5288
@@ -9590,6 +9620,11 @@
               "path": "src/game objects/world3d/orthographic camera.js",
               "name": "orthographic camera.js",
               "birthtimeMs": 1796304266322.66
+            },
+            {
+              "path": "src/game objects/world3d/parent and child meshes.js",
+              "name": "parent and child meshes.js",
+              "birthtimeMs": 1796337401686.8655
             },
             {
               "path": "src/game objects/world3d/particles.js",
@@ -9607,6 +9642,26 @@
               "birthtimeMs": 1796332338263.2456
             },
             {
+              "path": "src/game objects/world3d/scene castle at dusk.js",
+              "name": "scene castle at dusk.js",
+              "birthtimeMs": 1796338324832.4917
+            },
+            {
+              "path": "src/game objects/world3d/scene corridor of lights.js",
+              "name": "scene corridor of lights.js",
+              "birthtimeMs": 1796338520532.9434
+            },
+            {
+              "path": "src/game objects/world3d/scene lava foundry.js",
+              "name": "scene lava foundry.js",
+              "birthtimeMs": 1796338597897.956
+            },
+            {
+              "path": "src/game objects/world3d/scene temple pool.js",
+              "name": "scene temple pool.js",
+              "birthtimeMs": 1796338437034.9749
+            },
+            {
               "path": "src/game objects/world3d/shadows.js",
               "name": "shadows.js",
               "birthtimeMs": 1796332338263.6072
@@ -9622,9 +9677,19 @@
               "birthtimeMs": 1796332269273.9846
             },
             {
+              "path": "src/game objects/world3d/spot lights.js",
+              "name": "spot lights.js",
+              "birthtimeMs": 1796337913164.1626
+            },
+            {
               "path": "src/game objects/world3d/stress test.js",
               "name": "stress test.js",
               "birthtimeMs": 1796304266323.304
+            },
+            {
+              "path": "src/game objects/world3d/terrain.js",
+              "name": "terrain.js",
+              "birthtimeMs": 1796337913164.6392
             },
             {
               "path": "src/game objects/world3d/texture repeat and scroll.js",

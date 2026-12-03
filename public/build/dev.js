@@ -107504,6 +107504,70 @@ var Batch3D = new Class({
         this.blendMode = mesh.blendMode;
 
         /**
+         * Do the meshes in this batch glow?
+         *
+         * @name Phaser.GameObjects.Batch3D#glow
+         * @type {boolean}
+         * @since 4.3.0
+         */
+        this.glow = (mesh.glow > 0);
+
+        /**
+         * Are the meshes in this batch decals, which are drawn on top of the surfaces they lie on?
+         *
+         * @name Phaser.GameObjects.Batch3D#decal
+         * @type {boolean}
+         * @since 4.3.0
+         */
+        this.decal = mesh.decal;
+
+        /**
+         * The normal map of the texture of this batch, if it has one.
+         *
+         * @name Phaser.GameObjects.Batch3D#normalSource
+         * @type {?Phaser.Textures.TextureSource}
+         * @since 4.3.0
+         */
+        this.normalSource = mesh.frame.texture.dataSource[mesh.frame.sourceIndex] || null;
+
+        /**
+         * Is this batch one cell of the culling grid of the world? If so, it
+         * isn't drawn when that cell is out of sight.
+         *
+         * @name Phaser.GameObjects.Batch3D#cull
+         * @type {boolean}
+         * @since 4.3.0
+         */
+        this.cull = false;
+
+        /**
+         * The middle of the cell of this batch, as `x, y, z` values.
+         *
+         * @name Phaser.GameObjects.Batch3D#center
+         * @type {number[]}
+         * @since 4.3.0
+         */
+        this.center = [ 0, 0, 0 ];
+
+        /**
+         * How far a mesh of this batch reaches from the middle of its cell, at the most.
+         *
+         * @name Phaser.GameObjects.Batch3D#radius
+         * @type {number}
+         * @since 4.3.0
+         */
+        this.radius = 0;
+
+        /**
+         * Was this batch out of sight of the camera when the world was last drawn?
+         *
+         * @name Phaser.GameObjects.Batch3D#culled
+         * @type {boolean}
+         * @since 4.3.0
+         */
+        this.culled = false;
+
+        /**
          * The meshes in this batch, in the order of their instances.
          *
          * @name Phaser.GameObjects.Batch3D#meshes
@@ -107764,6 +107828,7 @@ var Batch3D = new Class({
         this.meshes = null;
         this.geometry = null;
         this.source = null;
+        this.normalSource = null;
         this.world = null;
     }
 
@@ -108121,15 +108186,32 @@ var Billboard3D = new Class({
     {
         var frame = this.frame;
         var visible = this._visible;
+        var scale = 1;
 
-        f32[offset] = this._x;
-        f32[offset + 1] = this._y;
-        f32[offset + 2] = this._z;
+        if (this.parent)
+        {
+            //  A child is drawn where its parent puts it, and grows with it.
+            var m = this.getWorldMatrix();
+
+            f32[offset] = m[3];
+            f32[offset + 1] = m[7];
+            f32[offset + 2] = m[11];
+
+            visible = this.isShown();
+            scale = this.getParentScale();
+        }
+        else
+        {
+            f32[offset] = this._x;
+            f32[offset + 1] = this._y;
+            f32[offset + 2] = this._z;
+        }
+
         f32[offset + 3] = this._rotation;
 
         //  With no size, all of its vertices land on one point, so nothing is drawn.
-        f32[offset + 4] = (visible) ? this._width * this._scaleX : 0;
-        f32[offset + 5] = (visible) ? this._height * this._scaleY : 0;
+        f32[offset + 4] = (visible) ? this._width * this._scaleX * scale : 0;
+        f32[offset + 5] = (visible) ? this._height * this._scaleY * scale : 0;
         f32[offset + 6] = this._originX;
         f32[offset + 7] = this._originY;
 
@@ -108155,7 +108237,31 @@ var Billboard3D = new Class({
     },
 
     /**
-     * Tests a ray against the bounds of this billboard: a sphere around it.
+     * How much the parents of this billboard scale it: the scale they give to
+     * their y axis, or 1 if it has no parent.
+     *
+     * @method Phaser.GameObjects.Billboard3D#getParentScale
+     * @private
+     * @since 4.3.0
+     *
+     * @return {number} The scale.
+     */
+    getParentScale: function ()
+    {
+        var parent = this.parent;
+
+        if (!parent)
+        {
+            return 1;
+        }
+
+        var m = parent.getWorldMatrix();
+
+        return Math.sqrt(m[1] * m[1] + m[5] * m[5] + m[9] * m[9]);
+    },
+
+    /**
+     * Tests a ray against the bounds of this billboard: a sphere around its middle.
      *
      * @method Phaser.GameObjects.Billboard3D#intersectRay
      * @since 4.3.0
@@ -108166,24 +108272,28 @@ var Billboard3D = new Class({
      * @param {number} directionX - The x component of the direction of the ray.
      * @param {number} directionY - The y component of the direction of the ray.
      * @param {number} directionZ - The z component of the direction of the ray.
+     * @param {Phaser.Math.Vector3} [normal] - A Vector3, or any object, to hold the direction the billboard faces where the ray met it, which is back along the ray. It is only set if the ray meets this billboard.
      *
      * @return {number} How far along the ray it meets this billboard, as a multiple of the length of the direction, or -1 if it misses.
      */
-    intersectRay: function (originX, originY, originZ, directionX, directionY, directionZ)
+    intersectRay: function (originX, originY, originZ, directionX, directionY, directionZ, normal)
     {
-        if (!this._visible)
+        if (!this.isShown())
         {
             return -1;
         }
 
-        var width = this._width * this._scaleX;
-        var height = this._height * this._scaleY;
+        var scale = this.getParentScale();
+        var width = this._width * this._scaleX * scale;
+        var height = this._height * this._scaleY * scale;
         var radius = Math.max(width, height) * 0.5;
 
+        var m = this.getWorldMatrix();
+
         //  From the middle of the billboard to the start of the ray.
-        var x = originX - this._x;
-        var y = originY - (this._y + (this._originY - 0.5) * height);
-        var z = originZ - this._z;
+        var x = originX - m[3];
+        var y = originY - (m[7] + (this._originY - 0.5) * height);
+        var z = originZ - m[11];
 
         var a = directionX * directionX + directionY * directionY + directionZ * directionZ;
         var b = 2 * (x * directionX + y * directionY + z * directionZ);
@@ -108204,7 +108314,98 @@ var Billboard3D = new Class({
             return -1;
         }
 
+        if (normal)
+        {
+            var length = Math.sqrt(a);
+
+            normal.x = -directionX / length;
+            normal.y = -directionY / length;
+            normal.z = -directionZ / length;
+        }
+
         return Math.max(0, (-b - root) / (2 * a));
+    },
+
+    /**
+     * How far this billboard reaches from its position in the world, at the most.
+     *
+     * @method Phaser.GameObjects.Billboard3D#getRadius
+     * @private
+     * @since 4.3.0
+     *
+     * @return {number} The radius of a sphere, around the position of this billboard, which holds all of it.
+     */
+    getRadius: function ()
+    {
+        var scale = this.getParentScale();
+
+        return (Math.abs(this._width * this._scaleX) + Math.abs(this._height * this._scaleY)) * scale;
+    },
+
+    /**
+     * Grows a bounds to hold this billboard, whichever way it turns.
+     *
+     * @method Phaser.GameObjects.Billboard3D#expandBounds
+     * @private
+     * @since 4.3.0
+     *
+     * @param {Phaser.Types.GameObjects.World3D.Bounds3D} out - The bounds to grow.
+     * @param {boolean} includeChildren - Grow it to hold the children of this billboard too?
+     */
+    expandBounds: function (out, includeChildren)
+    {
+        var scale = this.getParentScale();
+        var width = Math.abs(this._width * this._scaleX * scale);
+        var height = Math.abs(this._height * this._scaleY * scale);
+
+        var m = this.getWorldMatrix();
+
+        var x = m[3];
+        var y = m[7];
+        var z = m[11];
+
+        //  How far it reaches to each side, at the most, as it turns around its origin.
+        var half = width * Math.max(this._originX, 1 - this._originX);
+
+        out.minX = Math.min(out.minX, x - half);
+        out.maxX = Math.max(out.maxX, x + half);
+        out.minY = Math.min(out.minY, y + (this._originY - 1) * height);
+        out.maxY = Math.max(out.maxY, y + this._originY * height);
+        out.minZ = Math.min(out.minZ, z - half);
+        out.maxZ = Math.max(out.maxZ, z + half);
+
+        if (includeChildren)
+        {
+            var children = this.children;
+
+            for (var i = 0; i < children.length; i++)
+            {
+                children[i].expandBounds(out, true);
+            }
+        }
+    },
+
+    /**
+     * Copies the look of another billboard to this one. An animation it is playing isn't copied.
+     *
+     * @method Phaser.GameObjects.Billboard3D#copy
+     * @private
+     * @since 4.3.0
+     *
+     * @param {Phaser.GameObjects.Billboard3D} source - The billboard to copy.
+     */
+    copy: function (source)
+    {
+        this.upright = source.upright;
+        this.unitsPerPixel = source.unitsPerPixel;
+
+        this._rotation = source._rotation;
+        this._originX = source._originX;
+        this._originY = source._originY;
+        this._flipX = source._flipX;
+        this._flipY = source._flipY;
+
+        Mesh3D.prototype.copy.call(this, source);
     },
 
     /**
@@ -108889,6 +109090,353 @@ module.exports = Camera3D;
 
 /***/ },
 
+/***/ "./gameobjects/world3d/FollowControl3D.js"
+/*!************************************************!*\
+  !*** ./gameobjects/world3d/FollowControl3D.js ***!
+  \************************************************/
+(module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
+var GetValue = __webpack_require__(/*! ../../utils/object/GetValue */ "./utils/object/GetValue.js");
+var Vector3 = __webpack_require__(/*! ../../math/Vector3 */ "./math/Vector3.js");
+
+/**
+ * @classdesc
+ * A Follow Control keeps the camera of a World3D behind, and above, a mesh,
+ * and looking at it: the camera of a driving game, or of a third person game.
+ *
+ * Create one with `World3D.createFollowControl`. The world updates it each
+ * frame, after the Scene has updated, so there is nothing to call:
+ *
+ * ```javascript
+ * const world = this.add.world3D(400, 300, 800, 600);
+ * const car = world.addBox(0, 0.5, 0, 1, 1, 2);
+ *
+ * world.createFollowControl({ target: car, distance: 6, height: 2.5 });
+ * ```
+ *
+ * The camera stays behind the way the mesh faces, which is along its own z
+ * axis, towards the negative, as `Mesh3D.getForward` gives. So turn the mesh
+ * with its `rotationY`, and move it along its forward direction, and the
+ * camera swings around behind it. Set `followRotation` to `false` to keep
+ * the camera on one side of the mesh, whichever way it turns.
+ *
+ * A `lerp` below 1 lets the camera catch up smoothly, at the same pace
+ * whatever the frame rate.
+ *
+ * @class FollowControl3D
+ * @memberof Phaser.GameObjects
+ * @constructor
+ * @since 4.3.0
+ *
+ * @param {Phaser.GameObjects.World3D} world - The World3D this control belongs to.
+ * @param {Phaser.Types.GameObjects.World3D.FollowControl3DConfig} [config] - The configuration of this control.
+ */
+var FollowControl3D = new Class({
+
+    initialize:
+
+    function FollowControl3D (world, config)
+    {
+        /**
+         * The World3D this control belongs to.
+         *
+         * @name Phaser.GameObjects.FollowControl3D#world
+         * @type {Phaser.GameObjects.World3D}
+         * @since 4.3.0
+         */
+        this.world = world;
+
+        /**
+         * The camera this control moves.
+         *
+         * @name Phaser.GameObjects.FollowControl3D#camera
+         * @type {Phaser.GameObjects.Camera3D}
+         * @since 4.3.0
+         */
+        this.camera = GetValue(config, 'camera', world.camera);
+
+        /**
+         * What the camera follows: a Mesh3D, or any object with `x`, `y` and `z` properties.
+         *
+         * @name Phaser.GameObjects.FollowControl3D#target
+         * @type {?(Phaser.GameObjects.Mesh3D|Phaser.Types.Math.Vector3Like)}
+         * @since 4.3.0
+         */
+        this.target = GetValue(config, 'target', null);
+
+        /**
+         * Is this control moving the camera?
+         *
+         * @name Phaser.GameObjects.FollowControl3D#active
+         * @type {boolean}
+         * @default true
+         * @since 4.3.0
+         */
+        this.active = GetValue(config, 'active', true);
+
+        /**
+         * How far behind the target the camera stays, along the ground.
+         *
+         * @name Phaser.GameObjects.FollowControl3D#distance
+         * @type {number}
+         * @default 6
+         * @since 4.3.0
+         */
+        this.distance = GetValue(config, 'distance', 6);
+
+        /**
+         * How far above the target the camera stays.
+         *
+         * @name Phaser.GameObjects.FollowControl3D#height
+         * @type {number}
+         * @default 2.5
+         * @since 4.3.0
+         */
+        this.height = GetValue(config, 'height', 2.5);
+
+        /**
+         * How far above the target the camera looks.
+         *
+         * @name Phaser.GameObjects.FollowControl3D#lookHeight
+         * @type {number}
+         * @default 1
+         * @since 4.3.0
+         */
+        this.lookHeight = GetValue(config, 'lookHeight', 1);
+
+        /**
+         * An angle to turn the camera around the target by, in radians. At 0
+         * it is behind the target. At half of pi it is to one side of it.
+         *
+         * @name Phaser.GameObjects.FollowControl3D#yaw
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.yaw = GetValue(config, 'yaw', 0);
+
+        /**
+         * Does the camera stay behind the way the target faces? If not, it
+         * stays to the same side of it, whichever way it turns.
+         *
+         * @name Phaser.GameObjects.FollowControl3D#followRotation
+         * @type {boolean}
+         * @default true
+         * @since 4.3.0
+         */
+        this.followRotation = GetValue(config, 'followRotation', true);
+
+        /**
+         * How quickly the camera catches up, from just above 0 to 1. At 1 it is always in place.
+         *
+         * @name Phaser.GameObjects.FollowControl3D#lerp
+         * @type {number}
+         * @default 0.1
+         * @since 4.3.0
+         */
+        this.lerp = GetValue(config, 'lerp', 0.1);
+
+        /**
+         * The lowest the camera can go. Set it to keep the camera above the ground.
+         *
+         * @name Phaser.GameObjects.FollowControl3D#minY
+         * @type {number}
+         * @default -Infinity
+         * @since 4.3.0
+         */
+        this.minY = GetValue(config, 'minY', -Infinity);
+
+        //  The time since the camera was last moved, and if it should jump to its place.
+        this._delta = 0;
+        this._snap = true;
+
+        this._position = new Vector3();
+        this._forward = new Vector3();
+    },
+
+    /**
+     * Sets what the camera follows.
+     *
+     * @method Phaser.GameObjects.FollowControl3D#setTarget
+     * @since 4.3.0
+     *
+     * @param {?(Phaser.GameObjects.Mesh3D|Phaser.Types.Math.Vector3Like)} target - A Mesh3D, or any object with `x`, `y` and `z` properties.
+     * @param {boolean} [snap=false] - Does the camera jump to its place, and not glide there?
+     *
+     * @return {this} This control.
+     */
+    setTarget: function (target, snap)
+    {
+        this.target = target;
+
+        if (snap)
+        {
+            this._snap = true;
+        }
+
+        return this;
+    },
+
+    /**
+     * Moves the camera to its place at once, with no glide, when it is next updated.
+     *
+     * @method Phaser.GameObjects.FollowControl3D#snap
+     * @since 4.3.0
+     *
+     * @return {this} This control.
+     */
+    snap: function ()
+    {
+        this._snap = true;
+
+        return this;
+    },
+
+    /**
+     * Notes the time which has passed. The world calls this each frame.
+     *
+     * @method Phaser.GameObjects.FollowControl3D#update
+     * @since 4.3.0
+     *
+     * @param {number} delta - The time since the last frame, in ms.
+     */
+    update: function (delta)
+    {
+        this._delta += delta;
+    },
+
+    /**
+     * Moves the camera to follow the target. The world calls this before it
+     * draws, so the camera goes where the target went in this frame.
+     *
+     * @method Phaser.GameObjects.FollowControl3D#lateUpdate
+     * @since 4.3.0
+     */
+    lateUpdate: function ()
+    {
+        var delta = this._delta;
+        var target = this.target;
+        var camera = this.camera;
+
+        this._delta = 0;
+
+        if (!this.active || !target || !camera)
+        {
+            return;
+        }
+
+        var position = this._position;
+        var forward = this._forward;
+
+        if (target.getWorldPosition)
+        {
+            if (!target.world)
+            {
+                //  The mesh has been destroyed.
+                this.target = null;
+
+                return;
+            }
+
+            target.getWorldPosition(position);
+        }
+        else
+        {
+            position.x = target.x;
+            position.y = target.y;
+            position.z = target.z;
+        }
+
+        //  The way the camera looks, along the ground.
+        var x = 0;
+        var z = -1;
+
+        if (this.followRotation && target.getForward)
+        {
+            target.getForward(forward);
+
+            var length = Math.sqrt(forward.x * forward.x + forward.z * forward.z);
+
+            if (length > 0.0001)
+            {
+                x = forward.x / length;
+                z = forward.z / length;
+            }
+        }
+
+        var yaw = this.yaw;
+
+        if (yaw !== 0)
+        {
+            var c = Math.cos(yaw);
+            var s = Math.sin(yaw);
+            var turned = x * c + z * s;
+
+            z = z * c - x * s;
+            x = turned;
+        }
+
+        var cameraX = position.x - x * this.distance;
+        var cameraY = Math.max(this.minY, position.y + this.height);
+        var cameraZ = position.z - z * this.distance;
+
+        var t = 1;
+
+        if (!this._snap && this.lerp < 1)
+        {
+            t = 1 - Math.pow(1 - Math.max(this.lerp, 0.0001), delta / (1000 / 60));
+        }
+
+        this._snap = false;
+
+        camera.x += (cameraX - camera.x) * t;
+        camera.y += (cameraY - camera.y) * t;
+        camera.z += (cameraZ - camera.z) * t;
+
+        camera.lookAt(position.x, position.y + this.lookHeight, position.z);
+    },
+
+    /**
+     * Destroys this control, and removes it from its world.
+     *
+     * @method Phaser.GameObjects.FollowControl3D#destroy
+     * @since 4.3.0
+     */
+    destroy: function ()
+    {
+        var world = this.world;
+
+        if (!world)
+        {
+            return;
+        }
+
+        var index = world.controls.indexOf(this);
+
+        if (index !== -1)
+        {
+            world.controls.splice(index, 1);
+        }
+
+        this.world = null;
+        this.camera = null;
+        this.target = null;
+    }
+
+});
+
+module.exports = FollowControl3D;
+
+
+/***/ },
+
 /***/ "./gameobjects/world3d/FreeControl3D.js"
 /*!**********************************************!*\
   !*** ./gameobjects/world3d/FreeControl3D.js ***!
@@ -109456,10 +110004,100 @@ module.exports = FreeControl3D;
  */
 
 var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
+var Earcut = __webpack_require__(/*! ../../geom/polygon/Earcut */ "./geom/polygon/Earcut.js");
 var WebGLVertexBufferLayoutWrapper = __webpack_require__(/*! ../../renderer/webgl/wrappers/WebGLVertexBufferLayoutWrapper */ "./renderer/webgl/wrappers/WebGLVertexBufferLayoutWrapper.js");
 
-//  The number of bytes in a vertex: a position, a normal, a texture coordinate and a color.
-var VERTEX_SIZE = 36;
+//  The number of bytes in a vertex: a position, a normal, a texture coordinate, a color and a tangent.
+var VERTEX_SIZE = 40;
+
+//  The same, in floats.
+var VERTEX_FLOATS = 10;
+
+//  Where two faces of a lathe or an extrusion meet at less than this, the
+//  corner is smoothed. It is the cosine of the angle between them: about 45 degrees.
+var CREASE = 0.7;
+
+/**
+ * Reads a list of 2D points, which can be objects with `x` and `y`
+ * properties, arrays of two numbers, or the numbers themselves, in turn.
+ *
+ * @ignore
+ *
+ * @param {Array} points - The points.
+ *
+ * @return {number[]} The points, as `x, y` values, without a last point which repeats the first.
+ */
+var ReadPoints = function (points)
+{
+    var out = [];
+
+    for (var i = 0; i < points.length; i++)
+    {
+        var point = points[i];
+
+        if (typeof point === 'number')
+        {
+            out.push(point);
+        }
+        else if (Array.isArray(point))
+        {
+            out.push(point[0], point[1]);
+        }
+        else
+        {
+            out.push(point.x, point.y);
+        }
+    }
+
+    return out;
+};
+
+/**
+ * Turns a closed outline to run counter-clockwise, or clockwise.
+ *
+ * @ignore
+ *
+ * @param {number[]} points - The outline, as `x, y` values. It is changed.
+ * @param {boolean} counterClockwise - The way it should run, seen with the y axis pointing up.
+ *
+ * @return {number[]} The outline.
+ */
+var Orient = function (points, counterClockwise)
+{
+    var count = points.length / 2;
+
+    //  A last point which repeats the first isn't needed.
+    if (count > 1 && points[0] === points[count * 2 - 2] && points[1] === points[count * 2 - 1])
+    {
+        points.length -= 2;
+
+        count--;
+    }
+
+    var area = 0;
+    var i;
+
+    for (i = 0; i < count; i++)
+    {
+        var next = (i + 1) % count;
+
+        area += points[i * 2] * points[next * 2 + 1] - points[next * 2] * points[i * 2 + 1];
+    }
+
+    if ((area > 0) !== counterClockwise)
+    {
+        var reversed = [];
+
+        for (i = count - 1; i >= 0; i--)
+        {
+            reversed.push(points[i * 2], points[i * 2 + 1]);
+        }
+
+        return reversed;
+    }
+
+    return points;
+};
 
 var nextID = 0;
 
@@ -109475,6 +110113,12 @@ var nextID = 0;
  * A geometry is a list of triangles. The front of a triangle is the side
  * from which its vertices run counter-clockwise. The y axis points up,
  * and texture coordinates start at the top-left of the texture.
+ *
+ * You rarely need to list the triangles yourself. `Geometry3D.Lathe` turns
+ * an outline around an axis, for a vase, a wheel or a tower.
+ * `Geometry3D.Extrude` gives a flat shape a depth, for a star, a letter or
+ * an arch. `Geometry3D.Flat` gives any geometry flat faces. The World3D has
+ * a `create` method for each.
  *
  * @class Geometry3D
  * @memberof Phaser.GameObjects
@@ -109619,8 +110263,12 @@ var Geometry3D = new Class({
          */
         this.indexBuffer = null;
 
+        //  The tangent of each vertex: the way its texture runs across it, which a normal map needs.
+        var tangents = Geometry3D.ComputeTangents(vertices, uvs, indices, normals);
+
         var f32 = new Float32Array(this.vertexData);
         var u32 = new Uint32Array(this.vertexData);
+        var i8 = new Int8Array(this.vertexData);
         var min = this.min;
         var max = this.max;
         var offset = 0;
@@ -109645,7 +110293,15 @@ var Geometry3D = new Class({
             //  The bytes are read as red, green, blue and alpha.
             u32[offset + 8] = (0xff000000 | ((color & 0xff) << 16) | (color & 0xff00) | ((color >> 16) & 0xff)) >>> 0;
 
-            offset += 9;
+            //  The tangent is four signed bytes.
+            var tangent = (offset + 9) * 4;
+
+            i8[tangent] = Math.round(tangents[i * 4] * 127);
+            i8[tangent + 1] = Math.round(tangents[i * 4 + 1] * 127);
+            i8[tangent + 2] = Math.round(tangents[i * 4 + 2] * 127);
+            i8[tangent + 3] = tangents[i * 4 + 3] * 127;
+
+            offset += VERTEX_FLOATS;
 
             if (x < min[0]) { min[0] = x; }
             if (y < min[1]) { min[1] = y; }
@@ -109688,7 +110344,8 @@ var Geometry3D = new Class({
                     { name: 'inPosition', size: 3, type: gl.FLOAT, normalized: false },
                     { name: 'inNormal', size: 3, type: gl.FLOAT, normalized: false },
                     { name: 'inTexCoord', size: 2, type: gl.FLOAT, normalized: false },
-                    { name: 'inColor', size: 4, type: gl.UNSIGNED_BYTE, normalized: true }
+                    { name: 'inColor', size: 4, type: gl.UNSIGNED_BYTE, normalized: true },
+                    { name: 'inTangent', size: 4, type: gl.BYTE, normalized: true }
                 ]
             },
             renderer.createVertexBuffer(this.vertexData, gl.STATIC_DRAW)
@@ -109798,6 +110455,135 @@ Geometry3D.ComputeNormals = function (vertices, indices)
 };
 
 /**
+ * Works out a tangent for each vertex: the direction its texture runs across
+ * the surface, at right angles to its normal. A normal map needs them.
+ *
+ * @function Phaser.GameObjects.Geometry3D.ComputeTangents
+ * @static
+ * @since 4.3.0
+ *
+ * @param {(number[]|Float32Array)} vertices - The positions of the vertices, as `x, y, z` values.
+ * @param {(number[]|Float32Array)} uvs - The texture coordinates of the vertices, as `u, v` values. With none, each tangent is any direction at right angles to its normal.
+ * @param {(number[]|Uint16Array)} indices - The index of the vertex at each corner of each triangle.
+ * @param {(number[]|Float32Array)} normals - The normals of the vertices, as `x, y, z` values.
+ *
+ * @return {number[]} The tangents of the vertices, as `x, y, z, w` values, where `w` is -1 if the texture is mirrored there, or else 1.
+ */
+Geometry3D.ComputeTangents = function (vertices, uvs, indices, normals)
+{
+    var count = Math.floor(vertices.length / 3);
+    var across = [];
+    var down = [];
+    var out = [];
+    var i;
+
+    for (i = 0; i < count * 3; i++)
+    {
+        across[i] = 0;
+        down[i] = 0;
+    }
+
+    if (uvs)
+    {
+        for (i = 0; i < indices.length; i += 3)
+        {
+            var a = indices[i];
+            var b = indices[i + 1];
+            var c = indices[i + 2];
+
+            var x1 = vertices[b * 3] - vertices[a * 3];
+            var y1 = vertices[b * 3 + 1] - vertices[a * 3 + 1];
+            var z1 = vertices[b * 3 + 2] - vertices[a * 3 + 2];
+            var x2 = vertices[c * 3] - vertices[a * 3];
+            var y2 = vertices[c * 3 + 1] - vertices[a * 3 + 1];
+            var z2 = vertices[c * 3 + 2] - vertices[a * 3 + 2];
+
+            var u1 = uvs[b * 2] - uvs[a * 2];
+            var v1 = uvs[b * 2 + 1] - uvs[a * 2 + 1];
+            var u2 = uvs[c * 2] - uvs[a * 2];
+            var v2 = uvs[c * 2 + 1] - uvs[a * 2 + 1];
+
+            var det = u1 * v2 - u2 * v1;
+
+            if (det === 0)
+            {
+                continue;
+            }
+
+            det = 1 / det;
+
+            var corners = [ a, b, c ];
+
+            for (var corner = 0; corner < 3; corner++)
+            {
+                var index = corners[corner] * 3;
+
+                across[index] += (x1 * v2 - x2 * v1) * det;
+                across[index + 1] += (y1 * v2 - y2 * v1) * det;
+                across[index + 2] += (z1 * v2 - z2 * v1) * det;
+
+                down[index] += (x2 * u1 - x1 * u2) * det;
+                down[index + 1] += (y2 * u1 - y1 * u2) * det;
+                down[index + 2] += (z2 * u1 - z1 * u2) * det;
+            }
+        }
+    }
+
+    for (i = 0; i < count; i++)
+    {
+        var nx = normals[i * 3];
+        var ny = normals[i * 3 + 1];
+        var nz = normals[i * 3 + 2];
+
+        var tx = across[i * 3];
+        var ty = across[i * 3 + 1];
+        var tz = across[i * 3 + 2];
+
+        //  Take out the part of it which runs along the normal.
+        var dot = nx * tx + ny * ty + nz * tz;
+
+        tx -= nx * dot;
+        ty -= ny * dot;
+        tz -= nz * dot;
+
+        var length = Math.sqrt(tx * tx + ty * ty + tz * tz);
+
+        if (length < 0.000001)
+        {
+            //  There is no texture to follow, so any direction at right angles to the normal will do.
+            if (Math.abs(ny) < 0.9)
+            {
+                tx = nz;
+                ty = 0;
+                tz = -nx;
+            }
+            else
+            {
+                tx = 0;
+                ty = -nz;
+                tz = ny;
+            }
+
+            length = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1;
+        }
+
+        tx /= length;
+        ty /= length;
+        tz /= length;
+
+        //  The texture runs down the surface along the cross product of the
+        //  normal and the tangent, reversed, unless it is mirrored.
+        var cx = ny * tz - nz * ty;
+        var cy = nz * tx - nx * tz;
+        var cz = nx * ty - ny * tx;
+
+        out.push(tx, ty, tz, (cx * down[i * 3] + cy * down[i * 3 + 1] + cz * down[i * 3 + 2] > 0) ? -1 : 1);
+    }
+
+    return out;
+};
+
+/**
  * Creates a flat rectangle, 1 by 1, centered on the origin and facing along the positive z axis.
  *
  * @function Phaser.GameObjects.Geometry3D.Quad
@@ -109862,15 +110648,17 @@ Geometry3D.Plane = function (segments)
 /**
  * Creates a box, 1 by 1 by 1, centered on the origin.
  *
- * Each face shows the whole texture.
+ * Each face shows the whole texture, or the part of it you give for that face.
  *
  * @function Phaser.GameObjects.Geometry3D.Box
  * @static
  * @since 4.3.0
  *
+ * @param {Array.<number[]>} [frames] - The part of the texture each face shows, as `u, v, width, height` values, from 0 to 1. The faces are in the order front, back, right, left, top and bottom, where the front faces along the z axis.
+ *
  * @return {Phaser.GameObjects.Geometry3D} The new geometry.
  */
-Geometry3D.Box = function ()
+Geometry3D.Box = function (frames)
 {
     //  For each face: its normal, then the directions its texture runs across and down.
     var faces = [
@@ -109903,7 +110691,15 @@ Geometry3D.Box = function ()
                 face[2] * 0.5 + face[5] * (u - 0.5) + face[8] * (v - 0.5)
             );
 
-            uvs.push(u, v);
+            if (frames)
+            {
+                uvs.push(frames[i][0] + u * frames[i][2], frames[i][1] + v * frames[i][3]);
+            }
+            else
+            {
+                uvs.push(u, v);
+            }
+
             normals.push(face[0], face[1], face[2]);
         }
 
@@ -110075,6 +110871,425 @@ Geometry3D.Cylinder = function (segments, radiusTop, radiusBottom)
     return new Geometry3D(vertices, uvs, indices, normals);
 };
 
+/**
+ * Creates a geometry by turning an outline around the y axis, as a potter's
+ * wheel or a lathe does. It makes a vase, a bottle, a wheel, a column, a
+ * tower, a dome, a bell or a chess piece from a handful of points.
+ *
+ * Each point is a distance from the axis, as its `x`, and a height, as its
+ * `y`. List them from the top of the shape to the bottom, or from the
+ * bottom to the top. Start or end the outline at an `x` of 0 to close that
+ * end of the shape: it is left open if not.
+ *
+ * The geometry is the size you draw it. The texture wraps once around it,
+ * and runs from its top to its bottom, along the outline.
+ *
+ * @function Phaser.GameObjects.Geometry3D.Lathe
+ * @static
+ * @since 4.3.0
+ *
+ * @param {(Phaser.Types.Math.Vector2Like[]|number[])} points - The outline: objects with `x` and `y` properties, arrays of two numbers, or the numbers themselves, as `x, y` values.
+ * @param {number} [segments=16] - The number of faces around the axis.
+ * @param {boolean} [smooth=true] - Is the surface shaded smoothly? Corners of the outline which turn by more than about 45 degrees stay sharp. If `false`, every face is flat.
+ *
+ * @return {Phaser.GameObjects.Geometry3D} The new geometry.
+ */
+Geometry3D.Lathe = function (points, segments, smooth)
+{
+    if (segments === undefined) { segments = 16; }
+    if (smooth === undefined) { smooth = true; }
+
+    var outline = ReadPoints(points);
+    var count = outline.length / 2;
+    var i;
+
+    //  It is built from the top to the bottom.
+    if (count > 1 && outline[1] < outline[count * 2 - 1])
+    {
+        var reversed = [];
+
+        for (i = count - 1; i >= 0; i--)
+        {
+            reversed.push(outline[i * 2], outline[i * 2 + 1]);
+        }
+
+        outline = reversed;
+    }
+
+    //  Each span of the outline, between two points, has a normal and a length.
+    var spans = Math.max(0, count - 1);
+    var spanNormals = [];
+    var lengths = [];
+    var total = 0;
+    var length;
+
+    for (i = 0; i < spans; i++)
+    {
+        var dx = outline[i * 2 + 2] - outline[i * 2];
+        var dy = outline[i * 2 + 3] - outline[i * 2 + 1];
+
+        length = Math.sqrt(dx * dx + dy * dy) || 1;
+
+        spanNormals.push(-dy / length, dx / length);
+        lengths.push(length);
+
+        total += length;
+    }
+
+    var vertices = [];
+    var uvs = [];
+    var normals = [];
+    var indices = [];
+    var row = segments + 1;
+    var along = 0;
+    var segment;
+
+    for (i = 0; i < spans; i++)
+    {
+        //  A span has a ring of vertices at each end, so a sharp corner can have two normals.
+        for (var end = 0; end < 2; end++)
+        {
+            var point = i + end;
+            var normalOut = spanNormals[i * 2];
+            var normalUp = spanNormals[i * 2 + 1];
+            var other = (end === 0) ? i - 1 : i + 1;
+
+            if (smooth && other >= 0 && other < spans)
+            {
+                var otherOut = spanNormals[other * 2];
+                var otherUp = spanNormals[other * 2 + 1];
+
+                if (normalOut * otherOut + normalUp * otherUp > CREASE)
+                {
+                    normalOut += otherOut;
+                    normalUp += otherUp;
+
+                    length = Math.sqrt(normalOut * normalOut + normalUp * normalUp) || 1;
+
+                    normalOut /= length;
+                    normalUp /= length;
+                }
+            }
+
+            var radius = outline[point * 2];
+            var y = outline[point * 2 + 1];
+            var v = (along + ((end === 1) ? lengths[i] : 0)) / total;
+
+            for (segment = 0; segment <= segments; segment++)
+            {
+                var angle = segment / segments * Math.PI * 2;
+                var x = -Math.sin(angle);
+                var z = -Math.cos(angle);
+
+                vertices.push(x * radius, y, z * radius);
+                uvs.push(segment / segments, v);
+                normals.push(x * normalOut, normalUp, z * normalOut);
+            }
+        }
+
+        var top = i * 2 * row;
+        var bottom = top + row;
+
+        for (segment = 0; segment < segments; segment++)
+        {
+            var a = top + segment;
+            var b = bottom + segment;
+
+            //  A point on the axis makes a triangle with no area, which is left out.
+            if (outline[i * 2 + 2] !== 0)
+            {
+                indices.push(a, b, b + 1);
+            }
+
+            if (outline[i * 2] !== 0)
+            {
+                indices.push(a, b + 1, a + 1);
+            }
+        }
+
+        along += lengths[i];
+    }
+
+    var geometry = new Geometry3D(vertices, uvs, indices, normals);
+
+    return (smooth) ? geometry : Geometry3D.Flat(geometry);
+};
+
+/**
+ * Creates a geometry by giving a flat shape a depth, as a cookie cutter
+ * does. It makes a star, an arrow, a gear, a letter, an arch, a ramp or the
+ * walls of a room from the outline of it.
+ *
+ * Draw the shape with the x axis to the right and the y axis up, in either
+ * direction. It is closed for you. It can have holes, each an outline of
+ * its own, inside the shape. The outline must not cross itself.
+ *
+ * The geometry is the size you draw it, and its depth runs along the z
+ * axis, half to each side. The whole texture covers the front and the back,
+ * and wraps once around the sides.
+ *
+ * @function Phaser.GameObjects.Geometry3D.Extrude
+ * @static
+ * @since 4.3.0
+ *
+ * @param {(Phaser.Types.Math.Vector2Like[]|number[])} points - The outline of the shape: objects with `x` and `y` properties, arrays of two numbers, or the numbers themselves, as `x, y` values.
+ * @param {number} [depth=1] - The depth of the shape, along the z axis.
+ * @param {Array.<(Phaser.Types.Math.Vector2Like[]|number[])>} [holes] - The outline of each hole in the shape, as the points are given.
+ * @param {boolean} [smooth=true] - Are the sides shaded smoothly, where the outline turns by less than about 45 degrees? If `false`, every side is flat.
+ *
+ * @return {Phaser.GameObjects.Geometry3D} The new geometry.
+ */
+Geometry3D.Extrude = function (points, depth, holes, smooth)
+{
+    if (depth === undefined) { depth = 1; }
+    if (smooth === undefined) { smooth = true; }
+
+    //  The shape runs counter-clockwise, and its holes clockwise, so the
+    //  outside of each is to the right of the way it runs.
+    var outlines = [ Orient(ReadPoints(points), true) ];
+    var i;
+
+    if (holes)
+    {
+        for (i = 0; i < holes.length; i++)
+        {
+            outlines.push(Orient(ReadPoints(holes[i]), false));
+        }
+    }
+
+    var data = [];
+    var holeIndices = [];
+    var outline;
+    var o;
+
+    for (o = 0; o < outlines.length; o++)
+    {
+        outline = outlines[o];
+
+        if (o > 0)
+        {
+            holeIndices.push(data.length / 2);
+        }
+
+        for (i = 0; i < outline.length; i++)
+        {
+            data.push(outline[i]);
+        }
+    }
+
+    var total = data.length / 2;
+    var minX = Infinity;
+    var minY = Infinity;
+    var maxX = -Infinity;
+    var maxY = -Infinity;
+
+    for (i = 0; i < total; i++)
+    {
+        minX = Math.min(minX, data[i * 2]);
+        maxX = Math.max(maxX, data[i * 2]);
+        minY = Math.min(minY, data[i * 2 + 1]);
+        maxY = Math.max(maxY, data[i * 2 + 1]);
+    }
+
+    var width = (maxX - minX) || 1;
+    var height = (maxY - minY) || 1;
+    var half = depth / 2;
+
+    var vertices = [];
+    var uvs = [];
+    var normals = [];
+    var indices = [];
+
+    //  The front, then the back.
+    for (var end = 0; end < 2; end++)
+    {
+        for (i = 0; i < total; i++)
+        {
+            var u = (data[i * 2] - minX) / width;
+
+            vertices.push(data[i * 2], data[i * 2 + 1], (end === 0) ? half : -half);
+            uvs.push((end === 0) ? u : 1 - u, 1 - (data[i * 2 + 1] - minY) / height);
+            normals.push(0, 0, (end === 0) ? 1 : -1);
+        }
+    }
+
+    var triangles = Earcut(data, holeIndices, 2);
+
+    for (i = 0; i < triangles.length; i += 3)
+    {
+        var a = triangles[i];
+        var b = triangles[i + 1];
+        var c = triangles[i + 2];
+
+        //  The front runs counter-clockwise, and the back the other way.
+        var area = (data[b * 2] - data[a * 2]) * (data[c * 2 + 1] - data[a * 2 + 1]) - (data[c * 2] - data[a * 2]) * (data[b * 2 + 1] - data[a * 2 + 1]);
+
+        if (area < 0)
+        {
+            var swap = b;
+
+            b = c;
+            c = swap;
+        }
+
+        indices.push(a, b, c, total + a, total + c, total + b);
+    }
+
+    //  The sides. Each edge has four vertices of its own, so a sharp corner can have two normals.
+    for (o = 0; o < outlines.length; o++)
+    {
+        outline = outlines[o];
+
+        var count = outline.length / 2;
+        var edgeNormals = [];
+        var lengths = [];
+        var perimeter = 0;
+        var next;
+        var length;
+
+        for (i = 0; i < count; i++)
+        {
+            next = (i + 1) % count;
+
+            var dx = outline[next * 2] - outline[i * 2];
+            var dy = outline[next * 2 + 1] - outline[i * 2 + 1];
+
+            length = Math.sqrt(dx * dx + dy * dy);
+
+            edgeNormals.push((length > 0) ? dy / length : 0, (length > 0) ? -dx / length : 0);
+            lengths.push(length);
+
+            perimeter += length;
+        }
+
+        var along = 0;
+
+        for (i = 0; i < count; i++)
+        {
+            next = (i + 1) % count;
+
+            var corner = [];
+
+            //  The normal at the start of the edge, then at its end.
+            for (var side = 0; side < 2; side++)
+            {
+                var nx = edgeNormals[i * 2];
+                var ny = edgeNormals[i * 2 + 1];
+                var other = (side === 0) ? (i + count - 1) % count : next;
+                var ox = edgeNormals[other * 2];
+                var oy = edgeNormals[other * 2 + 1];
+
+                if (smooth && nx * ox + ny * oy > CREASE)
+                {
+                    nx += ox;
+                    ny += oy;
+
+                    length = Math.sqrt(nx * nx + ny * ny) || 1;
+
+                    nx /= length;
+                    ny /= length;
+                }
+
+                corner.push(nx, ny);
+            }
+
+            var base = vertices.length / 3;
+            var x1 = outline[i * 2];
+            var y1 = outline[i * 2 + 1];
+            var x2 = outline[next * 2];
+            var y2 = outline[next * 2 + 1];
+            var u1 = along / (perimeter || 1);
+            var u2 = (along + lengths[i]) / (perimeter || 1);
+
+            vertices.push(x1, y1, half, x1, y1, -half, x2, y2, -half, x2, y2, half);
+            uvs.push(u1, 0, u1, 1, u2, 1, u2, 0);
+            normals.push(corner[0], corner[1], 0, corner[0], corner[1], 0, corner[2], corner[3], 0, corner[2], corner[3], 0);
+            indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+
+            along += lengths[i];
+        }
+    }
+
+    return new Geometry3D(vertices, uvs, indices, normals);
+};
+
+/**
+ * Creates a copy of a geometry in which every face is flat: each triangle
+ * has vertices of its own, and its own normal, so the light picks out each
+ * face, as it does on a low polygon model.
+ *
+ * The copy has three vertices for each triangle of the geometry, which must be no more than 65,535.
+ *
+ * @function Phaser.GameObjects.Geometry3D.Flat
+ * @static
+ * @since 4.3.0
+ *
+ * @param {Phaser.GameObjects.Geometry3D} geometry - The geometry to copy.
+ *
+ * @return {Phaser.GameObjects.Geometry3D} The new geometry.
+ */
+Geometry3D.Flat = function (geometry)
+{
+    var floats = new Float32Array(geometry.vertexData);
+    var bytes = new Uint8Array(geometry.vertexData);
+    var indices = geometry.indices;
+
+    var vertices = [];
+    var uvs = [];
+    var colors = [];
+
+    for (var i = 0; i < indices.length; i++)
+    {
+        var from = indices[i] * VERTEX_FLOATS;
+        var color = (from + 8) * 4;
+
+        vertices.push(floats[from], floats[from + 1], floats[from + 2]);
+        uvs.push(floats[from + 6], floats[from + 7]);
+        colors.push((bytes[color] << 16) | (bytes[color + 1] << 8) | bytes[color + 2]);
+    }
+
+    return new Geometry3D(vertices, uvs, null, null, colors);
+};
+
+/**
+ * Creates the ground of a terrain: a grid, 1 by 1, centered on the origin,
+ * with a vertex for each height you give, at that height.
+ *
+ * @function Phaser.GameObjects.Geometry3D.Terrain
+ * @static
+ * @since 4.3.0
+ *
+ * @param {(number[]|Float32Array)} heights - The height of each vertex, a row at a time, from the far side of the terrain to the near side, where a row runs along the x axis.
+ * @param {number} columns - The number of heights in a row, which is 2 or more.
+ * @param {number} rows - The number of rows, which is 2 or more.
+ *
+ * @return {Phaser.GameObjects.Geometry3D} The new geometry.
+ */
+Geometry3D.Terrain = function (heights, columns, rows)
+{
+    var vertices = [];
+    var uvs = [];
+    var indices = [];
+
+    for (var z = 0; z < rows; z++)
+    {
+        for (var x = 0; x < columns; x++)
+        {
+            vertices.push(x / (columns - 1) - 0.5, heights[z * columns + x], z / (rows - 1) - 0.5);
+            uvs.push(x / (columns - 1), z / (rows - 1));
+
+            if (x < columns - 1 && z < rows - 1)
+            {
+                var a = z * columns + x;
+
+                indices.push(a, a + columns, a + columns + 1, a, a + columns + 1, a + 1);
+            }
+        }
+    }
+
+    return new Geometry3D(vertices, uvs, indices);
+};
+
 module.exports = Geometry3D;
 
 
@@ -110093,13 +111308,22 @@ module.exports = Geometry3D;
  */
 
 var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
+var Vector3 = __webpack_require__(/*! ../../math/Vector3 */ "./math/Vector3.js");
+
+var TEMP_POINT = new Vector3();
 
 /**
  * @classdesc
  * A Light3D is a point light in a World3D. It lights the meshes around it, in
  * every direction, and fades to nothing at its radius.
  *
- * You don't create one directly. Call `World3D.addLight`.
+ * It can be a spot light too, which lights a cone, as a torch or a headlight
+ * does. See `setCone`, `setDirection` and `lookAt`.
+ *
+ * A light can follow a mesh, such as a rocket, a lantern in a hand, or the
+ * headlights of a car. See `startFollow`.
+ *
+ * You don't create one directly. Call `World3D.addLight` or `World3D.addSpotLight`.
  *
  * A world can hold any number of lights. Each frame, the `maxLights` of them
  * nearest to the camera are drawn.
@@ -110202,6 +111426,114 @@ var Light3D = new Class({
          * @since 4.3.0
          */
         this.sortDepth = 0;
+
+        /**
+         * Is this a spot light, which lights a cone, and not every direction? Set it with `setCone`.
+         *
+         * @name Phaser.GameObjects.Light3D#spot
+         * @type {boolean}
+         * @readonly
+         * @default false
+         * @since 4.3.0
+         */
+        this.spot = false;
+
+        /**
+         * The angle of the cone of a spot light, from one side of it to the other, in radians.
+         *
+         * @name Phaser.GameObjects.Light3D#cone
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.cone = 0;
+
+        /**
+         * How much of the cone of a spot light fades out towards its edge, from
+         * 0, for a hard edge, to 1, for a light which fades all the way from its middle.
+         *
+         * @name Phaser.GameObjects.Light3D#softness
+         * @type {number}
+         * @default 0.5
+         * @since 4.3.0
+         */
+        this.softness = 0.5;
+
+        /**
+         * The x component of the direction a spot light shines in. See `setDirection`.
+         *
+         * @name Phaser.GameObjects.Light3D#directionX
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.directionX = 0;
+
+        /**
+         * The y component of the direction a spot light shines in. The default is straight down.
+         *
+         * @name Phaser.GameObjects.Light3D#directionY
+         * @type {number}
+         * @default -1
+         * @since 4.3.0
+         */
+        this.directionY = -1;
+
+        /**
+         * The z component of the direction a spot light shines in.
+         *
+         * @name Phaser.GameObjects.Light3D#directionZ
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.directionZ = 0;
+
+        /**
+         * The mesh this light follows, if any. See `startFollow`.
+         *
+         * @name Phaser.GameObjects.Light3D#follow
+         * @type {?Phaser.GameObjects.Mesh3D}
+         * @readonly
+         * @default null
+         * @since 4.3.0
+         */
+        this.follow = null;
+
+        /**
+         * Where this light is, in the space of the mesh it follows, along the x axis.
+         *
+         * @name Phaser.GameObjects.Light3D#followX
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.followX = 0;
+
+        /**
+         * Where this light is, in the space of the mesh it follows, along the y axis.
+         *
+         * @name Phaser.GameObjects.Light3D#followY
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.followY = 0;
+
+        /**
+         * Where this light is, in the space of the mesh it follows, along the z axis.
+         *
+         * @name Phaser.GameObjects.Light3D#followZ
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.followZ = 0;
+
+        //  The direction it shines in the world, with a length of 1, which the world draws it with.
+        this._directionX = 0;
+        this._directionY = -1;
+        this._directionZ = 0;
     },
 
     /**
@@ -110291,6 +111623,190 @@ var Light3D = new Class({
         this.visible = value;
 
         return this;
+    },
+
+    /**
+     * Makes this a spot light, which lights a cone, or a point light again.
+     *
+     * A world with a spot light draws its lights with a slightly longer
+     * shader. A world with none isn't slowed by them.
+     *
+     * @method Phaser.GameObjects.Light3D#setCone
+     * @since 4.3.0
+     *
+     * @param {number} [angle=0.8] - The angle of the cone, from one side to the other, in radians. 0 makes this a point light again.
+     * @param {number} [softness=0.5] - How much of the cone fades out towards its edge, from 0, for a hard edge, to 1.
+     *
+     * @return {this} This light.
+     */
+    setCone: function (angle, softness)
+    {
+        if (angle === undefined) { angle = 0.8; }
+        if (softness === undefined) { softness = 0.5; }
+
+        this.cone = angle;
+        this.softness = softness;
+        this.spot = (angle > 0);
+
+        return this;
+    },
+
+    /**
+     * Sets the direction a spot light shines in. It needs no set length.
+     *
+     * If the light follows a mesh, the direction is in the space of the mesh,
+     * and turns with it: 0, 0, -1 is the way the mesh faces.
+     *
+     * @method Phaser.GameObjects.Light3D#setDirection
+     * @since 4.3.0
+     *
+     * @param {number} x - The x component of the direction.
+     * @param {number} y - The y component of the direction.
+     * @param {number} z - The z component of the direction.
+     *
+     * @return {this} This light.
+     */
+    setDirection: function (x, y, z)
+    {
+        this.directionX = x;
+        this.directionY = y;
+        this.directionZ = z;
+
+        return this;
+    },
+
+    /**
+     * Points a spot light at a position in the world, from where the light is now.
+     *
+     * @method Phaser.GameObjects.Light3D#lookAt
+     * @since 4.3.0
+     *
+     * @param {number} x - The x position to shine at.
+     * @param {number} y - The y position to shine at.
+     * @param {number} z - The z position to shine at.
+     *
+     * @return {this} This light.
+     */
+    lookAt: function (x, y, z)
+    {
+        var mesh = this.follow;
+
+        if (mesh && mesh.world)
+        {
+            //  Its direction is in the space of the mesh it follows.
+            var point = mesh.getLocalPoint(x, y, z, TEMP_POINT);
+
+            return this.setDirection(point.x - this.followX, point.y - this.followY, point.z - this.followZ);
+        }
+
+        return this.setDirection(x - this.x, y - this.y, z - this.z);
+    },
+
+    /**
+     * Makes this light follow a mesh: it is moved to the mesh each frame, before the world is drawn.
+     *
+     * The offset is in the space of the mesh, so it turns and scales with it,
+     * as a child of the mesh would: an offset of 0, 0, -2 is 2 units in front of the mesh.
+     * A spot light turns with the mesh too. See `setDirection`.
+     *
+     * The light stops following if the mesh is destroyed.
+     *
+     * @method Phaser.GameObjects.Light3D#startFollow
+     * @since 4.3.0
+     *
+     * @param {Phaser.GameObjects.Mesh3D} mesh - The mesh to follow.
+     * @param {number} [offsetX=0] - Where the light is, in the space of the mesh, along the x axis.
+     * @param {number} [offsetY=0] - Where the light is, in the space of the mesh, along the y axis.
+     * @param {number} [offsetZ=0] - Where the light is, in the space of the mesh, along the z axis.
+     *
+     * @return {this} This light.
+     */
+    startFollow: function (mesh, offsetX, offsetY, offsetZ)
+    {
+        if (offsetX === undefined) { offsetX = 0; }
+        if (offsetY === undefined) { offsetY = 0; }
+        if (offsetZ === undefined) { offsetZ = 0; }
+
+        this.follow = mesh;
+        this.followX = offsetX;
+        this.followY = offsetY;
+        this.followZ = offsetZ;
+
+        return this.update();
+    },
+
+    /**
+     * Stops this light from following a mesh. It stays where it is.
+     *
+     * @method Phaser.GameObjects.Light3D#stopFollow
+     * @since 4.3.0
+     *
+     * @return {this} This light.
+     */
+    stopFollow: function ()
+    {
+        this.follow = null;
+
+        return this;
+    },
+
+    /**
+     * Moves this light to the mesh it follows, and works out the direction
+     * it shines in. The world calls this before it draws.
+     *
+     * @method Phaser.GameObjects.Light3D#update
+     * @private
+     * @since 4.3.0
+     *
+     * @return {this} This light.
+     */
+    update: function ()
+    {
+        var mesh = this.follow;
+
+        var x = this.directionX;
+        var y = this.directionY;
+        var z = this.directionZ;
+
+        if (mesh)
+        {
+            if (mesh.world)
+            {
+                var m = mesh.getWorldMatrix();
+
+                var dx = m[0] * x + m[1] * y + m[2] * z;
+                var dy = m[4] * x + m[5] * y + m[6] * z;
+                var dz = m[8] * x + m[9] * y + m[10] * z;
+
+                x = dx;
+                y = dy;
+                z = dz;
+
+                var fx = this.followX;
+                var fy = this.followY;
+                var fz = this.followZ;
+
+                this.x = m[0] * fx + m[1] * fy + m[2] * fz + m[3];
+                this.y = m[4] * fx + m[5] * fy + m[6] * fz + m[7];
+                this.z = m[8] * fx + m[9] * fy + m[10] * fz + m[11];
+            }
+            else
+            {
+                //  The mesh has been destroyed.
+                this.follow = null;
+            }
+        }
+
+        var length = Math.sqrt(x * x + y * y + z * z);
+
+        if (length > 0)
+        {
+            this._directionX = x / length;
+            this._directionY = y / length;
+            this._directionZ = z / length;
+        }
+
+        return this;
     }
 
 });
@@ -110314,6 +111830,70 @@ module.exports = Light3D;
 
 var BlendModes = __webpack_require__(/*! ../../renderer/BlendModes */ "./renderer/BlendModes.js");
 var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
+var Vector3 = __webpack_require__(/*! ../../math/Vector3 */ "./math/Vector3.js");
+
+//  What a mesh with no children holds in its `children` property. It is shared, and can't be added to.
+var NO_CHILDREN = Object.freeze([]);
+
+//  The matrix of a mesh which has no parent and no children, which is worked out when it's asked for, and not kept.
+var TEMP_MATRIX = new Float64Array(12);
+
+//  The inverse of the top left of a matrix.
+var TEMP_INVERSE = new Float64Array(9);
+
+var TEMP_POINT = new Vector3();
+
+/**
+ * Inverts the rotation and scale of a matrix: its first three columns, each
+ * multiplied by a size.
+ *
+ * @ignore
+ *
+ * @param {Float64Array} m - The matrix, as three rows of four.
+ * @param {number} w - What the first column is multiplied by.
+ * @param {number} h - What the second column is multiplied by.
+ * @param {number} d - What the third column is multiplied by.
+ * @param {Float64Array} out - The nine values of the inverse, in rows.
+ *
+ * @return {boolean} `false` if it can't be inverted, as when a scale is 0.
+ */
+var Invert = function (m, w, h, d, out)
+{
+    var a00 = m[0] * w;
+    var a01 = m[1] * h;
+    var a02 = m[2] * d;
+    var a10 = m[4] * w;
+    var a11 = m[5] * h;
+    var a12 = m[6] * d;
+    var a20 = m[8] * w;
+    var a21 = m[9] * h;
+    var a22 = m[10] * d;
+
+    var c0 = a11 * a22 - a12 * a21;
+    var c1 = a12 * a20 - a10 * a22;
+    var c2 = a10 * a21 - a11 * a20;
+
+    var det = a00 * c0 + a01 * c1 + a02 * c2;
+
+    if (det === 0 || isNaN(det))
+    {
+        return false;
+    }
+
+    det = 1 / det;
+
+    out[0] = c0 * det;
+    out[1] = (a02 * a21 - a01 * a22) * det;
+    out[2] = (a01 * a12 - a02 * a11) * det;
+    out[3] = c1 * det;
+    out[4] = (a00 * a22 - a02 * a20) * det;
+    out[5] = (a02 * a10 - a00 * a12) * det;
+    out[6] = c2 * det;
+    out[7] = (a01 * a20 - a00 * a21) * det;
+    out[8] = (a00 * a11 - a01 * a10) * det;
+
+    return true;
+};
 
 /**
  * @classdesc
@@ -110330,6 +111910,14 @@ var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
  * Meshes which share a geometry and a texture are drawn together in one draw
  * call, however many there are, and a mesh which doesn't change costs nothing
  * to draw again. To keep that speed, use frames of one texture atlas where you can.
+ *
+ * A mesh can be the parent of other meshes: give it children with `add`, and
+ * they move, turn and scale with it, as the turret of a tank does with its
+ * hull, and the barrel with the turret. The position, rotation and scale of
+ * a child are then measured from its parent. A mesh with no geometry, from
+ * `World3D.addContainer`, draws nothing, and is there to hold children.
+ * `getWorldPosition`, `getWorldPoint` and `getBounds` say where a mesh is in
+ * the world, whatever it is a child of.
  *
  * To move a mesh with a physics library, such as Crashcat, step the library
  * yourself, then give each mesh the position and quaternion of its body with
@@ -110547,6 +112135,59 @@ var Mesh3D = new Class({
          */
         this.sortDepth = 0;
 
+        /**
+         * The mesh this mesh is a child of, if any. It moves, turns and scales with its parent.
+         *
+         * Set it with the `add` method of the parent.
+         *
+         * @name Phaser.GameObjects.Mesh3D#parent
+         * @type {?Phaser.GameObjects.Mesh3D}
+         * @readonly
+         * @default null
+         * @since 4.3.0
+         */
+        this.parent = null;
+
+        /**
+         * The children of this mesh. Don't change this array: use `add` and `remove`.
+         *
+         * @name Phaser.GameObjects.Mesh3D#children
+         * @type {Phaser.GameObjects.Mesh3D[]}
+         * @readonly
+         * @since 4.3.0
+         */
+        this.children = NO_CHILDREN;
+
+        /**
+         * How much this mesh glows, when its world has a glow. See `setGlow`.
+         *
+         * @name Phaser.GameObjects.Mesh3D#glow
+         * @type {number}
+         * @readonly
+         * @default 0
+         * @since 4.3.0
+         */
+        this.glow = 0;
+
+        /**
+         * Is this mesh a decal, drawn on top of the surface it lies on? See `World3D.addDecal`.
+         *
+         * @name Phaser.GameObjects.Mesh3D#decal
+         * @type {boolean}
+         * @readonly
+         * @default false
+         * @since 4.3.0
+         */
+        this.decal = false;
+
+        //  The matrix which takes this mesh to the world, as three rows of four,
+        //  without its size. It is only kept by a mesh with a parent or children.
+        this._matrix = null;
+        this._matrixDirty = true;
+
+        //  The cell of the culling grid this mesh was last put in.
+        this._cell = '';
+
         //  The transform. These are read and set through the properties below.
 
         this._x = x;
@@ -110622,6 +112263,659 @@ var Mesh3D = new Class({
     },
 
     /**
+     * Marks this mesh as moved, and so each of its children too.
+     *
+     * @method Phaser.GameObjects.Mesh3D#setMoved
+     * @private
+     * @since 4.3.0
+     */
+    setMoved: function ()
+    {
+        this._matrixDirty = true;
+
+        this.setDirty();
+
+        var children = this.children;
+
+        for (var i = 0; i < children.length; i++)
+        {
+            children[i].setMoved();
+        }
+    },
+
+    /**
+     * Gets the matrix which takes this mesh to the world, as three rows of
+     * four values: its position, rotation and scale, and those of its parents,
+     * but not its size.
+     *
+     * The matrix belongs to the mesh, or is shared, so read it and don't keep it.
+     *
+     * @method Phaser.GameObjects.Mesh3D#getWorldMatrix
+     * @private
+     * @since 4.3.0
+     *
+     * @return {Float64Array} The matrix.
+     */
+    getWorldMatrix: function ()
+    {
+        var parent = this.parent;
+        var m = TEMP_MATRIX;
+
+        if (parent || this.children.length > 0)
+        {
+            m = this._matrix;
+
+            if (!m)
+            {
+                m = new Float64Array(12);
+
+                this._matrix = m;
+                this._matrixDirty = true;
+            }
+
+            if (!this._matrixDirty)
+            {
+                return m;
+            }
+
+            this._matrixDirty = false;
+        }
+
+        var x = this._qx;
+        var y = this._qy;
+        var z = this._qz;
+        var w = this._qw;
+
+        var x2 = x + x;
+        var y2 = y + y;
+        var z2 = z + z;
+
+        var xx = x * x2;
+        var xy = x * y2;
+        var xz = x * z2;
+        var yy = y * y2;
+        var yz = y * z2;
+        var zz = z * z2;
+        var wx = w * x2;
+        var wy = w * y2;
+        var wz = w * z2;
+
+        var sx = this._scaleX;
+        var sy = this._scaleY;
+        var sz = this._scaleZ;
+
+        m[0] = (1 - (yy + zz)) * sx;
+        m[1] = (xy - wz) * sy;
+        m[2] = (xz + wy) * sz;
+        m[3] = this._x;
+
+        m[4] = (xy + wz) * sx;
+        m[5] = (1 - (xx + zz)) * sy;
+        m[6] = (yz - wx) * sz;
+        m[7] = this._y;
+
+        m[8] = (xz - wy) * sx;
+        m[9] = (yz + wx) * sy;
+        m[10] = (1 - (xx + yy)) * sz;
+        m[11] = this._z;
+
+        if (parent)
+        {
+            var p = parent.getWorldMatrix();
+
+            for (var i = 0; i < 4; i++)
+            {
+                var a = m[i];
+                var b = m[4 + i];
+                var c = m[8 + i];
+
+                m[i] = p[0] * a + p[1] * b + p[2] * c;
+                m[4 + i] = p[4] * a + p[5] * b + p[6] * c;
+                m[8 + i] = p[8] * a + p[9] * b + p[10] * c;
+            }
+
+            m[3] += p[3];
+            m[7] += p[7];
+            m[11] += p[11];
+        }
+
+        return m;
+    },
+
+    /**
+     * Is this mesh seen? It is if it is visible, and each of its parents is.
+     *
+     * @method Phaser.GameObjects.Mesh3D#isShown
+     * @since 4.3.0
+     *
+     * @return {boolean} `true` if this mesh, and each of its parents, is visible.
+     */
+    isShown: function ()
+    {
+        if (!this._visible)
+        {
+            return false;
+        }
+
+        var mesh = this.parent;
+
+        while (mesh)
+        {
+            if (!mesh._visible)
+            {
+                return false;
+            }
+
+            mesh = mesh.parent;
+        }
+
+        return true;
+    },
+
+    /**
+     * Makes a mesh, or each of an array of them, a child of this mesh.
+     *
+     * A child moves, turns and scales with its parent, and is hidden when its
+     * parent is. Its position, rotation and scale are then measured from the
+     * parent: a child at 0, 1, 0 sits 1 unit above the middle of its parent,
+     * along the y axis of the parent, wherever that points. The size of the
+     * parent, from `setSize` or an `add` method of the world, doesn't change its
+     * children. Its scale does.
+     *
+     * A child can have children of its own, to any depth. A mesh has one
+     * parent: adding it to another takes it from the first. Destroying a
+     * parent destroys its children.
+     *
+     * A child keeps its own place in the batches of the world, so 1,000 tanks
+     * of five parts each are still five draw calls.
+     *
+     * @method Phaser.GameObjects.Mesh3D#add
+     * @since 4.3.0
+     *
+     * @param {(Phaser.GameObjects.Mesh3D|Phaser.GameObjects.Mesh3D[])} child - The mesh, or meshes, to add. Each must be in the same world as this mesh.
+     *
+     * @return {this} This mesh.
+     */
+    add: function (child)
+    {
+        if (Array.isArray(child))
+        {
+            for (var i = 0; i < child.length; i++)
+            {
+                this.add(child[i]);
+            }
+
+            return this;
+        }
+
+        if (!child || child === this || !this.world || child.world !== this.world || child.parent === this || child === this.world.sky)
+        {
+            return this;
+        }
+
+        //  A mesh can't be the child of one of its own children.
+        var mesh = this.parent;
+
+        while (mesh)
+        {
+            if (mesh === child)
+            {
+                return this;
+            }
+
+            mesh = mesh.parent;
+        }
+
+        if (child.parent)
+        {
+            child.parent.remove(child);
+        }
+
+        if (this.children === NO_CHILDREN)
+        {
+            this.children = [];
+        }
+
+        this.children.push(child);
+
+        child.parent = this;
+
+        child.setMoved();
+
+        return this;
+    },
+
+    /**
+     * Takes a child from this mesh. The child stays in the world, with no
+     * parent, so its position, rotation and scale are then measured from the world.
+     *
+     * To keep it where it is, read its `getWorldPosition` first, and set its position to that after.
+     *
+     * @method Phaser.GameObjects.Mesh3D#remove
+     * @since 4.3.0
+     *
+     * @param {Phaser.GameObjects.Mesh3D} child - The child to take from this mesh.
+     *
+     * @return {this} This mesh.
+     */
+    remove: function (child)
+    {
+        var index = this.children.indexOf(child);
+
+        if (index !== -1)
+        {
+            this.children.splice(index, 1);
+
+            if (this.children.length === 0)
+            {
+                this.children = NO_CHILDREN;
+            }
+
+            child.parent = null;
+
+            child.setMoved();
+        }
+
+        return this;
+    },
+
+    /**
+     * Gets the position of this mesh in the world, which isn't its `x`, `y` and `z` if it has a parent.
+     *
+     * @method Phaser.GameObjects.Mesh3D#getWorldPosition
+     * @since 4.3.0
+     *
+     * @param {Phaser.Math.Vector3} [out] - A Vector3, or any object, to hold the result. If not given, a Vector3 is created.
+     *
+     * @return {Phaser.Math.Vector3} The position of this mesh in the world.
+     */
+    getWorldPosition: function (out)
+    {
+        return this.getWorldPoint(0, 0, 0, out);
+    },
+
+    /**
+     * Takes a point from the space of this mesh to the world: where a child at that position would be.
+     *
+     * Use it to find the end of a barrel, the tip of a wing, or a seat in a car.
+     * The size of the mesh isn't part of its space, so the end of a barrel
+     * which is 3 long, with its middle at the mesh, is at 0, 0, -1.5.
+     *
+     * @method Phaser.GameObjects.Mesh3D#getWorldPoint
+     * @since 4.3.0
+     *
+     * @param {number} x - The x position of the point, in the space of this mesh.
+     * @param {number} y - The y position of the point, in the space of this mesh.
+     * @param {number} z - The z position of the point, in the space of this mesh.
+     * @param {Phaser.Math.Vector3} [out] - A Vector3, or any object, to hold the result. If not given, a Vector3 is created.
+     *
+     * @return {Phaser.Math.Vector3} The point, in the world.
+     */
+    getWorldPoint: function (x, y, z, out)
+    {
+        if (out === undefined) { out = new Vector3(); }
+
+        var m = this.getWorldMatrix();
+
+        out.x = m[0] * x + m[1] * y + m[2] * z + m[3];
+        out.y = m[4] * x + m[5] * y + m[6] * z + m[7];
+        out.z = m[8] * x + m[9] * y + m[10] * z + m[11];
+
+        return out;
+    },
+
+    /**
+     * Takes a point from the world to the space of this mesh: the position a
+     * child of this mesh would need, to be at that point. See `getWorldPoint`.
+     *
+     * @method Phaser.GameObjects.Mesh3D#getLocalPoint
+     * @since 4.3.0
+     *
+     * @param {number} x - The x position of the point, in the world.
+     * @param {number} y - The y position of the point, in the world.
+     * @param {number} z - The z position of the point, in the world.
+     * @param {Phaser.Math.Vector3} [out] - A Vector3, or any object, to hold the result. If not given, a Vector3 is created.
+     *
+     * @return {Phaser.Math.Vector3} The point, in the space of this mesh.
+     */
+    getLocalPoint: function (x, y, z, out)
+    {
+        if (out === undefined) { out = new Vector3(); }
+
+        var m = this.getWorldMatrix();
+        var inverse = TEMP_INVERSE;
+
+        x -= m[3];
+        y -= m[7];
+        z -= m[11];
+
+        if (Invert(m, 1, 1, 1, inverse))
+        {
+            out.x = inverse[0] * x + inverse[1] * y + inverse[2] * z;
+            out.y = inverse[3] * x + inverse[4] * y + inverse[5] * z;
+            out.z = inverse[6] * x + inverse[7] * y + inverse[8] * z;
+        }
+        else
+        {
+            out.x = 0;
+            out.y = 0;
+            out.z = 0;
+        }
+
+        return out;
+    },
+
+    /**
+     * Gets the direction this mesh faces in the world, with a length of 1.
+     *
+     * A mesh faces along its own z axis, towards the negative, as the camera
+     * does. So a mesh with no rotation faces 0, 0, -1, and `lookAt` turns this
+     * direction towards a point.
+     *
+     * @method Phaser.GameObjects.Mesh3D#getForward
+     * @since 4.3.0
+     *
+     * @param {Phaser.Math.Vector3} [out] - A Vector3, or any object, to hold the result. If not given, a Vector3 is created.
+     *
+     * @return {Phaser.Math.Vector3} The direction this mesh faces.
+     */
+    getForward: function (out)
+    {
+        if (out === undefined) { out = new Vector3(); }
+
+        var m = this.getWorldMatrix();
+
+        var x = -m[2];
+        var y = -m[6];
+        var z = -m[10];
+
+        var length = Math.sqrt(x * x + y * y + z * z) || 1;
+
+        out.x = x / length;
+        out.y = y / length;
+        out.z = z / length;
+
+        return out;
+    },
+
+    /**
+     * Turns this mesh to face a point in the world, by setting its rotation around its x and y axes.
+     *
+     * It faces along its own z axis, towards the negative. See `getForward`.
+     *
+     * @method Phaser.GameObjects.Mesh3D#lookAt
+     * @since 4.3.0
+     *
+     * @param {number} x - The x position to face, in the world.
+     * @param {number} y - The y position to face, in the world.
+     * @param {number} z - The z position to face, in the world.
+     *
+     * @return {this} This mesh.
+     */
+    lookAt: function (x, y, z)
+    {
+        if (this.parent)
+        {
+            //  The rotation of a child is measured from its parent.
+            var point = this.parent.getLocalPoint(x, y, z, TEMP_POINT);
+
+            x = point.x;
+            y = point.y;
+            z = point.z;
+        }
+
+        x -= this._x;
+        y -= this._y;
+        z -= this._z;
+
+        //  Straight up or down, it keeps facing along the z axis.
+        return this.setRotation(Math.atan2(y, Math.sqrt(x * x + z * z)), (x === 0 && z === 0) ? 0 : Math.atan2(-x, -z), 0);
+    },
+
+    /**
+     * Gets the bounds of this mesh in the world: a box, in line with the axes
+     * of the world, around its geometry, and around its children.
+     *
+     * Use it to find how big a model is, where its top is, or if two things may touch.
+     *
+     * @method Phaser.GameObjects.Mesh3D#getBounds
+     * @since 4.3.0
+     *
+     * @param {Phaser.Types.GameObjects.World3D.Bounds3D} [out] - An object to hold the result. If not given, one is created.
+     * @param {boolean} [includeChildren=true] - Are the children of this mesh, and theirs, inside the bounds?
+     *
+     * @return {Phaser.Types.GameObjects.World3D.Bounds3D} The bounds of this mesh.
+     */
+    getBounds: function (out, includeChildren)
+    {
+        if (out === undefined) { out = {}; }
+        if (includeChildren === undefined) { includeChildren = true; }
+
+        out.minX = Infinity;
+        out.minY = Infinity;
+        out.minZ = Infinity;
+        out.maxX = -Infinity;
+        out.maxY = -Infinity;
+        out.maxZ = -Infinity;
+
+        this.expandBounds(out, includeChildren);
+
+        if (out.minX === Infinity)
+        {
+            //  It has nothing to draw, so its bounds are where it is.
+            var point = this.getWorldPosition(TEMP_POINT);
+
+            out.minX = point.x;
+            out.minY = point.y;
+            out.minZ = point.z;
+            out.maxX = point.x;
+            out.maxY = point.y;
+            out.maxZ = point.z;
+        }
+
+        return out;
+    },
+
+    /**
+     * Grows a bounds to hold this mesh.
+     *
+     * @method Phaser.GameObjects.Mesh3D#expandBounds
+     * @private
+     * @since 4.3.0
+     *
+     * @param {Phaser.Types.GameObjects.World3D.Bounds3D} out - The bounds to grow.
+     * @param {boolean} includeChildren - Grow it to hold the children of this mesh too?
+     */
+    expandBounds: function (out, includeChildren)
+    {
+        var geometry = this.geometry;
+
+        if (geometry)
+        {
+            var m = this.getWorldMatrix();
+            var min = geometry.min;
+            var max = geometry.max;
+
+            //  The middle of the geometry, and half its size.
+            var cx = (min[0] + max[0]) * 0.5 * this._width;
+            var cy = (min[1] + max[1]) * 0.5 * this._height;
+            var cz = (min[2] + max[2]) * 0.5 * this._depth;
+
+            var hx = Math.abs((max[0] - min[0]) * 0.5 * this._width);
+            var hy = Math.abs((max[1] - min[1]) * 0.5 * this._height);
+            var hz = Math.abs((max[2] - min[2]) * 0.5 * this._depth);
+
+            var middle = m[0] * cx + m[1] * cy + m[2] * cz + m[3];
+            var half = Math.abs(m[0]) * hx + Math.abs(m[1]) * hy + Math.abs(m[2]) * hz;
+
+            out.minX = Math.min(out.minX, middle - half);
+            out.maxX = Math.max(out.maxX, middle + half);
+
+            middle = m[4] * cx + m[5] * cy + m[6] * cz + m[7];
+            half = Math.abs(m[4]) * hx + Math.abs(m[5]) * hy + Math.abs(m[6]) * hz;
+
+            out.minY = Math.min(out.minY, middle - half);
+            out.maxY = Math.max(out.maxY, middle + half);
+
+            middle = m[8] * cx + m[9] * cy + m[10] * cz + m[11];
+            half = Math.abs(m[8]) * hx + Math.abs(m[9]) * hy + Math.abs(m[10]) * hz;
+
+            out.minZ = Math.min(out.minZ, middle - half);
+            out.maxZ = Math.max(out.maxZ, middle + half);
+        }
+
+        if (includeChildren)
+        {
+            var children = this.children;
+
+            for (var i = 0; i < children.length; i++)
+            {
+                children[i].expandBounds(out, true);
+            }
+        }
+    },
+
+    /**
+     * How far this mesh reaches from its position in the world, at the most.
+     *
+     * @method Phaser.GameObjects.Mesh3D#getRadius
+     * @private
+     * @since 4.3.0
+     *
+     * @return {number} The radius of a sphere, around the position of this mesh, which holds all of it.
+     */
+    getRadius: function ()
+    {
+        var geometry = this.geometry;
+
+        if (!geometry)
+        {
+            return 0;
+        }
+
+        var m = this.getWorldMatrix();
+        var min = geometry.min;
+        var max = geometry.max;
+
+        //  The furthest corner of its geometry, along each of its axes.
+        var x = Math.max(Math.abs(min[0]), Math.abs(max[0])) * Math.abs(this._width);
+        var y = Math.max(Math.abs(min[1]), Math.abs(max[1])) * Math.abs(this._height);
+        var z = Math.max(Math.abs(min[2]), Math.abs(max[2])) * Math.abs(this._depth);
+
+        return x * Math.sqrt(m[0] * m[0] + m[4] * m[4] + m[8] * m[8]) +
+            y * Math.sqrt(m[1] * m[1] + m[5] * m[5] + m[9] * m[9]) +
+            z * Math.sqrt(m[2] * m[2] + m[6] * m[6] + m[10] * m[10]);
+    },
+
+    /**
+     * Makes a copy of this mesh, in the same world, with the same parent. Its
+     * children are copied too, and theirs, so one call copies a whole model.
+     *
+     * The copy shares the geometry and the texture, so it is drawn in the same draw call.
+     * Its `data` is the same object, and it has no `body`.
+     *
+     * @method Phaser.GameObjects.Mesh3D#clone
+     * @since 4.3.0
+     *
+     * @return {this} The copy, or `null` if this mesh has been removed from its world.
+     */
+    clone: function ()
+    {
+        var world = this.world;
+
+        if (!world)
+        {
+            return null;
+        }
+
+        var mesh = new this.constructor(world, this.geometry, this._x, this._y, this._z);
+
+        world.meshes.push(mesh);
+
+        mesh.copy(this);
+
+        if (this.parent)
+        {
+            this.parent.add(mesh);
+        }
+
+        var children = this.children;
+        var total = children.length;
+
+        for (var i = 0; i < total; i++)
+        {
+            //  The copy of a child starts as a child of this mesh.
+            mesh.add(children[i].clone());
+        }
+
+        return mesh;
+    },
+
+    /**
+     * Copies the rotation, scale, size, texture and look of another mesh to this one.
+     *
+     * @method Phaser.GameObjects.Mesh3D#copy
+     * @private
+     * @since 4.3.0
+     *
+     * @param {Phaser.GameObjects.Mesh3D} source - The mesh to copy.
+     */
+    copy: function (source)
+    {
+        this.name = source.name;
+        this.data = source.data;
+
+        this.texture = source.texture;
+        this.frame = source.frame;
+
+        this.lighting = source.lighting;
+        this.doubleSided = source.doubleSided;
+        this.transparent = source.transparent;
+        this.reflection = source.reflection;
+        this.castShadow = source.castShadow;
+        this.blendMode = source.blendMode;
+        this.glow = source.glow;
+        this.decal = source.decal;
+
+        this._rotationX = source._rotationX;
+        this._rotationY = source._rotationY;
+        this._rotationZ = source._rotationZ;
+
+        this._qx = source._qx;
+        this._qy = source._qy;
+        this._qz = source._qz;
+        this._qw = source._qw;
+
+        this._scaleX = source._scaleX;
+        this._scaleY = source._scaleY;
+        this._scaleZ = source._scaleZ;
+
+        this._width = source._width;
+        this._height = source._height;
+        this._depth = source._depth;
+
+        this._source = source._source;
+
+        this._u = source._u;
+        this._v = source._v;
+        this._uw = source._uw;
+        this._vh = source._vh;
+
+        this._repeatX = source._repeatX;
+        this._repeatY = source._repeatY;
+        this._scrollX = source._scrollX;
+        this._scrollY = source._scrollY;
+
+        this._tint = source._tint;
+        this._alpha = source._alpha;
+        this._visible = source._visible;
+
+        this._matrixDirty = true;
+
+        this.setDirty(true);
+    },
+
+    /**
      * Sets the position of this mesh.
      *
      * @method Phaser.GameObjects.Mesh3D#setPosition
@@ -110643,7 +112937,7 @@ var Mesh3D = new Class({
         this._y = y;
         this._z = z;
 
-        this.setDirty();
+        this.setMoved();
 
         return this;
     },
@@ -110686,7 +112980,7 @@ var Mesh3D = new Class({
         this._qz = cx * cy * sz - sx * sy * cz;
         this._qw = cx * cy * cz + sx * sy * sz;
 
-        this.setDirty();
+        this.setMoved();
 
         return this;
     },
@@ -110713,7 +113007,7 @@ var Mesh3D = new Class({
         this._qz = z;
         this._qw = w;
 
-        this.setDirty();
+        this.setMoved();
 
         return this;
     },
@@ -110765,7 +113059,7 @@ var Mesh3D = new Class({
             }
         }
 
-        this.setDirty();
+        this.setMoved();
 
         return this;
     },
@@ -110792,7 +113086,7 @@ var Mesh3D = new Class({
         this._scaleY = y;
         this._scaleZ = z;
 
-        this.setDirty();
+        this.setMoved();
 
         return this;
     },
@@ -111024,7 +113318,7 @@ var Mesh3D = new Class({
     {
         this._visible = value;
 
-        this.setDirty();
+        this.setMoved();
 
         return this;
     },
@@ -111135,6 +113429,68 @@ var Mesh3D = new Class({
     },
 
     /**
+     * Sets how much this mesh glows: how much of its color spreads past its
+     * edges, as light does from a lamp, a flame, lava or a laser bolt.
+     *
+     * The world must have a glow for it to show: call `World3D.setGlow`. A
+     * mesh which glows usually isn't lit, so call `setLighting(false)` too,
+     * or it only glows as brightly as its texture is drawn. What is in front
+     * of it hides its glow, as it hides the mesh.
+     *
+     * The amount can change every frame, to make a light flicker or pulse, at no cost.
+     *
+     * @method Phaser.GameObjects.Mesh3D#setGlow
+     * @since 4.3.0
+     *
+     * @param {number} [amount=1] - How much this mesh glows, from 0, for not at all, to 1.
+     *
+     * @return {this} This mesh.
+     */
+    setGlow: function (amount)
+    {
+        if (amount === undefined) { amount = 1; }
+
+        //  Meshes which glow are drawn in batches of their own.
+        var rebatch = ((this.glow > 0) !== (amount > 0));
+
+        this.glow = amount;
+
+        this.setDirty(rebatch);
+
+        return this;
+    },
+
+    /**
+     * Sets if this mesh is a decal: a mark on a surface, such as a scorch, a
+     * splash of blood, a bullet hole, a sign or a line on a road.
+     *
+     * A decal is drawn after the solid meshes of the world, on top of the
+     * surface it lies on, with no flicker where the two meet. Its texture
+     * can fade to nothing at its edges, and it needs no sorting, so decals
+     * which share a texture are one draw call, however many there are. It is
+     * lit, and shadowed, as the surface is. It casts no shadow.
+     *
+     * `World3D.addDecal` makes one, facing the way you give.
+     *
+     * @method Phaser.GameObjects.Mesh3D#setDecal
+     * @since 4.3.0
+     *
+     * @param {boolean} [value=true] - Is this mesh a decal?
+     *
+     * @return {this} This mesh.
+     */
+    setDecal: function (value)
+    {
+        if (value === undefined) { value = true; }
+
+        this.decal = value;
+
+        this.setDirty(true);
+
+        return this;
+    },
+
+    /**
      * Sets if this mesh casts a shadow.
      *
      * Shadows are cast by the directional light of the world, once they are
@@ -111169,13 +113525,18 @@ var Mesh3D = new Class({
      * @method Phaser.GameObjects.Mesh3D#setBlendMode
      * @since 4.3.0
      *
-     * @param {Phaser.BlendModes} value - The blend mode: `NORMAL`, `ADD`, `MULTIPLY` or `SCREEN`.
+     * @param {(string|Phaser.BlendModes|number)} value - The blend mode, or its name: `NORMAL`, `ADD`, `MULTIPLY` or `SCREEN`.
      *
      * @return {this} This mesh.
      */
     setBlendMode: function (value)
     {
-        this.blendMode = value;
+        if (typeof value === 'string')
+        {
+            value = BlendModes[value.toUpperCase()];
+        }
+
+        this.blendMode = (value === undefined) ? BlendModes.NORMAL : value;
 
         this.setDirty(true);
 
@@ -111222,13 +113583,42 @@ var Mesh3D = new Class({
      */
     writeInstance: function (f32, u32, offset)
     {
-        if (!this._visible)
+        var parent = this.parent;
+
+        if (!this._visible || (parent && !parent.isShown()))
         {
             //  All of its vertices land on one point, so nothing is drawn.
             for (var i = 0; i < 12; i++)
             {
                 f32[offset + i] = 0;
             }
+
+            return;
+        }
+
+        if (parent)
+        {
+            var m = this.getWorldMatrix();
+            var width = this._width;
+            var height = this._height;
+            var depth = this._depth;
+
+            f32[offset] = m[0] * width;
+            f32[offset + 1] = m[1] * height;
+            f32[offset + 2] = m[2] * depth;
+            f32[offset + 3] = m[3];
+
+            f32[offset + 4] = m[4] * width;
+            f32[offset + 5] = m[5] * height;
+            f32[offset + 6] = m[6] * depth;
+            f32[offset + 7] = m[7];
+
+            f32[offset + 8] = m[8] * width;
+            f32[offset + 9] = m[9] * height;
+            f32[offset + 10] = m[10] * depth;
+            f32[offset + 11] = m[11];
+
+            this.writeMaterial(f32, u32, offset);
 
             return;
         }
@@ -111303,10 +113693,10 @@ var Mesh3D = new Class({
         //  The bytes are read as red, green, blue and alpha.
         u32[offset + 20] = ((alpha << 24) | ((tint & 0xff) << 16) | (tint & 0xff00) | ((tint >> 16) & 0xff)) >>> 0;
 
-        //  The first byte is 255 if the mesh isn't lit, and the second if its texture repeats.
+        //  The first byte holds three bits. The first is set if the mesh isn't lit, and the second if its texture repeats.
         var tiles = (this._repeatX !== 1 || this._repeatY !== 1 || this._scrollX !== 0 || this._scrollY !== 0);
 
-        //  The third is 255 if the frame is the whole of a texture which the GPU
+        //  The third is set if the frame is the whole of a texture which the GPU
         //  repeats, as it does one with a power of two size. The shader then leaves
         //  the repeating to the GPU, which is the only way mipmaps stay free of
         //  a seam where the texture repeats. 10497 is gl.REPEAT.
@@ -111317,10 +113707,11 @@ var Mesh3D = new Class({
             this._u === 0 && this._uw === 1 && (this._v === 0 || this._v === 1) && Math.abs(this._vh) === 1
         );
 
-        //  The fourth is how much the mesh reflects.
+        //  The second byte is how much the mesh glows, and the fourth how much it reflects.
+        var glow = Math.max(0, Math.min(255, Math.round(this.glow * 255)));
         var reflection = Math.max(0, Math.min(255, Math.round(this.reflection * 255)));
 
-        u32[offset + 21] = (((this.lighting) ? 0 : 0xff) | ((tiles) ? 0xff00 : 0) | ((wraps) ? 0xff0000 : 0) | (reflection << 24)) >>> 0;
+        u32[offset + 21] = (((this.lighting) ? 0 : 1) | ((tiles) ? 2 : 0) | ((wraps) ? 4 : 0) | (glow << 8) | (reflection << 24)) >>> 0;
     },
 
     /**
@@ -111336,76 +113727,63 @@ var Mesh3D = new Class({
      * @param {number} directionX - The x component of the direction of the ray.
      * @param {number} directionY - The y component of the direction of the ray.
      * @param {number} directionZ - The z component of the direction of the ray.
+     * @param {Phaser.Math.Vector3} [normal] - A Vector3, or any object, to hold the direction the face the ray met points in, with a length of 1. It is only set if the ray meets this mesh.
      *
      * @return {number} How far along the ray it meets this mesh, as a multiple of the length of the direction, or -1 if it misses.
      */
-    intersectRay: function (originX, originY, originZ, directionX, directionY, directionZ)
+    intersectRay: function (originX, originY, originZ, directionX, directionY, directionZ, normal)
     {
-        if (!this._visible)
+        var geometry = this.geometry;
+
+        if (!geometry || !this.isShown())
         {
             return -1;
         }
 
-        //  Move the ray into the space of the geometry: undo the position,
-        //  then the rotation, with the inverse of the quaternion, then the scale.
+        //  Move the ray into the space of the geometry, with the inverse of the matrix of the mesh.
 
-        var px = originX - this._x;
-        var py = originY - this._y;
-        var pz = originZ - this._z;
+        var m = this.getWorldMatrix();
+        var inverse = TEMP_INVERSE;
 
-        var qx = -this._qx;
-        var qy = -this._qy;
-        var qz = -this._qz;
-        var qw = this._qw;
+        if (!Invert(m, this._width, this._height, this._depth, inverse))
+        {
+            return -1;
+        }
 
-        var sx = this._scaleX * this._width;
-        var sy = this._scaleY * this._height;
-        var sz = this._scaleZ * this._depth;
+        var px = originX - m[3];
+        var py = originY - m[7];
+        var pz = originZ - m[11];
 
-        //  Rotating v by q is v + 2 * cross(q, cross(q, v) + w * v).
-
-        var cx = qy * pz - qz * py + qw * px;
-        var cy = qz * px - qx * pz + qw * py;
-        var cz = qx * py - qy * px + qw * pz;
-
-        var ox = (px + 2 * (qy * cz - qz * cy)) / sx;
-        var oy = (py + 2 * (qz * cx - qx * cz)) / sy;
-        var oz = (pz + 2 * (qx * cy - qy * cx)) / sz;
-
-        cx = qy * directionZ - qz * directionY + qw * directionX;
-        cy = qz * directionX - qx * directionZ + qw * directionY;
-        cz = qx * directionY - qy * directionX + qw * directionZ;
-
-        var dx = (directionX + 2 * (qy * cz - qz * cy)) / sx;
-        var dy = (directionY + 2 * (qz * cx - qx * cz)) / sy;
-        var dz = (directionZ + 2 * (qx * cy - qy * cx)) / sz;
-
-        var min = this.geometry.min;
-        var max = this.geometry.max;
+        var min = geometry.min;
+        var max = geometry.max;
 
         var near = 0;
         var far = Infinity;
-
-        var origin = [ ox, oy, oz ];
-        var direction = [ dx, dy, dz ];
+        var axis = -1;
+        var side = 1;
 
         for (var i = 0; i < 3; i++)
         {
+            var row = i * 3;
+            var origin = inverse[row] * px + inverse[row + 1] * py + inverse[row + 2] * pz;
+            var direction = inverse[row] * directionX + inverse[row + 1] * directionY + inverse[row + 2] * directionZ;
+
             //  A flat geometry is given a little thickness, so a ray can meet it.
             var low = min[i];
             var high = Math.max(max[i], low + 0.0001);
 
-            if (direction[i] === 0)
+            if (direction === 0)
             {
-                if (origin[i] < low || origin[i] > high)
+                if (origin < low || origin > high)
                 {
                     return -1;
                 }
             }
             else
             {
-                var t1 = (low - origin[i]) / direction[i];
-                var t2 = (high - origin[i]) / direction[i];
+                var t1 = (low - origin) / direction;
+                var t2 = (high - origin) / direction;
+                var entered = -1;
 
                 if (t1 > t2)
                 {
@@ -111413,9 +113791,17 @@ var Mesh3D = new Class({
 
                     t1 = t2;
                     t2 = swap;
+
+                    entered = 1;
                 }
 
-                if (t1 > near) { near = t1; }
+                if (t1 > near)
+                {
+                    near = t1;
+                    axis = i;
+                    side = entered;
+                }
+
                 if (t2 < far) { far = t2; }
 
                 if (near > far)
@@ -111425,17 +113811,52 @@ var Mesh3D = new Class({
             }
         }
 
+        if (normal)
+        {
+            var nx = -directionX;
+            var ny = -directionY;
+            var nz = -directionZ;
+
+            if (axis !== -1)
+            {
+                //  A normal is turned by the transpose of the inverse: here, a row of it.
+                nx = inverse[axis * 3] * side;
+                ny = inverse[axis * 3 + 1] * side;
+                nz = inverse[axis * 3 + 2] * side;
+            }
+
+            var length = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+
+            normal.x = nx / length;
+            normal.y = ny / length;
+            normal.z = nz / length;
+        }
+
         return near;
     },
 
     /**
-     * Removes this mesh from its world, and destroys it.
+     * Removes this mesh from its world, and destroys it, and each of its children.
      *
      * @method Phaser.GameObjects.Mesh3D#destroy
      * @since 4.3.0
      */
     destroy: function ()
     {
+        var children = this.children;
+
+        while (children.length > 0)
+        {
+            children[children.length - 1].destroy();
+
+            children = this.children;
+        }
+
+        if (this.parent)
+        {
+            this.parent.remove(this);
+        }
+
         if (this.world)
         {
             this.world.remove(this);
@@ -111467,7 +113888,7 @@ var Mesh3D = new Class({
         {
             this._x = value;
 
-            this.setDirty();
+            this.setMoved();
         }
 
     },
@@ -111490,7 +113911,7 @@ var Mesh3D = new Class({
         {
             this._y = value;
 
-            this.setDirty();
+            this.setMoved();
         }
 
     },
@@ -111513,7 +113934,7 @@ var Mesh3D = new Class({
         {
             this._z = value;
 
-            this.setDirty();
+            this.setMoved();
         }
 
     },
@@ -111600,7 +114021,7 @@ var Mesh3D = new Class({
         {
             this._scaleX = value;
 
-            this.setDirty();
+            this.setMoved();
         }
 
     },
@@ -111624,7 +114045,7 @@ var Mesh3D = new Class({
         {
             this._scaleY = value;
 
-            this.setDirty();
+            this.setMoved();
         }
 
     },
@@ -111648,7 +114069,7 @@ var Mesh3D = new Class({
         {
             this._scaleZ = value;
 
-            this.setDirty();
+            this.setMoved();
         }
 
     },
@@ -111792,7 +114213,7 @@ var Mesh3D = new Class({
         {
             this._visible = value;
 
-            this.setDirty();
+            this.setMoved();
         }
 
     },
@@ -112986,11 +115407,65 @@ var ParticleEmitter3D = new Class({
         //  How far the camera is from this emitter, for sorting.
         this.sortDepth = 0;
 
+        /**
+         * The mesh this emitter follows, if any. See `startFollow`.
+         *
+         * @name Phaser.GameObjects.ParticleEmitter3D#follow
+         * @type {?Phaser.GameObjects.Mesh3D}
+         * @readonly
+         * @default null
+         * @since 4.3.0
+         */
+        this.follow = null;
+
+        /**
+         * Where this emitter is, in the space of the mesh it follows, along the x axis.
+         *
+         * @name Phaser.GameObjects.ParticleEmitter3D#followX
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.followX = 0;
+
+        /**
+         * Where this emitter is, in the space of the mesh it follows, along the y axis.
+         *
+         * @name Phaser.GameObjects.ParticleEmitter3D#followY
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.followY = 0;
+
+        /**
+         * Where this emitter is, in the space of the mesh it follows, along the z axis.
+         *
+         * @name Phaser.GameObjects.ParticleEmitter3D#followZ
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.followZ = 0;
+
+        /**
+         * How much the particles of this emitter glow, when its world has a glow. See `World3D.setGlow`.
+         *
+         * @name Phaser.GameObjects.ParticleEmitter3D#glow
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.glow = GetValue(config, 'glow', 0);
+
         //  The next particle to write, the particles which have changed, and the time since the last emission.
         this._next = 0;
         this._dirtyStart = Infinity;
         this._dirtyEnd = -1;
         this._counter = 0;
+
+        //  The time which has passed, but hasn't been used yet, while it follows a mesh.
+        this._delta = 0;
 
         this._colorStart = [ 1, 1, 1, 1 ];
         this._colorEnd = [ 1, 1, 1, 1 ];
@@ -112999,6 +115474,80 @@ var ParticleEmitter3D = new Class({
         this._textures = [ null ];
 
         this.setTexture(texture, GetValue(config, 'frame', null));
+    },
+
+    /**
+     * Makes this emitter follow a mesh: it is moved to the mesh each frame, and
+     * its particles are born along the way the mesh went, so a fast rocket
+     * leaves a trail with no gaps.
+     *
+     * The offset is in the space of the mesh, so it turns and scales with it,
+     * as a child of the mesh would: an offset of 0, 0, 2 is 2 units behind the mesh.
+     * The directions the particles are born in don't turn with the mesh.
+     *
+     * The emitter stops following if the mesh is destroyed.
+     *
+     * @method Phaser.GameObjects.ParticleEmitter3D#startFollow
+     * @since 4.3.0
+     *
+     * @param {Phaser.GameObjects.Mesh3D} mesh - The mesh to follow.
+     * @param {number} [offsetX=0] - Where the emitter is, in the space of the mesh, along the x axis.
+     * @param {number} [offsetY=0] - Where the emitter is, in the space of the mesh, along the y axis.
+     * @param {number} [offsetZ=0] - Where the emitter is, in the space of the mesh, along the z axis.
+     *
+     * @return {this} This emitter.
+     */
+    startFollow: function (mesh, offsetX, offsetY, offsetZ)
+    {
+        if (offsetX === undefined) { offsetX = 0; }
+        if (offsetY === undefined) { offsetY = 0; }
+        if (offsetZ === undefined) { offsetZ = 0; }
+
+        this.follow = mesh;
+        this.followX = offsetX;
+        this.followY = offsetY;
+        this.followZ = offsetZ;
+
+        if (mesh && mesh.world)
+        {
+            mesh.getWorldPoint(offsetX, offsetY, offsetZ, this);
+        }
+
+        return this;
+    },
+
+    /**
+     * Stops this emitter from following a mesh. It stays where it is.
+     *
+     * @method Phaser.GameObjects.ParticleEmitter3D#stopFollow
+     * @since 4.3.0
+     *
+     * @return {this} This emitter.
+     */
+    stopFollow: function ()
+    {
+        this.follow = null;
+
+        return this;
+    },
+
+    /**
+     * Sets how much the particles of this emitter glow, when its world has a glow. See `World3D.setGlow`.
+     *
+     * @method Phaser.GameObjects.ParticleEmitter3D#setGlow
+     * @since 4.3.0
+     *
+     * @param {number} [amount=1] - How much they glow, from 0, for not at all, to 1.
+     *
+     * @return {this} This emitter.
+     */
+    setGlow: function (amount)
+    {
+        if (amount === undefined) { amount = 1; }
+
+        this.glow = amount;
+
+        return this;
     },
 
     /**
@@ -113295,16 +115844,57 @@ var ParticleEmitter3D = new Class({
     },
 
     /**
-     * Moves the time of this emitter on, and emits the particles which are due.
+     * Updates this emitter. The world calls this each frame.
      *
-     * The world calls this each frame.
+     * An emitter which follows a mesh waits until the world is about to be
+     * drawn, so its particles are born where the mesh has moved to in this frame.
      *
      * @method Phaser.GameObjects.ParticleEmitter3D#update
      * @since 4.3.0
      *
-     * @param {number} delta - The delta time, in ms, elapsed since the last frame.
+     * @param {number} delta - The time since the last frame, in ms.
      */
     update: function (delta)
+    {
+        if (this.follow)
+        {
+            this._delta += delta;
+        }
+        else
+        {
+            this.step(delta);
+        }
+    },
+
+    /**
+     * Updates this emitter with the time it has been waiting to use. The world calls this before it draws.
+     *
+     * @method Phaser.GameObjects.ParticleEmitter3D#lateUpdate
+     * @private
+     * @since 4.3.0
+     */
+    lateUpdate: function ()
+    {
+        var delta = this._delta;
+
+        if (delta > 0)
+        {
+            this._delta = 0;
+
+            this.step(delta);
+        }
+    },
+
+    /**
+     * Moves time on for this emitter, and emits the particles which are due.
+     *
+     * @method Phaser.GameObjects.ParticleEmitter3D#step
+     * @private
+     * @since 4.3.0
+     *
+     * @param {number} delta - The time which has passed, in ms.
+     */
+    step: function (delta)
     {
         if (!this.active)
         {
@@ -113317,6 +115907,29 @@ var ParticleEmitter3D = new Class({
         {
             this.rebase();
         }
+
+        //  Where it was, and how far it has come since, if it follows a mesh.
+        var x = this.x;
+        var y = this.y;
+        var z = this.z;
+        var mesh = this.follow;
+
+        if (mesh)
+        {
+            if (mesh.world)
+            {
+                mesh.getWorldPoint(this.followX, this.followY, this.followZ, this);
+            }
+            else
+            {
+                //  The mesh has been destroyed.
+                this.follow = null;
+            }
+        }
+
+        x -= this.x;
+        y -= this.y;
+        z -= this.z;
 
         if (!this.emitting || this.frequency < 0)
         {
@@ -113344,8 +115957,11 @@ var ParticleEmitter3D = new Class({
         {
             this._counter -= frequency;
 
-            //  Each emission is born when it was due, not all at the end of the frame.
-            this.emitParticle(this.quantity, this.x, this.y, this.z, this._counter / 1000);
+            //  Each emission is born when it was due, not all at the end of the
+            //  frame, and where the emitter was then.
+            var back = (delta > 0) ? Math.min(1, this._counter / delta) : 0;
+
+            this.emitParticle(this.quantity, this.x + x * back, this.y + y * back, this.z + z * back, this._counter / 1000);
         }
     },
 
@@ -113450,6 +116066,7 @@ var ParticleEmitter3D = new Class({
         SetColor(this._colorEnd, tint.end, alpha.end);
 
         program.setUniform('uTime', this.time);
+        program.setUniform('uGlow', this.glow);
         program.setUniform('uSize', this._size);
         program.setUniform('uGravity', this._gravity);
         program.setUniform('uColorStart', this._colorStart);
@@ -113514,6 +116131,7 @@ var ParticleEmitter3D = new Class({
         this.vao = null;
         this.layout = null;
         this.data = null;
+        this.follow = null;
         this.frames = null;
         this.texture = null;
         this.world = null;
@@ -113522,6 +116140,220 @@ var ParticleEmitter3D = new Class({
 });
 
 module.exports = ParticleEmitter3D;
+
+
+/***/ },
+
+/***/ "./gameobjects/world3d/Terrain3D.js"
+/*!******************************************!*\
+  !*** ./gameobjects/world3d/Terrain3D.js ***!
+  \******************************************/
+(module, __unused_webpack_exports, __webpack_require__) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
+var Mesh3D = __webpack_require__(/*! ./Mesh3D */ "./gameobjects/world3d/Mesh3D.js");
+var Vector3 = __webpack_require__(/*! ../../math/Vector3 */ "./math/Vector3.js");
+
+var TEMP_POINT = new Vector3();
+
+/**
+ * @classdesc
+ * A Terrain3D is the ground of a World3D, as hills and valleys: a grid of
+ * heights, drawn as one mesh, in one draw call.
+ *
+ * You don't create one directly. Call `World3D.addTerrain`, with the heights
+ * as rows of numbers, or as the key of a texture which holds a heightmap.
+ *
+ * It is a Mesh3D, so it can be textured, tinted and lit as any other. Its
+ * texture covers it once: call `setTextureRepeat` to repeat it. Its
+ * `getHeightAt` method gives the height of the ground at any position, to
+ * stand a player, a car or a tree on it.
+ *
+ * @class Terrain3D
+ * @extends Phaser.GameObjects.Mesh3D
+ * @memberof Phaser.GameObjects
+ * @constructor
+ * @since 4.3.0
+ *
+ * @param {Phaser.GameObjects.World3D} world - The World3D this terrain belongs to.
+ * @param {Phaser.GameObjects.Geometry3D} geometry - The geometry this terrain draws, from `Geometry3D.Terrain`.
+ * @param {number} [x=0] - The x position of the middle of this terrain.
+ * @param {number} [y=0] - The y position of the lowest this terrain can be.
+ * @param {number} [z=0] - The z position of the middle of this terrain.
+ */
+var Terrain3D = new Class({
+
+    Extends: Mesh3D,
+
+    initialize:
+
+    function Terrain3D (world, geometry, x, y, z)
+    {
+        Mesh3D.call(this, world, geometry, x, y, z);
+
+        this.type = 'Terrain3D';
+
+        /**
+         * The heights of this terrain, a row at a time, from 0 to 1. A height of 1 is the `height` of the mesh.
+         *
+         * @name Phaser.GameObjects.Terrain3D#heights
+         * @type {Float32Array}
+         * @readonly
+         * @since 4.3.0
+         */
+        this.heights = null;
+
+        /**
+         * The number of heights in a row, which runs along the x axis.
+         *
+         * @name Phaser.GameObjects.Terrain3D#columns
+         * @type {number}
+         * @readonly
+         * @since 4.3.0
+         */
+        this.columns = 0;
+
+        /**
+         * The number of rows of heights, which run along the z axis.
+         *
+         * @name Phaser.GameObjects.Terrain3D#rows
+         * @type {number}
+         * @readonly
+         * @since 4.3.0
+         */
+        this.rows = 0;
+    },
+
+    /**
+     * Gets the height of the ground of this terrain under a position in the
+     * world: the y position of something which stands on it there.
+     *
+     * It is the height of the triangle which is drawn there, so nothing sinks
+     * into the ground or floats over it. A position which is off the terrain
+     * gives the height of the nearest edge of it. The terrain can be moved
+     * and scaled, but this doesn't allow for one which has been tilted.
+     *
+     * @method Phaser.GameObjects.Terrain3D#getHeightAt
+     * @since 4.3.0
+     *
+     * @param {number} x - The x position, in the world.
+     * @param {number} z - The z position, in the world.
+     *
+     * @return {number} The y position of the ground there, in the world.
+     */
+    getHeightAt: function (x, z)
+    {
+        var heights = this.heights;
+        var columns = this.columns;
+        var rows = this.rows;
+
+        if (!heights || !this.world)
+        {
+            return 0;
+        }
+
+        var point = this.getLocalPoint(x, 0, z, TEMP_POINT);
+
+        var localX = point.x;
+        var localZ = point.z;
+
+        //  Where it is on the grid, in cells.
+        var gridX = Math.max(0, Math.min(columns - 1, (localX / (this._width || 1) + 0.5) * (columns - 1)));
+        var gridZ = Math.max(0, Math.min(rows - 1, (localZ / (this._depth || 1) + 0.5) * (rows - 1)));
+
+        var cellX = Math.min(columns - 2, Math.floor(gridX));
+        var cellZ = Math.min(rows - 2, Math.floor(gridZ));
+
+        var fx = gridX - cellX;
+        var fz = gridZ - cellZ;
+
+        var index = cellZ * columns + cellX;
+
+        var h00 = heights[index];
+        var h10 = heights[index + 1];
+        var h01 = heights[index + columns];
+        var h11 = heights[index + columns + 1];
+
+        var height;
+
+        //  A cell is two triangles, which meet along the line from its first corner to its last.
+        if (fz >= fx)
+        {
+            height = h00 + (h01 - h00) * fz + (h11 - h01) * fx;
+        }
+        else
+        {
+            height = h00 + (h10 - h00) * fx + (h11 - h10) * fz;
+        }
+
+        return this.getWorldPoint(localX, height * this._height, localZ, TEMP_POINT).y;
+    },
+
+    /**
+     * Copies the heights and the look of another terrain to this one.
+     *
+     * @method Phaser.GameObjects.Terrain3D#copy
+     * @private
+     * @since 4.3.0
+     *
+     * @param {Phaser.GameObjects.Terrain3D} source - The terrain to copy.
+     */
+    copy: function (source)
+    {
+        this.heights = source.heights;
+        this.columns = source.columns;
+        this.rows = source.rows;
+
+        Mesh3D.prototype.copy.call(this, source);
+    },
+
+    /**
+     * Removes this terrain from its world, and destroys it, and its geometry, if no other mesh draws that.
+     *
+     * @method Phaser.GameObjects.Terrain3D#destroy
+     * @since 4.3.0
+     */
+    destroy: function ()
+    {
+        var world = this.world;
+        var geometry = this.geometry;
+
+        Mesh3D.prototype.destroy.call(this);
+
+        this.heights = null;
+
+        if (world && geometry && world.geometries)
+        {
+            var meshes = world.meshes;
+
+            for (var i = 0; i < meshes.length; i++)
+            {
+                if (meshes[i].geometry === geometry)
+                {
+                    return;
+                }
+            }
+
+            var key = 'terrain' + geometry.id;
+
+            if (world.geometries[key] === geometry)
+            {
+                delete world.geometries[key];
+
+                geometry.destroy();
+            }
+        }
+    }
+
+});
+
+module.exports = Terrain3D;
 
 
 /***/ },
@@ -113540,18 +116372,24 @@ module.exports = ParticleEmitter3D;
 
 var Batch3D = __webpack_require__(/*! ./Batch3D */ "./gameobjects/world3d/Batch3D.js");
 var Billboard3D = __webpack_require__(/*! ./Billboard3D */ "./gameobjects/world3d/Billboard3D.js");
+var BlendModes = __webpack_require__(/*! ../../renderer/BlendModes */ "./renderer/BlendModes.js");
 var Camera3D = __webpack_require__(/*! ./Camera3D */ "./gameobjects/world3d/Camera3D.js");
+var CanvasPool = __webpack_require__(/*! ../../display/canvas/CanvasPool */ "./display/canvas/CanvasPool.js");
 var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
 var DrawingContext = __webpack_require__(/*! ../../renderer/webgl/DrawingContext */ "./renderer/webgl/DrawingContext.js");
+var FollowControl3D = __webpack_require__(/*! ./FollowControl3D */ "./gameobjects/world3d/FollowControl3D.js");
 var FragmentShader = __webpack_require__(/*! ./shaders/World3D-frag */ "./gameobjects/world3d/shaders/World3D-frag.js");
 var FreeControl3D = __webpack_require__(/*! ./FreeControl3D */ "./gameobjects/world3d/FreeControl3D.js");
 var Geometry3D = __webpack_require__(/*! ./Geometry3D */ "./gameobjects/world3d/Geometry3D.js");
+var GlowFragmentShader = __webpack_require__(/*! ./shaders/Glow3D-frag */ "./gameobjects/world3d/shaders/Glow3D-frag.js");
+var GlowVertexShader = __webpack_require__(/*! ./shaders/Glow3D-vert */ "./gameobjects/world3d/shaders/Glow3D-vert.js");
 var Image = __webpack_require__(/*! ../image/Image */ "./gameobjects/image/Image.js");
 var Light3D = __webpack_require__(/*! ./Light3D */ "./gameobjects/world3d/Light3D.js");
 var Mesh3D = __webpack_require__(/*! ./Mesh3D */ "./gameobjects/world3d/Mesh3D.js");
 var OrbitControl3D = __webpack_require__(/*! ./OrbitControl3D */ "./gameobjects/world3d/OrbitControl3D.js");
 var ParticleEmitter3D = __webpack_require__(/*! ./ParticleEmitter3D */ "./gameobjects/world3d/ParticleEmitter3D.js");
 var ParticleShader = __webpack_require__(/*! ./shaders/Particles3D-vert */ "./gameobjects/world3d/shaders/Particles3D-vert.js");
+var Terrain3D = __webpack_require__(/*! ./Terrain3D */ "./gameobjects/world3d/Terrain3D.js");
 var UUID = __webpack_require__(/*! ../../utils/string/UUID */ "./utils/string/UUID.js");
 var Vector2 = __webpack_require__(/*! ../../math/Vector2 */ "./math/Vector2.js");
 var VertexShader = __webpack_require__(/*! ./shaders/World3D-vert */ "./gameobjects/world3d/shaders/World3D-vert.js");
@@ -113586,10 +116424,10 @@ var SetColor = function (out, offset, color, scale)
  * spheres, floors, walls, billboards and shapes of your own, with textures,
  * lights and fog, seen through a 3D camera which you move around it.
  *
- * It is made for games in the style of the first 3D consoles and of early first
- * person shooters: a modest number of simple, textured shapes, drawn very
- * quickly. It is not a general 3D engine. It has no model loader, no
- * skeletal animation and no physics.
+ * It is made for games in the style of the first 3D consoles and of the first
+ * person shooters of the 1990s: a modest number of simple, textured shapes,
+ * drawn very quickly. It is not a general 3D engine. It has no model loader,
+ * no skeletal animation and no physics.
  *
  * ```js
  * const world = this.add.world3D(400, 300, 800, 600);
@@ -113627,6 +116465,18 @@ var SetColor = function (out, offset, color, scale)
  * A world can have a sky (see `setSky`), meshes which reflect it (see
  * `Mesh3D.setReflection`), and shadows cast by its directional light (see
  * `setShadows`). A world which uses none of them pays nothing for them.
+ *
+ * Models are built from shapes, in code. A mesh can be the parent of other
+ * meshes (see `Mesh3D.add`), so a tank is a hull, with a turret on it, with
+ * a barrel on that, and each part is turned by itself. `createLathe` and
+ * `createExtrude` make a shape from an outline, `addTerrain` makes the
+ * ground from a heightmap, and `addBox` can show a frame on each face.
+ *
+ * A texture which was loaded with a normal map is lit with it, with nothing
+ * to call. `addSpotLight` adds a light which shines in a cone, and a light or
+ * an emitter can follow a mesh. `addDecal` puts a mark on a surface.
+ * `setGlow` lets meshes glow, and `setCulling` leaves out the parts of a large
+ * world which the camera can't see.
  *
  * A World3D can only be used with the WebGL Renderer.
  *
@@ -113742,13 +116592,13 @@ var World3D = new Class({
         this.lights = [];
 
         /**
-         * The camera controls of this world, made with `createOrbitControl`
-         * and `createFreeControl`. The world updates each one which is active, every frame.
+         * The camera controls of this world, made with `createOrbitControl`,
+         * `createFreeControl` and `createFollowControl`. The world updates each one which is active, every frame.
          *
          * Do not change this array. Destroy a control to remove it.
          *
          * @name Phaser.GameObjects.World3D#controls
-         * @type {Array.<(Phaser.GameObjects.OrbitControl3D|Phaser.GameObjects.FreeControl3D)>}
+         * @type {Array.<(Phaser.GameObjects.OrbitControl3D|Phaser.GameObjects.FreeControl3D|Phaser.GameObjects.FollowControl3D)>}
          * @readonly
          * @since 4.3.0
          */
@@ -113982,6 +116832,93 @@ var World3D = new Class({
         this.shadowTarget = null;
 
         /**
+         * The size of a cell of the culling grid, in the units of the world, or
+         * 0 if nothing is culled, which is the default. See `setCulling`.
+         *
+         * @name Phaser.GameObjects.World3D#cullSize
+         * @type {number}
+         * @readonly
+         * @default 0
+         * @since 4.3.0
+         */
+        this.cullSize = 0;
+
+        /**
+         * The number of batches which were left out of the last frame, as the
+         * camera couldn't see them. See `setCulling`.
+         *
+         * @name Phaser.GameObjects.World3D#culledBatches
+         * @type {number}
+         * @readonly
+         * @since 4.3.0
+         */
+        this.culledBatches = 0;
+
+        /**
+         * How bright the glow of this world is, or 0 if it has none, which is the default. See `setGlow`.
+         *
+         * @name Phaser.GameObjects.World3D#glowStrength
+         * @type {number}
+         * @default 0
+         * @since 4.3.0
+         */
+        this.glowStrength = 0;
+
+        /**
+         * How far the glow of this world spreads, up to 2. See `setGlow`.
+         *
+         * @name Phaser.GameObjects.World3D#glowSize
+         * @type {number}
+         * @default 1
+         * @since 4.3.0
+         */
+        this.glowSize = 1;
+
+        /**
+         * The size of the textures the glow is drawn to, as a part of the size of the world. See `setGlow`.
+         *
+         * @name Phaser.GameObjects.World3D#glowResolution
+         * @type {number}
+         * @readonly
+         * @default 0.25
+         * @since 4.3.0
+         */
+        this.glowResolution = 0.25;
+
+        /**
+         * The Drawing Context the glow is drawn to, or `null` if this world has no glow. See `setGlow`.
+         *
+         * @name Phaser.GameObjects.World3D#glowContext
+         * @type {?Phaser.Renderer.WebGL.DrawingContext}
+         * @readonly
+         * @since 4.3.0
+         */
+        this.glowContext = null;
+
+        /**
+         * The Drawing Context the glow is blurred with.
+         *
+         * @name Phaser.GameObjects.World3D#glowBlurContext
+         * @type {?Phaser.Renderer.WebGL.DrawingContext}
+         * @private
+         * @since 4.3.0
+         */
+        this.glowBlurContext = null;
+
+        /**
+         * How strongly normal maps change the lighting of this world. At 0 they aren't read at all.
+         *
+         * A mesh has a normal map if its texture was loaded with one, as
+         * `this.load.image('wall', [ 'wall.png', 'wall-normal.png' ])` does.
+         *
+         * @name Phaser.GameObjects.World3D#normalStrength
+         * @type {number}
+         * @default 1
+         * @since 4.3.0
+         */
+        this.normalStrength = 1;
+
+        /**
          * The number of draw calls it took to draw the world in the last frame.
          *
          * @name Phaser.GameObjects.World3D#drawCalls
@@ -114067,7 +117004,17 @@ var World3D = new Class({
         this._ray = this.camera.getRay(0, 0);
         this._sorted = [];
         this._lights = [];
-        this._textures = [ null, null, null ];
+        this._textures = [ null, null, null, null ];
+        this._planes = new Float32Array(24);
+        this._decals = [];
+        this._normal = { x: 0, y: 0, z: 0 };
+        this._glowDirection = [ 0, 0 ];
+        this._glowTextures = [ null ];
+        this._colorMask = [ true, true, true, true ];
+
+        //  The shader which blurs the glow, and what it draws.
+        this.glowProgram = null;
+        this.glowVAO = null;
         this._envFrame = [ 0, 0, 0, 0 ];
         this._envRepeat = [ 1, 1, 0, 0 ];
         this._shadow = [ 0, 1, 0 ];
@@ -114141,7 +117088,9 @@ var World3D = new Class({
      *
      * The built-in shapes are `quad`, `plane`, `box`, `sphere`, `cylinder` and
      * `cone`. Each is 1 unit across. A number after the key of a round one sets
-     * how many faces it has around it, such as `sphere8`.
+     * how many faces it has around it, such as `sphere8`. Add `flat` to the
+     * end of a key for the same shape with flat faces, which the light picks
+     * out one by one, such as `sphere8flat` or `cylinder6flat`.
      *
      * @method Phaser.GameObjects.World3D#getGeometry
      * @since 4.3.0
@@ -114156,11 +117105,20 @@ var World3D = new Class({
 
         if (!geometry)
         {
-            var match = (/^(quad|plane|box|sphere|cylinder|cone)(\d*)$/).exec(key);
+            var match = (/^(quad|plane|box|sphere|cylinder|cone)(\d*)(flat)?$/).exec(key);
 
             if (!match)
             {
                 return null;
+            }
+
+            if (match[3])
+            {
+                geometry = Geometry3D.Flat(this.getGeometry(match[1] + match[2]));
+
+                this.geometries[key] = geometry;
+
+                return geometry;
             }
 
             var shape = match[1];
@@ -114226,6 +117184,106 @@ var World3D = new Class({
     },
 
     /**
+     * Creates a geometry by turning an outline around the y axis, as a lathe
+     * does, and keeps it in this world under the key you give. Pass the key,
+     * or the geometry, to `addMesh`.
+     *
+     * It makes a vase, a bottle, a wheel, a column, a tower, a dome or a chess
+     * piece from a handful of points. Each point is a distance from the
+     * axis, as its `x`, and a height, as its `y`:
+     *
+     * ```js
+     * world.createLathe('goblet', [ 0, 0, 0.5, 0, 0.1, 0.2, 0.1, 0.8, 0.5, 1.4, 0.45, 1.4, 0, 0.9 ], 24);
+     *
+     * world.addMesh(0, 0, 0, 'goblet', 'gold');
+     * ```
+     *
+     * The geometry is the size you draw it. See `Geometry3D.Lathe` for more.
+     *
+     * @method Phaser.GameObjects.World3D#createLathe
+     * @since 4.3.0
+     *
+     * @param {string} key - The key to keep the geometry under.
+     * @param {(Phaser.Types.Math.Vector2Like[]|number[])} points - The outline: objects with `x` and `y` properties, arrays of two numbers, or the numbers themselves, as `x, y` values. Start or end it at an `x` of 0 to close that end.
+     * @param {number} [segments=16] - The number of faces around the axis.
+     * @param {boolean} [smooth=true] - Is the surface shaded smoothly? If `false`, every face is flat.
+     *
+     * @return {Phaser.GameObjects.Geometry3D} The new geometry.
+     */
+    createLathe: function (key, points, segments, smooth)
+    {
+        var geometry = Geometry3D.Lathe(points, segments, smooth);
+
+        this.geometries[key] = geometry;
+
+        return geometry;
+    },
+
+    /**
+     * Creates a geometry by giving a flat shape a depth, and keeps it in this
+     * world under the key you give. Pass the key, or the geometry, to `addMesh`.
+     *
+     * It makes a star, an arrow, a gear, a letter, an arch or a ramp from the
+     * outline of it, drawn with the x axis to the right and the y axis up:
+     *
+     * ```js
+     * world.createExtrude('ramp', [ 0, 0, 4, 0, 4, 2 ], 3);
+     *
+     * world.addMesh(0, 0, 0, 'ramp', 'stone');
+     * ```
+     *
+     * The geometry is the size you draw it, and its depth runs along the z
+     * axis. See `Geometry3D.Extrude` for more.
+     *
+     * @method Phaser.GameObjects.World3D#createExtrude
+     * @since 4.3.0
+     *
+     * @param {string} key - The key to keep the geometry under.
+     * @param {(Phaser.Types.Math.Vector2Like[]|number[])} points - The outline of the shape: objects with `x` and `y` properties, arrays of two numbers, or the numbers themselves, as `x, y` values.
+     * @param {number} [depth=1] - The depth of the shape, along the z axis.
+     * @param {Array.<(Phaser.Types.Math.Vector2Like[]|number[])>} [holes] - The outline of each hole in the shape, as the points are given.
+     * @param {boolean} [smooth=true] - Are the sides shaded smoothly, where the outline turns gently? If `false`, every side is flat.
+     *
+     * @return {Phaser.GameObjects.Geometry3D} The new geometry.
+     */
+    createExtrude: function (key, points, depth, holes, smooth)
+    {
+        var geometry = Geometry3D.Extrude(points, depth, holes, smooth);
+
+        this.geometries[key] = geometry;
+
+        return geometry;
+    },
+
+    /**
+     * Creates a copy of a geometry in which every face is flat, so the light
+     * picks out each one, and keeps it in this world under the key you give.
+     *
+     * For a built-in shape there is no need: add `flat` to its key, as in `sphere8flat`.
+     *
+     * @method Phaser.GameObjects.World3D#createFlatGeometry
+     * @since 4.3.0
+     *
+     * @param {string} key - The key to keep the new geometry under.
+     * @param {(string|Phaser.GameObjects.Geometry3D)} geometry - The geometry to copy, or the key of it.
+     *
+     * @return {Phaser.GameObjects.Geometry3D} The new geometry.
+     */
+    createFlatGeometry: function (key, geometry)
+    {
+        if (typeof geometry === 'string')
+        {
+            geometry = this.getGeometry(geometry);
+        }
+
+        var flat = Geometry3D.Flat(geometry);
+
+        this.geometries[key] = flat;
+
+        return flat;
+    },
+
+    /**
      * Adds a mesh which draws a geometry: one of your own, or a built-in shape.
      *
      * @method Phaser.GameObjects.World3D#addMesh
@@ -114255,7 +117313,59 @@ var World3D = new Class({
     },
 
     /**
+     * Adds a mesh which draws nothing, and is there to be the parent of other meshes.
+     *
+     * Use it to move, turn, scale or hide a group of meshes as one: a whole
+     * model, or a part of one which turns around a point which isn't its
+     * middle, as a door does around its hinge.
+     *
+     * ```js
+     * const tank = world.addContainer(0, 0, 0);
+     * const hull = world.addBox(0, 0.4, 0, 2, 0.8, 3, 'metal');
+     * const turret = world.addBox(0, 1.1, 0, 1.2, 0.6, 1.2, 'metal');
+     * const barrel = world.addBox(0, 0, -1.2, 0.2, 0.2, 1.6, 'metal');
+     *
+     * tank.add([ hull, turret ]);
+     * turret.add(barrel);
+     *
+     * tank.x = 5;
+     * turret.rotationY = 0.5;
+     * ```
+     *
+     * @method Phaser.GameObjects.World3D#addContainer
+     * @since 4.3.0
+     *
+     * @param {number} [x=0] - The x position of the container.
+     * @param {number} [y=0] - The y position of the container.
+     * @param {number} [z=0] - The z position of the container.
+     * @param {(Phaser.GameObjects.Mesh3D|Phaser.GameObjects.Mesh3D[])} [children] - A mesh, or meshes, to make children of it.
+     *
+     * @return {Phaser.GameObjects.Mesh3D} The new mesh, which has no geometry.
+     */
+    addContainer: function (x, y, z, children)
+    {
+        var mesh = new Mesh3D(this, null, x, y, z);
+
+        this.meshes.push(mesh);
+
+        if (children)
+        {
+            mesh.add(children);
+        }
+
+        return mesh;
+    },
+
+    /**
      * Adds a box. Each face shows the whole frame.
+     *
+     * To show a different frame on each face, as a crate with a lid or a
+     * block of grass over earth has, give an array of frames from the one
+     * texture: six, for the right, left, top, bottom, front and back, or
+     * three, for the top, the bottom and the sides. The front faces along the
+     * z axis, towards the positive. Boxes which share the frames are still
+     * drawn in one draw call. Such a box shows those frames only: `setFrame`
+     * and `setTextureRepeat` aren't for it.
      *
      * @method Phaser.GameObjects.World3D#addBox
      * @since 4.3.0
@@ -114267,13 +117377,47 @@ var World3D = new Class({
      * @param {number} [height=width] - The size of the box along the y axis.
      * @param {number} [depth=width] - The size of the box along the z axis.
      * @param {(string|Phaser.Textures.Texture)} [texture] - The key of the texture, or the Texture, the box shows. If not given, it is plain white, for you to tint.
-     * @param {(string|number)} [frame] - The name or index of the frame of the texture.
+     * @param {(string|number|Array.<(string|number)>)} [frame] - The name or index of the frame of the texture, or an array of six or three of them, for the faces.
      *
      * @return {Phaser.GameObjects.Mesh3D} The new mesh.
      */
     addBox: function (x, y, z, width, height, depth, texture, frame)
     {
         if (width === undefined) { width = 1; }
+
+        if (Array.isArray(frame))
+        {
+            if (typeof texture === 'string')
+            {
+                texture = this.scene.sys.textures.get(texture);
+            }
+
+            //  The right, left, top, bottom, front and back.
+            var names = (frame.length < 6) ? [ frame[2], frame[2], frame[0], frame[1], frame[2], frame[2] ] : frame;
+            var key = 'box|' + texture.key + '|' + names.join('|');
+            var geometry = this.geometries[key];
+
+            if (!geometry)
+            {
+                //  The faces of the geometry are the front, back, right, left, top and bottom.
+                var order = [ 4, 5, 0, 1, 2, 3 ];
+                var parts = [];
+
+                for (var i = 0; i < 6; i++)
+                {
+                    var part = texture.get(names[order[i]]);
+
+                    parts.push([ part.u0, part.v0, part.u1 - part.u0, part.v1 - part.v0 ]);
+                }
+
+                geometry = Geometry3D.Box(parts);
+
+                this.geometries[key] = geometry;
+            }
+
+            //  The geometry holds the frames, so the mesh shows the whole of the image they are from.
+            return this.addMesh(x, y, z, geometry, texture, names[0]).setUVs(0, 0, 1, 1).setSize(width, height, depth);
+        }
 
         return this.addMesh(x, y, z, 'box', texture, frame).setSize(width, height, depth);
     },
@@ -114471,6 +117615,174 @@ var World3D = new Class({
     },
 
     /**
+     * Adds a terrain: the ground, as hills and valleys, from a grid of
+     * heights. It is one mesh, drawn in one draw call.
+     *
+     * Give the heights as an array of rows, each an array of numbers from 0
+     * to 1, where the first row is the far side of the terrain, at the lowest
+     * z, and a row runs along the x axis. Or give the key of a texture which
+     * holds a heightmap: an image in which the brighter a pixel is, the
+     * higher the ground is there. The red of each pixel is read.
+     *
+     * The terrain is `width` by `depth`, and a height of 1 is `height` above
+     * its `y`. Its texture covers it once: call `setTextureRepeat` on it to
+     * repeat it. `Terrain3D.getHeightAt` gives the height of the ground at a
+     * position, to stand things on it.
+     *
+     * A terrain has a vertex for each height, and can have no more than 65,535
+     * of them, which is 255 by 255. A heightmap is read at `segments + 1`
+     * points along each side, whatever its size.
+     *
+     * @method Phaser.GameObjects.World3D#addTerrain
+     * @since 4.3.0
+     *
+     * @param {number} x - The x position of the middle of the terrain.
+     * @param {number} y - The y position of the lowest the terrain can be.
+     * @param {number} z - The z position of the middle of the terrain.
+     * @param {number} width - The size of the terrain along the x axis.
+     * @param {number} height - How far above its `y` a height of 1 is.
+     * @param {number} depth - The size of the terrain along the z axis.
+     * @param {(Array.<number[]>|string|Phaser.Textures.Texture)} heights - The heights, as rows of numbers from 0 to 1, or the key of a texture which holds a heightmap, or the Texture.
+     * @param {(string|Phaser.Textures.Texture)} [texture] - The key of the texture, or the Texture, the terrain shows. If not given, it is plain white, for you to tint.
+     * @param {(string|number)} [frame] - The name or index of the frame of the texture.
+     * @param {number} [segments=64] - The number of squares along each side of a terrain made from a heightmap, up to 254.
+     *
+     * @return {Phaser.GameObjects.Terrain3D} The new terrain.
+     */
+    addTerrain: function (x, y, z, width, height, depth, heights, texture, frame, segments)
+    {
+        if (segments === undefined) { segments = 64; }
+
+        var columns;
+        var rows;
+        var data;
+        var i;
+
+        if (Array.isArray(heights))
+        {
+            rows = heights.length;
+            columns = heights[0].length;
+            data = new Float32Array(columns * rows);
+
+            for (i = 0; i < rows; i++)
+            {
+                data.set(heights[i], i * columns);
+            }
+        }
+        else
+        {
+            if (typeof heights === 'string')
+            {
+                heights = this.scene.sys.textures.get(heights);
+            }
+
+            segments = Math.max(1, Math.min(254, Math.round(segments)));
+
+            columns = segments + 1;
+            rows = segments + 1;
+            data = new Float32Array(columns * rows);
+
+            //  Draw the heightmap at the size of the grid, and read it back.
+            var canvas = CanvasPool.create2D(this, columns, rows);
+            var context = canvas.getContext('2d', { willReadFrequently: true });
+
+            context.drawImage(heights.getSourceImage(), 0, 0, columns, rows);
+
+            var pixels = context.getImageData(0, 0, columns, rows).data;
+
+            for (i = 0; i < data.length; i++)
+            {
+                data[i] = pixels[i * 4] / 255;
+            }
+
+            CanvasPool.remove(canvas);
+        }
+
+        var geometry = Geometry3D.Terrain(data, columns, rows);
+
+        this.geometries['terrain' + geometry.id] = geometry;
+
+        var terrain = new Terrain3D(this, geometry, x, y, z);
+
+        terrain.heights = data;
+        terrain.columns = columns;
+        terrain.rows = rows;
+
+        this.meshes.push(terrain);
+
+        return terrain.setTexture(texture || '__WHITE', frame).setSize(width, height, depth);
+    },
+
+    /**
+     * Adds a decal: a mark on a surface, such as a scorch, a splash of blood,
+     * a bullet hole, a sign or a line on a road.
+     *
+     * It is a flat mesh which faces along the direction you give, which is the
+     * way the surface faces: 0, 1, 0 for a floor. `raycast` gives that
+     * direction for the surface a ray met, so a shot can leave a mark where it lands:
+     *
+     * ```js
+     * const hit = world.raycast(ray);
+     *
+     * if (hit)
+     * {
+     *     world.addDecal(hit.x, hit.y, hit.z, hit.normalX, hit.normalY, hit.normalZ, 0.5, 'marks', 'scorch');
+     * }
+     * ```
+     *
+     * A decal is drawn on top of the surface it lies on, with no flicker
+     * where the two meet, and decals which share a texture are one draw
+     * call, however many there are. Its texture can fade to nothing at its
+     * edges. It is lit and shadowed as the surface is. To put one on a mesh
+     * which moves, make it a child of that mesh. See `Mesh3D.setDecal`.
+     *
+     * A decal is flat, and isn't cut to the surface, so one put at the edge
+     * of a wall hangs over the edge, and one put on a curve stands off it.
+     *
+     * Decals aren't removed for you. Keep a list, and destroy the oldest when it grows too long.
+     *
+     * @method Phaser.GameObjects.World3D#addDecal
+     * @since 4.3.0
+     *
+     * @param {number} x - The x position of the middle of the decal.
+     * @param {number} y - The y position of the middle of the decal.
+     * @param {number} z - The z position of the middle of the decal.
+     * @param {number} [normalX=0] - The x component of the direction the surface faces.
+     * @param {number} [normalY=1] - The y component of the direction the surface faces.
+     * @param {number} [normalZ=0] - The z component of the direction the surface faces.
+     * @param {number} [size=1] - The width and height of the decal.
+     * @param {(string|Phaser.Textures.Texture)} [texture] - The key of the texture, or the Texture, the decal shows.
+     * @param {(string|number)} [frame] - The name or index of the frame of the texture.
+     * @param {number} [rotation=0] - How far the decal is turned on the surface, in radians.
+     *
+     * @return {Phaser.GameObjects.Mesh3D} The new mesh.
+     */
+    addDecal: function (x, y, z, normalX, normalY, normalZ, size, texture, frame, rotation)
+    {
+        if (normalX === undefined) { normalX = 0; }
+        if (normalY === undefined) { normalY = (normalX === 0) ? 1 : 0; }
+        if (normalZ === undefined) { normalZ = 0; }
+        if (size === undefined) { size = 1; }
+        if (rotation === undefined) { rotation = 0; }
+
+        var mesh = new Mesh3D(this, this.getGeometry('quad'), x, y, z);
+
+        mesh.decal = true;
+        mesh.castShadow = false;
+
+        this.meshes.push(mesh);
+
+        mesh.setTexture(texture || '__WHITE', frame);
+
+        //  The quad faces along its z axis, so look the other way to face along the normal.
+        mesh.lookAt(x - normalX, y - normalY, z - normalZ);
+
+        mesh.rotationZ = rotation;
+
+        return mesh.setSize(size, size, 1);
+    },
+
+    /**
      * Adds a mesh for each tile of a layer of a Tilemap, each showing its tile.
      * The whole layer is drawn in one draw call.
      *
@@ -114569,7 +117881,7 @@ var World3D = new Class({
     },
 
     /**
-     * Removes a mesh, or a billboard, from this world. It can't be added again:
+     * Removes a mesh, or a billboard, from this world, and each of its children. It can't be added again:
      * to hide one for a while, use its `setVisible` method.
      *
      * @method Phaser.GameObjects.World3D#remove
@@ -114591,6 +117903,19 @@ var World3D = new Class({
 
         if (index !== -1)
         {
+            while (mesh.children.length > 0)
+            {
+                this.remove(mesh.children[mesh.children.length - 1]);
+            }
+
+            if (mesh.parent)
+            {
+                mesh.parent.remove(mesh);
+            }
+
+            //  Removing its children may have moved it.
+            index = meshes.lastIndexOf(mesh);
+
             //  The last mesh takes its place, which is faster than closing the gap.
             var last = meshes.pop();
 
@@ -114663,6 +117988,34 @@ var World3D = new Class({
         this.lights.push(light);
 
         return light;
+    },
+
+    /**
+     * Adds a spot light, which lights a cone, as a torch, a headlight or a
+     * searchlight does, and fades to nothing at its radius.
+     *
+     * It shines straight down until you call its `setDirection` or `lookAt`
+     * method. It is a Light3D, and counts towards `maxLights` as a point
+     * light does. A world with a spot light draws its lights with a slightly
+     * longer shader, and a world with none isn't slowed by them.
+     *
+     * @method Phaser.GameObjects.World3D#addSpotLight
+     * @since 4.3.0
+     *
+     * @param {number} [x=0] - The x position of the light.
+     * @param {number} [y=0] - The y position of the light.
+     * @param {number} [z=0] - The z position of the light.
+     * @param {number} [radius=10] - How far the light reaches.
+     * @param {number} [color=0xffffff] - The color of the light, as a `0xRRGGBB` value.
+     * @param {number} [intensity=1] - The brightness of the light.
+     * @param {number} [angle=0.8] - The angle of the cone, from one side to the other, in radians.
+     * @param {number} [softness=0.5] - How much of the cone fades out towards its edge, from 0, for a hard edge, to 1.
+     *
+     * @return {Phaser.GameObjects.Light3D} The new light.
+     */
+    addSpotLight: function (x, y, z, radius, color, intensity, angle, softness)
+    {
+        return this.addLight(x, y, z, radius, color, intensity).setCone(angle, softness);
     },
 
     /**
@@ -114981,6 +118334,144 @@ var World3D = new Class({
     },
 
     /**
+     * Leaves out of each frame the parts of this world which its camera can't see.
+     *
+     * The world is split into a grid of cubes, of the size you give. The
+     * meshes in each cube are batched together, and a batch is only drawn
+     * when its cube is in view. So a large level, most of which is behind the
+     * camera or far to the side of it, costs the GPU only what is in front.
+     * Meshes which don't move still cost nothing each frame: what is tested
+     * is the cubes, not the meshes.
+     *
+     * Each cube which holds meshes adds draw calls of its own, so a small
+     * world is faster without this, and a cell should be large: a room, or a
+     * quarter of what the camera sees, not a single mesh. `culledBatches` and
+     * `drawCalls` report what it did in the last frame. This isn't a level of
+     * detail system: what is in view is drawn in full.
+     *
+     * @method Phaser.GameObjects.World3D#setCulling
+     * @since 4.3.0
+     *
+     * @param {number} [cellSize=0] - The size of each cube of the grid, in the units of the world. 0 turns culling off, which is the default.
+     *
+     * @return {this} This World3D.
+     */
+    setCulling: function (cellSize)
+    {
+        if (cellSize === undefined) { cellSize = 0; }
+
+        if (cellSize !== this.cullSize)
+        {
+            this.cullSize = cellSize;
+
+            //  Every mesh changes batch.
+            var meshes = this.meshes;
+
+            for (var i = 0; i < meshes.length; i++)
+            {
+                meshes[i].setDirty(true);
+            }
+        }
+
+        return this;
+    },
+
+    /**
+     * Gives this world a glow: the meshes, and particles, which have been
+     * told to glow spread their color past their edges, as a lamp, a flame,
+     * lava or a laser bolt does. Call `Mesh3D.setGlow` on each mesh which
+     * should, or give an emitter a `glow`.
+     *
+     * Only what glows is drawn again, to a small texture, with the depth of
+     * the solid meshes, so what stands in front of a glow hides it. That
+     * texture is blurred, and added to the world. A world which has no mesh
+     * that glows in view skips all of it.
+     *
+     * This creates two textures, each `resolution` times the size of the
+     * world. They use about 12 bytes of GPU memory for each of their pixels:
+     * 360 KB for a world of 800 by 600 at the default resolution. They are
+     * only made when you call this, and `clearGlow` frees them.
+     *
+     * To bloom the whole world, bright parts and all, give the World3D a Phaser filter instead.
+     *
+     * @method Phaser.GameObjects.World3D#setGlow
+     * @since 4.3.0
+     *
+     * @param {number} [strength=2] - How bright the glow is. 0 turns it off, but keeps its textures.
+     * @param {number} [size=1] - How far the glow spreads, up to 2. 1 is about 12 pixels of the glow texture.
+     * @param {number} [resolution=0.25] - The size of the glow textures, as a part of the size of the world. A smaller one is faster, and spreads the glow further.
+     *
+     * @return {this} This World3D.
+     */
+    setGlow: function (strength, size, resolution)
+    {
+        if (strength === undefined) { strength = 2; }
+        if (size === undefined) { size = 1; }
+        if (resolution === undefined) { resolution = 0.25; }
+
+        this.glowStrength = strength;
+        this.glowSize = size;
+        this.glowResolution = resolution;
+
+        var drawingContext = this.drawingContext;
+
+        if (drawingContext)
+        {
+            var width = Math.max(1, Math.round(drawingContext.width * resolution));
+            var height = Math.max(1, Math.round(drawingContext.height * resolution));
+
+            if (this.glowContext)
+            {
+                if (this.glowContext.width !== width || this.glowContext.height !== height)
+                {
+                    this.glowContext.resize(width, height);
+                    this.glowBlurContext.resize(width, height);
+                }
+            }
+            else
+            {
+                this.glowContext = new DrawingContext(this.renderer, {
+                    width: width,
+                    height: height,
+                    depthBuffer: true,
+                    autoClear: false
+                });
+
+                this.glowBlurContext = new DrawingContext(this.renderer, {
+                    width: width,
+                    height: height,
+                    autoClear: false
+                });
+            }
+        }
+
+        return this;
+    },
+
+    /**
+     * Turns off the glow of this world, and destroys the textures it was drawn to.
+     *
+     * @method Phaser.GameObjects.World3D#clearGlow
+     * @since 4.3.0
+     *
+     * @return {this} This World3D.
+     */
+    clearGlow: function ()
+    {
+        if (this.glowContext)
+        {
+            this.glowContext.destroy();
+            this.glowBlurContext.destroy();
+        }
+
+        this.glowContext = null;
+        this.glowBlurContext = null;
+        this.glowStrength = 0;
+
+        return this;
+    },
+
+    /**
      * Changes the size of the texture this world is drawn to. This Game Object
      * takes the same size, before it is scaled.
      *
@@ -115004,6 +118495,11 @@ var World3D = new Class({
 
             frame.source.updateSize(width, height);
             frame.setSize(width, height);
+
+            if (this.glowContext)
+            {
+                this.setGlow(this.glowStrength, this.glowSize, this.glowResolution);
+            }
         }
 
         this.setSize(width, height);
@@ -115059,6 +118555,31 @@ var World3D = new Class({
     createOrbitControl: function (config)
     {
         var control = new OrbitControl3D(this, config);
+
+        this.controls.push(control);
+
+        return control;
+    },
+
+    /**
+     * Creates a Follow Control, which keeps the camera behind, and above, a
+     * mesh, and looking at it, as in a driving game or a third person game.
+     *
+     * The camera stays behind the way the mesh faces, and glides to its
+     * place. See `FollowControl3D` for what can be set.
+     *
+     * The world updates it each frame, after the Scene has updated. Destroy it to remove it.
+     *
+     * @method Phaser.GameObjects.World3D#createFollowControl
+     * @since 4.3.0
+     *
+     * @param {Phaser.Types.GameObjects.World3D.FollowControl3DConfig} [config] - The configuration of the control.
+     *
+     * @return {Phaser.GameObjects.FollowControl3D} The control.
+     */
+    createFollowControl: function (config)
+    {
+        var control = new FollowControl3D(this, config);
 
         this.controls.push(control);
 
@@ -115144,6 +118665,10 @@ var World3D = new Class({
      * its geometry, or a sphere around a billboard, not against its triangles.
      * For a box, a wall or a floor the two are the same.
      *
+     * The result holds the direction the face it met points in, as
+     * `normalX`, `normalY` and `normalZ`, which is what `addDecal` needs to
+     * leave a mark there, and what a shot needs to bounce.
+     *
      * Every mesh is tested, so keep this for a click or a shot, rather than
      * every frame, in a world of many thousands. Give a list of meshes to test fewer.
      *
@@ -115185,12 +118710,20 @@ var World3D = new Class({
             return null;
         }
 
+        //  Test the nearest again, for the face the ray met.
+        var normal = this._normal;
+
+        nearest.intersectRay(origin.x, origin.y, origin.z, direction.x, direction.y, direction.z, normal);
+
         return {
             mesh: nearest,
             distance: limit * length,
             x: origin.x + direction.x * limit,
             y: origin.y + direction.y * limit,
-            z: origin.z + direction.z * limit
+            z: origin.z + direction.z * limit,
+            normalX: normal.x,
+            normalY: normal.y,
+            normalZ: normal.z
         };
     },
 
@@ -115227,6 +118760,10 @@ var World3D = new Class({
     {
         var dirty = this.dirtyMeshes;
         var batches = this.batches;
+        var cullSize = this.cullSize;
+        var cellX = 0;
+        var cellY = 0;
+        var cellZ = 0;
 
         for (var i = 0; i < dirty.length; i++)
         {
@@ -115234,13 +118771,42 @@ var World3D = new Class({
 
             mesh._dirty = false;
 
-            if (!mesh.world || mesh === this.sky)
+            if (!mesh.world || mesh === this.sky || !mesh.geometry)
             {
-                //  It was removed after it changed, or it's the sky, which is drawn by itself.
+                //  It was removed after it changed, or it's the sky, which is
+                //  drawn by itself, or it has nothing to draw.
                 continue;
             }
 
             var batch = mesh.batch;
+            var cell = '';
+
+            if (cullSize > 0)
+            {
+                //  The cell of the culling grid it is in.
+                if (mesh.parent)
+                {
+                    var matrix = mesh.getWorldMatrix();
+
+                    cellX = Math.floor(matrix[3] / cullSize);
+                    cellY = Math.floor(matrix[7] / cullSize);
+                    cellZ = Math.floor(matrix[11] / cullSize);
+                }
+                else
+                {
+                    cellX = Math.floor(mesh._x / cullSize);
+                    cellY = Math.floor(mesh._y / cullSize);
+                    cellZ = Math.floor(mesh._z / cullSize);
+                }
+
+                cell = cellX + ',' + cellY + ',' + cellZ;
+            }
+
+            if (cell !== mesh._cell)
+            {
+                mesh._cell = cell;
+                mesh._rebatch = true;
+            }
 
             if (mesh._rebatch || !batch)
             {
@@ -115249,7 +118815,8 @@ var World3D = new Class({
                 var frame = mesh.frame;
 
                 var key = mesh.geometry.id + '|' + frame.texture.key + '|' + frame.sourceIndex + '|' + mesh.getBatchType() +
-                    ((mesh.isTransparent()) ? 'T' : 'S') + ((mesh.doubleSided) ? 'D' : 'F') + ((mesh.castShadow) ? 'C' : 'N') + mesh.blendMode;
+                    ((mesh.isTransparent()) ? 'T' : 'S') + ((mesh.doubleSided) ? 'D' : 'F') + ((mesh.castShadow) ? 'C' : 'N') +
+                    ((mesh.glow > 0) ? 'G' : '') + ((mesh.decal) ? 'X' : '') + mesh.blendMode + '|' + cell;
 
                 if (!batch || batch.key !== key)
                 {
@@ -115267,9 +118834,29 @@ var World3D = new Class({
                         batches[key] = batch;
 
                         this.batchList.push(batch);
+
+                        if (cullSize > 0)
+                        {
+                            batch.cull = true;
+
+                            batch.center[0] = (cellX + 0.5) * cullSize;
+                            batch.center[1] = (cellY + 0.5) * cullSize;
+                            batch.center[2] = (cellZ + 0.5) * cullSize;
+                        }
                     }
 
                     batch.add(mesh);
+                }
+            }
+
+            if (batch.cull)
+            {
+                //  The middle of a cube is 0.866 of its size from its corners.
+                var reach = cullSize * 0.866 + mesh.getRadius();
+
+                if (reach > batch.radius)
+                {
+                    batch.radius = reach;
                 }
             }
 
@@ -115287,23 +118874,27 @@ var World3D = new Class({
      * @since 4.3.0
      *
      * @param {number} lightCount - The number of lights the program draws.
+     * @param {boolean} [spot=false] - Is one of the lights a spot light?
      *
      * @return {object} The program, and the arrays which hold its lights.
      */
-    getProgram: function (lightCount)
+    getProgram: function (lightCount, spot)
     {
-        var entry = this.programs[lightCount];
+        var id = (spot) ? lightCount + 's' : lightCount;
+        var entry = this.programs[id];
 
         if (!entry)
         {
             entry = {
-                id: lightCount,
-                program: this.renderer.createProgram(VertexShader, '#define LIGHT_COUNT ' + lightCount + '\n' + FragmentShader),
+                id: id,
+                lights: lightCount,
+                program: this.renderer.createProgram(VertexShader, '#define LIGHT_COUNT ' + lightCount + '\n' + ((spot) ? '#define SPOT_LIGHTS\n' : '') + FragmentShader),
                 lightPosition: new Float32Array(Math.max(1, lightCount) * 4),
-                lightColor: new Float32Array(Math.max(1, lightCount) * 3)
+                lightColor: new Float32Array(Math.max(1, lightCount) * 3),
+                lightSpot: (spot) ? new Float32Array(Math.max(1, lightCount) * 4) : null
             };
 
-            this.programs[lightCount] = entry;
+            this.programs[id] = entry;
         }
 
         return entry;
@@ -115334,6 +118925,11 @@ var World3D = new Class({
 
             if (light.visible && light.intensity > 0 && light.radius > 0)
             {
+                if (light.follow || light.spot)
+                {
+                    light.update();
+                }
+
                 var dx = light.x - camera.x;
                 var dy = light.y - camera.y;
                 var dz = light.z - camera.z;
@@ -115366,9 +118962,20 @@ var World3D = new Class({
             }
         }
 
-        var entry = this.getProgram(count);
+        var spot = false;
+
+        for (i = 0; i < chosen.length; i++)
+        {
+            if (chosen[i].spot)
+            {
+                spot = true;
+            }
+        }
+
+        var entry = this.getProgram(count, spot);
         var position = entry.lightPosition;
         var color = entry.lightColor;
+        var cone = entry.lightSpot;
 
         for (i = 0; i < count; i++)
         {
@@ -115389,6 +118996,32 @@ var World3D = new Class({
                 position[i * 4 + 3] = 1;
 
                 SetColor(color, i * 3, 0, 0);
+            }
+
+            if (cone)
+            {
+                if (light && light.spot)
+                {
+                    //  The cosine of the angle from the middle of the cone to its edge,
+                    //  and to where it starts to fade.
+                    var half = light.cone * 0.5;
+                    var outer = Math.cos(half);
+                    var inner = Math.cos(half * (1 - Math.max(0, Math.min(1, light.softness))));
+                    var scale = 1 / Math.max(inner - outer, 0.001);
+
+                    cone[i * 4] = light._directionX * scale;
+                    cone[i * 4 + 1] = light._directionY * scale;
+                    cone[i * 4 + 2] = light._directionZ * scale;
+                    cone[i * 4 + 3] = outer * scale;
+                }
+                else
+                {
+                    //  A point light, which has no cone.
+                    cone[i * 4] = 0;
+                    cone[i * 4 + 1] = 0;
+                    cone[i * 4 + 2] = 0;
+                    cone[i * 4 + 3] = -1;
+                }
             }
         }
 
@@ -115417,6 +119050,24 @@ var World3D = new Class({
         var gl = renderer.gl;
         var glWrapper = renderer.glWrapper;
         var camera = this.camera;
+        var emitters = this.emitters;
+        var controls = this.controls;
+        var i;
+
+        //  What follows a mesh goes where the Scene moved it to in this frame.
+
+        for (i = 0; i < emitters.length; i++)
+        {
+            emitters[i].lateUpdate();
+        }
+
+        for (i = 0; i < controls.length; i++)
+        {
+            if (controls[i].lateUpdate)
+            {
+                controls[i].lateUpdate();
+            }
+        }
 
         camera.update();
 
@@ -115483,12 +119134,42 @@ var World3D = new Class({
         program.setUniform('uMainSampler', 0);
         program.setUniform('uEnvSampler', 1);
         program.setUniform('uShadowSampler', 2);
+        program.setUniform('uNormalSampler', 3);
+        program.setUniform('uGlowPass', 0);
 
         var textures = this._textures;
         var shadowContext = this.shadowContext;
+        var culling = (this.cullSize > 0);
 
         textures[1] = renderer.whiteTexture;
         textures[2] = renderer.whiteTexture;
+        textures[3] = renderer.whiteTexture;
+
+        this.culledBatches = 0;
+
+        if (culling)
+        {
+            //  The six sides of what the camera sees, each as a plane which faces inwards.
+            var view = camera.matrix.val;
+            var planes = this._planes;
+
+            for (i = 0; i < 6; i++)
+            {
+                var axis = i >> 1;
+                var side = (i & 1) ? -1 : 1;
+
+                var planeX = view[3] + side * view[axis];
+                var planeY = view[7] + side * view[4 + axis];
+                var planeZ = view[11] + side * view[8 + axis];
+                var planeW = view[15] + side * view[12 + axis];
+                var planeLength = Math.sqrt(planeX * planeX + planeY * planeY + planeZ * planeZ) || 1;
+
+                planes[i * 4] = planeX / planeLength;
+                planes[i * 4 + 1] = planeY / planeLength;
+                planes[i * 4 + 2] = planeZ / planeLength;
+                planes[i * 4 + 3] = planeW / planeLength;
+            }
+        }
 
         this._shadow[0] = 0;
 
@@ -115574,18 +119255,26 @@ var World3D = new Class({
 
         program.setUniform('uFogRange', this._fogRange);
 
-        if (entry.id > 0)
+        if (entry.lights > 0)
         {
             program.setUniform('uLightPosition[0]', entry.lightPosition);
             program.setUniform('uLightColor[0]', entry.lightColor);
+
+            if (entry.lightSpot)
+            {
+                program.setUniform('uLightSpot[0]', entry.lightSpot);
+            }
         }
 
         var batchList = this.batchList;
         var sorted = this._sorted;
+        var decals = this._decals;
+        var glowing = false;
         var batch;
         var meshes;
-        var i;
         var j;
+
+        decals.length = 0;
 
         //  The solid meshes, in any order: the depth buffer sorts them out.
 
@@ -115606,6 +119295,28 @@ var World3D = new Class({
                 batchList.splice(i, 1);
 
                 batch.destroy();
+
+                continue;
+            }
+
+            batch.culled = (culling && batch.cull && !this.isSphereVisible(batch.center, batch.radius));
+
+            if (batch.culled)
+            {
+                //  The camera can't see any of it.
+                this.culledBatches++;
+
+                continue;
+            }
+
+            if (batch.glow)
+            {
+                glowing = true;
+            }
+
+            if (batch.decal)
+            {
+                decals.push(batch);
             }
             else if (batch.transparent)
             {
@@ -115617,7 +119328,16 @@ var World3D = new Class({
 
                     if (mesh._visible)
                     {
-                        mesh.sortDepth = (mesh._x - camera.x) * forward.x + (mesh._y - camera.y) * forward.y + (mesh._z - camera.z) * forward.z;
+                        if (mesh.parent)
+                        {
+                            var matrix = mesh.getWorldMatrix();
+
+                            mesh.sortDepth = (matrix[3] - camera.x) * forward.x + (matrix[7] - camera.y) * forward.y + (matrix[11] - camera.z) * forward.z;
+                        }
+                        else
+                        {
+                            mesh.sortDepth = (mesh._x - camera.x) * forward.x + (mesh._y - camera.y) * forward.y + (mesh._z - camera.z) * forward.z;
+                        }
 
                         sorted.push(mesh);
                     }
@@ -115629,6 +119349,35 @@ var World3D = new Class({
 
                 this.drawBatch(batch, entry, meshes.length);
             }
+        }
+
+        //  The decals, on top of the solid meshes they lie on. They are tested
+        //  against the depth buffer, as if a little nearer than they are, and
+        //  don't write to it.
+
+        if (decals.length > 0)
+        {
+            program.setUniform('uAlphaTest', 0.004);
+
+            gl.depthMask(false);
+            gl.enable(gl.POLYGON_OFFSET_FILL);
+            gl.polygonOffset(-2, -6);
+
+            for (i = 0; i < decals.length; i++)
+            {
+                batch = decals[i];
+
+                batch.upload();
+
+                glWrapper.updateBlend({ blend: renderer.blendModes[batch.blendMode] });
+
+                this.drawBatch(batch, entry, batch.meshes.length);
+            }
+
+            gl.disable(gl.POLYGON_OFFSET_FILL);
+            gl.depthMask(true);
+
+            decals.length = 0;
         }
 
         //  The transparent meshes, from the furthest to the nearest. They are
@@ -115684,9 +119433,24 @@ var World3D = new Class({
             gl.depthMask(true);
         }
 
-        if (this.emitters.length > 0)
+        if (emitters.length > 0)
         {
-            this.drawParticles();
+            this.drawParticles(false);
+        }
+
+        if (this.glowContext && this.glowStrength > 0)
+        {
+            for (i = 0; i < emitters.length && !glowing; i++)
+            {
+                var emitter = emitters[i];
+
+                glowing = (emitter.glow > 0 && emitter.visible && emitter.count > 0 && emitter.isAlive());
+            }
+
+            if (glowing)
+            {
+                this.drawGlow(entry);
+            }
         }
 
         //  Put back what the rest of Phaser expects.
@@ -115703,8 +119467,10 @@ var World3D = new Class({
      * @method Phaser.GameObjects.World3D#drawParticles
      * @private
      * @since 4.3.0
+     *
+     * @param {boolean} glow - Draw only the emitters which glow, and only their glow?
      */
-    drawParticles: function ()
+    drawParticles: function (glow)
     {
         var renderer = this.renderer;
         var gl = renderer.gl;
@@ -115720,7 +119486,7 @@ var World3D = new Class({
         {
             var emitter = emitters[i];
 
-            if (emitter.visible && emitter.count > 0 && emitter.isAlive())
+            if (emitter.visible && emitter.count > 0 && emitter.isAlive() && (!glow || emitter.glow > 0))
             {
                 emitter.sortDepth = (emitter.x - camera.x) * forward.x + (emitter.y - camera.y) * forward.y + (emitter.z - camera.z) * forward.z;
 
@@ -115763,6 +119529,7 @@ var World3D = new Class({
         program.setUniform('uBillboardUp', this._facingUp);
         program.setUniform('uAlphaTest', 0.004);
         program.setUniform('uMainSampler', 0);
+        program.setUniform('uGlowPass', (glow) ? 1 : 0);
 
         renderer.glWrapper.updateCullFace({ cullFace: false });
 
@@ -115814,11 +119581,18 @@ var World3D = new Class({
         //  A billboard always faces the camera, so it has no back to leave out.
         renderer.glWrapper.updateCullFace({ cullFace: (type === 0 && !batch.doubleSided) });
 
+        //  The normal map of its texture, if it has one.
+        var normalSource = batch.normalSource;
+        var strength = (normalSource && normalSource.glTexture) ? this.normalStrength : 0;
+
+        program.setUniform('uNormalMap', strength);
+
         program.bind();
 
         batch.getVAO(program, entry.id).bind();
 
         this._textures[0] = batch.source.glTexture;
+        this._textures[3] = (strength > 0) ? normalSource.glTexture : renderer.whiteTexture;
 
         renderer.glTextureUnits.bindUnits(this._textures);
 
@@ -116013,17 +119787,261 @@ var World3D = new Class({
 
         var batchList = this.batchList;
 
+        //  A sphere which holds all of the part of the world the map covers.
+        var mapRadius = size * 1.23;
+
         for (i = 0; i < batchList.length; i++)
         {
             var batch = batchList[i];
             var count = batch.meshes.length;
 
-            if (count > 0 && batch.castShadow && !batch.transparent)
+            if (count > 0 && batch.castShadow && !batch.transparent && !batch.decal)
             {
+                if (batch.cull)
+                {
+                    //  Leave out a cell of the culling grid which is too far away to reach the map.
+                    var dx = batch.center[0] - x;
+                    var dy = batch.center[1] - y;
+                    var dz = batch.center[2] - z;
+                    var range = batch.radius + mapRadius;
+
+                    if (dx * dx + dy * dy + dz * dz > range * range)
+                    {
+                        continue;
+                    }
+                }
+
                 batch.upload();
 
                 this.drawBatch(batch, entry, count);
             }
+        }
+    },
+
+    /**
+     * Tests a sphere against what the camera sees.
+     *
+     * @method Phaser.GameObjects.World3D#isSphereVisible
+     * @private
+     * @since 4.3.0
+     *
+     * @param {number[]} center - The middle of the sphere, as `x, y, z` values.
+     * @param {number} radius - The radius of the sphere.
+     *
+     * @return {boolean} `false` if all of the sphere is out of sight.
+     */
+    isSphereVisible: function (center, radius)
+    {
+        var planes = this._planes;
+
+        for (var i = 0; i < 24; i += 4)
+        {
+            if (planes[i] * center[0] + planes[i + 1] * center[1] + planes[i + 2] * center[2] + planes[i + 3] < -radius)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    },
+
+    /**
+     * Draws the glow of the meshes and particles which have one to a small
+     * texture, blurs it, and adds it to the world.
+     *
+     * @method Phaser.GameObjects.World3D#drawGlow
+     * @private
+     * @since 4.3.0
+     *
+     * @param {object} entry - The shader program, from `getProgram`.
+     */
+    drawGlow: function (entry)
+    {
+        var renderer = this.renderer;
+        var gl = renderer.gl;
+        var glWrapper = renderer.glWrapper;
+        var program = entry.program;
+        var context = this.glowContext;
+        var blur = this.glowBlurContext;
+        var batchList = this.batchList;
+        var blurProgram = this.glowProgram;
+        var batch;
+        var count;
+        var i;
+
+        if (!blurProgram)
+        {
+            blurProgram = renderer.createProgram(GlowVertexShader, GlowFragmentShader);
+
+            this.glowProgram = blurProgram;
+        }
+
+        if (blurProgram.compiling)
+        {
+            blurProgram.checkParallelCompile();
+
+            if (blurProgram.compiling)
+            {
+                return;
+            }
+        }
+
+        context.beginDraw();
+
+        glWrapper.updateColorClearValue(context.state, true);
+        glWrapper.updateDepthTest({ depthTest: true });
+        glWrapper.updateBlendEnabled({ blend: { enabled: false } });
+
+        gl.depthMask(true);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        //  What stands in front of a glow hides it. So first draw the solid
+        //  meshes which don't glow, as their depth and nothing more.
+
+        var mask = this._colorMask;
+
+        mask[0] = mask[1] = mask[2] = mask[3] = false;
+
+        glWrapper.updateColorWritemask({ colorWritemask: mask });
+
+        program.setUniform('uShadowPass', 1);
+        program.setUniform('uAlphaTest', 0.5);
+
+        for (i = 0; i < batchList.length; i++)
+        {
+            batch = batchList[i];
+            count = batch.meshes.length;
+
+            if (count > 0 && !batch.culled && !batch.transparent && !batch.decal && !batch.glow)
+            {
+                this.drawBatch(batch, entry, count);
+            }
+        }
+
+        mask[0] = mask[1] = mask[2] = mask[3] = true;
+
+        glWrapper.updateColorWritemask({ colorWritemask: mask });
+
+        program.setUniform('uShadowPass', 0);
+        program.setUniform('uGlowPass', 1);
+
+        //  Then the solid meshes which glow.
+
+        for (i = 0; i < batchList.length; i++)
+        {
+            batch = batchList[i];
+            count = batch.meshes.length;
+
+            if (count > 0 && batch.glow && !batch.culled && !batch.transparent && !batch.decal)
+            {
+                this.drawBatch(batch, entry, count);
+            }
+        }
+
+        //  Then the transparent ones, in any order.
+
+        program.setUniform('uAlphaTest', 0.004);
+
+        gl.depthMask(false);
+
+        for (i = 0; i < batchList.length; i++)
+        {
+            batch = batchList[i];
+            count = batch.meshes.length;
+
+            if (count > 0 && batch.glow && !batch.culled && (batch.transparent || batch.decal))
+            {
+                //  The transparent pass left its sorted meshes at the start of the buffer. Send them all again.
+                var buffer = batch.layout.buffer;
+                var view = buffer.viewU32;
+
+                buffer.bind();
+
+                gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Uint8Array(view.buffer, view.byteOffset, count * INSTANCE_BYTES));
+
+                glWrapper.updateBlend({ blend: renderer.blendModes[batch.blendMode] });
+
+                this.drawBatch(batch, entry, count);
+            }
+        }
+
+        program.setUniform('uGlowPass', 0);
+
+        if (this.emitters.length > 0)
+        {
+            this.drawParticles(true);
+        }
+
+        gl.depthMask(true);
+
+        //  Blur it, across and then down, twice over, the second time further.
+
+        var quad = this.getGeometry('quad');
+
+        quad.createBuffers(renderer);
+
+        if (!this.glowVAO)
+        {
+            this.glowVAO = renderer.createVAO(blurProgram, quad.indexBuffer, [ quad.vertexBufferLayout ]);
+        }
+
+        glWrapper.updateDepthTest({ depthTest: false });
+        glWrapper.updateCullFace({ cullFace: false });
+        glWrapper.updateBlendEnabled({ blend: { enabled: false } });
+
+        var direction = this._glowDirection;
+        var textures = this._glowTextures;
+
+        blurProgram.setUniform('uMainSampler', 0);
+        blurProgram.setUniform('uStrength', 1);
+
+        for (var pass = 0; pass <= 4; pass++)
+        {
+            var across = (pass % 2 === 0);
+            var source = (across) ? context : blur;
+            var target = (across) ? blur : context;
+
+            //  The first blur is never coarser than the texture, or a thin glow breaks up into lines.
+            var step = (pass < 2) ? Math.min(this.glowSize, 1) : Math.min(this.glowSize * 2, 4);
+
+            direction[0] = (across) ? step / context.width : 0;
+            direction[1] = (across) ? 0 : step / context.height;
+
+            if (pass === 4)
+            {
+                //  The last pass adds the glow to the world.
+                target = this.drawingContext;
+
+                direction[0] = 0;
+
+                blurProgram.setUniform('uStrength', this.glowStrength);
+            }
+
+            //  This sets the blend mode of the context, so set ours after it.
+            target.beginDraw();
+
+            if (pass === 4)
+            {
+                glWrapper.updateBlend({ blend: renderer.blendModes[BlendModes.ADD] });
+            }
+            else
+            {
+                glWrapper.updateBlendEnabled({ blend: { enabled: false } });
+            }
+
+            blurProgram.setUniform('uDirection', direction);
+
+            blurProgram.bind();
+
+            this.glowVAO.bind();
+
+            textures[0] = source.texture;
+
+            renderer.glTextureUnits.bindUnits(textures);
+
+            gl.drawElements(gl.TRIANGLES, quad.indexCount, gl.UNSIGNED_SHORT, 0);
+
+            this.drawCalls++;
         }
     },
 
@@ -116055,6 +120073,31 @@ var World3D = new Class({
 
         this.clearSky();
         this.clearShadows();
+        this.clearGlow();
+
+        if (this.glowProgram)
+        {
+            this.renderer.deleteProgram(this.glowProgram);
+        }
+
+        if (this.glowVAO)
+        {
+            //  Make sure the Vertex Array Object isn't still bound.
+            this.renderer.glWrapper.updateVAO({ vao: null });
+
+            var index = this.renderer.glVAOWrappers.indexOf(this.glowVAO);
+
+            //  The renderer has no method to delete one, so take it off its list here.
+            if (index !== -1)
+            {
+                this.renderer.glVAOWrappers.splice(index, 1);
+            }
+
+            this.glowVAO.destroy();
+        }
+
+        this.glowProgram = null;
+        this.glowVAO = null;
 
         this.removeAll();
 
@@ -116292,12 +120335,14 @@ module.exports = {
 
     Billboard3D: __webpack_require__(/*! ./Billboard3D */ "./gameobjects/world3d/Billboard3D.js"),
     Camera3D: __webpack_require__(/*! ./Camera3D */ "./gameobjects/world3d/Camera3D.js"),
+    FollowControl3D: __webpack_require__(/*! ./FollowControl3D */ "./gameobjects/world3d/FollowControl3D.js"),
     FreeControl3D: __webpack_require__(/*! ./FreeControl3D */ "./gameobjects/world3d/FreeControl3D.js"),
     Geometry3D: __webpack_require__(/*! ./Geometry3D */ "./gameobjects/world3d/Geometry3D.js"),
     Light3D: __webpack_require__(/*! ./Light3D */ "./gameobjects/world3d/Light3D.js"),
     Mesh3D: __webpack_require__(/*! ./Mesh3D */ "./gameobjects/world3d/Mesh3D.js"),
     OrbitControl3D: __webpack_require__(/*! ./OrbitControl3D */ "./gameobjects/world3d/OrbitControl3D.js"),
     ParticleEmitter3D: __webpack_require__(/*! ./ParticleEmitter3D */ "./gameobjects/world3d/ParticleEmitter3D.js"),
+    Terrain3D: __webpack_require__(/*! ./Terrain3D */ "./gameobjects/world3d/Terrain3D.js"),
     World3D: __webpack_require__(/*! ./World3D */ "./gameobjects/world3d/World3D.js"),
 
     Factories: {
@@ -116309,6 +120354,80 @@ module.exports = {
     }
 
 };
+
+
+/***/ },
+
+/***/ "./gameobjects/world3d/shaders/Glow3D-frag.js"
+/*!****************************************************!*\
+  !*** ./gameobjects/world3d/shaders/Glow3D-frag.js ***!
+  \****************************************************/
+(module) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+//  The fragment shader which blurs the glow of the World3D Game Object.
+//
+//  It blurs along `uDirection`, which is the size of a step, as a part of
+//  the texture. With a direction of 0 it copies the texture, which is how the
+//  glow is added to the world.
+
+module.exports = [
+    'precision mediump float;',
+    'uniform sampler2D uMainSampler;',
+    'uniform vec2 uDirection;',
+    'uniform float uStrength;',
+    'varying vec2 outTexCoord;',
+    'void main ()',
+    '{',
+    '    if (uDirection.x + uDirection.y == 0.0)',
+    '    {',
+    '        gl_FragColor = texture2D(uMainSampler, outTexCoord) * uStrength;',
+    '        return;',
+    '    }',
+    '    vec4 color = texture2D(uMainSampler, outTexCoord) * 0.227027;',
+    '    color += (texture2D(uMainSampler, outTexCoord + uDirection) + texture2D(uMainSampler, outTexCoord - uDirection)) * 0.1945946;',
+    '    color += (texture2D(uMainSampler, outTexCoord + uDirection * 2.0) + texture2D(uMainSampler, outTexCoord - uDirection * 2.0)) * 0.1216216;',
+    '    color += (texture2D(uMainSampler, outTexCoord + uDirection * 3.0) + texture2D(uMainSampler, outTexCoord - uDirection * 3.0)) * 0.054054;',
+    '    color += (texture2D(uMainSampler, outTexCoord + uDirection * 4.0) + texture2D(uMainSampler, outTexCoord - uDirection * 4.0)) * 0.016216;',
+    '    gl_FragColor = color * uStrength;',
+    '}'
+].join('\n');
+
+
+/***/ },
+
+/***/ "./gameobjects/world3d/shaders/Glow3D-vert.js"
+/*!****************************************************!*\
+  !*** ./gameobjects/world3d/shaders/Glow3D-vert.js ***!
+  \****************************************************/
+(module) {
+
+/**
+ * @author       Richard Davey <rich@phaser.io>
+ * @copyright    2013-2026 Phaser Studio Inc.
+ * @license      {@link https://opensource.org/licenses/MIT|MIT License}
+ */
+
+//  The vertex shader which blurs the glow of the World3D Game Object.
+//
+//  It draws the quad geometry over the whole of the texture it is drawing to.
+
+module.exports = [
+    'precision highp float;',
+    'attribute vec3 inPosition;',
+    'attribute vec2 inTexCoord;',
+    'varying vec2 outTexCoord;',
+    'void main ()',
+    '{',
+    '    outTexCoord = vec2(inTexCoord.x, 1.0 - inTexCoord.y);',
+    '    gl_Position = vec4(inPosition.xy * 2.0, 0.0, 1.0);',
+    '}'
+].join('\n');
 
 
 /***/ },
@@ -116342,6 +120461,7 @@ module.exports = [
     'uniform vec4 uColorEnd;',
     'uniform vec2 uSize;',
     'uniform float uTime;',
+    'uniform float uGlow;',
     'attribute vec2 inTexCoord;',
     'attribute vec4 inStart;',
     'attribute vec4 inVelocity;',
@@ -116349,7 +120469,8 @@ module.exports = [
     'attribute vec4 inSpin;',
     'varying vec3 outWorldPosition;',
     'varying vec3 outNormal;',
-    'varying vec2 outTexCoord;',
+    'varying vec3 outTangent;',
+    'varying vec4 outTexCoord;',
     'varying vec4 outFrame;',
     'varying vec4 outTint;',
     'varying vec4 outFlags;',
@@ -116369,7 +120490,8 @@ module.exports = [
     '    vec3 worldPosition = center + uBillboardRight * corner.x + uBillboardUp * corner.y;',
     '    outWorldPosition = worldPosition;',
     '    outNormal = vec3(0.0, 1.0, 0.0);',
-    '    outTexCoord = inTexCoord;',
+    '    outTangent = uBillboardRight;',
+    '    outTexCoord = vec4(inTexCoord, uGlow, 1.0);',
     '    outFrame = inFrame;',
     '    outTint = mix(uColorStart, uColorEnd, t);',
     '    outFlags = vec4(1.0, 0.0, 0.0, 0.0);',
@@ -116400,7 +120522,18 @@ module.exports = [
 //  The fragment shader of the World3D Game Object.
 //
 //  `LIGHT_COUNT` is defined by the World3D, which compiles one program
-//  for each number of lights it draws with.
+//  for each number of lights it draws with. `SPOT_LIGHTS` is defined too if
+//  one of them is a spot light. `uLightSpot` then holds the direction each
+//  shines in, with a length of 1 over the part of its cone which fades, and
+//  the cosine of the edge of the cone, times that length. A point light has
+//  no direction, and an edge of -1, which lights everything.
+//
+//  The texture coordinate also holds how much the mesh glows, and the sign
+//  of its tangent. With `uGlowPass` set, only the glow of a mesh is drawn,
+//  which the World3D then blurs and adds to the world.
+//
+//  `uNormalMap` is the strength of the normal map of the texture, or 0 if it
+//  has none. A normal map has red to the right and green to the top.
 //
 //  The flags of a mesh are: x, it isn't lit. y, its texture repeats. z, the
 //  GPU does the repeating. w, how much it reflects.
@@ -116427,6 +120560,7 @@ module.exports = [
     'uniform sampler2D uMainSampler;',
     'uniform sampler2D uEnvSampler;',
     'uniform sampler2D uShadowSampler;',
+    'uniform sampler2D uNormalSampler;',
     'uniform vec3 uCameraPosition;',
     'uniform vec3 uAmbientColor;',
     'uniform vec3 uSunDirection;',
@@ -116438,13 +120572,19 @@ module.exports = [
     'uniform vec3 uShadow;',
     'uniform float uShadowPass;',
     'uniform float uAlphaTest;',
+    'uniform float uNormalMap;',
+    'uniform float uGlowPass;',
     '#if LIGHT_COUNT > 0',
     'uniform vec4 uLightPosition[LIGHT_COUNT];',
     'uniform vec3 uLightColor[LIGHT_COUNT];',
+    '#ifdef SPOT_LIGHTS',
+    'uniform vec4 uLightSpot[LIGHT_COUNT];',
+    '#endif',
     '#endif',
     'varying vec3 outWorldPosition;',
     'varying vec3 outNormal;',
-    'varying vec2 outTexCoord;',
+    'varying vec3 outTangent;',
+    'varying vec4 outTexCoord;',
     'varying vec4 outFrame;',
     'varying vec4 outTint;',
     'varying vec4 outFlags;',
@@ -116459,9 +120599,9 @@ module.exports = [
     '}',
     'void main ()',
     '{',
-    '    vec2 texCoord = mix(clamp(outTexCoord, 0.0, 1.0), fract(outTexCoord), outFlags.y);',
-    '    texCoord = mix(texCoord, outTexCoord, outFlags.z);',
-    '    vec4 color = texture2D(uMainSampler, outFrame.xy + texCoord * outFrame.zw) * outTint;',
+    '    vec2 texCoord = mix(clamp(outTexCoord.xy, 0.0, 1.0), fract(outTexCoord.xy), outFlags.y);',
+    '    texCoord = outFrame.xy + mix(texCoord, outTexCoord.xy, outFlags.z) * outFrame.zw;',
+    '    vec4 color = texture2D(uMainSampler, texCoord) * outTint;',
     '    if (color.a < uAlphaTest)',
     '    {',
     '        discard;',
@@ -116472,10 +120612,23 @@ module.exports = [
     '        gl_FragColor = bytes - bytes.yzww * vec4(0.00392157, 0.00392157, 0.00392157, 0.0);',
     '        return;',
     '    }',
+    '    if (uGlowPass > 0.5)',
+    '    {',
+    '        float haze = clamp((distance(outWorldPosition, uCameraPosition) - uFogRange.x) * uFogRange.y, 0.0, 1.0);',
+    '        gl_FragColor = color * (outTexCoord.z * (1.0 - haze));',
+    '        return;',
+    '    }',
     '    vec3 normal = normalize(outNormal);',
     '    if (!gl_FrontFacing)',
     '    {',
     '        normal = -normal;',
+    '    }',
+    '    if (uNormalMap > 0.0)',
+    '    {',
+    '        vec3 bump = texture2D(uNormalSampler, texCoord).xyz * 2.0 - 1.0;',
+    '        vec3 tangent = normalize(outTangent - normal * dot(normal, outTangent));',
+    '        vec3 bitangent = cross(normal, tangent) * sign(outTexCoord.w);',
+    '        normal = normalize(tangent * (bump.x * uNormalMap) + bitangent * (bump.y * uNormalMap) + normal * bump.z);',
     '    }',
     '    vec3 view = normalize(outWorldPosition - uCameraPosition);',
     '    float shine = outFlags.w;',
@@ -116509,6 +120662,10 @@ module.exports = [
     '        float falloff = max(1.0 - range / uLightPosition[i].w, 0.0);',
     '        float facing = max(dot(normal, toLight / range), 0.0);',
     '        falloff *= falloff;',
+    '#ifdef SPOT_LIGHTS',
+    '        float cone = clamp(dot(toLight / range, -uLightSpot[i].xyz) - uLightSpot[i].w, 0.0, 1.0);',
+    '        falloff *= cone * cone * (3.0 - 2.0 * cone);',
+    '#endif',
     '        light += uLightColor[i] * (falloff * facing);',
     '        if (shine > 0.0)',
     '        {',
@@ -116560,6 +120717,13 @@ module.exports = [
 //  its size and origin in the second, and the part of it which its frame
 //  covers, once trimmed, in the third.
 //
+//  The first byte of the flags of an instance holds three bits: it isn't lit,
+//  its texture repeats, and the GPU does the repeating. The second is how
+//  much it glows, and the fourth how much it reflects.
+//
+//  The tangent is the way the texture runs across the surface, for a normal
+//  map. Its fourth value is -1 where the texture is mirrored.
+//
 //  `uShadowMatrix` takes a position in the world to its place in the shadow
 //  map. The position is moved along the normal first, by `uShadowOffset`, so a
 //  surface doesn't shadow itself.
@@ -116577,6 +120741,7 @@ module.exports = [
     'attribute vec3 inNormal;',
     'attribute vec2 inTexCoord;',
     'attribute vec4 inColor;',
+    'attribute vec4 inTangent;',
     'attribute vec4 inRow0;',
     'attribute vec4 inRow1;',
     'attribute vec4 inRow2;',
@@ -116586,7 +120751,8 @@ module.exports = [
     'attribute vec4 inFlags;',
     'varying vec3 outWorldPosition;',
     'varying vec3 outNormal;',
-    'varying vec2 outTexCoord;',
+    'varying vec3 outTangent;',
+    'varying vec4 outTexCoord;',
     'varying vec4 outFrame;',
     'varying vec4 outTint;',
     'varying vec4 outFlags;',
@@ -116595,6 +120761,7 @@ module.exports = [
     '{',
     '    vec3 worldPosition;',
     '    vec3 normal;',
+    '    vec3 tangent;',
     '    if (uBillboard > 0.5)',
     '    {',
     '        vec2 point = inRow2.xy + inTexCoord * inRow2.zw;',
@@ -116604,6 +120771,7 @@ module.exports = [
     '        corner = vec2(corner.x * c - corner.y * s, corner.x * s + corner.y * c);',
     '        worldPosition = inRow0.xyz + uBillboardRight * corner.x + uBillboardUp * corner.y;',
     '        normal = uCameraPosition - inRow0.xyz;',
+    '        tangent = uBillboardRight;',
     '    }',
     '    else',
     '    {',
@@ -116612,13 +120780,19 @@ module.exports = [
     '        vec3 scaleSquared = inRow0.xyz * inRow0.xyz + inRow1.xyz * inRow1.xyz + inRow2.xyz * inRow2.xyz;',
     '        vec3 scaled = inNormal / max(scaleSquared, vec3(0.0000001));',
     '        normal = vec3(dot(inRow0.xyz, scaled), dot(inRow1.xyz, scaled), dot(inRow2.xyz, scaled));',
+    '        tangent = vec3(dot(inRow0.xyz, inTangent.xyz), dot(inRow1.xyz, inTangent.xyz), dot(inRow2.xyz, inTangent.xyz));',
     '    }',
     '    outWorldPosition = worldPosition;',
     '    outNormal = normal;',
-    '    outTexCoord = inTexCoord * inRepeatScroll.xy + inRepeatScroll.zw;',
+    '    outTangent = tangent;',
+    '    outTexCoord = vec4(inTexCoord * inRepeatScroll.xy + inRepeatScroll.zw, inFlags.y, inTangent.w);',
     '    outFrame = inFrame;',
     '    outTint = vec4(inTint.rgb * inTint.a, inTint.a) * vec4(inColor.rgb * inColor.a, inColor.a);',
-    '    outFlags = inFlags;',
+    '    float bits = floor(inFlags.x * 255.0 + 0.5);',
+    '    float wraps = floor(bits * 0.25);',
+    '    bits -= wraps * 4.0;',
+    '    float tiles = floor(bits * 0.5);',
+    '    outFlags = vec4(bits - tiles * 2.0, tiles, wraps, inFlags.w);',
     '    outShadowCoord = (uShadowMatrix * vec4(worldPosition + normal * (uShadowOffset / max(length(normal), 0.0001)), 1.0)).xyz;',
     '    gl_Position = uViewProjection * vec4(worldPosition, 1.0);',
     '}'

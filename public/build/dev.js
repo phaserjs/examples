@@ -134305,6 +134305,24 @@ var File = new Class({
     },
 
     /**
+     * Called if the request for this file is aborted, such as by aborting the `signal` given
+     * in its XHR Settings. The file fails without being retried, and the Loader emits the
+     * `FILE_LOAD_ERROR` event for it, then moves on to the next file.
+     *
+     * @method Phaser.Loader.File#onAbort
+     * @since 4.3.0
+     *
+     * @param {XMLHttpRequest} [xhr] - The XMLHttpRequest that was aborted. It's `undefined` if the signal was aborted before the request was sent.
+     * @param {ProgressEvent} [event] - The DOM ProgressEvent of the abort.
+     */
+    onAbort: function (xhr, event)
+    {
+        this.resetXHR();
+
+        this.loader.nextFile(this, false, event);
+    },
+
+    /**
      * Called during the file load progress. Is sent a DOM ProgressEvent.
      *
      * @method Phaser.Loader.File#onProgress
@@ -136357,13 +136375,16 @@ var MergeXHRSettings = __webpack_require__(/*! ./MergeXHRSettings */ "./loader/M
  * and starts the download of it. It uses the File's own XHRSettings and merges them
  * with the global XHRSettings object to set the xhr values before download.
  *
+ * If the XHRSettings have a `signal`, aborting it aborts the request, and the File fails.
+ * If the signal has already been aborted, the request isn't sent.
+ *
  * @function Phaser.Loader.XHRLoader
  * @since 3.0.0
  *
  * @param {Phaser.Loader.File} file - The File to download.
  * @param {Phaser.Types.Loader.XHRSettingsObject} globalXHRSettings - The global XHRSettings object.
  *
- * @return {XMLHttpRequest} The XHR object. For base64 files, `file.onBase64Load` is called directly and this function returns `undefined`.
+ * @return {XMLHttpRequest} The XHR object. For base64 files, `file.onBase64Load` is called directly and this function returns `undefined`. It also returns `undefined` if the `signal` has already been aborted.
  */
 var XHRLoader = function (file, globalXHRSettings)
 {
@@ -136392,6 +136413,15 @@ var XHRLoader = function (file, globalXHRSettings)
         }
 
         file.onBase64Load(fakeXHR);
+
+        return;
+    }
+
+    var signal = config.signal;
+
+    if (signal && signal.aborted)
+    {
+        file.onAbort();
 
         return;
     }
@@ -136437,9 +136467,26 @@ var XHRLoader = function (file, globalXHRSettings)
     xhr.onerror = file.onError.bind(file, xhr);
     xhr.onprogress = file.onProgress.bind(file);
     xhr.ontimeout = file.onError.bind(file, xhr);
+    xhr.onabort = file.onAbort.bind(file, xhr);
 
     //  This is the only standard method, the ones above are browser additions (maybe not universal?)
     // xhr.onreadystatechange
+
+    if (signal)
+    {
+        var onSignalAbort = function ()
+        {
+            xhr.abort();
+        };
+
+        signal.addEventListener('abort', onSignalAbort);
+
+        //  Fired once the request has finished, whether it loaded, failed or was aborted
+        xhr.onloadend = function ()
+        {
+            signal.removeEventListener('abort', onSignalAbort);
+        };
+    }
 
     xhr.send();
 
@@ -136523,7 +136570,10 @@ var XHRSettings = function (responseType, async, user, password, timeout, withCr
         overrideMimeType: undefined,
 
         //  withCredentials
-        withCredentials: withCredentials
+        withCredentials: withCredentials,
+
+        //  An AbortSignal which aborts the request
+        signal: undefined
 
     };
 };
@@ -237087,6 +237137,7 @@ module.exports = HTML5AudioSound;
 var BaseSoundManager = __webpack_require__(/*! ../BaseSoundManager */ "./sound/BaseSoundManager.js");
 var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
 var Events = __webpack_require__(/*! ../events */ "./sound/events/index.js");
+var GameEvents = __webpack_require__(/*! ../../core/events */ "./core/events/index.js");
 var HTML5AudioSound = __webpack_require__(/*! ./HTML5AudioSound */ "./sound/html5/HTML5AudioSound.js");
 
 /**
@@ -237215,7 +237266,44 @@ var HTML5AudioSoundManager = new Class({
          */
         this._volume = 1;
 
+        /**
+         * The `touchmove` and `touchend` listeners added to the document body to unlock the audio
+         * on a touch device. They're added when the game boots, and removed when this Sound Manager
+         * is destroyed.
+         *
+         * @name Phaser.Sound.HTML5AudioSoundManager#_unlockListeners
+         * @type {?object}
+         * @private
+         * @default null
+         * @since 4.3.0
+         */
+        this._unlockListeners = null;
+
+        /**
+         * Set when the audio of one or more sounds has been unlocked, so the actions queued for them
+         * are run on the next update.
+         *
+         * @name Phaser.Sound.HTML5AudioSoundManager#_audioUnlocked
+         * @type {boolean}
+         * @private
+         * @default false
+         * @since 4.3.0
+         */
+        this._audioUnlocked = false;
+
         BaseSoundManager.call(this, game);
+
+        if (this.locked)
+        {
+            if (game.isBooted)
+            {
+                this.unlock();
+            }
+            else
+            {
+                game.events.once(GameEvents.BOOT, this.unlock, this);
+            }
+        }
     },
 
     /**
@@ -237239,128 +237327,238 @@ var HTML5AudioSoundManager = new Class({
     },
 
     /**
-     * Unlocks HTML5 Audio loading and playback on mobile
-     * devices on the initial explicit user interaction.
+     * Unlocks HTML5 Audio loading and playback on mobile devices, after an explicit user interaction.
+     *
+     * A touch device won't load or play an HTML5 Audio tag until the user has touched the page,
+     * so the Loader adds the tags to the cache without loading them, and they're marked as locked.
+     * This method adds a `touchend` listener to the document body, which is called automatically
+     * when the game boots. Every tap, but not a touch which moves, such as a scroll, loads the
+     * audio tags in the cache which are still locked. Once all of the tags of a sound have loaded,
+     * they're unlocked, and anything done to a sound which uses them while they were locked, such
+     * as calling `play`, is then done, in the order it was called.
+     *
+     * Audio loaded after a tap, such as by a Scene started later, is locked until the next tap.
+     * To unlock all of your audio with the first tap, load it before then, such as in a preloader
+     * Scene. The Web Audio Sound Manager, which is used unless you set `disableWebAudio` in the
+     * audio config, doesn't have this limit, as it only needs to be unlocked once.
+     *
+     * The `UNLOCKED` event is emitted the first time audio is unlocked.
      *
      * @method Phaser.Sound.HTML5AudioSoundManager#unlock
      * @since 3.0.0
      */
     unlock: function ()
     {
-        this.locked = false;
+        var body = document.body;
 
-        var _this = this;
-
-        this.game.cache.audio.entries.each(function (key, tags)
-        {
-            for (var i = 0; i < tags.length; i++)
-            {
-                if (tags[i].dataset.locked === 'true')
-                {
-                    _this.locked = true;
-
-                    return false;
-                }
-            }
-
-            return true;
-        });
-
-        if (!this.locked)
+        if (this._unlockListeners || !body)
         {
             return;
         }
 
+        var _this = this;
         var moved = false;
 
-        var detectMove = function ()
+        var onTouchMove = function ()
         {
             moved = true;
         };
 
-        var unlock = function ()
+        var onTouchEnd = function ()
         {
+            //  A touch which moved, such as a scroll, can't unlock audio
             if (moved)
             {
                 moved = false;
+
                 return;
             }
 
-            document.body.removeEventListener('touchmove', detectMove);
-            document.body.removeEventListener('touchend', unlock);
+            _this.unlockAudio();
+        };
 
+        body.addEventListener('touchmove', onTouchMove, false);
+        body.addEventListener('touchend', onTouchEnd, false);
+
+        this._unlockListeners = { touchmove: onTouchMove, touchend: onTouchEnd };
+    },
+
+    /**
+     * Loads every audio tag in the audio cache which is still locked. It's called by the
+     * `touchend` listener added in `unlock`, as a touch device only loads an audio tag after
+     * a user interaction. Once all of the tags of a cache entry have loaded, they're unlocked,
+     * and the actions queued for the sounds that use them are run on the next update.
+     *
+     * A tag which is already loading isn't loaded again. If a tag fails to load, it stays locked,
+     * and the next tap tries again.
+     *
+     * @method Phaser.Sound.HTML5AudioSoundManager#unlockAudio
+     * @private
+     * @since 4.3.0
+     */
+    unlockAudio: function ()
+    {
+        var _this = this;
+
+        this.game.cache.audio.entries.each(function (key, tags)
+        {
             var lockedTags = [];
 
-            _this.game.cache.audio.entries.each(function (key, tags)
+            for (var i = 0; i < tags.length; i++)
             {
-                for (var i = 0; i < tags.length; i++)
+                var tag = tags[i];
+
+                if (tag.dataset.locked === 'true' && tag.dataset.unlocking !== 'true')
                 {
-                    var tag = tags[i];
-
-                    if (tag.dataset.locked === 'true')
-                    {
-                        lockedTags.push(tag);
-                    }
+                    lockedTags.push(tag);
                 }
-
-                return true;
-            });
+            }
 
             if (lockedTags.length === 0)
             {
-                return;
+                return true;
             }
 
-            var lastTag = lockedTags[lockedTags.length - 1];
+            var remaining = lockedTags.length;
 
-            lastTag.oncanplaythrough = function ()
+            var onReady = function (tag)
             {
-                lastTag.oncanplaythrough = null;
+                tag.oncanplaythrough = null;
+                tag.onerror = null;
+                tag.dataset.unlocking = 'false';
 
-                lockedTags.forEach(function (tag)
+                remaining--;
+
+                if (remaining === 0)
                 {
-                    tag.dataset.locked = 'false';
-                });
+                    //  Unlock all of the tags of this entry together
+                    for (var t = 0; t < tags.length; t++)
+                    {
+                        tags[t].dataset.locked = 'false';
+                    }
 
-                _this.unlocked = true;
+                    _this._audioUnlocked = true;
+                }
+            };
+
+            var onError = function (tag)
+            {
+                tag.oncanplaythrough = null;
+                tag.onerror = null;
+                tag.dataset.unlocking = 'false';
             };
 
             lockedTags.forEach(function (tag)
             {
+                tag.dataset.unlocking = 'true';
+                tag.oncanplaythrough = onReady.bind(null, tag);
+                tag.onerror = onError.bind(null, tag);
+                tag.preload = 'auto';
                 tag.load();
             });
-        };
 
-        this.once(Events.UNLOCKED, function ()
+            return true;
+        });
+    },
+
+    /**
+     * Runs the actions queued for sounds while their audio was locked, for every sound whose
+     * audio is now unlocked, in the order they were queued. Actions for sounds whose audio is
+     * still locked stay in the queue.
+     *
+     * @method Phaser.Sound.HTML5AudioSoundManager#runLockedActions
+     * @private
+     * @since 4.3.0
+     */
+    runLockedActions: function ()
+    {
+        this.forEachActiveSound(function (sound)
         {
-            this.forEachActiveSound(function (sound)
+            var tag = sound.tags[0];
+
+            if (tag.dataset.locked === 'false' && !sound.totalDuration)
             {
                 if (sound.currentMarker === null && sound.duration === 0)
                 {
-                    sound.duration = sound.tags[0].duration;
+                    sound.duration = tag.duration;
                 }
 
-                sound.totalDuration = sound.tags[0].duration;
-            });
+                sound.totalDuration = tag.duration;
+            }
+        });
 
-            while (this.lockedActionsQueue.length)
+        var queue = this.lockedActionsQueue;
+
+        if (!queue)
+        {
+            return;
+        }
+
+        var stillLocked = [];
+
+        //  Take the actions out first, as an action may queue another
+        var actions = queue.splice(0, queue.length);
+
+        for (var i = 0; i < actions.length; i++)
+        {
+            var lockedAction = actions[i];
+            var sound = lockedAction.sound;
+
+            if (sound.pendingRemove || !sound.tags)
             {
-                var lockedAction = this.lockedActionsQueue.shift();
-
-                if (lockedAction.sound[lockedAction.prop].apply)
-                {
-                    lockedAction.sound[lockedAction.prop].apply(lockedAction.sound, lockedAction.value || []);
-                }
-                else
-                {
-                    lockedAction.sound[lockedAction.prop] = lockedAction.value;
-                }
+                continue;
             }
 
-        }, this);
+            if (sound.tags[0].dataset.locked === 'true')
+            {
+                stillLocked.push(lockedAction);
 
-        document.body.addEventListener('touchmove', detectMove, false);
-        document.body.addEventListener('touchend', unlock, false);
+                continue;
+            }
+
+            if (sound[lockedAction.prop].apply)
+            {
+                sound[lockedAction.prop].apply(sound, lockedAction.value || []);
+            }
+            else
+            {
+                sound[lockedAction.prop] = lockedAction.value;
+            }
+        }
+
+        //  Keep the order: the actions still locked go before any queued while running the others
+        queue.unshift.apply(queue, stillLocked);
+    },
+
+    /**
+     * Update method called on every game step. Runs the actions queued for sounds whose audio has
+     * just been unlocked, and emits the `UNLOCKED` event the first time, before updating every
+     * active sound.
+     *
+     * @method Phaser.Sound.HTML5AudioSoundManager#update
+     * @protected
+     * @fires Phaser.Sound.Events#UNLOCKED
+     * @since 4.3.0
+     *
+     * @param {number} time - The current timestamp as generated by the Request Animation Frame or SetTimeout.
+     * @param {number} delta - The delta time elapsed since the last frame.
+     */
+    update: function (time, delta)
+    {
+        if (this._audioUnlocked)
+        {
+            this._audioUnlocked = false;
+
+            this.runLockedActions();
+
+            if (this.locked)
+            {
+                //  BaseSoundManager.update clears `locked` and emits the UNLOCKED event
+                this.unlocked = true;
+            }
+        }
+
+        BaseSoundManager.prototype.update.call(this, time, delta);
     },
 
     /**
@@ -237410,6 +237608,18 @@ var HTML5AudioSoundManager = new Class({
      */
     destroy: function ()
     {
+        this.game.events.off(GameEvents.BOOT, this.unlock, this);
+
+        var listeners = this._unlockListeners;
+
+        if (listeners && document.body)
+        {
+            document.body.removeEventListener('touchmove', listeners.touchmove, false);
+            document.body.removeEventListener('touchend', listeners.touchend, false);
+        }
+
+        this._unlockListeners = null;
+
         BaseSoundManager.prototype.destroy.call(this);
 
         this.onBlurPausedSounds.length = 0;
@@ -270790,7 +271000,7 @@ var TweenManager = new Class({
      * @param {(number|number[])} value - The amount to stagger by, or an array containing two elements representing the min and max values to stagger between.
      * @param {Phaser.Types.Tweens.StaggerConfig} [config] - The configuration object for the Stagger function.
      *
-     * @return {function} The stagger function.
+     * @return {Phaser.Types.Tweens.GetDelayCallback} The stagger function. Use it as the `delay` of a tween, or as the value of a property.
      */
     stagger: function (value, config)
     {
@@ -272342,7 +272552,7 @@ var MATH_CONST = __webpack_require__(/*! ../../math/const */ "./math/const.js");
  * @param {(number|number[])} value - The amount to stagger by, or an array containing two elements representing the min and max values to stagger between.
  * @param {Phaser.Types.Tweens.StaggerConfig} [options] - A Stagger Configuration object.
  *
- * @return {function} A stagger function that, when invoked by the Tween system for each target, calculates and returns the staggered property value for that target based on its index, the total number of targets, and the stagger configuration provided.
+ * @return {Phaser.Types.Tweens.GetDelayCallback} A stagger function that, when invoked by the Tween system for each target, calculates and returns the staggered property value for that target based on its index, the total number of targets, and the stagger configuration provided.
  */
 var StaggerBuilder = function (value, options)
 {
@@ -275069,7 +275279,7 @@ module.exports = BaseTweenData;
  * @property {boolean} [flipX=false] - Horizontally flip the target of the Tween when it completes (before it yoyos, if set to do so). Only works for targets that support the `flipX` property.
  * @property {boolean} [flipY=false] - Vertically flip the target of the Tween when it completes (before it yoyos, if set to do so). Only works for targets that support the `flipY` property.
  * @property {boolean} [persist=false] - Retain the tween within the Tween Manager, even after playback completes?
- * @property {function} [interpolation=null] - The interpolation function to use for array-based tween values.
+ * @property {?(string|Phaser.Types.Tweens.InterpolationFunction|function)} [interpolation=null] - The interpolation function to use for array-based tween values.
  */
 
 var TWEEN_DEFAULTS = {

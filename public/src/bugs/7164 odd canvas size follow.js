@@ -1,6 +1,8 @@
 //  #7164: With roundPixels on (pixelArt sets it), a Camera following a sprite in a game
 //  with an odd width or height should not make the sprite flicker by a pixel.
 //  The red square is followed by the Camera, so it should stay still on the screen.
+//  The text shows the x position on screen of the left edge of the square, and how many
+//  times it has changed. It should stay at 392, and the count at 0.
 
 class Example extends Phaser.Scene
 {
@@ -21,14 +23,35 @@ class Example extends Phaser.Scene
 
         this.player = this.add.image(100, 300, 'player');
 
-        this.cameras.main.startFollow(this.player);
+        //  The second argument is `roundPixels`. If false, the default, it turns roundPixels off.
+        this.cameras.main.startFollow(this.player, true);
 
-        this.add.text(10, 10, `Game size: ${this.scale.width} x ${this.scale.height}`, { font: '16px Courier', fill: '#ffffff' }).setScrollFactor(0);
+        this.info = this.add.text(10, 10, '', { font: '16px Courier', fill: '#ffffff' }).setScrollFactor(0);
+
+        this.screenX = null;
+        this.changes = 0;
+
+        //  The game's postrender event comes after the Camera has moved and everything is drawn.
+        //  This works out where the left edge of the square was drawn, rounded as its vertices are.
+        this.game.events.on('postrender', () =>
+        {
+            const camera = this.cameras.main;
+            const screenX = Math.round(camera.matrix.getX(this.player.x - 8, this.player.y));
+
+            if (this.screenX !== null && screenX !== this.screenX)
+            {
+                this.changes++;
+            }
+
+            this.screenX = screenX;
+        });
     }
 
     update ()
     {
         this.player.x += 1.37;
+
+        this.info.setText(`Game size: ${this.scale.width} x ${this.scale.height}\nSquare x on screen: ${this.screenX}\nTimes it changed: ${this.changes}`);
     }
 }
 

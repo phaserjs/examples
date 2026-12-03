@@ -11903,6 +11903,15 @@ var Camera = new Class({
         var originX = width * this.originX;
         var originY = height * this.originY;
 
+        if (this.renderRoundPixels)
+        {
+            //  With an odd width or height, the origin is half way across a pixel, so a target
+            //  followed exactly would be too. Rounding its vertices could then put it on either
+            //  pixel, and it would flicker as it moves. Keep the origin on a whole pixel.
+            originX = Math.floor(originX);
+            originY = Math.floor(originY);
+        }
+
         var follow = this._follow;
         var deadzone = this.deadzone;
 
@@ -39149,6 +39158,12 @@ var GameObject = new Class({
          * Using full rounding can cause vertices to wobble, because they might
          * not be aligned to the pixel grid.
          * Full rounding gives a janky look like PS1 games.
+         *
+         * If you place Game Objects edge to edge, such as a row of images that make up a background,
+         * give them all the same mode. With the default `safeAuto`, and a camera with `roundPixels`
+         * enabled, an object which is scaled isn't rounded, but one which isn't scaled is. Their edges
+         * can then be up to half a pixel apart, which can show a thin gap between them as the camera moves.
+         * Set `fullAuto` on all of them, or `off`, so their edges are rounded in the same way.
          *
          * You can use other values if you want to create your own custom rounding modes.
          *
@@ -169605,29 +169620,34 @@ var World = new Class({
      *
      * If the object is outside any boundary edge (left, top, right, bottom), it will be moved to the same offset from the opposite edge (the interior).
      *
+     * The padding is added to each boundary edge, so an object can move fully off one edge before it appears at the other.
+     * If you set it from the size of the object, such as half of its width, pass half of its height as `paddingY`,
+     * so an object which isn't square wraps in the same way on both axes.
+     *
      * @method Phaser.Physics.Arcade.World#wrap
      * @since 3.3.0
      *
      * @param {any} object - A Game Object, a Group, an object with `x` and `y` coordinates, or an array of such objects.
-     * @param {number} [padding=0] - An amount added to each boundary edge during the operation.
+     * @param {number} [padding=0] - An amount added to the left and right boundary edges during the operation, and to the top and bottom edges if `paddingY` isn't given.
+     * @param {number} [paddingY=padding] - An amount added to the top and bottom boundary edges during the operation.
      */
-    wrap: function (object, padding)
+    wrap: function (object, padding, paddingY)
     {
         if (object.body)
         {
-            this.wrapObject(object, padding);
+            this.wrapObject(object, padding, paddingY);
         }
         else if (object.getChildren)
         {
-            this.wrapArray(object.getChildren(), padding);
+            this.wrapArray(object.getChildren(), padding, paddingY);
         }
         else if (Array.isArray(object))
         {
-            this.wrapArray(object, padding);
+            this.wrapArray(object, padding, paddingY);
         }
         else
         {
-            this.wrapObject(object, padding);
+            this.wrapObject(object, padding, paddingY);
         }
     },
 
@@ -169638,13 +169658,14 @@ var World = new Class({
      * @since 3.3.0
      *
      * @param {Array.<*>} objects - An array of objects to be wrapped.
-     * @param {number} [padding=0] - An amount added to the boundary.
+     * @param {number} [padding=0] - An amount added to the left and right of the boundary, and to the top and bottom if `paddingY` isn't given.
+     * @param {number} [paddingY=padding] - An amount added to the top and bottom of the boundary.
      */
-    wrapArray: function (objects, padding)
+    wrapArray: function (objects, padding, paddingY)
     {
         for (var i = 0; i < objects.length; i++)
         {
-            this.wrapObject(objects[i], padding);
+            this.wrapObject(objects[i], padding, paddingY);
         }
     },
 
@@ -169655,14 +169676,16 @@ var World = new Class({
      * @since 3.3.0
      *
      * @param {*} object - A Game Object, a Physics Body, or any object with `x` and `y` coordinates
-     * @param {number} [padding=0] - An amount added to the boundary.
+     * @param {number} [padding=0] - An amount added to the left and right of the boundary, and to the top and bottom if `paddingY` isn't given.
+     * @param {number} [paddingY=padding] - An amount added to the top and bottom of the boundary.
      */
-    wrapObject: function (object, padding)
+    wrapObject: function (object, padding, paddingY)
     {
         if (padding === undefined) { padding = 0; }
+        if (paddingY === undefined) { paddingY = padding; }
 
         object.x = Wrap(object.x, this.bounds.left - padding, this.bounds.right + padding);
-        object.y = Wrap(object.y, this.bounds.top - padding, this.bounds.bottom + padding);
+        object.y = Wrap(object.y, this.bounds.top - paddingY, this.bounds.bottom + paddingY);
     },
 
     /**
@@ -178743,36 +178766,21 @@ var World = new Class({
                 }
             }
 
+            var vertices = part.vertices;
+            var vertLength = vertices.length;
+            var j;
+
             if (circleRadius)
             {
                 graphics.arc(part.position.x, part.position.y, circleRadius, 0, 2 * Math.PI);
             }
             else
             {
-                var vertices = part.vertices;
-                var vertLength = vertices.length;
-
                 graphics.moveTo(vertices[0].x, vertices[0].y);
 
-                for (var j = 1; j < vertLength; j++)
+                for (j = 1; j < vertLength; j++)
                 {
-                    var vert = vertices[j];
-
-                    if (!vertices[j - 1].isInternal || showInternalEdges)
-                    {
-                        graphics.lineTo(vert.x, vert.y);
-                    }
-                    else
-                    {
-                        graphics.moveTo(vert.x, vert.y);
-                    }
-
-                    if (j < vertLength && vert.isInternal && !showInternalEdges)
-                    {
-                        var nextIndex = (j + 1) % vertLength;
-
-                        graphics.moveTo(vertices[nextIndex].x, vertices[nextIndex].y);
-                    }
+                    graphics.lineTo(vertices[j].x, vertices[j].y);
                 }
 
                 graphics.closePath();
@@ -178785,6 +178793,55 @@ var World = new Class({
 
             if (lineColor !== null)
             {
+                //  An edge shared with another part of a compound body is internal, and is
+                //  flagged on the vertex it starts from. Find the first one, if there is any.
+                var firstInternal = -1;
+
+                if (!circleRadius && !showInternalEdges)
+                {
+                    for (j = 0; j < vertLength; j++)
+                    {
+                        if (vertices[j].isInternal)
+                        {
+                            firstInternal = j;
+                            break;
+                        }
+                    }
+                }
+
+                if (firstInternal !== -1)
+                {
+                    //  Stroke only the external edges. Starting after an internal edge means
+                    //  that each run of external edges is drawn as one line.
+                    graphics.beginPath();
+
+                    var inRun = false;
+
+                    for (j = 1; j <= vertLength; j++)
+                    {
+                        var index = (firstInternal + j) % vertLength;
+                        var vertex = vertices[index];
+
+                        if (vertex.isInternal)
+                        {
+                            inRun = false;
+
+                            continue;
+                        }
+
+                        var next = vertices[(index + 1) % vertLength];
+
+                        if (!inRun)
+                        {
+                            graphics.moveTo(vertex.x, vertex.y);
+
+                            inRun = true;
+                        }
+
+                        graphics.lineTo(next.x, next.y);
+                    }
+                }
+
                 graphics.strokePath();
             }
         }

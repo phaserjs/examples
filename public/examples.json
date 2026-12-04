@@ -8585,6 +8585,61 @@
           "name": "shader",
           "children": [
             {
+              "path": "src/game objects/shader/audio style spectrum equalizer.js",
+              "name": "audio style spectrum equalizer.js",
+              "birthtimeMs": 1796387415258.7456
+            },
+            {
+              "path": "src/game objects/shader/aurora borealis night flight.js",
+              "name": "aurora borealis night flight.js",
+              "birthtimeMs": 1796386820565.957
+            },
+            {
+              "path": "src/game objects/shader/basic texture shader.js",
+              "name": "basic texture shader.js",
+              "birthtimeMs": 1796156370805.218
+            },
+            {
+              "path": "src/game objects/shader/blizzard snowstorm mountains.js",
+              "name": "blizzard snowstorm mountains.js",
+              "birthtimeMs": 1796386867449.201
+            },
+            {
+              "path": "src/game objects/shader/boiling magma cavern.js",
+              "name": "boiling magma cavern.js",
+              "birthtimeMs": 1796386820560.99
+            },
+            {
+              "path": "src/game objects/shader/boss warning hazard stripes.js",
+              "name": "boss warning hazard stripes.js",
+              "birthtimeMs": 1796387289262.3604
+            },
+            {
+              "path": "src/game objects/shader/buffer a.js",
+              "name": "buffer a.js",
+              "birthtimeMs": 1796156370805.2576
+            },
+            {
+              "path": "src/game objects/shader/buffer b.js",
+              "name": "buffer b.js",
+              "birthtimeMs": 1796156370805.3289
+            },
+            {
+              "path": "src/game objects/shader/change shader texture.js",
+              "name": "change shader texture.js",
+              "birthtimeMs": 1796156370805.3716
+            },
+            {
+              "path": "src/game objects/shader/cosmic black hole gravity.js",
+              "name": "cosmic black hole gravity.js",
+              "birthtimeMs": 1796386904903.2124
+            },
+            {
+              "path": "src/game objects/shader/crt arcade cabinet overlay.js",
+              "name": "crt arcade cabinet overlay.js",
+              "birthtimeMs": 1796387428291.8394
+            },
+            {
               "path": "src/game objects/shader/custom shader perlin noise.js",
               "name": "custom shader perlin noise.js",
               "birthtimeMs": 1796156370804.821
@@ -8598,6 +8653,41 @@
               "path": "src/game objects/shader/custom shader texture coordinates.js",
               "name": "custom shader texture coordinates.js",
               "birthtimeMs": 1796156370804.906
+            },
+            {
+              "path": "src/game objects/shader/cyber matrix rain runner.js",
+              "name": "cyber matrix rain runner.js",
+              "birthtimeMs": 1796386883101.9072
+            },
+            {
+              "path": "src/game objects/shader/day night sky cycle.js",
+              "name": "day night sky cycle.js",
+              "birthtimeMs": 1796387283557.1243
+            },
+            {
+              "path": "src/game objects/shader/desert heat mirage dunes.js",
+              "name": "desert heat mirage dunes.js",
+              "birthtimeMs": 1796386981303.487
+            },
+            {
+              "path": "src/game objects/shader/electric lightning aura.js",
+              "name": "electric lightning aura.js",
+              "birthtimeMs": 1796386951863.8752
+            },
+            {
+              "path": "src/game objects/shader/enchanted forest fireflies.js",
+              "name": "enchanted forest fireflies.js",
+              "birthtimeMs": 1796386867443.3186
+            },
+            {
+              "path": "src/game objects/shader/force field bubble shield.js",
+              "name": "force field bubble shield.js",
+              "birthtimeMs": 1796386848204.8884
+            },
+            {
+              "path": "src/game objects/shader/golden powerup shimmer.js",
+              "name": "golden powerup shimmer.js",
+              "birthtimeMs": 1796386848208.8438
             },
             {
               "path": "src/game objects/shader/gradient bilinear.js",
@@ -8628,91 +8718,304 @@
               "path": "src/game objects/shader/gradient shine.js",
               "name": "gradient shine.js",
               "birthtimeMs": 1796156370805.1624
-            }
-          ],
-          "birthtimeMs": 1796156370804.798
-        },
-        {
-          "path": "src/game objects/shaders",
-          "name": "shaders",
-          "children": [
-            {
-              "path": "src/game objects/shaders/basic texture shader.js",
-              "name": "basic texture shader.js",
-              "birthtimeMs": 1796156370805.218
             },
             {
-              "path": "src/game objects/shaders/buffer a.js",
-              "name": "buffer a.js",
-              "birthtimeMs": 1796156370805.2576
+              "path": "src/game objects/shader/hexagonal cyber grid defense.js",
+              "name": "hexagonal cyber grid defense.js",
+              "birthtimeMs": 1796386904909.0771
             },
             {
-              "path": "src/game objects/shaders/buffer b.js",
-              "name": "buffer b.js",
-              "birthtimeMs": 1796156370805.3289
+              "path": "src/game objects/shader/holographic foil card.js",
+              "name": "holographic foil card.js",
+              "birthtimeMs": 1796386793021.6272
             },
             {
-              "path": "src/game objects/shaders/change shader texture.js",
-              "name": "change shader texture.js",
-              "birthtimeMs": 1796156370805.3716
+              "path": "src/game objects/shader/hyperspace tunnel dodge.js",
+              "name": "hyperspace tunnel dodge.js",
+              "birthtimeMs": 1796386828143.2122
             },
             {
-              "path": "src/game objects/shaders/load shader.js",
+              "path": "src/game objects/shader/ice frost freeze overlay.js",
+              "name": "ice frost freeze overlay.js",
+              "birthtimeMs": 1796387258721.0464
+            },
+            {
+              "path": "src/game objects/shader/interactive flashlight fog of war.js",
+              "name": "interactive flashlight fog of war.js",
+              "birthtimeMs": 1796387271035.4758
+            },
+            {
+              "path": "src/game objects/shader/interactive gravity lens.js",
+              "name": "interactive gravity lens.js",
+              "birthtimeMs": 1796387271042.291
+            },
+            {
+              "path": "src/game objects/shader/interactive kaleidoscope mirror.js",
+              "name": "interactive kaleidoscope mirror.js",
+              "birthtimeMs": 1796387271046.2263
+            },
+            {
+              "path": "src/game objects/shader/interactive shockwave blast.js",
+              "name": "interactive shockwave blast.js",
+              "birthtimeMs": 1796387271039.306
+            },
+            {
+              "path": "src/game objects/shader/interactive water ripples.js",
+              "name": "interactive water ripples.js",
+              "birthtimeMs": 1796387271032.155
+            },
+            {
+              "path": "src/game objects/shader/lava lamp cavern bounce.js",
+              "name": "lava lamp cavern bounce.js",
+              "birthtimeMs": 1796386867452.3582
+            },
+            {
+              "path": "src/game objects/shader/liquid chrome logo mask.js",
+              "name": "liquid chrome logo mask.js",
+              "birthtimeMs": 1796387258732.6206
+            },
+            {
+              "path": "src/game objects/shader/load shader.js",
               "name": "load shader.js",
               "birthtimeMs": 1796156370805.4114
             },
             {
-              "path": "src/game objects/shaders/sandbox.js",
+              "path": "src/game objects/shader/magic portal vortex mask.js",
+              "name": "magic portal vortex mask.js",
+              "birthtimeMs": 1796386879989.445
+            },
+            {
+              "path": "src/game objects/shader/magic rune spell circle.js",
+              "name": "magic rune spell circle.js",
+              "birthtimeMs": 1796387402554.5383
+            },
+            {
+              "path": "src/game objects/shader/nebula cloudscape flight.js",
+              "name": "nebula cloudscape flight.js",
+              "birthtimeMs": 1796386828140.7844
+            },
+            {
+              "path": "src/game objects/shader/neon city skyline patrol.js",
+              "name": "neon city skyline patrol.js",
+              "birthtimeMs": 1796386764994.4634
+            },
+            {
+              "path": "src/game objects/shader/ocean horizon waves sail.js",
+              "name": "ocean horizon waves sail.js",
+              "birthtimeMs": 1796386981298.9854
+            },
+            {
+              "path": "src/game objects/shader/pixelate teleport beam.js",
+              "name": "pixelate teleport beam.js",
+              "birthtimeMs": 1796387402543.0867
+            },
+            {
+              "path": "src/game objects/shader/poison ooze sprite mask.js",
+              "name": "poison ooze sprite mask.js",
+              "birthtimeMs": 1796387258728.9792
+            },
+            {
+              "path": "src/game objects/shader/procedural spinning planet.js",
+              "name": "procedural spinning planet.js",
+              "birthtimeMs": 1796387275962.8027
+            },
+            {
+              "path": "src/game objects/shader/procedural wooden rings grain.js",
+              "name": "procedural wooden rings grain.js",
+              "birthtimeMs": 1796387415253.9082
+            },
+            {
+              "path": "src/game objects/shader/psychedelic boss vortex.js",
+              "name": "psychedelic boss vortex.js",
+              "birthtimeMs": 1796386883105.8406
+            },
+            {
+              "path": "src/game objects/shader/radar sonar sweep map.js",
+              "name": "radar sonar sweep map.js",
+              "birthtimeMs": 1796387402549.2979
+            },
+            {
+              "path": "src/game objects/shader/rainbow prism sky chase.js",
+              "name": "rainbow prism sky chase.js",
+              "birthtimeMs": 1796386867457.6418
+            },
+            {
+              "path": "src/game objects/shader/retro fire flame wall.js",
+              "name": "retro fire flame wall.js",
+              "birthtimeMs": 1796387283546.4346
+            },
+            {
+              "path": "src/game objects/shader/retro plasma shmup arena.js",
+              "name": "retro plasma shmup arena.js",
+              "birthtimeMs": 1796386764990.1438
+            },
+            {
+              "path": "src/game objects/shader/sandbox.js",
               "name": "sandbox.js",
               "birthtimeMs": 1796156370805.4456
             },
             {
-              "path": "src/game objects/shaders/save shader as texture.js",
+              "path": "src/game objects/shader/save shader as texture.js",
               "name": "save shader as texture.js",
               "birthtimeMs": 1796156370805.485
             },
             {
-              "path": "src/game objects/shaders/set shader uniform.js",
+              "path": "src/game objects/shader/set shader uniform.js",
               "name": "set shader uniform.js",
               "birthtimeMs": 1796156370805.5217
             },
             {
-              "path": "src/game objects/shaders/shader arcade physics.js",
+              "path": "src/game objects/shader/shader arcade physics.js",
               "name": "shader arcade physics.js",
               "birthtimeMs": 1796156370805.5613
             },
             {
-              "path": "src/game objects/shaders/shader as a mask.js",
+              "path": "src/game objects/shader/shader as a mask.js",
               "name": "shader as a mask.js",
               "birthtimeMs": 1796156370805.5984
             },
             {
-              "path": "src/game objects/shaders/shader mass texture test.js",
+              "path": "src/game objects/shader/shader mass texture test.js",
               "name": "shader mass texture test.js",
               "birthtimeMs": 1796156370805.6353
             },
             {
-              "path": "src/game objects/shaders/shader transforms.js",
+              "path": "src/game objects/shader/shader transforms.js",
               "name": "shader transforms.js",
               "birthtimeMs": 1796156370805.679
             },
             {
-              "path": "src/game objects/shaders/shader using a dynamic texture.js",
+              "path": "src/game objects/shader/shader using a dynamic texture.js",
               "name": "shader using a dynamic texture.js",
               "birthtimeMs": 1796156370805.7236
             },
             {
-              "path": "src/game objects/shaders/shader using an updating dynamic texture.js",
+              "path": "src/game objects/shader/shader using an updating dynamic texture.js",
               "name": "shader using an updating dynamic texture.js",
               "birthtimeMs": 1796156370805.7698
             },
             {
-              "path": "src/game objects/shaders/using a shader as a buffer.js",
+              "path": "src/game objects/shader/sprite dissolve burn effect.js",
+              "name": "sprite dissolve burn effect.js",
+              "birthtimeMs": 1796386793029.488
+            },
+            {
+              "path": "src/game objects/shader/sprite fire aura mask.js",
+              "name": "sprite fire aura mask.js",
+              "birthtimeMs": 1796386793026.1575
+            },
+            {
+              "path": "src/game objects/shader/sprite glitch damage hit.js",
+              "name": "sprite glitch damage hit.js",
+              "birthtimeMs": 1796386879982.6091
+            },
+            {
+              "path": "src/game objects/shader/starburst arcade backdrop.js",
+              "name": "starburst arcade backdrop.js",
+              "birthtimeMs": 1796386883109.2253
+            },
+            {
+              "path": "src/game objects/shader/starfield warp space shooter.js",
+              "name": "starfield warp space shooter.js",
+              "birthtimeMs": 1796386828137.294
+            },
+            {
+              "path": "src/game objects/shader/stealth cloak invisibility.js",
+              "name": "stealth cloak invisibility.js",
+              "birthtimeMs": 1796386848212.9458
+            },
+            {
+              "path": "src/game objects/shader/stormy lightning clouds.js",
+              "name": "stormy lightning clouds.js",
+              "birthtimeMs": 1796386981294.6035
+            },
+            {
+              "path": "src/game objects/shader/synthwave sunset highway.js",
+              "name": "synthwave sunset highway.js",
+              "birthtimeMs": 1796386764986.1282
+            },
+            {
+              "path": "src/game objects/shader/thermal heat vision scanner.js",
+              "name": "thermal heat vision scanner.js",
+              "birthtimeMs": 1796387283552.038
+            },
+            {
+              "path": "src/game objects/shader/title screen arcade plasma.js",
+              "name": "title screen arcade plasma.js",
+              "birthtimeMs": 1796387270234.6448
+            },
+            {
+              "path": "src/game objects/shader/title screen dungeon torchlight.js",
+              "name": "title screen dungeon torchlight.js",
+              "birthtimeMs": 1796387392117.6304
+            },
+            {
+              "path": "src/game objects/shader/title screen fantasy embers.js",
+              "name": "title screen fantasy embers.js",
+              "birthtimeMs": 1796387270240.3774
+            },
+            {
+              "path": "src/game objects/shader/title screen neon cyberpunk.js",
+              "name": "title screen neon cyberpunk.js",
+              "birthtimeMs": 1796387289258.1912
+            },
+            {
+              "path": "src/game objects/shader/title screen scifi warp.js",
+              "name": "title screen scifi warp.js",
+              "birthtimeMs": 1796387392108.7798
+            },
+            {
+              "path": "src/game objects/shader/title screen synthwave retro.js",
+              "name": "title screen synthwave retro.js",
+              "birthtimeMs": 1796387270237.46
+            },
+            {
+              "path": "src/game objects/shader/title screen underwater temple.js",
+              "name": "title screen underwater temple.js",
+              "birthtimeMs": 1796387392113.9612
+            },
+            {
+              "path": "src/game objects/shader/toxic swamp bubbles.js",
+              "name": "toxic swamp bubbles.js",
+              "birthtimeMs": 1796386867454.9697
+            },
+            {
+              "path": "src/game objects/shader/transition diamond grid wipe.js",
+              "name": "transition diamond grid wipe.js",
+              "birthtimeMs": 1796387428286.8918
+            },
+            {
+              "path": "src/game objects/shader/transition radial iris wipe.js",
+              "name": "transition radial iris wipe.js",
+              "birthtimeMs": 1796387428282.125
+            },
+            {
+              "path": "src/game objects/shader/underwater caustics reef.js",
+              "name": "underwater caustics reef.js",
+              "birthtimeMs": 1796386820556.0483
+            },
+            {
+              "path": "src/game objects/shader/using a shader as a buffer.js",
               "name": "using a shader as a buffer.js",
               "birthtimeMs": 1796156370805.8057
+            },
+            {
+              "path": "src/game objects/shader/victory fireworks celebration.js",
+              "name": "victory fireworks celebration.js",
+              "birthtimeMs": 1796387289265.771
+            },
+            {
+              "path": "src/game objects/shader/voronoi cracked lava tiles.js",
+              "name": "voronoi cracked lava tiles.js",
+              "birthtimeMs": 1796387275965.7341
+            },
+            {
+              "path": "src/game objects/shader/water reflection puddle.js",
+              "name": "water reflection puddle.js",
+              "birthtimeMs": 1796386951858.959
             }
           ],
-          "birthtimeMs": 1796156370805.195
+          "birthtimeMs": 1796156370804.798
         },
         {
           "path": "src/game objects/shapes",
@@ -9689,9 +9992,141 @@
               "birthtimeMs": 1796352400266.2769
             },
             {
-              "path": "src/game objects/world3d/crashcat physics.js",
-              "name": "crashcat physics.js",
-              "birthtimeMs": 1796352400266.422
+              "path": "src/game objects/world3d/crashcat",
+              "name": "crashcat",
+              "children": [
+                {
+                  "path": "src/game objects/world3d/crashcat/add impulse at position.js",
+                  "name": "add impulse at position.js",
+                  "birthtimeMs": 1796387139515.929
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/cast shape.js",
+                  "name": "cast shape.js",
+                  "birthtimeMs": 1796387149885.612
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/cluster.js",
+                  "name": "cluster.js",
+                  "birthtimeMs": 1796387108576.6064
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/collide point and shape.js",
+                  "name": "collide point and shape.js",
+                  "birthtimeMs": 1796387149888.6438
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/compound shapes.js",
+                  "name": "compound shapes.js",
+                  "birthtimeMs": 1796387172534.702
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/constraint motors.js",
+                  "name": "constraint motors.js",
+                  "birthtimeMs": 1796387179515.478
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/constraints showcase.js",
+                  "name": "constraints showcase.js",
+                  "birthtimeMs": 1796387244303.0742
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/continuous collision detection.js",
+                  "name": "continuous collision detection.js",
+                  "birthtimeMs": 1796387057475.798
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/conveyor belt.js",
+                  "name": "conveyor belt.js",
+                  "birthtimeMs": 1796387172517.663
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/crashcat physics.js",
+                  "name": "crashcat physics.js",
+                  "birthtimeMs": 1796352400266.422
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/cube heap.js",
+                  "name": "cube heap.js",
+                  "birthtimeMs": 1796387108572.5405
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/damping.js",
+                  "name": "damping.js",
+                  "birthtimeMs": 1796387172523.1086
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/friction.js",
+                  "name": "friction.js",
+                  "birthtimeMs": 1796387108585.8557
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/gravity factor.js",
+                  "name": "gravity factor.js",
+                  "birthtimeMs": 1796387172527.22
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/hinge motor.js",
+                  "name": "hinge motor.js",
+                  "birthtimeMs": 1796387179511.2898
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/kinematic character controller.js",
+                  "name": "kinematic character controller.js",
+                  "birthtimeMs": 1796387293536.6494
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/mass properties.js",
+                  "name": "mass properties.js",
+                  "birthtimeMs": 1796387172530.9824
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/object layer filtering.js",
+                  "name": "object layer filtering.js",
+                  "birthtimeMs": 1796387244298.796
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/pointer raycast.js",
+                  "name": "pointer raycast.js",
+                  "birthtimeMs": 1796387139518.4001
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/ragdoll.js",
+                  "name": "ragdoll.js",
+                  "birthtimeMs": 1796387293532.2512
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/raycast vehicle.js",
+                  "name": "raycast vehicle.js",
+                  "birthtimeMs": 1796387355744.625
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/restitution.js",
+                  "name": "restitution.js",
+                  "birthtimeMs": 1796387108579.9487
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/sensors.js",
+                  "name": "sensors.js",
+                  "birthtimeMs": 1796387149890.8845
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/shapes.js",
+                  "name": "shapes.js",
+                  "birthtimeMs": 1796387108566.3079
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/static compound.js",
+                  "name": "static compound.js",
+                  "birthtimeMs": 1796387057466.2646
+                },
+                {
+                  "path": "src/game objects/world3d/crashcat/triangle mesh terrain.js",
+                  "name": "triangle mesh terrain.js",
+                  "birthtimeMs": 1796387057471.5059
+                }
+              ],
+              "birthtimeMs": 1796386726965.1592
             },
             {
               "path": "src/game objects/world3d/culling.js",

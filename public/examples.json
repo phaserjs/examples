@@ -9675,6 +9675,188 @@
           "birthtimeMs": 1796156370813.2878
         },
         {
+          "path": "src/game objects/world3d",
+          "name": "world3d",
+          "children": [
+            {
+              "path": "src/game objects/world3d/billboards.js",
+              "name": "billboards.js",
+              "birthtimeMs": 1796352400266.2168
+            },
+            {
+              "path": "src/game objects/world3d/box frames.js",
+              "name": "box frames.js",
+              "birthtimeMs": 1796352400266.2769
+            },
+            {
+              "path": "src/game objects/world3d/crashcat physics.js",
+              "name": "crashcat physics.js",
+              "birthtimeMs": 1796352400266.422
+            },
+            {
+              "path": "src/game objects/world3d/culling.js",
+              "name": "culling.js",
+              "birthtimeMs": 1796352400266.4746
+            },
+            {
+              "path": "src/game objects/world3d/custom geometry.js",
+              "name": "custom geometry.js",
+              "birthtimeMs": 1796352400266.6067
+            },
+            {
+              "path": "src/game objects/world3d/decals.js",
+              "name": "decals.js",
+              "birthtimeMs": 1796352400266.7083
+            },
+            {
+              "path": "src/game objects/world3d/free control.js",
+              "name": "free control.js",
+              "birthtimeMs": 1796352400266.7825
+            },
+            {
+              "path": "src/game objects/world3d/glow.js",
+              "name": "glow.js",
+              "birthtimeMs": 1796352400266.8364
+            },
+            {
+              "path": "src/game objects/world3d/high resolution dungeon.js",
+              "name": "high resolution dungeon.js",
+              "birthtimeMs": 1796352400266.9778
+            },
+            {
+              "path": "src/game objects/world3d/high resolution.js",
+              "name": "high resolution.js",
+              "birthtimeMs": 1796352400267.116
+            },
+            {
+              "path": "src/game objects/world3d/lathe and extrude.js",
+              "name": "lathe and extrude.js",
+              "birthtimeMs": 1796352400267.1714
+            },
+            {
+              "path": "src/game objects/world3d/lights and fog.js",
+              "name": "lights and fog.js",
+              "birthtimeMs": 1796352400267.2258
+            },
+            {
+              "path": "src/game objects/world3d/load obj model.js",
+              "name": "load obj model.js",
+              "birthtimeMs": 1796352400267.2908
+            },
+            {
+              "path": "src/game objects/world3d/low resolution.js",
+              "name": "low resolution.js",
+              "birthtimeMs": 1796352400267.3413
+            },
+            {
+              "path": "src/game objects/world3d/normal maps.js",
+              "name": "normal maps.js",
+              "birthtimeMs": 1796352400267.394
+            },
+            {
+              "path": "src/game objects/world3d/orbit control.js",
+              "name": "orbit control.js",
+              "birthtimeMs": 1796352400267.4468
+            },
+            {
+              "path": "src/game objects/world3d/orthographic camera.js",
+              "name": "orthographic camera.js",
+              "birthtimeMs": 1796352400267.5015
+            },
+            {
+              "path": "src/game objects/world3d/parent and child meshes.js",
+              "name": "parent and child meshes.js",
+              "birthtimeMs": 1796352400267.5547
+            },
+            {
+              "path": "src/game objects/world3d/particles.js",
+              "name": "particles.js",
+              "birthtimeMs": 1796352400267.6492
+            },
+            {
+              "path": "src/game objects/world3d/picking.js",
+              "name": "picking.js",
+              "birthtimeMs": 1796352400267.7217
+            },
+            {
+              "path": "src/game objects/world3d/reflections.js",
+              "name": "reflections.js",
+              "birthtimeMs": 1796352400267.7744
+            },
+            {
+              "path": "src/game objects/world3d/scene castle at dusk.js",
+              "name": "scene castle at dusk.js",
+              "birthtimeMs": 1796352400267.8254
+            },
+            {
+              "path": "src/game objects/world3d/scene corridor of lights.js",
+              "name": "scene corridor of lights.js",
+              "birthtimeMs": 1796352400268.0376
+            },
+            {
+              "path": "src/game objects/world3d/scene lava foundry.js",
+              "name": "scene lava foundry.js",
+              "birthtimeMs": 1796352400268.122
+            },
+            {
+              "path": "src/game objects/world3d/scene temple pool.js",
+              "name": "scene temple pool.js",
+              "birthtimeMs": 1796352400268.3523
+            },
+            {
+              "path": "src/game objects/world3d/shadows.js",
+              "name": "shadows.js",
+              "birthtimeMs": 1796352400268.518
+            },
+            {
+              "path": "src/game objects/world3d/shapes.js",
+              "name": "shapes.js",
+              "birthtimeMs": 1796352400268.5684
+            },
+            {
+              "path": "src/game objects/world3d/sky.js",
+              "name": "sky.js",
+              "birthtimeMs": 1796352400268.6152
+            },
+            {
+              "path": "src/game objects/world3d/spot lights.js",
+              "name": "spot lights.js",
+              "birthtimeMs": 1796352400268.6616
+            },
+            {
+              "path": "src/game objects/world3d/stress test.js",
+              "name": "stress test.js",
+              "birthtimeMs": 1796352400268.7136
+            },
+            {
+              "path": "src/game objects/world3d/terrain.js",
+              "name": "terrain.js",
+              "birthtimeMs": 1796352400268.8086
+            },
+            {
+              "path": "src/game objects/world3d/texture repeat and scroll.js",
+              "name": "texture repeat and scroll.js",
+              "birthtimeMs": 1796352400268.96
+            },
+            {
+              "path": "src/game objects/world3d/tiled lights.js",
+              "name": "tiled lights.js",
+              "birthtimeMs": 1796352400269.008
+            },
+            {
+              "path": "src/game objects/world3d/tilemap dungeon.js",
+              "name": "tilemap dungeon.js",
+              "birthtimeMs": 1796352400269.064
+            },
+            {
+              "path": "src/game objects/world3d/transparency.js",
+              "name": "transparency.js",
+              "birthtimeMs": 1796352400269.116
+            }
+          ],
+          "birthtimeMs": 1796352400266.1643
+        },
+        {
           "path": "src/game objects/zone",
           "name": "zone",
           "children": [

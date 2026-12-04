@@ -52,23 +52,28 @@ class Example extends Phaser.Scene
         world.addPlane(0, 0, -14, 10, 8, 'floor').setTextureRepeat(3, 2);
         world.addPlane(0, 0, 14, 10, 8, 'floor').setTextureRepeat(3, 2);
 
-        //  The pool: a floor of tiles, and four sides. A wall is a quad between two points, which faces to the left of its direction.
+        //  The pool: a floor of tiles, and four sides. The sides stop just under the floor of the room.
+        //  Two faces which lie in the same place flicker, as the GPU can't tell which is in front,
+        //  so nothing here shares a face with the floor.
         world.addPlane(0, -1.6, 0, 10, 20, 'tiles').setTextureRepeat(5, 10);
-        world.addBox(-5.15, -0.8, 0, 0.3, 1.6, 20, 'tiles').setTextureRepeat(10, 1);
-        world.addBox(5.15, -0.8, 0, 0.3, 1.6, 20, 'tiles').setTextureRepeat(10, 1);
-        world.addBox(0, -0.8, -10.15, 10.6, 1.6, 0.3, 'tiles').setTextureRepeat(5, 1);
-        world.addBox(0, -0.8, 10.15, 10.6, 1.6, 0.3, 'tiles').setTextureRepeat(5, 1);
+        world.addBox(-5.15, -0.81, 0, 0.3, 1.58, 20, 'tiles').setTextureRepeat(10, 1);
+        world.addBox(5.15, -0.81, 0, 0.3, 1.58, 20, 'tiles').setTextureRepeat(10, 1);
+        world.addBox(0, -0.81, -10.15, 10.6, 1.58, 0.3, 'tiles').setTextureRepeat(5, 1);
+        world.addBox(0, -0.81, 10.15, 10.6, 1.58, 0.3, 'tiles').setTextureRepeat(5, 1);
 
-        //  The rim of the pool.
+        //  The rim of the pool: two long sides, the far end between them, and a piece each side of the steps.
         world.addBox(-5.3, 0.1, 0, 0.6, 0.2, 21.2, 'marble').setTextureRepeat(1, 10);
         world.addBox(5.3, 0.1, 0, 0.6, 0.2, 21.2, 'marble').setTextureRepeat(1, 10);
         world.addBox(0, 0.1, -10.3, 10, 0.2, 0.6, 'marble').setTextureRepeat(5, 1);
+        world.addBox(-4, 0.1, 10.3, 2, 0.2, 0.6, 'marble');
+        world.addBox(4, 0.1, 10.3, 2, 0.2, 0.6, 'marble');
 
         //  The steps down into the near end of the pool: the side of a staircase, given a depth of 6.
-        //  It is made facing along the z axis, so it is turned to run across the pool.
+        //  It is made facing along the z axis, so it is turned to run across the pool. The depth of
+        //  an extrude is half to each side of its position, so this is in the middle of the pool.
         world.createExtrude('steps', [ 0, 0, 0, -1.6, 2, -1.6, 2, -1.2, 1.5, -1.2, 1.5, -0.8, 1, -0.8, 1, -0.4, 0.5, -0.4, 0.5, 0 ], 6);
 
-        world.addMesh(-3, 0, 10, 'steps', 'marble').setRotation(0, Math.PI / 2, 0).setTextureRepeat(2, 2);
+        world.addMesh(0, 0, 10, 'steps', 'marble').setRotation(0, Math.PI / 2, 0).setTextureRepeat(2, 2);
 
         //  The water isn't lit, as the only light near it is under it. It reflects, and lets the pool show through.
         this.water = world.addPlane(0, -0.35, 0, 10, 20, 'water')
@@ -91,14 +96,14 @@ class Example extends Phaser.Scene
 
         for (let i = 0; i < 5; i++)
         {
-            world.addMesh(-6.6, 0.2, -8 + i * 4, 'column', 'marble').setTextureRepeat(3, 6);
-            world.addMesh(6.6, 0.2, -8 + i * 4, 'column', 'marble').setTextureRepeat(3, 6);
+            world.addMesh(-6.6, 0, -8 + i * 4, 'column', 'marble').setTextureRepeat(3, 6);
+            world.addMesh(6.6, 0, -8 + i * 4, 'column', 'marble').setTextureRepeat(3, 6);
         }
 
         //  Beams across the room, on top of the columns.
         for (let i = 0; i < 5; i++)
         {
-            world.addBox(0, 8.9, -8 + i * 4, 14.8, 0.4, 0.9, 'stone').setTextureRepeat(8, 1);
+            world.addBox(0, 8.8, -8 + i * 4, 14.8, 0.4, 0.9, 'stone').setTextureRepeat(8, 1);
         }
 
         //  The vases: one outline again. The large one stands on a plinth at the far end, under a spot light.

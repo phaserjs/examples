@@ -1,5 +1,30 @@
 [
     {
+        "path": "src/game objects/world3d/tiled lights.js",
+        "name": "tiled lights.js",
+        "birthtimeMs": 1796348786579.834
+    },
+    {
+        "path": "src/game objects/world3d/lights and fog.js",
+        "name": "lights and fog.js",
+        "birthtimeMs": 1796303954710.2437
+    },
+    {
+        "path": "src/game objects/world3d/billboards.js",
+        "name": "billboards.js",
+        "birthtimeMs": 1796303954709.8206
+    },
+    {
+        "path": "src/game objects/world3d/tilemap dungeon.js",
+        "name": "tilemap dungeon.js",
+        "birthtimeMs": 1796303849808.151
+    },
+    {
+        "path": "src/game objects/world3d/shapes.js",
+        "name": "shapes.js",
+        "birthtimeMs": 1796303480654.6228
+    },
+    {
         "path": "src/game objects/world3d/scene lava foundry.js",
         "name": "scene lava foundry.js",
         "birthtimeMs": 1796338597897.956
@@ -123,30 +148,5 @@
         "path": "src/game objects/world3d/transparency.js",
         "name": "transparency.js",
         "birthtimeMs": 1796304064355.968
-    },
-    {
-        "path": "src/game objects/world3d/picking.js",
-        "name": "picking.js",
-        "birthtimeMs": 1796304064351.7952
-    },
-    {
-        "path": "src/game objects/world3d/low resolution.js",
-        "name": "low resolution.js",
-        "birthtimeMs": 1796304064351.5747
-    },
-    {
-        "path": "src/game objects/world3d/load obj model.js",
-        "name": "load obj model.js",
-        "birthtimeMs": 1796304064351.1946
-    },
-    {
-        "path": "src/game objects/world3d/custom geometry.js",
-        "name": "custom geometry.js",
-        "birthtimeMs": 1796304064350.2153
-    },
-    {
-        "path": "src/game objects/world3d/texture repeat and scroll.js",
-        "name": "texture repeat and scroll.js",
-        "birthtimeMs": 1796303954710.8484
     }
 ]

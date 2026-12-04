@@ -9697,6 +9697,11 @@
               "birthtimeMs": 1796303954710.8484
             },
             {
+              "path": "src/game objects/world3d/tiled lights.js",
+              "name": "tiled lights.js",
+              "birthtimeMs": 1796348786579.834
+            },
+            {
               "path": "src/game objects/world3d/tilemap dungeon.js",
               "name": "tilemap dungeon.js",
               "birthtimeMs": 1796303849808.151

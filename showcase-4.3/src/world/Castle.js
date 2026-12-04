@@ -224,15 +224,21 @@ export const buildCastle = scene =>
         flag.add(world.addQuad(1.2, 0, 0, 2.4, 1.3).setTint(color).setDoubleSided(true).setCastShadow(false));
         flags.push(flag);
 
-        //  The windows: quads which aren't lit, just off the wall, turned to face out from it.
-        const windows = Math.max(2, Math.round(radius));
+        //  The windows: quads which aren't lit, each just off the middle of one of the flat faces of the wall,
+        //  turned to face out from it. The wall is a polygon with as many sides as its shape says, so the
+        //  middle of a face is nearer than the radius. Its corners are a quarter turn back from the x axis,
+        //  and every 1 / sides of a turn from there.
+        const sides = parseInt(shape.match(/\d+/)[0], 10);
+        const out = radius * Math.cos(Math.PI / sides) + 0.05;
+        const windows = Math.min(sides, Math.max(2, Math.round(radius)));
 
         for (let i = 0; i < windows; i++)
         {
-            const angle = i / windows * Math.PI * 2 + 0.6;
+            const face = Math.round(i * sides / windows + sides * 0.1) % sides;
+            const angle = -Math.PI / 2 + (face + 0.5) / sides * Math.PI * 2;
             const y = G + height * (0.45 + 0.4 * ((i * 7) % 3) / 3);
 
-            world.addQuad(x + Math.cos(angle) * (radius + 0.06), y, z + Math.sin(angle) * (radius + 0.06), 0.7, 1.5)
+            world.addQuad(x + Math.cos(angle) * out, y, z + Math.sin(angle) * out, 0.7, 1.5)
                 .setRotation(0, Math.PI / 2 - angle, 0)
                 .setLighting(false).setTint(0xffc050).setGlow(0.9).setCastShadow(false);
         }
@@ -292,9 +298,13 @@ export const buildCastle = scene =>
     const bridgeLength = bridgeEnd - bridgeStart;
     const bridgeMiddle = (bridgeStart + bridgeEnd) / 2;
 
-    world.addBox(0, G - 0.5, bridgeMiddle, 7, 1, bridgeLength, 'flagstone').setTextureRepeat(2, 34);
-    world.addBox(-3.8, G + 0.5, bridgeMiddle, 0.6, 1, bridgeLength, 'stone').setTextureRepeat(34, 0.4);
-    world.addBox(3.8, G + 0.5, bridgeMiddle, 0.6, 1, bridgeLength, 'stone').setTextureRepeat(34, 0.4);
+    //  The road of the bridge is a little above the top of the rock, which it runs over from the gate to the
+    //  shore, and over the rock of the gatehouse at the far end. Level with it, the two would flicker.
+    const road = G + 0.1;
+
+    world.addBox(0, road - 0.5, bridgeMiddle, 7, 1, bridgeLength, 'flagstone').setTextureRepeat(2, 34);
+    world.addBox(-3.8, road + 0.5, bridgeMiddle, 0.6, 1, bridgeLength, 'stone').setTextureRepeat(34, 0.4);
+    world.addBox(3.8, road + 0.5, bridgeMiddle, 0.6, 1, bridgeLength, 'stone').setTextureRepeat(34, 0.4);
 
     for (let z = bridgeStart + 12; z < bridgeEnd; z += 14)
     {
@@ -305,7 +315,7 @@ export const buildCastle = scene =>
     {
         const z = bridgeStart + 5 + i * 9;
 
-        torch((i % 2) ? 3.8 : -3.8, G + 1, z, 12, 2.4);
+        torch((i % 2) ? 3.8 : -3.8, road + 1, z, 12, 2.4);
     }
 
     brazier(-5.6, G, bridgeStart + 1.5, 1.2);
@@ -387,10 +397,12 @@ export const buildCastle = scene =>
         fires,
 
         //  Where the rocket is at a time: a loop around the castle which rises and falls.
+        //  It stays between 50 and 62 from the middle of it, which keeps it clear of the towers
+        //  (the farthest is 36 away, and its roof 5.5 across) and of the spires in the lava.
         rocketAt (time, out)
         {
             const angle = time * 0.42;
-            const radius = 46 + 20 * Math.sin(time * 0.27);
+            const radius = 56 + 6 * Math.sin(time * 0.27);
 
             out.x = Math.cos(angle) * radius;
             out.y = G + 24 + 11 * Math.sin(time * 0.53);

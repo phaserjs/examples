@@ -13,7 +13,9 @@ export class Thanks extends Act
         this.layer = scene.add.layer().setVisible(false).setDepth(5);
 
         //  The Earth is a World3D of its own, on the right of the screen. The space around it is see-through.
-        const world = scene.add.world3D(1500, 560, 1060, 1060);
+        //  It is wider than it is high, so that the rocket can be seen all the way around: at the far left
+        //  of its orbit it is about 600 pixels left of the middle of the Earth.
+        const world = scene.add.world3D(1500, 560, 1500, 1060);
 
         world.setGlow(1.5, 1.3);
         world.camera.setPerspective(40, 0.1, 100);
@@ -96,7 +98,7 @@ export class Thanks extends Act
             return text;
         };
 
-        this.at(0.3, () => say(190, 'Phaser turned 13 this year.', 54, FONT.light));
+        this.at(0.3, () => say(190, 'Phaser turned 13 this year', 54, FONT.light));
 
         this.at(1.25, () =>
         {
@@ -108,7 +110,7 @@ export class Thanks extends Act
 
         this.at(4, () =>
         {
-            const thanks = display(scene, 108, 730, 'THANK YOU.', 170, [ '#ffffff', hex(COLORS.gold), hex(COLORS.pink) ]).setOrigin(0, 0.5).setDepth(10).setAlpha(0).setScale(0.94);
+            const thanks = display(scene, 108, 730, 'THANK YOU', 170, [ '#ffffff', hex(COLORS.gold), hex(COLORS.pink) ]).setOrigin(0, 0.5).setDepth(10).setAlpha(0).setScale(0.94);
 
             thanks.setShadow(0, 8, 'rgba(2,1,8,0.9)', 30, false, true);
 
@@ -123,7 +125,7 @@ export class Thanks extends Act
         this.at(5, () =>
         {
             show.code.hide();
-            say(880, 'This one is for you.', 46, FONT.light, hex(COLORS.cyan));
+            say(880, 'This one is for you', 46, FONT.light, hex(COLORS.cyan));
         });
 
         this.at(5.5, () => show.sfx('whoosh', { volume: 0.5, rate: 0.7 }));

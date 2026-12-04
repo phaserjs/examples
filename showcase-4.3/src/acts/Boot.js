@@ -103,7 +103,7 @@ export class Boot extends Act
         this.quadLabels = [ 0, 1, 2 ].map(i =>
             label(scene, 480 + i * 480, 762, '2 TRIANGLES', 30, hex(COLORS.gold), FONT.monoBold).setVisible(false));
 
-        this.quadNote = label(scene, W / 2, 838, 'A stroked circle of radius 32 used to be 398 of them.', 34).setVisible(false);
+        this.quadNote = label(scene, W / 2, 838, 'A stroked circle of radius 32 used to be 398 of them', 34).setVisible(false);
 
         layer.add(this.quadLabels);
         layer.add(this.quadNote);
@@ -131,8 +131,8 @@ export class Boot extends Act
             show.post.hit(0.9);
             show.post.kick(0.5);
 
-            this.shout = slam(scene, display(scene, W / 2, 470, 'THIS IS NOT A VIDEO.', 118, [ '#ffffff', hex(COLORS.cyan) ]));
-            this.shoutSub = label(scene, W / 2, 600, 'It is Phaser 4.3, running live, in your browser.', 40).setAlpha(0);
+            this.shout = slam(scene, display(scene, W / 2, 470, 'THIS IS NOT A VIDEO', 118, [ '#ffffff', hex(COLORS.cyan) ]));
+            this.shoutSub = label(scene, W / 2, 600, 'It\'s Phaser 4.3, running live in your browser', 40).setAlpha(0);
 
             layer.add([ this.shout, this.shoutSub ]);
             scene.tweens.add({ targets: this.shoutSub, alpha: 1, duration: 500, delay: 500 });
@@ -148,14 +148,14 @@ export class Boot extends Act
             show.post.hit(0.5, COLORS.pink);
             show.post.scan = 0;
             this.sky.setVisible(true);
-            show.caption.set('SKY', 'The raster bars of the 16-bit days. One Game Object.', { color: COLORS.gold });
+            show.caption.set('SKY', 'The raster bars of the 16-bit days, in one Game Object', { color: COLORS.gold });
         });
 
         this.at(7, () =>
         {
             this.copper.setVisible(true);
             scene.tweens.add({ targets: this.copper, alpha: 0.9, duration: 300 });
-            show.caption.set('COPPER BARS', 'Yes. They scroll.', { color: COLORS.pink });
+            show.caption.set('COPPER BARS', 'Yes, they scroll', { color: COLORS.pink });
             show.post.kick(0.3);
         });
 
@@ -181,7 +181,7 @@ export class Boot extends Act
         {
             show.post.hit(0.35, COLORS.pink);
             this.circle.setVisible(true);
-            show.caption.set('SDF SHAPES', 'Every circle, arc and rounded box is now a single quad.', { color: COLORS.pink });
+            show.caption.set('SDF SHAPES', 'Every circle, arc and rounded box is now a single quad', { color: COLORS.pink });
         });
 
         [ 0, 1, 2 ].forEach(i => this.at(11.15 + i * 0.5, () => slam(scene, this.quadLabels[i].setVisible(true), 160, 1.6)));
@@ -203,7 +203,7 @@ export class Boot extends Act
             this.quadNote.setVisible(false);
             this.circle.setVisible(false);
             scene.tweens.add({ targets: this.orchestra, open: 1, duration: 700, ease: 'Back.easeOut' });
-            show.caption.set('ONE QUAD EACH', '1,000 stroked circles: 398,000 triangles, now 2,000.', { color: COLORS.cyan });
+            show.caption.set('ONE QUAD EACH', '1,000 stroked circles: 398,000 triangles, now 2,000', { color: COLORS.cyan });
         });
 
         //  Bar 15: a World3D.
@@ -218,7 +218,7 @@ export class Boot extends Act
             this.lamps.forEach(lamp => lamp.setVisible(true));
             scene.tweens.add({ targets: this.cube, scaleX: 1, scaleY: 1, scaleZ: 1, duration: 500, ease: 'Back.easeOut' });
             scene.tweens.add({ targets: this.orchestra, size: 1.5, alpha: 0.55, duration: 900, ease: 'Cubic.easeOut' });
-            show.caption.set('WORLD3D', 'A whole 3D world, in a single Game Object.', { color: COLORS.gold });
+            show.caption.set('WORLD3D', 'A whole 3D world, in a single Game Object', { color: COLORS.gold });
         });
 
         this.at(16.1, () => this.type('for (let i = 0; i < 700; i++) world.addBox(x, y, z, 1, 1, 1);', 16.1, 16.95));

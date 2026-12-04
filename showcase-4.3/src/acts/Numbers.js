@@ -236,7 +236,7 @@ export class Numbers extends Act
         {
             this.scrim.setVisible(false);
 
-            const line = display(scene, W / 2, H / 2, 'AND IT GOT FASTER.', 130, [ '#ffffff', hex(COLORS.cyan) ]).setDepth(10);
+            const line = display(scene, W / 2, H / 2, 'AND IT GOT FASTER', 130, [ '#ffffff', hex(COLORS.cyan) ]).setDepth(10);
 
             layer.add(line);
             this.items.push(line);
@@ -251,7 +251,7 @@ export class Numbers extends Act
             this.arcadeLayer.setVisible(true);
             scene.physics.world.resume();
 
-            this.card('ARCADE PHYSICS', '32×', '2,000 bodies, all colliding with each other. Live.', '29.85 ms', '0.92 ms', COLORS.cyan);
+            this.card('ARCADE PHYSICS', '32×', '2,000 bodies, all colliding with each other, live', '29.85 ms', '0.92 ms', COLORS.cyan);
         });
 
         //  Bar 3: the shapes drawn with signed distance fields.
@@ -260,7 +260,7 @@ export class Numbers extends Act
             this.endSegment();
             this.segment = 'circles';
 
-            this.card('GRAPHICS', '8×', '1,000 stroked circles. One draw call, not 25.', '11.7 ms   398,000 triangles', '1.4 ms   2,000 triangles', COLORS.pink);
+            this.card('GRAPHICS', '8×', '1,000 stroked circles in one draw call, not 25', '11.7 ms   398,000 triangles', '1.4 ms   2,000 triangles', COLORS.pink);
         });
 
         //  Bar 5: lights.
@@ -271,7 +271,7 @@ export class Numbers extends Act
             this.tilesLayer.setVisible(true);
             this.lights.forEach(light => light.setVisible(true));
 
-            this.card('LIGHTS', '4×', '4,000 lit sprites under 12 lights. Whole frame.', '34.3 ms', '8.6 ms', COLORS.gold);
+            this.card('LIGHTS', '4×', '4,000 lit sprites under 12 lights, whole frame', '34.3 ms', '8.6 ms', COLORS.gold);
         });
 
         //  Bar 7: three more, one on each half bar.
@@ -341,7 +341,7 @@ export class Numbers extends Act
 
             scene.tweens.add({ targets: this.dude, y: H + 900, duration: 400, ease: 'Cubic.easeIn' });
 
-            const big = display(scene, 110, 400, 'ALL OF IT:\nFREE.', 190, [ '#ffffff', hex(COLORS.gold), hex(COLORS.pink) ]).setOrigin(0, 0.5).setAlign('left').setDepth(10);
+            const big = display(scene, 110, 400, 'ALL OF IT:\nFREE', 190, [ '#ffffff', hex(COLORS.gold), hex(COLORS.pink) ]).setOrigin(0, 0.5).setAlign('left').setDepth(10);
 
             big.setLineSpacing(-30);
             layer.add(big);
@@ -353,7 +353,7 @@ export class Numbers extends Act
 
         this.at(12, () =>
         {
-            const line = scene.add.text(118, 700, 'Open source. MIT licensed.\nAs it has been since 2013.', { fontFamily: FONT.light, fontSize: 54, color: '#ffffff', lineSpacing: 14, padding: { x: 6, y: 6 } }).setDepth(10);
+            const line = scene.add.text(118, 700, 'Open source and MIT licensed,\nas it has been since 2013', { fontFamily: FONT.light, fontSize: 54, color: '#ffffff', lineSpacing: 14, padding: { x: 6, y: 6 } }).setDepth(10);
 
             layer.add(line);
             this.items.push(line);
@@ -390,7 +390,7 @@ export class Numbers extends Act
                     const y = (j + 0.5) * stepY + Math.cos(time * 1.1 + i * 0.3) * 22;
 
                     g.lineStyle(2.5 + wave * 1.5, PALETTE[(i + j) % 5], 0.55 + wave * 0.35);
-                    g.strokeCircle(x, y, 32 + wave * 12 + show.pulse * 5);
+                    g.strokeCircle(x, y, 32 + wave * 12);
                 }
             }
         }

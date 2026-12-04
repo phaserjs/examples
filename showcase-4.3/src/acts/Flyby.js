@@ -194,7 +194,7 @@ export class Flyby extends Act
         this.at(1.6, () =>
         {
             fadeOut(scene, this.title, 500);
-            show.caption.set('WORLD3D', 'New in Phaser 4.3. A lit, shadowed 3D world in one Game Object.', { color: COLORS.gold });
+            show.caption.set('WORLD3D', 'New in Phaser 4.3: a lit, shadowed 3D world in one Game Object', { color: COLORS.gold });
         });
 
         this.at(2.2, () => this.type('world.setSky(\'nebula\');  world.addTerrain(0, 0, 0, 860, 110, 860, heights);', 2.2, 3.6));
@@ -212,7 +212,7 @@ export class Flyby extends Act
         cut(8, () =>
         {
             this.lightCaption = false;
-            show.caption.set('SHADOWS', 'Soft, real time, and over every normal-mapped stone.', { color: COLORS.cyan });
+            show.caption.set('SHADOWS', 'Soft, real time, and over every normal-mapped stone', { color: COLORS.cyan });
             this.type('world.setShadows(120, 2048);', 8.1, 8.9);
         });
 
@@ -221,7 +221,7 @@ export class Flyby extends Act
         //  Shot 4.
         cut(12, () =>
         {
-            show.caption.set('GLOW', 'Fire, lava, windows and one very large crystal.', { color: COLORS.cyan });
+            show.caption.set('GLOW', 'Fire, lava, windows and one very large crystal', { color: COLORS.cyan });
             this.type('world.setGlow();  crystal.setGlow(1);', 12.1, 13);
         });
 
@@ -230,7 +230,7 @@ export class Flyby extends Act
         //  Shot 5.
         cut(16, () =>
         {
-            show.caption.set('BUILT IN CODE', 'That rocket is a lathe and eight shapes. No model files.', { color: COLORS.pink });
+            show.caption.set('BUILT IN CODE', 'That rocket is a lathe and eight shapes, with no model files', { color: COLORS.pink });
             this.type('world.createLathe(\'rocket\', outline, 18);', 16.1, 17);
             show.sfx('flyby', { volume: 0.6 });
         });
@@ -240,13 +240,13 @@ export class Flyby extends Act
         //  Shot 6.
         cut(21, () =>
         {
-            show.caption.set('+29 KB', 'gzipped. That is all World3D adds to Phaser.', { color: COLORS.gold, size: 150 });
+            show.caption.set('+29 KB', 'gzipped, and that\'s all World3D adds to Phaser', { color: COLORS.gold, size: 150 });
             this.type('//  the sky, the terrain, the lights, the shadows, the glow: 29 KB', 21.1, 22.6);
         });
 
         this.at(24, () =>
         {
-            show.caption.set('NO PLUGINS', 'No editor. No install. One script tag, and this.', { color: COLORS.pink });
+            show.caption.set('NO PLUGINS', 'No editor, no install, one script tag, and this', { color: COLORS.pink });
         });
 
         this.at(26, () =>
@@ -277,8 +277,8 @@ export class Flyby extends Act
         camera.moveUp(-show.pointer.y * 0.8);
         camera.lookAt(this.aim[0], this.aim[1], this.aim[2]);
 
-        //  The field of view opens on each beat, very slightly.
-        camera.fov = 62 + show.pulse * 1.2 + ((shot === this.shots[4]) ? 10 : 0);
+        //  The field of view is wider while it flies with the rocket.
+        camera.fov = 62 + ((shot === this.shots[4]) ? 10 : 0);
 
         this.stat.setText(world.lightsDrawn + ' lights   ' + world.drawCalls + ' draw calls');
 
@@ -296,7 +296,7 @@ export class Flyby extends Act
         {
             if (this.lightCaption && this.lightLine.active)
             {
-                this.lightLine.setText(world.lightsDrawn + ' lights in view, right now. Every one is real.');
+                this.lightLine.setText(world.lightsDrawn + ' lights in view right now, and every one is real');
             }
             else
             {

@@ -44,7 +44,7 @@ export class End extends Act
 
         this.at(1, () =>
         {
-            const out = display(scene, middle, 636, 'OUT NOW.', 176, [ '#ffffff', '#ffffff', hex(COLORS.cyan) ]).setDepth(5);
+            const out = display(scene, middle, 636, 'OUT NOW', 176, [ '#ffffff', '#ffffff', hex(COLORS.cyan) ]).setDepth(5);
 
             out.setShadow(0, 10, 'rgba(5,3,12,0.85)', 30, false, true);
             layer.add(out);
@@ -56,7 +56,7 @@ export class End extends Act
 
         this.at(2, () =>
         {
-            const line = scene.add.text(middle, 806, 'Everything you just watched ran live, in Phaser.', { fontFamily: FONT.light, fontSize: 36, color: '#ffffff', padding: { x: 6, y: 6 } }).setOrigin(0.5).setDepth(5);
+            const line = scene.add.text(middle, 806, 'Everything you just watched ran live, in Phaser', { fontFamily: FONT.light, fontSize: 36, color: '#ffffff', padding: { x: 6, y: 6 } }).setOrigin(0.5).setDepth(5);
 
             line.setShadow(0, 3, 'rgba(5,3,12,0.9)', 12, false, true);
             layer.add(line);

@@ -13,7 +13,7 @@ const MESSAGE = 'GREETINGS TO EVERYONE WHO EVER MADE A GAME WITH PHASER ... THE 
 //  All of these are in the 4.3 change log.
 const ALSO = [
     'SDF SHAPES', 'GRADIENT FILLS', 'ROUND LINE JOINS', 'A SKY FULL OF STARS',
-    'ROTATED GPU TILES', 'TWO-COLOR TINTS', 'CLEAN ALPHA', 'LOADS YOU CAN ABORT'
+    'ROTATED GPU TILES', 'TWO-COLOR TINTS', 'CLEAN ALPHA', 'CANCEL ANY LOAD'
 ];
 
 //  The last run of the track, 16 bars: a lap of honor through everything in the show, with the
@@ -126,13 +126,13 @@ export class Lap extends Act
         this.at(0, () =>
         {
             this.backdrop('stars');
-            this.word('2D.', 230, [ '#ffffff', hex(COLORS.cyan) ]);
+            this.word('2D', 230, [ '#ffffff', hex(COLORS.cyan) ]);
             show.sfx('flyby', { volume: 0.5 });
         });
 
-        this.at(1, () => this.word('3D.', 230, [ '#ffffff', hex(COLORS.pink) ]));
-        this.at(2, () => this.word('ONE ENGINE.', 170, [ '#ffffff', hex(COLORS.gold) ]));
-        this.at(3, () => this.word('ZERO EXCUSES.', 170, [ '#ffffff', hex(COLORS.gold), hex(COLORS.pink) ]));
+        this.at(1, () => this.word('3D', 230, [ '#ffffff', hex(COLORS.pink) ]));
+        this.at(2, () => this.word('ONE ENGINE', 170, [ '#ffffff', hex(COLORS.gold) ]));
+        this.at(3, () => this.word('ZERO EXCUSES', 170, [ '#ffffff', hex(COLORS.gold), hex(COLORS.pink) ]));
 
         //  Bars 4 to 8: around the castle, with what else is in the release.
         this.at(4, () =>
@@ -156,12 +156,12 @@ export class Lap extends Act
             this.kicker = null;
             this.swarmStart = show.now;
             this.backdrop('cubes');
-            this.word('NO PLUGINS.', 170, [ '#ffffff', hex(COLORS.cyan) ], H / 2);
+            this.word('NO PLUGINS', 170, [ '#ffffff', hex(COLORS.cyan) ], H / 2);
         });
 
-        this.at(9, () => this.word('NO BUILD STEP.', 170, [ '#ffffff', hex(COLORS.pink) ], H / 2));
-        this.at(10, () => this.word('NO ROYALTIES.', 170, [ '#ffffff', hex(COLORS.gold) ], H / 2));
-        this.at(11, () => this.word('JUST JAVASCRIPT.', 150, [ '#ffffff', hex(COLORS.gold), hex(COLORS.pink) ], H / 2));
+        this.at(9, () => this.word('NO BUILD STEP', 170, [ '#ffffff', hex(COLORS.pink) ], H / 2));
+        this.at(10, () => this.word('NO ROYALTIES', 170, [ '#ffffff', hex(COLORS.gold) ], H / 2));
+        this.at(11, () => this.word('JUST JAVASCRIPT', 150, [ '#ffffff', hex(COLORS.gold), hex(COLORS.pink) ], H / 2));
 
         //  Bars 12 to 16: back to the stars, faster, and away.
         this.at(12, () =>
@@ -202,7 +202,7 @@ export class Lap extends Act
         const segment = this.segment;
         const pulse = show.pulse;
 
-        this.scroller.draw(Math.max(0, time - this.seconds(0)) * 540, H - 92, 22, time);
+        this.scroller.draw(Math.max(0, time - this.seconds(0)) * 540, H - 92, 40, time);
 
         if (segment === 'stars')
         {
@@ -230,7 +230,7 @@ export class Lap extends Act
 
             camera.setPosition(Math.cos(angle) * radius + show.pointer.x * 2, lerp(G + 34, G + 17, u) - show.pointer.y * 1.5, 6 + Math.sin(angle) * radius);
             camera.lookAt(0, G + 17, -4);
-            camera.fov = 66 + pulse * 2;
+            camera.fov = 66;
         }
         else if (segment === 'cubes')
         {
@@ -261,7 +261,7 @@ export class Lap extends Act
                 item.mesh.rotationX = age * item.spin * 0.7;
             });
 
-            camera.fov = 64 + pulse * 3;
+            camera.fov = 64;
             camera.setPosition(Math.sin(time * 0.5) * 10 + show.pointer.x, 2.4 - show.pointer.y * 0.6, Math.cos(time * 0.5) * 10);
             camera.lookAt(0, 0, 0);
         }

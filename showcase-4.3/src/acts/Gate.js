@@ -50,7 +50,7 @@ export class Gate extends Act
 
         this.script = [
             '> the last Phaser release of 2026',
-            '> written in Phaser. running live.',
+            '> written in Phaser, running live',
             '> sound on, then press the button_'
         ];
 

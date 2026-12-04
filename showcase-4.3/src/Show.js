@@ -73,10 +73,13 @@ export class Show extends Phaser.Scene
 
         //  The strip along the top, which says this is running, not playing back.
         this.hud = this.add.layer().setDepth(950).setAlpha(0);
-        this.hudLeft = this.add.text(96, 46, 'PHASER 4.3.0  ·  ARRAKIS', { fontFamily: FONT.monoBold, fontSize: 22, color: '#ffffff' }).setOrigin(0, 0.5).setAlpha(0.8);
-        this.hudDot = this.add.circle(W - 392, 46, 7, COLORS.pink);
-        this.hudRight = this.add.text(W - 96, 46, '', { fontFamily: FONT.mono, fontSize: 22, color: '#ffffff' }).setOrigin(1, 0.5).setAlpha(0.8);
+        this.hudLeft = this.add.text(96, 46, 'PHASER 4.3.0', { fontFamily: FONT.monoBold, fontSize: 22, color: '#ffffff' }).setOrigin(0, 0.5).setAlpha(0.8);
+        this.hudDot = this.add.circle(0, 46, 7, COLORS.pink);
+        this.hudRight = this.add.text(W - 96, 46, 'LIVE    60 FPS', { fontFamily: FONT.mono, fontSize: 22, color: '#ffffff' }).setOrigin(1, 0.5).setAlpha(0.8);
         this.hud.add([ this.hudLeft, this.hudDot, this.hudRight ]);
+
+        //  The dot sits in the gap after LIVE, which is the middle of the 6th of the 14 letters.
+        this.hudDot.x = this.hudRight.x - this.hudRight.width * (1 - 5.5 / 14);
 
         this.state = 'gate';
         this.time0 = 0;
@@ -235,7 +238,7 @@ export class Show extends Phaser.Scene
 
         this.code.update(this.now, delta, () => this.typeSound());
 
-        this.hudRight.setText('LIVE   ' + String(Math.round(this.fps)).padStart(3) + ' FPS   NOT A VIDEO');
+        this.hudRight.setText('LIVE   ' + String(Math.round(this.fps)).padStart(3) + ' FPS');
         this.hudDot.setAlpha(0.35 + this.pulse * 0.65);
 
         if (this.state === 'running' && this.bar >= ACTS.over)

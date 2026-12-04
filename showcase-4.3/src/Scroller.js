@@ -1,10 +1,14 @@
 import { W, COLORS, FONT } from './config.js';
 
-const PALETTE = [ COLORS.cyan, 0xffffff, COLORS.pink, COLORS.gold, COLORS.purple ];
+//  The colors of the lines of the message, in turn.
+const PALETTE = [ COLORS.cyan, COLORS.gold, COLORS.pink, 0xffffff ];
 
-//  A line of big letters which scrolls from right to left, each letter riding a sine wave, as the
-//  greetings of a demo do. Each letter of the alphabet is drawn once, to a small texture of its own,
-//  and the line is a pool of Images which are handed the letters as they come into view.
+//  A line of big letters which scrolls from right to left, as the greetings of a demo do.
+//  The sine wave the letters ride is fixed to the screen, not to the letters, so each letter rises
+//  and falls as it goes across, while the line moves at a steady speed. Each line of the message,
+//  which ends at a run of dots, is in one color. Each letter of the alphabet is drawn once, to a small
+//  texture of its own, white with a dark edge, so the tint colors it and it reads over anything.
+//  The line is a pool of Images which are handed the letters as they come into view.
 export class Scroller
 {
     constructor (scene, message, size = 60)
@@ -18,14 +22,20 @@ export class Scroller
         const measure = document.createElement('canvas').getContext('2d');
         const font = size + 'px ' + FONT.display;
         const height = Math.ceil(size * 1.4);
+        const edge = Math.round(size * 0.08);
         const widths = {};
 
         measure.font = font;
 
-        let x = 0;
+        this.edge = edge;
 
-        for (const letter of message)
+        let x = 0;
+        let line = 0;
+
+        for (let i = 0; i < message.length; i++)
         {
+            const letter = message[i];
+
             if (widths[letter] === undefined)
             {
                 widths[letter] = Math.ceil(measure.measureText(letter).width);
@@ -36,13 +46,17 @@ export class Scroller
 
                     if (!scene.textures.exists(key))
                     {
-                        const canvas = scene.textures.createCanvas(key, widths[letter] + 8, height);
+                        const canvas = scene.textures.createCanvas(key, widths[letter] + edge * 2 + 2, height);
                         const context = canvas.getContext();
 
                         context.font = font;
-                        context.fillStyle = '#ffffff';
                         context.textBaseline = 'middle';
-                        context.fillText(letter, 4, height / 2);
+                        context.lineJoin = 'round';
+                        context.lineWidth = edge * 2;
+                        context.strokeStyle = '#05030c';
+                        context.strokeText(letter, edge + 1, height / 2);
+                        context.fillStyle = '#ffffff';
+                        context.fillText(letter, edge + 1, height / 2);
                         canvas.refresh();
                     }
                 }
@@ -50,10 +64,16 @@ export class Scroller
 
             if (letter !== ' ')
             {
-                this.letters.push({ key: 'glyph' + letter.charCodeAt(0), x, color: PALETTE[Math.floor(this.letters.length / 3) % PALETTE.length] });
+                this.letters.push({ key: 'glyph' + letter.charCodeAt(0), x, color: PALETTE[line % PALETTE.length] });
             }
 
             x += widths[letter] + size * 0.06;
+
+            //  A run of dots ends a line, and the next line is in the next color.
+            if (letter === '.' && message[i + 1] !== '.')
+            {
+                line++;
+            }
         }
 
         this.length = x;
@@ -84,9 +104,11 @@ export class Scroller
                 continue;
             }
 
+            //  The height comes from where the letter is on the screen. The wave drifts slowly to the right,
+            //  against the scroll, so the letters bob a little faster than the wave alone would make them.
             pool[used++]
                 .setTexture(letter.key)
-                .setPosition(x, y + Math.sin(time * 3.4 + x * 0.006) * wave)
+                .setPosition(x - this.edge - 1, y + Math.sin(x * 0.007 - time * 1.2) * wave)
                 .setTint(letter.color)
                 .setVisible(true);
         }

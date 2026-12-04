@@ -8,7 +8,15 @@ class Example extends Phaser.Scene
 
     create ()
     {
-        this.add.shader('fireball', 400, 300, 800, 600);
+        this.add.shader({
+            name: 'fireball',
+            fragmentKey: 'fireball',
+            setupUniforms: (setUniform, drawingContext) =>
+            {
+                setUniform('time', this.game.loop.time * 0.001);
+                setUniform('resolution', [ drawingContext.width, drawingContext.height ]);
+            }
+        }, 400, 300, 800, 600);
     }
 }
 

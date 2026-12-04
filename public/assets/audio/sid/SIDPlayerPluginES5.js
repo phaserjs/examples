@@ -125,11 +125,37 @@ var SIDPlayerPlugin = function (pluginManager)
         this.playcont();
     }
     this.playcont = function() {
+        if (jsSID_audioCtx.state === 'suspended') {
+            jsSID_audioCtx.resume().catch(function() {});
+        }
         jsSID_scriptNode.connect(jsSID_audioCtx.destination);
     }
     this.pause = function() {
-        if (loaded && initialized)
-            jsSID_scriptNode.disconnect(jsSID_audioCtx.destination);
+        if (loaded && initialized) {
+            try {
+                jsSID_scriptNode.disconnect(jsSID_audioCtx.destination);
+            } catch (e) {}
+        }
+    }
+    this.isAudioRunning = function() {
+        return jsSID_audioCtx.state === 'running' && loaded === 1;
+    }
+    this.resume = function() {
+        if (jsSID_audioCtx.state === 'suspended') {
+            jsSID_audioCtx.resume().catch(function() {});
+        }
+    }
+    this.getVoiceLevels = function() {
+        return [ envcnt[0] / 255, envcnt[1] / 255, envcnt[2] / 255 ];
+    }
+    this.stepSilent = function(samples) {
+        if (!loaded || jsSID_audioCtx.state === 'running') {
+            return;
+        }
+        var count = samples || 512;
+        for (var i = 0; i < count; i++) {
+            play();
+        }
     }
     //(Checking state before disconnecting is a workaround for Opera: gave error when code tried disconnecting what is not connected.
     //Checking inner state variables here, but maybe audioContext status info could be more reliable. I just didn't want to rely too many Audio API function.)

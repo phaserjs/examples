@@ -9,7 +9,7 @@ class Example extends Phaser.Scene
 
     create ()
     {
-        const text = this.add.bitmapText(140, -100, 'desyrel', 'Phaser 3');
+        const text = this.add.bitmapText(140, -100, 'desyrel', 'Phaser 4');
 
         this.matter.add.gameObject(text, { render: { sprite: { yOffset: 0.2 } } });
 

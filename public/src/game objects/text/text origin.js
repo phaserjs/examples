@@ -7,7 +7,7 @@ class Example extends Phaser.Scene
     {
         const graphics = this.add.graphics();
 
-        this.text = this.add.text(400, 300, 'Phaser 3 - 0', { fontFamily: 'Arial', fontSize: 64, color: '#ffff00' });
+        this.text = this.add.text(400, 300, 'Phaser 4 - 0', { fontFamily: 'Arial', fontSize: 64, color: '#ffff00' });
 
         this.text.setOrigin(0.5);
 
@@ -31,7 +31,7 @@ class Example extends Phaser.Scene
     update ()
     {
         this.i++;
-        this.text.setText(`Phaser 3 - ${this.i.toString()}`);
+        this.text.setText(`Phaser 4 - ${this.i.toString()}`);
         this.text.rotation += 0.01;
     }
 }

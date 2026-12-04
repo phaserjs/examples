@@ -20,31 +20,31 @@ class Example extends Phaser.Scene
 
         //  Test 1
         //  Render object at given coordinates
-        this.test1 = this.add.text(400, 50, 'Phaser 3', { fontSize: 32 }).setOrigin(0.5);
+        this.test1 = this.add.text(400, 50, 'Phaser 4', { fontSize: 32 }).setOrigin(0.5);
 
         //  Test 2
         //  Render object at given coordinates factoring in origin 1
-        this.test2 = this.add.text(400, 150, 'Phaser 3', { fontSize: 32 }).setOrigin(1, 0.5);
+        this.test2 = this.add.text(400, 150, 'Phaser 4', { fontSize: 32 }).setOrigin(1, 0.5);
 
         //  Test 3
         //  Render object at given coordinates factoring in origin 0
-        this.test3 = this.add.text(400, 150, 'Phaser 3', { fontSize: 32 }).setOrigin(0, 0.5);
+        this.test3 = this.add.text(400, 150, 'Phaser 4', { fontSize: 32 }).setOrigin(0, 0.5);
 
         //  Test 4
         //  Render object with scale
-        this.test4 = this.add.text(400, 250, 'Phaser 3', { fontSize: 32 }).setOrigin(0.5).setScale(2);
+        this.test4 = this.add.text(400, 250, 'Phaser 4', { fontSize: 32 }).setOrigin(0.5).setScale(2);
 
         //  Test 5
         //  Render object with rotation
-        this.test5 = this.add.text(400, 350, 'Phaser 3', { fontSize: 32 }).setOrigin(0.5);
+        this.test5 = this.add.text(400, 350, 'Phaser 4', { fontSize: 32 }).setOrigin(0.5);
 
         //  Test 6
         //  Render object with alpha
-        this.test6 = this.add.text(400, 450, 'Phaser 3', { fontSize: 32 }).setOrigin(0.5).setAlpha(0.5);
+        this.test6 = this.add.text(400, 450, 'Phaser 4', { fontSize: 32 }).setOrigin(0.5).setAlpha(0.5);
 
         //  Test 7
         //  Render object with blend mode
-        this.test7 = this.add.text(400, 550, 'Phaser 3', { fontSize: 32 }).setOrigin(0.5).setBlendMode(1);
+        this.test7 = this.add.text(400, 550, 'Phaser 4', { fontSize: 32 }).setOrigin(0.5).setBlendMode(1);
     }
 
     update ()

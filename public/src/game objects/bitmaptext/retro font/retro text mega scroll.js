@@ -32,7 +32,7 @@ class Example extends Phaser.Scene
 
         for (let i = 0; i < 20; i++)
         {
-            const t = this.add.dynamicBitmapText(0, i * 40, '171', '                                 PHASER 3 IS IN THE HOUSE ... WELCOME TO THIS BITMAP TEXT SCROLLER DEMO, SHOWING OFF A NICE NEW FEATURE!!! AND WRAPP........');
+            const t = this.add.dynamicBitmapText(0, i * 40, '171', '                                 PHASER 4 IS IN THE HOUSE ... WELCOME TO THIS BITMAP TEXT SCROLLER DEMO, SHOWING OFF A NICE NEW FEATURE!!! AND WRAPP........');
 
             t.setSize(640, 18);
 
@@ -46,7 +46,7 @@ class Example extends Phaser.Scene
 
     update (time, delta)
     {
-        this.scrollers.children.forEach(function (child, index) {
+        this.scrollers.getChildren().forEach(function (child, index) {
 
             child.scrollX += 2.5 + Math.sin((0.01 * index) * delta);
 

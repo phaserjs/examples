@@ -11,7 +11,7 @@ class Example extends Phaser.Scene
 
     create ()
     {
-        this.bitmaptext = this.add.dynamicBitmapText(0, 0, 'desyrel', 'PHASER 3\nRender Texture', 64);
+        this.bitmaptext = this.add.dynamicBitmapText(0, 0, 'desyrel', 'PHASER 4\nRender Texture', 64);
 
         this.bitmaptext.setDisplayCallback(this.textCallback);
 

@@ -3,7 +3,7 @@ class Example extends Phaser.Scene
     constructor ()
     {
         super();
-        this.string = 'Phaser 3\nBitmapText\nScaling\nwith bounds';
+        this.string = 'Phaser 4\nBitmapText\nScaling\nwith bounds';
     }
 
     preload ()

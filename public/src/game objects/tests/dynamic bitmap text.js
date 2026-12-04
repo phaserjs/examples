@@ -21,31 +21,31 @@ class Example extends Phaser.Scene
 
         //  Test 1
         //  Render object at given coordinates
-        this.test1 = this.add.dynamicBitmapText(400, 50, 'desyrel', 'PHASER 3', 32).setOrigin(0.5);
+        this.test1 = this.add.dynamicBitmapText(400, 50, 'desyrel', 'PHASER 4', 32).setOrigin(0.5);
 
         //  Test 2
         //  Render object at given coordinates factoring in origin 1
-        this.test2 = this.add.dynamicBitmapText(400, 150, 'desyrel', 'PHASER 3', 32).setOrigin(1, 0.5);
+        this.test2 = this.add.dynamicBitmapText(400, 150, 'desyrel', 'PHASER 4', 32).setOrigin(1, 0.5);
 
         //  Test 3
         //  Render object at given coordinates factoring in origin 0
-        this.test3 = this.add.dynamicBitmapText(400, 150, 'desyrel', 'PHASER 3', 32).setOrigin(0, 0.5);
+        this.test3 = this.add.dynamicBitmapText(400, 150, 'desyrel', 'PHASER 4', 32).setOrigin(0, 0.5);
 
         //  Test 4
         //  Render object with scale
-        this.test4 = this.add.dynamicBitmapText(400, 250, 'desyrel', 'PHASER 3', 32).setOrigin(0.5).setScale(2);
+        this.test4 = this.add.dynamicBitmapText(400, 250, 'desyrel', 'PHASER 4', 32).setOrigin(0.5).setScale(2);
 
         //  Test 5
         //  Render object with rotation
-        this.test5 = this.add.dynamicBitmapText(400, 350, 'desyrel', 'PHASER 3', 32).setOrigin(0.5);
+        this.test5 = this.add.dynamicBitmapText(400, 350, 'desyrel', 'PHASER 4', 32).setOrigin(0.5);
 
         //  Test 6
         //  Render object with alpha
-        this.test6 = this.add.dynamicBitmapText(400, 450, 'desyrel', 'PHASER 3', 32).setOrigin(0.5).setAlpha(0.5);
+        this.test6 = this.add.dynamicBitmapText(400, 450, 'desyrel', 'PHASER 4', 32).setOrigin(0.5).setAlpha(0.5);
 
         //  Test 7
         //  Render object with blend mode
-        this.test7 = this.add.dynamicBitmapText(400, 550, 'desyrel', 'PHASER 3', 32).setOrigin(0.5).setBlendMode(1);
+        this.test7 = this.add.dynamicBitmapText(400, 550, 'desyrel', 'PHASER 4', 32).setOrigin(0.5).setBlendMode(1);
     }
 
     update ()

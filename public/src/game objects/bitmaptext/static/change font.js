@@ -23,7 +23,7 @@ class Example extends Phaser.Scene
             .setCenterAlign();
 
         text.setText([
-            'Phaser 3',
+            'Phaser 4',
             'BitmapText',
             'Click to change Font'
         ]);

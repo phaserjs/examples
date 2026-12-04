@@ -10,7 +10,7 @@ class Example extends Phaser.Scene
 
     create ()
     {
-        this.add.bitmapText(64, 200, 'carrier', 'Bitmap Fonts\nloading via base64\nin Phaser 3');
+        this.add.bitmapText(64, 200, 'carrier', 'Bitmap Fonts\nloading via base64\nin Phaser 4');
     }
 }
 

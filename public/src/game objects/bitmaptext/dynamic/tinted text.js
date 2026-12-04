@@ -18,7 +18,7 @@ class Example extends Phaser.Scene
     {
         hsv = Phaser.Display.Color.HSVColorWheel();
 
-        const tintedText = this.add.dynamicBitmapText(32, 64, 'ice', '- Phaser III -', 128);
+        const tintedText = this.add.dynamicBitmapText(32, 64, 'ice', '- Phaser 4 -', 128);
         tintedText.setDisplayCallback(this.textCallback);
     }
 

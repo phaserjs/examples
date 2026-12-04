@@ -6,7 +6,7 @@ class Example extends Phaser.Scene
         const textConfig = {
             x: 100,
             y: 100,
-            text: 'Phaser 3\ntoJSON',
+            text: 'Phaser 4\ntoJSON',
             style: {
                 font: '64px Arial',
                 fill: '#ffffff',

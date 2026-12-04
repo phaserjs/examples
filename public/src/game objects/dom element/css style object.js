@@ -10,7 +10,7 @@ class Example extends Phaser.Scene
             'font-weight': 'bold'
         };
 
-        const element = this.add.dom(400, 300, 'div', style, 'Phaser 3');
+        const element = this.add.dom(400, 300, 'div', style, 'Phaser 4');
 
         // this.tweens.add({
         //     targets: element,

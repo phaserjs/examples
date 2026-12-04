@@ -23,7 +23,7 @@ class Example extends Phaser.Scene
 
         const message = [
             'Welcome to the',
-            'Phaser 3 Wipe FX',
+            'Phaser 4 Wipe FX',
             'Using Text PreFX',
             'and a Tween'
         ];

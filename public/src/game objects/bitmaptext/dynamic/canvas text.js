@@ -18,7 +18,7 @@ class Example extends Phaser.Scene
 
         for (var i = 0; i < 16; i++)
         {
-            this.add.dynamicBitmapText(200, 300, 'ice', 'Phaser 3', 128).setScrollFactor(sf * i);
+            this.add.dynamicBitmapText(200, 300, 'ice', 'Phaser 4', 128).setScrollFactor(sf * i);
         }
 
         const cursors = this.input.keyboard.createCursorKeys();

@@ -27,7 +27,7 @@ class Example extends Phaser.Scene
 
         this.add.image(0, 600, 'toy').setOrigin(0, 1).setScale(2);
 
-        this.add.text(400, 8, 'Phaser 3 pixelArt: true', { font: '16px Courier', fill: '#00ff00' }).setOrigin(0.5, 0).setScale(3);
+        this.add.text(400, 8, 'Phaser 4 pixelArt: true', { font: '16px Courier', fill: '#00ff00' }).setOrigin(0.5, 0).setScale(3);
 
         this.add.particles(400, 300, 'veg', {
             frame: 0,

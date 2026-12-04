@@ -13,7 +13,7 @@ class Example extends Phaser.Scene
 
     create ()
     {
-        this.string = 'Phaser 3\nBitmapText\nScaling\nwith bounds';
+        this.string = 'Phaser 4\nBitmapText\nScaling\nwith bounds';
 
         this.text = this.add.bitmapText(0, 0, 'atari', this.string).setFontSize(32);
 

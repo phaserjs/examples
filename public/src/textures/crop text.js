@@ -6,13 +6,13 @@ class Example extends Phaser.Scene
 
     create ()
     {
-        const dull = this.add.text(400, 300, 'Phaser 3\nText Crop\nHell Yeah!', { fontFamily: 'Arial Black', fontSize: 74, color: '#c51b7d', align: 'center' }).setStroke('#de77ae', 16);
+        const dull = this.add.text(400, 300, 'Phaser 4\nText Crop\nHell Yeah!', { fontFamily: 'Arial Black', fontSize: 74, color: '#c51b7d', align: 'center' }).setStroke('#de77ae', 16);
         dull.setAlpha(0.15).setOrigin(0.5);
 
         // dull.setFlipX(true);
         // dull.setFlipY(true);
 
-        this.bob = this.add.text(400, 300, 'Phaser 3\nText Crop\nHell Yeah!', { fontFamily: 'Arial Black', fontSize: 74, color: '#c51b7d', align: 'center' }).setStroke('#de77ae', 16).setOrigin(0.5);
+        this.bob = this.add.text(400, 300, 'Phaser 4\nText Crop\nHell Yeah!', { fontFamily: 'Arial Black', fontSize: 74, color: '#c51b7d', align: 'center' }).setStroke('#de77ae', 16).setOrigin(0.5);
 
         // bob.setFlipX(true);
         // bob.setFlipY(true);

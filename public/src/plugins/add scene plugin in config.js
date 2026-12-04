@@ -19,7 +19,7 @@ class Example extends Phaser.Scene
     {
         this.banner.config('3x5');
 
-        this.banner.createText('Phaser 3', 0, 32, 'balls', 1);
+        this.banner.createText('Phaser 4', 0, 32, 'balls', 1);
 
         this.banner.createText('Brings you a new Banner Text Plugin', 0, 140, 'chunk');
 

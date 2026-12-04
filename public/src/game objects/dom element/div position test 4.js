@@ -10,7 +10,7 @@ class Example extends Phaser.Scene
     {
         const container = this.add.container(400, 300);
 
-        const element = this.add.dom(0, 0, 'div', 'background-color: rgba(255, 255, 0, 0.5); width: 300px; height: 200px; font: 48px Arial; font-weight: bold', 'Phaser 3');
+        const element = this.add.dom(0, 0, 'div', 'background-color: rgba(255, 255, 0, 0.5); width: 300px; height: 200px; font: 48px Arial; font-weight: bold', 'Phaser 4');
 
         const marker = this.add.rectangle(400, 300, 16, 16, 0xff00ff);
 

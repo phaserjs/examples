@@ -16,9 +16,9 @@ class Example extends Phaser.Scene
     {
         const graphics = this.add.graphics({ x: 0, y: 0, fillStyle: { color: 0xff00ff, alpha: 0.6 }, lineStyle: { color: 0x00ff00 } });
 
-        const text1 = this.add.bitmapText(400, 0, 'gothic', 'Phaser 3', 70).setOrigin(0);
-        const text2 = this.add.bitmapText(400, 200, 'gothic', 'Phaser 3', 70).setOrigin(0.5);
-        const text3 = this.add.bitmapText(400, 400, 'gothic', 'Phaser 3', 70).setOrigin(1);
+        const text1 = this.add.bitmapText(400, 0, 'gothic', 'Phaser 4', 70).setOrigin(0);
+        const text2 = this.add.bitmapText(400, 200, 'gothic', 'Phaser 4', 70).setOrigin(0.5);
+        const text3 = this.add.bitmapText(400, 400, 'gothic', 'Phaser 4', 70).setOrigin(1);
 
         const bounds1 = text1.getTextBounds();
         const bounds2 = text2.getTextBounds();

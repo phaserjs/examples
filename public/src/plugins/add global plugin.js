@@ -31,7 +31,7 @@ class Example extends Phaser.Scene
 
         // The letters start at space (ASCII 32) and go in ASCII order up to 126
 
-        const text = 'PHASER 3';
+        const text = 'PHASER 4';
 
         let x = 32;
 

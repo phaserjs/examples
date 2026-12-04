@@ -13,8 +13,8 @@ class Example extends Phaser.Scene
 
     create ()
     {
-        const noTintText = this.add.bitmapText(64, 64, 'ice', 'Phaser III\nTinted Text', 128);
-        const tintedText = this.add.bitmapText(64, 400, 'ice', 'Phaser III\nTinted Text', 128);
+        const noTintText = this.add.bitmapText(64, 64, 'ice', 'Phaser 4\nTinted Text', 128);
+        const tintedText = this.add.bitmapText(64, 400, 'ice', 'Phaser 4\nTinted Text', 128);
 
         tintedText.setTint(0xff00ff, 0xffff00, 0x00ff00, 0xff0000);
     }

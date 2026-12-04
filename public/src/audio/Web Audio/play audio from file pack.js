@@ -20,7 +20,7 @@ class Example extends Phaser.Scene
         },
         meta: {
             generated: '1401380327373',
-            app: 'Phaser 3 Asset Packer',
+            app: 'Phaser 4 Asset Packer',
             url: 'https://phaser.io',
             version: '1.0',
             copyright: 'Photon Storm Ltd. 2021'

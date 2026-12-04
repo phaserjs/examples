@@ -9,7 +9,7 @@ class Example extends Phaser.Scene
         const config1 = {
             x: 100,
             y: 100,
-            text: 'Phaser III',
+            text: 'Phaser 4',
             style: {
                 fontSize: '48px',
                 fontFamily: 'Arial',

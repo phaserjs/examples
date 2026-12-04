@@ -22,7 +22,7 @@ class Example extends Phaser.Scene
         path.splineTo([ 745, 256, 550, 145, 300, 250, 260, 450, 50, 500 ]);
         path.lineTo(-100, 500);
 
-        const text = this.add.dynamicBitmapText(0, 0, 'desyrel', 'Phaser 3', 64);
+        const text = this.add.dynamicBitmapText(0, 0, 'desyrel', 'Phaser 4', 64);
 
         text.setDisplayCallback(this.positionOnPath);
 

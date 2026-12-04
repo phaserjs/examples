@@ -10,6 +10,8 @@
     "update355": "node ./build355.js",
     "update324": "node ./build324.js",
     "screenshots": "node ./tools/generate-screenshots.js",
+    "screenshots:missing": "node ./tools/find-missing-screenshots.js",
+    "screenshots:black": "node ./tools/find-black-screenshots.js",
     "generateExamples": "node ./tools/generateExamplesJson.js",
     "checkExamples": "node ./tools/checkExamples.js",
     "test": "echo \"Error: no test specified\" && exit 1"

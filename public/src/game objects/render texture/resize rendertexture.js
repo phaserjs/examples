@@ -26,7 +26,7 @@ class Example extends Phaser.Scene
     create ()
     {
         this.bunny = this.textures.getFrame('bunny');
-        this.text = this.add.text(0, 0, 'phaser 3?').setVisible(false);
+        this.text = this.add.text(0, 0, 'phaser 4?').setVisible(false);
         this.bob = this.add.image(0, 0, 'bunny').setName('bob').setVisible(false);
 
         this.particles = this.add.particles(200, 300, 'flares', {
@@ -41,7 +41,7 @@ class Example extends Phaser.Scene
             advance: 1000
         }).setVisible(false);
 
-        this.bitmaptext = this.add.bitmapText(0, 0, 'desyrel', 'PHASER 3\nRender Texture').setVisible(false);
+        this.bitmaptext = this.add.bitmapText(0, 0, 'desyrel', 'PHASER 4\nRender Texture').setVisible(false);
 
         this.graphics = this.add.graphics().setVisible(false);
 

@@ -29,16 +29,16 @@ flgLU = 14; // Luxembourg
 
 // Scrolltext
 let text = [
-[fNoop, colrY, 0, 'phaser 3'],
-[fSin1, colrB, 0, 'phaser 3'],
-[fSin2, colrP, 0, 'phaser 3'],
-[fBce1, colrY, 0, 'phaser 3'],
-[fBce2, colrB, 0, 'phaser 3'],
-[fRot1, colrP, 0, 'phaser 3'],
-[fRot2, colrY, 0, 'phaser 3'],
-[fCyld, colrB, 0, 'phaser 3'],
-[fTria, colrP, 0, 'phaser 3'],
-[fGrow, colrY, 0, 'phaser 3'],
+[fNoop, colrY, 0, 'phaser 4'],
+[fSin1, colrB, 0, 'phaser 4'],
+[fSin2, colrP, 0, 'phaser 4'],
+[fBce1, colrY, 0, 'phaser 4'],
+[fBce2, colrB, 0, 'phaser 4'],
+[fRot1, colrP, 0, 'phaser 4'],
+[fRot2, colrY, 0, 'phaser 4'],
+[fCyld, colrB, 0, 'phaser 4'],
+[fTria, colrP, 0, 'phaser 4'],
+[fGrow, colrY, 0, 'phaser 4'],
 
 [fSin1, colrB, 0, 'ohhh the new blitter object'],
 [fRot1, colrY, 0, 'can do some really cool stuff'],

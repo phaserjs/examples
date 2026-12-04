@@ -25,14 +25,14 @@ class Example extends Phaser.Scene
 
         this.cache.bitmapFont.add('knighthawks', Phaser.GameObjects.RetroFont.Parse(this, config));
 
-        this.dynamic = this.add.bitmapText(0, 200, 'knighthawks', 'PHASER 3');
+        this.dynamic = this.add.bitmapText(0, 200, 'knighthawks', 'PHASER 4');
 
         this.dynamic.setScale(3);
     }
 
     update ()
     {
-        this.dynamic.text = 'PHASER 3\nVER ' + this.value.toFixed(2);
+        this.dynamic.text = 'PHASER 4\nVER ' + this.value.toFixed(2);
         this.value += 0.01;
     }
 }

@@ -620,18 +620,6 @@
           "birthtimeMs": 1796156370740.527
         },
         {
-          "path": "src/audio/SID",
-          "name": "SID",
-          "children": [
-            {
-              "path": "src/audio/SID/c64 sid player.js",
-              "name": "c64 sid player.js",
-              "birthtimeMs": 1796156370741.959
-            }
-          ],
-          "birthtimeMs": 1796156370741.934
-        },
-        {
           "path": "src/audio/Web Audio",
           "name": "Web Audio",
           "children": [
@@ -717,6 +705,28 @@
             }
           ],
           "birthtimeMs": 1796156370741.9978
+        },
+        {
+          "path": "src/audio/retro formats",
+          "name": "retro formats",
+          "children": [
+            {
+              "path": "src/audio/retro formats/amiga protracker player.js",
+              "name": "amiga protracker player.js",
+              "birthtimeMs": 1796349193726.6077
+            },
+            {
+              "path": "src/audio/retro formats/atari st ym player.js",
+              "name": "atari st ym player.js",
+              "birthtimeMs": 1796349193731.1892
+            },
+            {
+              "path": "src/audio/retro formats/c64 sid player.js",
+              "name": "c64 sid player.js",
+              "birthtimeMs": 1796156370741.959
+            }
+          ],
+          "birthtimeMs": 1796349171145.653
         }
       ],
       "birthtimeMs": 1796156370739.2847
@@ -2708,21 +2718,44 @@
       "name": "demoscene",
       "children": [
         {
-          "path": "src/demoscene/_wip",
-          "name": "_wip",
-          "children": [
-            {
-              "path": "src/demoscene/_wip/birdy nam nam.js",
-              "name": "birdy nam nam.js",
-              "birthtimeMs": 1796156370767.845
-            }
-          ],
-          "birthtimeMs": 1796156370767.8132
+          "path": "src/demoscene/amiga protracker player.js",
+          "name": "amiga protracker player.js",
+          "birthtimeMs": 1796338293540.7573
+        },
+        {
+          "path": "src/demoscene/atari st ym jukebox.js",
+          "name": "atari st ym jukebox.js",
+          "birthtimeMs": 1796338292869.5264
+        },
+        {
+          "path": "src/demoscene/birdy nam nam.js",
+          "name": "birdy nam nam.js",
+          "birthtimeMs": 1796338127557.1184
+        },
+        {
+          "path": "src/demoscene/boing ball and raster floor.js",
+          "name": "boing ball and raster floor.js",
+          "birthtimeMs": 1796338405829.4937
+        },
+        {
+          "path": "src/demoscene/c64 sid demo.js",
+          "name": "c64 sid demo.js",
+          "birthtimeMs": 1796338294717.4712
         },
         {
           "path": "src/demoscene/chunky raster bars.js",
           "name": "chunky raster bars.js",
           "birthtimeMs": 1796156370767.8901
+        },
+        {
+          "path": "src/demoscene/copper plasma and sine scroller.js",
+          "name": "copper plasma and sine scroller.js",
+          "birthtimeMs": 1796338405058.7783
+        },
+        {
+          "path": "src/demoscene/phaser 43 cracktro.js",
+          "name": "phaser 43 cracktro.js",
+          "birthtimeMs": 1796338292075.9229
         },
         {
           "path": "src/demoscene/raster carpet.js",
@@ -2733,6 +2766,16 @@
           "path": "src/demoscene/raster wave.js",
           "name": "raster wave.js",
           "birthtimeMs": 1796156370767.9663
+        },
+        {
+          "path": "src/demoscene/starfield tunnel and logo bobs.js",
+          "name": "starfield tunnel and logo bobs.js",
+          "birthtimeMs": 1796338406509.7856
+        },
+        {
+          "path": "src/demoscene/vector balls 3d.js",
+          "name": "vector balls 3d.js",
+          "birthtimeMs": 1796338404226.202
         },
         {
           "path": "src/demoscene/vertical raster wave.js",
@@ -3261,6 +3304,16 @@
               "path": "src/filters/blend/blend add highlight object.js",
               "name": "blend add highlight object.js",
               "birthtimeMs": 1796156370771.9065
+            },
+            {
+              "path": "src/filters/blend/blend modes gallery.js",
+              "name": "blend modes gallery.js",
+              "birthtimeMs": 1796349492597.7263
+            },
+            {
+              "path": "src/filters/blend/blend texture overlay.js",
+              "name": "blend texture overlay.js",
+              "birthtimeMs": 1796349493724.6545
             }
           ],
           "birthtimeMs": 1796156370771.8792
@@ -3273,6 +3326,16 @@
               "path": "src/filters/blocky/blocky pixels.js",
               "name": "blocky pixels.js",
               "birthtimeMs": 1796156370771.9775
+            },
+            {
+              "path": "src/filters/blocky/blocky retro zoom.js",
+              "name": "blocky retro zoom.js",
+              "birthtimeMs": 1796349494385.9365
+            },
+            {
+              "path": "src/filters/blocky/blocky sprite gallery.js",
+              "name": "blocky sprite gallery.js",
+              "birthtimeMs": 1796349495029.8555
             }
           ],
           "birthtimeMs": 1796156370771.9524
@@ -3281,6 +3344,16 @@
           "path": "src/filters/bloom",
           "name": "bloom",
           "children": [
+            {
+              "path": "src/filters/bloom/bloom glowing crystals.js",
+              "name": "bloom glowing crystals.js",
+              "birthtimeMs": 1796349496465.3337
+            },
+            {
+              "path": "src/filters/bloom/bloom threshold and strength.js",
+              "name": "bloom threshold and strength.js",
+              "birthtimeMs": 1796349495708.6675
+            },
             {
               "path": "src/filters/bloom/destroy planet bloom filter.js",
               "name": "destroy planet bloom filter.js",
@@ -3293,6 +3366,11 @@
           "path": "src/filters/blur",
           "name": "blur",
           "children": [
+            {
+              "path": "src/filters/blur/blur depth of field.js",
+              "name": "blur depth of field.js",
+              "birthtimeMs": 1796349552597.5806
+            },
             {
               "path": "src/filters/blur/blur filter.js",
               "name": "blur filter.js",
@@ -3311,6 +3389,11 @@
           "name": "bokeh",
           "children": [
             {
+              "path": "src/filters/bokeh/bokeh spotlight focus.js",
+              "name": "bokeh spotlight focus.js",
+              "birthtimeMs": 1796349553847.179
+            },
+            {
               "path": "src/filters/bokeh/particle bokeh.js",
               "name": "particle bokeh.js",
               "birthtimeMs": 1796156370772.2305
@@ -3322,18 +3405,6 @@
             }
           ],
           "birthtimeMs": 1796156370772.2058
-        },
-        {
-          "path": "src/filters/color matrix",
-          "name": "color matrix",
-          "children": [
-            {
-              "path": "src/filters/color matrix/rpg status effects.js",
-              "name": "rpg status effects.js",
-              "birthtimeMs": 1796212551496.8962
-            }
-          ],
-          "birthtimeMs": 1796212551496.7827
         },
         {
           "path": "src/filters/colormatrix",
@@ -3348,6 +3419,16 @@
               "path": "src/filters/colormatrix/colormatrix hue shift filter.js",
               "name": "colormatrix hue shift filter.js",
               "birthtimeMs": 1796156370772.386
+            },
+            {
+              "path": "src/filters/colormatrix/colormatrix presets gallery.js",
+              "name": "colormatrix presets gallery.js",
+              "birthtimeMs": 1796349554520.1294
+            },
+            {
+              "path": "src/filters/colormatrix/rpg status effects.js",
+              "name": "rpg status effects.js",
+              "birthtimeMs": 1796212551496.8962
             }
           ],
           "birthtimeMs": 1796156370772.3164
@@ -3356,6 +3437,11 @@
           "path": "src/filters/combine color matrix",
           "name": "combine color matrix",
           "children": [
+            {
+              "path": "src/filters/combine color matrix/combine color matrix texture mask.js",
+              "name": "combine color matrix texture mask.js",
+              "birthtimeMs": 1796349555281.375
+            },
             {
               "path": "src/filters/combine color matrix/combine color matrix.js",
               "name": "combine color matrix.js",
@@ -3500,6 +3586,11 @@
           "name": "gradient map",
           "children": [
             {
+              "path": "src/filters/gradient map/gradient map thermal camera.js",
+              "name": "gradient map thermal camera.js",
+              "birthtimeMs": 1796349555979.729
+            },
+            {
               "path": "src/filters/gradient map/gradient map.js",
               "name": "gradient map.js",
               "birthtimeMs": 1796156370773.4116
@@ -3549,6 +3640,11 @@
               "birthtimeMs": 1796156370773.7207
             },
             {
+              "path": "src/filters/key/key chroma greenscreen.js",
+              "name": "key chroma greenscreen.js",
+              "birthtimeMs": 1796349556707.6587
+            },
+            {
               "path": "src/filters/key/key.js",
               "name": "key.js",
               "birthtimeMs": 1796156370773.7607
@@ -3560,6 +3656,11 @@
           "path": "src/filters/mask",
           "name": "mask",
           "children": [
+            {
+              "path": "src/filters/mask/mask flashlight spotlight.js",
+              "name": "mask flashlight spotlight.js",
+              "birthtimeMs": 1796349625433.7393
+            },
             {
               "path": "src/filters/mask/screen mask.js",
               "name": "screen mask.js",
@@ -3600,6 +3701,11 @@
           "name": "panorama blur",
           "children": [
             {
+              "path": "src/filters/panorama blur/panorama blur roughness spheres.js",
+              "name": "panorama blur roughness spheres.js",
+              "birthtimeMs": 1796349626417.7483
+            },
+            {
               "path": "src/filters/panorama blur/panorama blur.js",
               "name": "panorama blur.js",
               "birthtimeMs": 1796156370774.0703
@@ -3615,6 +3721,11 @@
               "path": "src/filters/parallel filters/bloom with parallel filters.js",
               "name": "bloom with parallel filters.js",
               "birthtimeMs": 1796156370774.1445
+            },
+            {
+              "path": "src/filters/parallel filters/parallel filters duotone glow.js",
+              "name": "parallel filters duotone glow.js",
+              "birthtimeMs": 1796349627413.3865
             }
           ],
           "birthtimeMs": 1796156370774.1204
@@ -3664,6 +3775,11 @@
               "path": "src/filters/quantize/quantize image.js",
               "name": "quantize image.js",
               "birthtimeMs": 1796156370774.4775
+            },
+            {
+              "path": "src/filters/quantize/quantize retro posterize.js",
+              "name": "quantize retro posterize.js",
+              "birthtimeMs": 1796349628483.2898
             }
           ],
           "birthtimeMs": 1796156370774.4019
@@ -3672,6 +3788,11 @@
           "path": "src/filters/sampler",
           "name": "sampler",
           "children": [
+            {
+              "path": "src/filters/sampler/sampler live eyedropper.js",
+              "name": "sampler live eyedropper.js",
+              "birthtimeMs": 1796349629792.2495
+            },
             {
               "path": "src/filters/sampler/sampler.js",
               "name": "sampler.js",
@@ -3684,6 +3805,11 @@
           "path": "src/filters/shadow",
           "name": "shadow",
           "children": [
+            {
+              "path": "src/filters/shadow/shadow dynamic sun angle.js",
+              "name": "shadow dynamic sun angle.js",
+              "birthtimeMs": 1796349630531.4236
+            },
             {
               "path": "src/filters/shadow/shadow filter.js",
               "name": "shadow filter.js",
@@ -3701,6 +3827,11 @@
           "path": "src/filters/threshold",
           "name": "threshold",
           "children": [
+            {
+              "path": "src/filters/threshold/threshold comic ink cutout.js",
+              "name": "threshold comic ink cutout.js",
+              "birthtimeMs": 1796349631218.603
+            },
             {
               "path": "src/filters/threshold/threshold.js",
               "name": "threshold.js",
@@ -5764,6 +5895,21 @@
               "path": "src/game objects/capture frame/frosted glass panel.js",
               "name": "frosted glass panel.js",
               "birthtimeMs": 1796211776433.6204
+            },
+            {
+              "path": "src/game objects/capture frame/magnifying lens.js",
+              "name": "magnifying lens.js",
+              "birthtimeMs": 1796349334638.288
+            },
+            {
+              "path": "src/game objects/capture frame/security monitor hud.js",
+              "name": "security monitor hud.js",
+              "birthtimeMs": 1796349337167.5923
+            },
+            {
+              "path": "src/game objects/capture frame/water reflection mirror.js",
+              "name": "water reflection mirror.js",
+              "birthtimeMs": 1796349335811.8123
             }
           ],
           "birthtimeMs": 1796156370780.3093
@@ -6225,6 +6371,21 @@
           "path": "src/game objects/extern",
           "name": "extern",
           "children": [
+            {
+              "path": "src/game objects/extern/raw webgl plasma shader.js",
+              "name": "raw webgl plasma shader.js",
+              "birthtimeMs": 1796349250125.361
+            },
+            {
+              "path": "src/game objects/extern/raw webgl starfield points.js",
+              "name": "raw webgl starfield points.js",
+              "birthtimeMs": 1796349250814.0276
+            },
+            {
+              "path": "src/game objects/extern/raw webgl triangle.js",
+              "name": "raw webgl triangle.js",
+              "birthtimeMs": 1796349249181.7378
+            },
             {
               "path": "src/game objects/extern/threejs cube.js",
               "name": "threejs cube.js",
@@ -8722,60 +8883,60 @@
             {
               "path": "src/game objects/sky/3d starfield.js",
               "name": "3d starfield.js",
-              "birthtimeMs": 1796302015825.935
+              "birthtimeMs": 1796310430107.9673
             },
             {
               "path": "src/game objects/sky/band height and smoothness.js",
               "name": "band height and smoothness.js",
-              "birthtimeMs": 1796302015825.4795
+              "birthtimeMs": 1796310430108.1233
             },
             {
               "path": "src/game objects/sky/scrolling colors.js",
               "name": "scrolling colors.js",
-              "birthtimeMs": 1796302015825.618
+              "birthtimeMs": 1796310430108.2358
             },
             {
               "path": "src/game objects/sky/sky filled text.js",
               "name": "sky filled text.js",
-              "birthtimeMs": 1796302079488.7847
+              "birthtimeMs": 1796310430108.346
             },
             {
               "path": "src/game objects/sky/sky presets.js",
               "name": "sky presets.js",
-              "birthtimeMs": 1796302015825.4146
+              "birthtimeMs": 1796310430108.5142
             },
             {
               "path": "src/game objects/sky/starfield.js",
               "name": "starfield.js",
-              "birthtimeMs": 1796302015825.6707
+              "birthtimeMs": 1796310430108.6736
             },
             {
               "path": "src/game objects/sky/sunset sky.js",
               "name": "sunset sky.js",
-              "birthtimeMs": 1796301921962.886
+              "birthtimeMs": 1796310430108.7913
             },
             {
               "path": "src/game objects/sky/tall sky follows camera.js",
               "name": "tall sky follows camera.js",
-              "birthtimeMs": 1796302015825.5535
+              "birthtimeMs": 1796310430108.9023
             },
             {
               "path": "src/game objects/sky/textured stars.js",
               "name": "textured stars.js",
-              "birthtimeMs": 1796302015825.9956
+              "birthtimeMs": 1796310430109.014
             },
             {
               "path": "src/game objects/sky/two color sky.js",
               "name": "two color sky.js",
-              "birthtimeMs": 1796302015825.2947
+              "birthtimeMs": 1796310430109.1616
             },
             {
               "path": "src/game objects/sky/vertical starfield.js",
               "name": "vertical starfield.js",
-              "birthtimeMs": 1796302015825.8582
+              "birthtimeMs": 1796310430109.2727
             }
           ],
-          "birthtimeMs": 1796301921962.0334
+          "birthtimeMs": 1796310430107.9346
         },
         {
           "path": "src/game objects/sprite gpu layer",
@@ -9093,6 +9254,11 @@
               "birthtimeMs": 1796156370808.469
             },
             {
+              "path": "src/game objects/stencil/stencil reference.js",
+              "name": "stencil reference.js",
+              "birthtimeMs": 1796156370808.1338
+            },
+            {
               "path": "src/game objects/stencil/stencil sprite alpha dithering.js",
               "name": "stencil sprite alpha dithering.js",
               "birthtimeMs": 1796156370808.51
@@ -9119,18 +9285,6 @@
             }
           ],
           "birthtimeMs": 1796156370808.1753
-        },
-        {
-          "path": "src/game objects/stencil reference",
-          "name": "stencil reference",
-          "children": [
-            {
-              "path": "src/game objects/stencil reference/stencil reference.js",
-              "name": "stencil reference.js",
-              "birthtimeMs": 1796156370808.1338
-            }
-          ],
-          "birthtimeMs": 1796156370808.1113
         },
         {
           "path": "src/game objects/tests",
@@ -9272,18 +9426,6 @@
               "path": "src/game objects/text/speech bubble.js",
               "name": "speech bubble.js",
               "birthtimeMs": 1796156370810.1094
-            },
-            {
-              "path": "src/game objects/text/tests",
-              "name": "tests",
-              "children": [
-                {
-                  "path": "src/game objects/text/tests/word wrap.js",
-                  "name": "word wrap.js",
-                  "birthtimeMs": 1796156370810.1924
-                }
-              ],
-              "birthtimeMs": 1796156370810.1638
             },
             {
               "path": "src/game objects/text/text bounds.js",
@@ -9536,6 +9678,21 @@
           "path": "src/game objects/zone",
           "name": "zone",
           "children": [
+            {
+              "path": "src/game objects/zone/camera patrol zones.js",
+              "name": "camera patrol zones.js",
+              "birthtimeMs": 1796349333630.7869
+            },
+            {
+              "path": "src/game objects/zone/circular drop zone.js",
+              "name": "circular drop zone.js",
+              "birthtimeMs": 1796349332564.3228
+            },
+            {
+              "path": "src/game objects/zone/drop zone inventory.js",
+              "name": "drop zone inventory.js",
+              "birthtimeMs": 1796349331651.568
+            },
             {
               "path": "src/game objects/zone/interactive trigger zone.js",
               "name": "interactive trigger zone.js",
@@ -10588,7 +10745,7 @@
             {
               "path": "src/games/space invaders/Game.js",
               "name": "Game.js",
-              "birthtimeMs": 1796302743779.3518
+              "birthtimeMs": 1796310430109.4224
             },
             {
               "path": "src/games/space invaders/InvaderFleet.js",
@@ -10598,7 +10755,7 @@
             {
               "path": "src/games/space invaders/MainMenu.js",
               "name": "MainMenu.js",
-              "birthtimeMs": 1796302743781.8464
+              "birthtimeMs": 1796310430109.6223
             },
             {
               "path": "src/games/space invaders/Mothership.js",
@@ -13142,16 +13299,9 @@
       "name": "math",
       "children": [
         {
-          "path": "src/math/angle",
-          "name": "angle",
-          "children": [
-            {
-              "path": "src/math/angle/rotate to target.js",
-              "name": "rotate to target.js",
-              "birthtimeMs": 1796212371905.6685
-            }
-          ],
-          "birthtimeMs": 1796212371905.5442
+          "path": "src/math/angle shortest between.js",
+          "name": "angle shortest between.js",
+          "birthtimeMs": 1796349405654.2017
         },
         {
           "path": "src/math/clamp and wrap.js",
@@ -13186,91 +13336,74 @@
           "birthtimeMs": 1796156370853.7964
         },
         {
-          "path": "src/math/hash",
-          "name": "hash",
-          "children": [
-            {
-              "path": "src/math/hash/hash stability.js",
-              "name": "hash stability.js",
-              "birthtimeMs": 1796156370854.471
-            }
-          ],
-          "birthtimeMs": 1796156370854.4402
+          "path": "src/math/easing curve visualizer.js",
+          "name": "easing curve visualizer.js",
+          "birthtimeMs": 1796349408813.682
         },
         {
-          "path": "src/math/hash cell",
-          "name": "hash cell",
-          "children": [
-            {
-              "path": "src/math/hash cell/hash cell landscape.js",
-              "name": "hash cell landscape.js",
-              "birthtimeMs": 1796156370854.0752
-            }
-          ],
-          "birthtimeMs": 1796156370854.0437
+          "path": "src/math/grid snap placement.js",
+          "name": "grid snap placement.js",
+          "birthtimeMs": 1796212374330.2876
         },
         {
-          "path": "src/math/hash simplex",
-          "name": "hash simplex",
-          "children": [
-            {
-              "path": "src/math/hash simplex/hash simplex landscape.js",
-              "name": "hash simplex landscape.js",
-              "birthtimeMs": 1796156370854.165
-            },
-            {
-              "path": "src/math/hash simplex/hash simplex points.js",
-              "name": "hash simplex points.js",
-              "birthtimeMs": 1796156370854.2307
-            },
-            {
-              "path": "src/math/hash simplex/hash simplex.js",
-              "name": "hash simplex.js",
-              "birthtimeMs": 1796156370854.289
-            }
-          ],
-          "birthtimeMs": 1796156370854.1338
+          "path": "src/math/hash cell landscape.js",
+          "name": "hash cell landscape.js",
+          "birthtimeMs": 1796156370854.0752
         },
         {
-          "path": "src/math/interpolation",
-          "name": "interpolation",
-          "children": [
-            {
-              "path": "src/math/interpolation/lerp smooth follow.js",
-              "name": "lerp smooth follow.js",
-              "birthtimeMs": 1796212372504.7617
-            },
-            {
-              "path": "src/math/interpolation/smoothstep and bezier curve.js",
-              "name": "smoothstep and bezier curve.js",
-              "birthtimeMs": 1796212373441.01
-            }
-          ],
-          "birthtimeMs": 1796212372504.6536
+          "path": "src/math/hash simplex island map.js",
+          "name": "hash simplex island map.js",
+          "birthtimeMs": 1796349409963.772
         },
         {
-          "path": "src/math/rnd",
-          "name": "rnd",
-          "children": [
-            {
-              "path": "src/math/rnd/seeded random generator.js",
-              "name": "seeded random generator.js",
-              "birthtimeMs": 1796212376084.8174
-            }
-          ],
-          "birthtimeMs": 1796212376084.7349
+          "path": "src/math/hash simplex landscape.js",
+          "name": "hash simplex landscape.js",
+          "birthtimeMs": 1796156370854.165
         },
         {
-          "path": "src/math/snap",
-          "name": "snap",
-          "children": [
-            {
-              "path": "src/math/snap/grid snap placement.js",
-              "name": "grid snap placement.js",
-              "birthtimeMs": 1796212374330.2876
-            }
-          ],
-          "birthtimeMs": 1796212374330.1414
+          "path": "src/math/hash simplex points.js",
+          "name": "hash simplex points.js",
+          "birthtimeMs": 1796156370854.2307
+        },
+        {
+          "path": "src/math/hash simplex.js",
+          "name": "hash simplex.js",
+          "birthtimeMs": 1796156370854.289
+        },
+        {
+          "path": "src/math/hash stability.js",
+          "name": "hash stability.js",
+          "birthtimeMs": 1796156370854.471
+        },
+        {
+          "path": "src/math/lerp smooth follow.js",
+          "name": "lerp smooth follow.js",
+          "birthtimeMs": 1796212372504.7617
+        },
+        {
+          "path": "src/math/rotate to target.js",
+          "name": "rotate to target.js",
+          "birthtimeMs": 1796212371905.6685
+        },
+        {
+          "path": "src/math/seeded dungeon loot.js",
+          "name": "seeded dungeon loot.js",
+          "birthtimeMs": 1796349406736.203
+        },
+        {
+          "path": "src/math/seeded random generator.js",
+          "name": "seeded random generator.js",
+          "birthtimeMs": 1796212376084.8174
+        },
+        {
+          "path": "src/math/smoothstep and bezier curve.js",
+          "name": "smoothstep and bezier curve.js",
+          "birthtimeMs": 1796212373441.01
+        },
+        {
+          "path": "src/math/snap floor ceil and to.js",
+          "name": "snap floor ceil and to.js",
+          "birthtimeMs": 1796349407811.2837
         },
         {
           "path": "src/math/vec2",
@@ -15915,6 +16048,11 @@
       "name": "tilemap",
       "children": [
         {
+          "path": "src/tilemap/animated tiles.js",
+          "name": "animated tiles.js",
+          "birthtimeMs": 1796156370889.012
+        },
+        {
           "path": "src/tilemap/base tile size.js",
           "name": "base tile size.js",
           "birthtimeMs": 1796156370883.215
@@ -16266,6 +16404,28 @@
           "birthtimeMs": 1796156370888.753
         },
         {
+          "path": "src/tilemap/tilemap gpu layer",
+          "name": "tilemap gpu layer",
+          "children": [
+            {
+              "path": "src/tilemap/tilemap gpu layer/animated gpu tiles.js",
+              "name": "animated gpu tiles.js",
+              "birthtimeMs": 1796156370889.0754
+            },
+            {
+              "path": "src/tilemap/tilemap gpu layer/copy gpu tiles.js",
+              "name": "copy gpu tiles.js",
+              "birthtimeMs": 1796156370889.1123
+            },
+            {
+              "path": "src/tilemap/tilemap gpu layer/cpu versus gpu.js",
+              "name": "cpu versus gpu.js",
+              "birthtimeMs": 1796156370889.1467
+            }
+          ],
+          "birthtimeMs": 1796156370889.0508
+        },
+        {
           "path": "src/tilemap/tileset collision shapes.js",
           "name": "tileset collision shapes.js",
           "birthtimeMs": 1796156370888.791
@@ -16292,40 +16452,6 @@
         }
       ],
       "birthtimeMs": 1796156370883.1855
-    },
-    {
-      "path": "src/tilemaps",
-      "name": "tilemaps",
-      "children": [
-        {
-          "path": "src/tilemaps/animated tiles.js",
-          "name": "animated tiles.js",
-          "birthtimeMs": 1796156370889.012
-        },
-        {
-          "path": "src/tilemaps/tilemap gpu layer",
-          "name": "tilemap gpu layer",
-          "children": [
-            {
-              "path": "src/tilemaps/tilemap gpu layer/animated gpu tiles.js",
-              "name": "animated gpu tiles.js",
-              "birthtimeMs": 1796156370889.0754
-            },
-            {
-              "path": "src/tilemaps/tilemap gpu layer/copy gpu tiles.js",
-              "name": "copy gpu tiles.js",
-              "birthtimeMs": 1796156370889.1123
-            },
-            {
-              "path": "src/tilemaps/tilemap gpu layer/cpu versus gpu.js",
-              "name": "cpu versus gpu.js",
-              "birthtimeMs": 1796156370889.1467
-            }
-          ],
-          "birthtimeMs": 1796156370889.0508
-        }
-      ],
-      "birthtimeMs": 1796156370888.9885
     },
     {
       "path": "src/time",

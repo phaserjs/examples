@@ -12,7 +12,7 @@ class Example extends Phaser.Scene
     {
         const div = document.createElement('div');
         div.style = 'background-color: lime; width: 220px; height: 100px; font: 48px Arial; font-weight: bold';
-        div.innerText = 'Phaser 3';
+        div.innerText = 'Phaser 4';
 
         this.element = this.add.dom(400, 300, div);
 

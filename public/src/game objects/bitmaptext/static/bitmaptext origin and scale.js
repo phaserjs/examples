@@ -13,7 +13,7 @@ class Example extends Phaser.Scene
 
     create ()
     {
-        const text = this.add.bitmapText(0, 0, 'ice', 'Phaser 3\nBitmap Text\nOrigin and Scale', 48, 1);
+        const text = this.add.bitmapText(0, 0, 'ice', 'Phaser 4\nBitmap Text\nOrigin and Scale', 48, 1);
 
         text.setOrigin(0.5, 0.5);
         text.setPosition(400, 300);

@@ -19,7 +19,7 @@ class Example extends Phaser.Scene
             .setInteractive();
 
         text.setText([
-            'Phaser 3',
+            'Phaser 4',
             'BitmapText',
             'Click to change size'
         ]);

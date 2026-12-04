@@ -8,8 +8,8 @@ class Example extends Phaser.Scene
 
     create ()
     {
-        const text = this.add.text(100, 0, 'Phaser 3', { font: '32px Arial', fill: '#00ff00' });
-        const text2 = this.add.text(100, -100, 'Phaser 3', { font: '32px Arial', fill: '#ffff00' });
+        const text = this.add.text(100, 0, 'Phaser 4', { font: '32px Arial', fill: '#00ff00' });
+        const text2 = this.add.text(100, -100, 'Phaser 4', { font: '32px Arial', fill: '#ffff00' });
 
         const matterText = this.matter.add.gameObject(text, { shape: { type: 'polygon', sides: 8, radius: 64 } }).setFrictionAir(0.001).setBounce(0.9);
         const matterText2 = this.matter.add.gameObject(text2).setFrictionAir(0.001).setBounce(0.9);

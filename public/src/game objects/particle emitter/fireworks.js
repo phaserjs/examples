@@ -1,17 +1,15 @@
-// Happy birthday, Phaser!
+//  Three Particle Emitters burst into fireworks over a starfield, each on its own timer and in a random color.
+//  The bursts are drawn into a Render Texture every frame, which is faded a little towards black first, so each one leaves a trail.
+//  Example by @samme, updated for Phaser 4.
 
-const { Between, FloatBetween } = Phaser.Math;
+class Example extends Phaser.Scene
+{
+    emitters = [];
+    trails;
+    tints;
 
-const { GetRandom } = Phaser.Utils.Array;
-
-class Example extends Phaser.Scene {
-    emitter1;
-    emitter2;
-    emitter3;
-    renderTexture;
-    tints = Phaser.Display.Color.HSVColorWheel().map(({ r, g, b }) => (new Phaser.Display.Color(r, g, b)).color);
-
-    init () {
+    init ()
+    {
         const stars = this.textures.createCanvas('stars', 800, 600);
         const ctx = stars.getContext();
 
@@ -19,23 +17,24 @@ class Example extends Phaser.Scene {
         ctx.fillRect(0, 0, 800, 600);
         ctx.fillStyle = 'white';
 
-        let i = 800;
-        while (i-- > 0) {
-            ctx.globalAlpha = FloatBetween(0, 1);
-            ctx.fillRect(Between(0, 799), Between(0, 599), 1, 1);
+        for (let i = 0; i < 800; i++)
+        {
+            ctx.globalAlpha = Phaser.Math.FloatBetween(0, 1);
+            ctx.fillRect(Phaser.Math.Between(0, 799), Phaser.Math.Between(0, 599), 1, 1);
         }
 
         stars.refresh();
+
+        this.tints = Phaser.Display.Color.HSVColorWheel().map(color => color.color);
     }
 
-    create () {
+    create ()
+    {
         this.add.image(0, 0, 'stars').setOrigin(0, 0);
 
-        this.renderTexture = this.add.renderTexture(0, 0, 800, 600)
-            .setOrigin(0, 0)
-            .setBlendMode('ADD');
+        this.trails = this.add.renderTexture(0, 0, 800, 600).setOrigin(0, 0).setBlendMode('ADD');
 
-        const emitterConfig = {
+        const config = {
             alpha: { start: 1, end: 0, ease: 'Quad.easeOut' },
             angle: { start: 0, end: 360, steps: 100 },
             blendMode: 'SCREEN',
@@ -49,47 +48,37 @@ class Example extends Phaser.Scene {
             speed: { min: 100, max: 200 }
         };
 
-        this.emitter1 = this.make.particles({ key: '__WHITE', config: emitterConfig }, false);
-        this.emitter2 = this.make.particles({ key: '__WHITE', config: emitterConfig }, false);
-        this.emitter3 = this.make.particles({ key: '__WHITE', config: emitterConfig }, false);
+        //  Each emitter bursts on a timer of its own, starting at a random point in it
 
-        this.time.addEvent({
-            delay: 3000,
-            startAt: Between(0, 3000),
-            repeat: -1,
-            callback: () => { this.updateEmitter(this.emitter1); }
-        });
+        [ 3000, 4000, 5000 ].forEach(delay =>
+        {
+            //  The emitters aren't added to the Scene, as they're only drawn into the Render Texture
+            const emitter = this.make.particles({ key: '__WHITE', config }, false);
 
-        this.time.addEvent({
-            delay: 4000,
-            startAt: Between(0, 4000),
-            repeat: -1,
-            callback: () => { this.updateEmitter(this.emitter2); }
-        });
+            this.emitters.push(emitter);
 
-        this.time.addEvent({
-            delay: 5000,
-            startAt: Between(0, 5000),
-            repeat: -1,
-            callback: () => { this.updateEmitter(this.emitter3); }
+            this.time.addEvent({
+                delay,
+                startAt: Phaser.Math.Between(0, delay),
+                repeat: -1,
+                callback: () => this.launch(emitter)
+            });
         });
     }
 
-    update (time, delta) {
-        this.renderTexture
-            // Black
-            .fill(0, 0.01 * delta)
-            .draw([
-                this.emitter1,
-                this.emitter2,
-                this.emitter3
-            ]);
+    update (time, delta)
+    {
+        //  Fade what was drawn before towards black, by the same amount each second at any frame rate, then draw the bursts on top
+        this.trails.fill(0x000000, 0.01 * delta).draw(this.emitters).render();
     }
 
-    updateEmitter (emitter) {
-        emitter.particleX = Between(0, 800);
-        emitter.particleY = Between(0, 300);
-        emitter.setParticleTint(GetRandom(this.tints));
+    launch (emitter)
+    {
+        emitter.particleX = Phaser.Math.Between(0, 800);
+        emitter.particleY = Phaser.Math.Between(0, 300);
+
+        emitter.setParticleTint(Phaser.Utils.Array.GetRandom(this.tints));
+
         emitter.explode();
     }
 }

@@ -46,7 +46,7 @@ function create()
 
     });
 
-    this.input.keyboard.once('keydown_A', function () {
+    this.input.keyboard.once('keydown-A', function () {
 
         circ.destroy();
 

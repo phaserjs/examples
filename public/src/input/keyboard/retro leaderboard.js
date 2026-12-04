@@ -33,12 +33,12 @@ class InputPanel extends Phaser.Scene {
 
         this.text = text;
 
-        this.input.keyboard.on('keyup_LEFT', this.moveLeft, this);
-        this.input.keyboard.on('keyup_RIGHT', this.moveRight, this);
-        this.input.keyboard.on('keyup_UP', this.moveUp, this);
-        this.input.keyboard.on('keyup_DOWN', this.moveDown, this);
-        this.input.keyboard.on('keyup_ENTER', this.pressKey, this);
-        this.input.keyboard.on('keyup_SPACE', this.pressKey, this);
+        this.input.keyboard.on('keyup-LEFT', this.moveLeft, this);
+        this.input.keyboard.on('keyup-RIGHT', this.moveRight, this);
+        this.input.keyboard.on('keyup-UP', this.moveUp, this);
+        this.input.keyboard.on('keyup-DOWN', this.moveDown, this);
+        this.input.keyboard.on('keyup-ENTER', this.pressKey, this);
+        this.input.keyboard.on('keyup-SPACE', this.pressKey, this);
         this.input.keyboard.on('keyup', this.anyKey, this);
 
         text.on('pointermove', this.moveBlock, this);

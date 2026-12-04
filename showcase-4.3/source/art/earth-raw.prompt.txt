@@ -1,0 +1,5 @@
+An equirectangular map of planet Earth at night, 2:1, made to wrap around a sphere. Oceans are deep navy, almost black. The continents are dark violet with subtle terrain shading and faintly glowing cyan coastlines. Thousands of tiny warm golden city lights cluster where people live, on every continent. Accurate continent shapes and positions, the Pacific Ocean at both side edges. No clouds, no text, no borders, no grid lines, no frame.
+
+model: paper-volcano-eap (2K 16:9)
+options: --hq --size 2048x1024
+date: 2026-12-04

@@ -1,0 +1,9 @@
+The prompts the textures were generated from, with the texture tool at a size of 1024.
+All but the lava were made as full materials, and the base color and normal map of each are used.
+
+stone      castle wall of large rough-hewn grey stone blocks with dark mortar lines, weathered and chipped, medieval fortress masonry
+flagstone  worn medieval flagstone courtyard floor, irregular grey-brown slabs with dark gaps between them
+rock       dark volcanic basalt rock, rough and cracked, charcoal black with a few thin ember-orange fissures
+roof       dark blue-grey slate roof tiles in overlapping rows, slightly uneven, medieval tower roof
+wood       old dark oak planks bound with black iron bands and round studs, heavy castle door
+lava       molten lava seen from above, bright yellow-orange flowing magma between dark cooled crust plates, glowing cracks (texture only)

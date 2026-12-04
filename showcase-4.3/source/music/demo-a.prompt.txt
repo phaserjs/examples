@@ -1,0 +1,7 @@
+Amiga demoscene energy with huge modern production, 140 BPM. A tense intro of ticking chiptune arpeggios and a rising filtered synth, then straight in: punchy breakbeat drums, a fat rolling bassline and a soaring, triumphant square-wave lead melody you can whistle. Bright, heroic, a little cheeky. A short spacious breakdown with glassy bells and a deep sub, then the lead returns bigger with stacked chords and fast arps, and it ends on one clean final hit. Instrumental.
+
+model: mureka/v9.5/generate/instrumental
+cost: $0.15
+date: 2026-12-04
+
+song_id: 175480571691010

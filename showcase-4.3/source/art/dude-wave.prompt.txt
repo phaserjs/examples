@@ -1,0 +1,6 @@
+The same cartoon character from the reference images (purple teardrop-shaped hood, peach face, huge white toothy grin, brown gloves, brown belt with a silver buckle), full body, standing and facing us, one arm raised high waving goodbye, the other hand on his hip, happy and proud. Same bold black outlines and glossy cel-shaded cartoon style. Nothing else in the picture.
+
+model: paper-volcano-eap (2K 3:4)
+options: --transparent --hq --aspect 3:4
+refs: phaser.io/apps/site/public/img/space-dude-creator.webp, phaser.io/apps/site/public/img/home-tools.png
+date: 2026-12-04

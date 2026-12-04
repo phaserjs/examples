@@ -1,0 +1,17 @@
+{
+    "name": "phaser-4.3-showcase",
+    "version": "1.0.0",
+    "private": true,
+    "description": "The Phaser 4.3 launch reel: a self-running demo, written in Phaser 4.3.",
+    "type": "module",
+    "scripts": {
+        "build": "node build.mjs",
+        "dev": "node build.mjs --watch"
+    },
+    "devDependencies": {
+        "@fontsource/jetbrains-mono": "^5.1.0",
+        "@fontsource/unbounded": "^5.1.0",
+        "esbuild": "^0.24.0",
+        "sharp": "^0.35.6"
+    }
+}

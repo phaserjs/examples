@@ -1,0 +1,6 @@
+a fast deep cinematic whoosh, air rushing past, movie trailer transition, no music, no voices
+
+model: elevenlabs/sound-effects/v3
+options: --duration 1.5 --influence 0.3
+cost: $0.003
+date: 2026-12-04

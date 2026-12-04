@@ -1,0 +1,5 @@
+A 360 degree equirectangular panorama of an alien night sky, for a game skybox. Deep indigo and violet sky crowded with stars, a broad glowing magenta and teal nebula band sweeping across it, thin dark clouds lit orange from below, and a level horizon exactly across the middle of the image glowing deep red-orange, as if from distant lava. The lower half is dark hazy mist, almost black. No moon, no planets, no mountains, no buildings, no text. Painterly, rich colour, high detail.
+
+model: paper-volcano-eap (4K 16:9)
+options: --hq --size 4096x2048
+date: 2026-12-04

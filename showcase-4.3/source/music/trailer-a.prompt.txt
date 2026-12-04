@@ -1,0 +1,7 @@
+Cinematic synthwave trailer music, 128 BPM. Starts with a dark pulsing bass and a slow riser, then straight in: driving four-on-the-floor drums, gated analog pads, a heroic soaring synth lead and big orchestral hits on the downbeats. Epic, confident, triumphant, like the launch of a spaceship. A brief breakdown with choir pad and a lone arpeggio, then a euphoric final return with everything, ending on one huge clean hit. Instrumental.
+
+model: mureka/v9.5/generate/instrumental
+cost: $0.15
+date: 2026-12-04
+
+song_id: 175480586240001

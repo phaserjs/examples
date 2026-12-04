@@ -1,0 +1,6 @@
+The same cartoon character and his lilac-pink rocket ship from the reference image, now in flight: exact side view, flying to the right, the glass dome canopy closed with the character sitting inside at the controls, grinning with his big white teeth and waving one gloved hand, the engine hatch closed, landing legs folded away, pink fins swept back. No flame and no exhaust. Same bold black outlines and glossy cel-shaded cartoon style. The whole rocket is in frame with clear space around it.
+
+model: paper-volcano-eap (2K 16:9)
+options: --transparent --hq --aspect 16:9
+refs: phaser.io/apps/site/public/img/home-tools.png
+date: 2026-12-04

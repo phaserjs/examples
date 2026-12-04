@@ -1,0 +1,6 @@
+a big chunky arcade machine button pressed down with a heavy satisfying clunk and a short electric power-up zap, close microphone, no music, no voices
+
+model: elevenlabs/sound-effects/v3
+options: --duration 1.2 --influence 0.3
+cost: $0.002
+date: 2026-12-04

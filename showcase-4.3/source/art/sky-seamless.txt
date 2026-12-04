@@ -1,0 +1,5 @@
+bin/seamless --axis horizontal --band 0.26
+from: source/art/sky-raw.png
+prompt: an alien night sky panorama: deep indigo and violet sky crowded with stars, glowing magenta and teal nebula, thin dark clouds lit orange from below, a level horizon glowing deep red-orange, dark mist below. Same subject, colours, lighting and painting style as the rest of the picture, continuing it naturally across the middle. No hard line, no text, no sign, no frame, no border.
+model: fal-ai/flux-pro/v1/fill
+date: 2026-12-04

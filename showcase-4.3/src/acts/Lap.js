@@ -66,7 +66,7 @@ export class Lap extends Act
         this.flame.setVisible(stars);
 
         flyby.layer.setVisible(castle);
-        flyby.castle.world.setVisible(castle);
+        flyby.castle.setVisible(castle);
 
         boot.layer.setVisible(cubes);
         boot.world.setVisible(cubes);

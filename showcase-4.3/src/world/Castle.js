@@ -1,4 +1,5 @@
 import { W, H, COLORS } from '../config.js';
+import { addSky } from './Sky.js';
 
 //  The castle of the flyby: a fortress on a rock in a lake of lava, a bridge lit by torches,
 //  a beacon above the keep, and a rocket which circles it. All of it is built here, in code,
@@ -25,14 +26,19 @@ const seeded = seed => () =>
 
 export const buildCastle = scene =>
 {
+    //  The sky is a shader, under the world, which is see-through where it has nothing to draw.
+    const sky = addSky(scene, W, H);
     const world = scene.add.world3D(W / 2, H / 2, W, H);
+
+    sky.world = world;
     const random = seeded(43);
     const between = (min, max) => min + random() * (max - min);
 
     const fires = [];
     const flags = [];
 
-    world.setSky('sky');
+    //  What the rocket and the courtyard reflect: a picture of a sky, which needn't be sharp.
+    world.setEnvironment('sky');
     world.setAmbientColor(0x2c2238);
     world.setDirectionalLight(0.55, -0.62, 0.5, 0x9a8cff, 0.85);
     world.setFog(0x2a0e1c, 110, 560);
@@ -391,6 +397,7 @@ export const buildCastle = scene =>
 
     const castle = {
         world,
+        sky,
         keep,
         rocket,
         beaconY,
@@ -411,8 +418,23 @@ export const buildCastle = scene =>
             return out;
         },
 
+        //  Shows or hides the world and the sky under it.
+        setVisible (on)
+        {
+            world.setVisible(on);
+            sky.shader.setVisible(on);
+        },
+
+        //  Puts the sky, then the world over it, in a layer.
+        addTo (layer)
+        {
+            layer.add([ sky.shader, world ]);
+        },
+
         update (time)
         {
+            sky.time = time;
+
             lava.setTextureScroll(time * 0.006, time * 0.0035);
             lava.setGlow(0.42 + Math.sin(time * 0.7) * 0.05);
             lavaOver.setTextureScroll(-time * 0.004, time * 0.0052);

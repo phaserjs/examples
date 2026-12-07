@@ -31,8 +31,8 @@ export class Flyby extends Act
     {
         this.layer = this.scene.add.layer().setVisible(false);
         this.castle = buildCastle(this.scene);
-        this.castle.world.setVisible(false);
-        this.layer.add(this.castle.world);
+        this.castle.setVisible(false);
+        this.castle.addTo(this.layer);
 
         this.eye = [ 0, 0, 0 ];
         this.aim = [ 0, 0, 0 ];
@@ -145,7 +145,7 @@ export class Flyby extends Act
     warm (on)
     {
         this.layer.setVisible(on);
-        this.castle.world.setVisible(on);
+        this.castle.setVisible(on);
 
         if (on)
         {
@@ -160,7 +160,7 @@ export class Flyby extends Act
         const layer = this.layer;
         const world = this.castle.world;
 
-        world.setVisible(true);
+        this.castle.setVisible(true);
         show.post.fade = 0;
         show.post.vignette = 0.7;
         show.post.grain = 0.045;
@@ -197,7 +197,7 @@ export class Flyby extends Act
             show.caption.set('WORLD3D', 'New in Phaser 4.3: a lit, shadowed 3D world in one Game Object', { color: COLORS.gold });
         });
 
-        this.at(2.2, () => this.type('world.setSky(\'nebula\');  world.addTerrain(0, 0, 0, 860, 110, 860, heights);', 2.2, 3.6));
+        this.at(2.2, () => this.type('this.add.shader(stars);  world.addTerrain(0, 0, 0, 860, 110, 860, heights);', 2.2, 3.6));
 
         //  Shot 2.
         cut(4, () =>
@@ -318,9 +318,10 @@ export class Flyby extends Act
 
         this.lightLine = null;
         this.lightCaption = false;
-        this.castle.world.setVisible(false);
+        this.castle.setVisible(false);
+        this.layer.remove(this.castle.sky.shader);
         this.layer.remove(this.castle.world);
         this.layer.removeAll(true);
-        this.layer.add(this.castle.world);
+        this.castle.addTo(this.layer);
     }
 }

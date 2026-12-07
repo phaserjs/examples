@@ -102509,6 +102509,9 @@ var GetAdvancedValue = __webpack_require__(/*! ../../utils/object/GetAdvancedVal
 var GetValue = __webpack_require__(/*! ../../utils/object/GetValue */ "./utils/object/GetValue.js");
 var MeasureText = __webpack_require__(/*! ./MeasureText */ "./gameobjects/text/MeasureText.js");
 
+//  Matches a CSS font size (a number with a unit, or a size keyword), with an optional line height
+var FONT_SIZE_REGEX = /^(?:\d*\.?\d+[a-z%]+|xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger)(?:\/\S+)?$/i;
+
 //  Key: [ Object Key, Default Value ]
 
 var propertyMap = {
@@ -103039,6 +103042,10 @@ var TextStyle = new Class({
      *
      * If a string is given, the font family is set.
      *
+     * The string can also be a CSS font shorthand, such as `'bold 16px Arial'` or
+     * `'24px "Press Start 2P", monospace'`. Any values before the font size are used as
+     * the font style and everything after the font size is used as the font family.
+     *
      * If an object is given, the `fontFamily`, `fontSize` and `fontStyle`
      * properties of that object are set.
      *
@@ -103066,13 +103073,41 @@ var TextStyle = new Class({
         }
         else
         {
-            var fontSplit = font.split(' ');
+            var fontSplit = font.trim().split(/\s+/);
+            var sizeIndex = -1;
 
-            var i = 0;
+            //  The font size is the first token that is a CSS size, such as `16px`, `1.5em` or `large`,
+            //  optionally followed by a line height (`16px/20px`). Stop at the first quoted token,
+            //  so a quoted font family such as `"Slabo 13px"` is never read as the size.
+            for (var i = 0; i < fontSplit.length; i++)
+            {
+                if (fontSplit[i].charAt(0) === '"' || fontSplit[i].charAt(0) === '\'')
+                {
+                    break;
+                }
 
-            fontStyle = (fontSplit.length > 2) ? fontSplit[i++] : '';
-            fontSize = fontSplit[i++] || '16px';
-            fontFamily = fontSplit[i++] || 'Courier';
+                if (FONT_SIZE_REGEX.test(fontSplit[i]))
+                {
+                    sizeIndex = i;
+                    break;
+                }
+            }
+
+            if (sizeIndex === -1)
+            {
+                //  No font size was given, so the whole string is the font family
+                fontStyle = this.fontStyle;
+                fontSize = this.fontSize;
+                fontFamily = font.trim() || 'Courier';
+            }
+            else
+            {
+                //  Everything before the size is the style and everything after it is the family,
+                //  which can contain spaces, quotes and a comma separated list of fallback fonts
+                fontStyle = fontSplit.slice(0, sizeIndex).join(' ');
+                fontSize = fontSplit[sizeIndex];
+                fontFamily = fontSplit.slice(sizeIndex + 1).join(' ') || 'Courier';
+            }
         }
 
         if (fontFamily !== this.fontFamily || fontSize !== this.fontSize || fontStyle !== this.fontStyle)
@@ -283704,13 +283739,19 @@ module.exports = CreateGroupLayer;
 var FLIPPED_HORIZONTAL = 0x80000000;
 var FLIPPED_VERTICAL = 0x40000000;
 var FLIPPED_ANTI_DIAGONAL = 0x20000000; // Top-right is swapped with bottom-left corners
+var ROTATED_HEXAGONAL_120 = 0x10000000; // Hexagonal maps only: rotated 120 degrees clockwise
 
 /**
  * Parses a Tiled Global Tile ID (GID), extracting the tile index and any flip flags encoded
  * in the high bits of the value. In the Tiled TMX format, the top three bits of a GID are used
  * to indicate horizontal flip, vertical flip, and anti-diagonal flip (i.e. 90-degree rotation).
  *
- * This function strips those flag bits from the GID to recover the raw tile index, then
+ * The fourth bit is used by Tiled on hexagonal maps to mark a tile rotated by 120 degrees.
+ * It is reported as `rotatedHexagonal120`. On hexagonal maps the anti-diagonal flag is a 60 degree
+ * rotation rather than a flip, so `rotation` and `flipped` are only correct for other maps:
+ * `ParseTileLayers` sets the rotation of tiles on hexagonal maps from the flags instead.
+ *
+ * This function strips all four flag bits from the GID to recover the raw tile index, then
  * interprets all eight possible combinations of the three flags and converts them into a
  * rotation value (in radians) and a boolean `flipped` state that Phaser can apply directly
  * to a tile when rendering.
@@ -283730,7 +283771,8 @@ var ParseGID = function (gid)
     var flippedHorizontal = Boolean(gid & FLIPPED_HORIZONTAL);
     var flippedVertical = Boolean(gid & FLIPPED_VERTICAL);
     var flippedAntiDiagonal = Boolean(gid & FLIPPED_ANTI_DIAGONAL);
-    gid = gid & ~(FLIPPED_HORIZONTAL | FLIPPED_VERTICAL | FLIPPED_ANTI_DIAGONAL);
+    var rotatedHexagonal120 = Boolean(gid & ROTATED_HEXAGONAL_120);
+    gid = gid & ~(FLIPPED_HORIZONTAL | FLIPPED_VERTICAL | FLIPPED_ANTI_DIAGONAL | ROTATED_HEXAGONAL_120);
 
     // Parse the flip flags into something Phaser can use
     var rotation = 0;
@@ -283782,6 +283824,7 @@ var ParseGID = function (gid)
         flippedHorizontal: flippedHorizontal,
         flippedVertical: flippedVertical,
         flippedAntiDiagonal: flippedAntiDiagonal,
+        rotatedHexagonal120: rotatedHexagonal120,
         rotation: rotation,
         flipped: flipped
     };
@@ -284209,6 +284252,38 @@ var ParseGID = __webpack_require__(/*! ./ParseGID */ "./tilemaps/parsers/tiled/P
 var Tile = __webpack_require__(/*! ../../Tile */ "./tilemaps/Tile.js");
 
 /**
+ * Sets the rotation and flips of a Tile on a hexagonal map from its parsed GID.
+ *
+ * On hexagonal maps Tiled rotates tiles in steps of 60 degrees, rather than flipping them across
+ * the anti-diagonal. The anti-diagonal flag is a 60 degree clockwise rotation, and the
+ * `rotatedHexagonal120` flag is a 120 degree clockwise rotation. The horizontal and vertical flips
+ * are applied before the rotation, which is also the order a Tile is rendered in.
+ *
+ * @ignore
+ *
+ * @param {Phaser.Tilemaps.Tile} tile - The Tile to set the rotation and flips of.
+ * @param {Phaser.Types.Tilemaps.GIDData} gidInfo - The parsed GID of the Tile.
+ */
+var SetHexagonalTransform = function (tile, gidInfo)
+{
+    var rotation = 0;
+
+    if (gidInfo.flippedAntiDiagonal)
+    {
+        rotation += Math.PI / 3;
+    }
+
+    if (gidInfo.rotatedHexagonal120)
+    {
+        rotation += 2 * Math.PI / 3;
+    }
+
+    tile.rotation = rotation;
+    tile.flipX = gidInfo.flippedHorizontal;
+    tile.flipY = gidInfo.flippedVertical;
+};
+
+/**
  * Parses all tile layers from a Tiled JSON object and returns them as an array of LayerData
  * objects. Each tile layer in the JSON becomes one LayerData instance populated with Tile objects.
  *
@@ -284224,7 +284299,9 @@ var Tile = __webpack_require__(/*! ../../Tile */ "./tilemaps/Tile.js");
  *
  * Each tile's flip flags and rotation are derived from the GID bit-packing that Tiled uses, so
  * FlippedHorizontal, FlippedVertical, and FlippedAntiDiagonal are translated into the tile's
- * `flipX` and `rotation` properties.
+ * `flipX` and `rotation` properties. On hexagonal maps Tiled rotates tiles in steps of 60 degrees,
+ * so the anti-diagonal and 120 degree rotation flags are translated into a rotation, and the
+ * horizontal and vertical flips into `flipX` and `flipY`.
  *
  * @function Phaser.Tilemaps.Parsers.Tiled.ParseTileLayers
  * @since 3.0.0
@@ -284400,8 +284477,15 @@ var ParseTileLayers = function (json, insertNull)
 
                         // Turning Tiled's FlippedHorizontal, FlippedVertical and FlippedAntiDiagonal
                         // propeties into flipX, flipY and rotation
-                        tile.rotation = gidInfo.rotation;
-                        tile.flipX = gidInfo.flipped;
+                        if (layerData.orientation === CONST.HEXAGONAL)
+                        {
+                            SetHexagonalTransform(tile, gidInfo);
+                        }
+                        else
+                        {
+                            tile.rotation = gidInfo.rotation;
+                            tile.flipX = gidInfo.flipped;
+                        }
 
                         output[newOffsetY][newOffsetX] = tile;
                     }
@@ -284474,8 +284558,15 @@ var ParseTileLayers = function (json, insertNull)
 
                     // Turning Tiled's FlippedHorizontal, FlippedVertical and FlippedAntiDiagonal
                     // propeties into flipX, flipY and rotation
-                    tile.rotation = gidInfo.rotation;
-                    tile.flipX = gidInfo.flipped;
+                    if (layerData.orientation === CONST.HEXAGONAL)
+                    {
+                        SetHexagonalTransform(tile, gidInfo);
+                    }
+                    else
+                    {
+                        tile.rotation = gidInfo.rotation;
+                        tile.flipX = gidInfo.flipped;
+                    }
 
                     row.push(tile);
                 }

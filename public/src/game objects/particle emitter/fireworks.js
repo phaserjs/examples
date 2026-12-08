@@ -10,27 +10,14 @@ class Example extends Phaser.Scene
 
     init ()
     {
-        const stars = this.textures.createCanvas('stars', 800, 600);
-        const ctx = stars.getContext();
-
-        ctx.fillStyle = 'black';
-        ctx.fillRect(0, 0, 800, 600);
-        ctx.fillStyle = 'white';
-
-        for (let i = 0; i < 800; i++)
-        {
-            ctx.globalAlpha = Phaser.Math.FloatBetween(0, 1);
-            ctx.fillRect(Phaser.Math.Between(0, 799), Phaser.Math.Between(0, 599), 1, 1);
-        }
-
-        stars.refresh();
-
         this.tints = Phaser.Display.Color.HSVColorWheel().map(color => color.color);
     }
 
     create ()
     {
-        this.add.image(0, 0, 'stars').setOrigin(0, 0);
+        if (typeof this.add.sky === 'function') {
+            this.add.sky('night').addStars();
+        }
 
         this.trails = this.add.renderTexture(0, 0, 800, 600).setOrigin(0, 0).setBlendMode('ADD');
 
@@ -68,8 +55,11 @@ class Example extends Phaser.Scene
 
     update (time, delta)
     {
-        //  Fade what was drawn before towards black, by the same amount each second at any frame rate, then draw the bursts on top
-        this.trails.fill(0x000000, 0.01 * delta).draw(this.emitters).render();
+        //  At 60Hz, about 8% is faded per frame.
+        const alpha = 1 - Math.exp(-0.005 * delta);
+
+        //  Fade what was drawn before towards black, then draw the bursts on top.
+        this.trails.fill(0x000000, alpha).draw(this.emitters).render();
     }
 
     launch (emitter)

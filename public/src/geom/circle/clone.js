@@ -16,7 +16,7 @@ class Example extends Phaser.Scene
             circle = Phaser.Geom.Circle.Clone(circle);
             circle.radius += 1;
 
-            Phaser.Geom.Circle.CircumferencePoint(circle, i / 20 * Phaser.Math.PI2, circle);
+            Phaser.Geom.Circle.CircumferencePoint(circle, i / 20 * Phaser.Math.TAU, circle);
 
             this.circles.push(circle);
         }

@@ -15,7 +15,7 @@ class Example extends Phaser.Scene
         const weightedCircle = {
             getRandomPoint: (vec) =>
             {
-                const t = Phaser.Math.PI2 * Math.random();
+                const t = Phaser.Math.TAU * Math.random();
                 const r = Math.pow(Math.random(), -0.1);
 
                 vec.x = this.circle.x + r * Math.cos(t) * this.circle.radius;

@@ -17,9 +17,9 @@ class Example extends Phaser.Scene
     {
         this.a += 0.04;
 
-        if (this.a >= Phaser.Math.PI2)
+        if (this.a >= Phaser.Math.TAU)
         {
-            this.a -= Phaser.Math.PI2;
+            this.a -= Phaser.Math.TAU;
         }
 
         Phaser.Geom.Circle.CircumferencePoint(this.circle, this.a, this.point);

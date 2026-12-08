@@ -4,7 +4,7 @@ class Bullet extends Phaser.Physics.Matter.Sprite
 
     constructor (world, x, y, texture, bodyOptions)
     {
-        super(world, x, y, texture, null, { plugin: bodyOptions });
+        super(world, x, y, texture, null, bodyOptions);
 
         this.setFrictionAir(0);
         this.setFixedRotation();
@@ -49,7 +49,7 @@ class Enemy extends Phaser.Physics.Matter.Sprite
 {
     constructor (world, x, y, texture, bodyOptions)
     {
-        super(world, x, y, texture, null, { plugin: bodyOptions });
+        super(world, x, y, texture, null, bodyOptions);
 
         this.play('eyes');
 
@@ -78,7 +78,7 @@ class Asteroid extends Phaser.Physics.Matter.Sprite
 {
     constructor (world, x, y, frame, bodyOptions)
     {
-        super(world, x, y, 'asteroids', frame, { plugin: bodyOptions });
+        super(world, x, y, 'asteroids', frame, bodyOptions);
 
         this.setFrictionAir(0);
 
@@ -126,8 +126,9 @@ class Example extends Phaser.Scene
 
     create ()
     {
+        //  Bodies with wrapBounds wrap around to the other side when they leave these bounds
         const wrapBounds = {
-            wrap: {
+            wrapBounds: {
                 min: { x: 0, y: 0 },
                 max: { x: 800, y: 600 }
             }
@@ -145,7 +146,7 @@ class Example extends Phaser.Scene
         this.bulletCollisionCategory = this.matter.world.nextCategory();
         this.asteroidsCollisionCategory = this.matter.world.nextCategory();
 
-        this.ship = this.matter.add.image(400, 300, 'ship', null, { plugin: wrapBounds });
+        this.ship = this.matter.add.image(400, 300, 'ship', null, wrapBounds);
 
         this.ship.setFrictionAir(0.02);
         this.ship.setFixedRotation();
@@ -256,9 +257,6 @@ const config = {
         default: 'matter',
         matter: {
             debug: false,
-            plugins: {
-                wrap: true
-            },
             gravity: {
                 x: 0,
                 y: 0

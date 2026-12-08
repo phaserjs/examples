@@ -8,7 +8,7 @@ class Example extends Phaser.Scene
 
         graphics.strokeLineShape(line);
 
-        const angleStep = 1 / 15 * Phaser.Math.PI2;
+        const angleStep = 1 / 15 * Phaser.Math.TAU;
 
         for (let i = 0; i < 15; i++)
         {

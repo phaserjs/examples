@@ -9,7 +9,7 @@ class Example extends Phaser.Scene
 
         for (let i = 0; i < 10; i++)
         {
-            const angle = i / 10 * Phaser.Math.PI2;
+            const angle = i / 10 * Phaser.Math.TAU;
 
             const xOffset = Math.cos(angle) * circle.diameter;
             const yOffset = Math.sin(angle) * circle.diameter;

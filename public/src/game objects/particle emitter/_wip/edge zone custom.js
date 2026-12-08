@@ -17,10 +17,10 @@ class Example extends Phaser.Scene
             {
                 if (!stepRate)
                 {
-                    stepRate = Phaser.Math.PI2 / quantity;
+                    stepRate = Phaser.Math.TAU / quantity;
                 }
 
-                const input = Phaser.Utils.Array.NumberArrayStep(0, Phaser.Math.PI2, stepRate);
+                const input = Phaser.Utils.Array.NumberArrayStep(0, Phaser.Math.TAU, stepRate);
 
                 const output = new Array(input.length);
 

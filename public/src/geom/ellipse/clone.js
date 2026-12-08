@@ -17,7 +17,7 @@ class Example extends Phaser.Scene
             ellipse.width += 1.5;
             ellipse.height += 0.7;
 
-            Phaser.Geom.Ellipse.CircumferencePoint(ellipse, i / 20 * Phaser.Math.PI2, ellipse);
+            Phaser.Geom.Ellipse.CircumferencePoint(ellipse, i / 20 * Phaser.Math.TAU, ellipse);
 
             this.ellipses.push(ellipse);
         }

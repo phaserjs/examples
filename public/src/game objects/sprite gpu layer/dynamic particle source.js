@@ -96,7 +96,7 @@ class Example extends Phaser.Scene
                 // template.y.velocity = -64;
                 // template.y.velocity = -64 + 16 * Math.random();
                 template.y.velocity = -64 + this.swirliness * Math.sin(this.currentSwirl);
-                template.rotation.base = Math.random() * Phaser.Math.PI2;
+                template.rotation.base = Math.random() * Phaser.Math.TAU;
                 template.rotation.amplitude = template.rotation.base + Math.random() - 0.5;
 
                 this.smoke.editMember(this.currentMemberIndex, template);

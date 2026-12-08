@@ -11,7 +11,7 @@
     "devDependencies": {
         "@fontsource/jetbrains-mono": "^5.1.0",
         "@fontsource/unbounded": "^5.1.0",
-        "esbuild": "^0.24.0",
+        "esbuild": "^0.28.1",
         "sharp": "^0.35.6"
     }
 }

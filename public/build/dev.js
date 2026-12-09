@@ -6887,6 +6887,12 @@ var AnimationState = new Class({
         var manager = this.animationManager;
         var animKey = (typeof key === 'string') ? key : GetFastValue(key, 'key', null);
 
+        //  A PlayAnimationConfig can give an Animation instance as its key
+        if (animKey && typeof animKey === 'object')
+        {
+            animKey = animKey.key;
+        }
+
         //  Get the animation, first from the local map and, if not found, from the Animation Manager
         var anim = (this.exists(animKey)) ? this.get(animKey) : manager.get(animKey);
 
@@ -6901,8 +6907,14 @@ var AnimationState = new Class({
             //  And now override the animation values, if set in the config.
 
             var totalFrames = anim.getTotalFrames();
-            var frameRate = GetFastValue(key, 'frameRate', anim.frameRate);
-            var duration = GetFastValue(key, 'duration', anim.duration);
+            var frameRate = GetFastValue(key, 'frameRate', null);
+            var duration = GetFastValue(key, 'duration', null);
+
+            //  A duration in the config sets the speed, unless the config gives a frame rate as well
+            if (frameRate === null && !duration)
+            {
+                frameRate = anim.frameRate;
+            }
 
             anim.calculateDuration(this, totalFrames, duration, frameRate);
 
@@ -7171,6 +7183,12 @@ var AnimationState = new Class({
         //  Must be either an Animation instance, or a PlayAnimationConfig object
         var animKey = (typeof key === 'string') ? key : key.key;
 
+        //  A PlayAnimationConfig can give an Animation instance as its key
+        if (animKey && typeof animKey === 'object')
+        {
+            animKey = animKey.key;
+        }
+
         if (ignoreIfPlaying && this.isPlaying && currentAnim.key === animKey)
         {
             return parent;
@@ -7179,7 +7197,7 @@ var AnimationState = new Class({
         //  Are we mixing?
         if (currentAnim && this.isPlaying)
         {
-            var mix = this.animationManager.getMix(currentAnim.key, key);
+            var mix = this.animationManager.getMix(currentAnim.key, animKey);
 
             if (mix > 0)
             {
@@ -7265,6 +7283,12 @@ var AnimationState = new Class({
 
         //  Must be either an Animation instance, or a PlayAnimationConfig object
         var animKey = (typeof key === 'string') ? key : key.key;
+
+        //  A PlayAnimationConfig can give an Animation instance as its key
+        if (animKey && typeof animKey === 'object')
+        {
+            animKey = animKey.key;
+        }
 
         if (ignoreIfPlaying && this.isPlaying && this.currentAnim.key === animKey)
         {
@@ -7507,6 +7531,8 @@ var AnimationState = new Class({
      */
     setProgress: function (value)
     {
+        if (value === undefined) { value = 0; }
+
         if (!this.forward)
         {
             value = 1 - value;
@@ -10717,6 +10743,9 @@ var BaseCamera = new Class({
         if (this.scene && this._customViewport)
         {
             this.sceneManager.customViewports--;
+
+            //  So updateSystem counts it again, for the new Scene
+            this._customViewport = false;
         }
 
         this.scene = scene;
@@ -10816,6 +10845,8 @@ var BaseCamera = new Class({
      */
     setViewport: function (x, y, width, height)
     {
+        if (height === undefined) { height = width; }
+
         this.x = x;
         this.y = y;
         this.width = width;
@@ -15803,8 +15834,9 @@ module.exports = 'postrender';
 /**
  * The Camera Pre-Render Event.
  *
- * This event is dispatched by a Camera instance when it is about to render.
- * It is only dispatched if the Camera is rendering to a texture.
+ * This event is dispatched by a Camera instance when it is about to render, every frame,
+ * before it draws anything. In WebGL, the Camera of a Dynamic Texture also dispatches it,
+ * before it draws to the texture.
  *
  * Listen to it from a Camera instance using: `camera.on('prerender', listener)`.
  *
@@ -15812,7 +15844,7 @@ module.exports = 'postrender';
  * @type {'prerender'}
  * @since 3.0.0
  *
- * @param {Phaser.Cameras.Scene2D.BaseCamera} camera - The camera that is about to render to a texture.
+ * @param {Phaser.Cameras.Scene2D.BaseCamera} camera - The camera that is about to render.
  */
 module.exports = 'prerender';
 
@@ -17309,7 +17341,7 @@ var Config = new Class({
         /**
          * @const {Phaser.Scale.ScaleModeType} Phaser.Core.Config#scaleMode - The scale mode as used by the Scale Manager. The default is zero, which is no scaling.
          */
-        this.scaleMode = GetValue(scaleConfig, (scaleConfig) ? 'mode' : 'scaleMode', 0, config);
+        this.scaleMode = (scaleConfig) ? GetValue(scaleConfig, 'mode', 0, config) : GetValue(config, 'mode', GetValue(config, 'scaleMode', 0));
 
         /**
          * @const {boolean} Phaser.Core.Config#expandParent - Is the Scale Manager allowed to adjust the CSS height property of the parent to be 100%?
@@ -17449,10 +17481,13 @@ var Config = new Class({
 
         //  Input
 
+        //  `input: false` turns off every input device
+        var inputEnabled = (GetValue(config, 'input', true) !== false);
+
         /**
          * @const {boolean} Phaser.Core.Config#inputKeyboard - Enable the Keyboard Plugin. This can be disabled in games that don't need keyboard input.
          */
-        this.inputKeyboard = GetValue(config, 'input.keyboard', true);
+        this.inputKeyboard = inputEnabled && GetValue(config, 'input.keyboard', true);
 
         /**
          * @const {*} Phaser.Core.Config#inputKeyboardEventTarget - The DOM Target to listen for keyboard events on. Defaults to `window` if not specified.
@@ -17467,7 +17502,7 @@ var Config = new Class({
         /**
          * @const {(boolean|object)} Phaser.Core.Config#inputMouse - Enable the Mouse Plugin. This can be disabled in games that don't need mouse input.
          */
-        this.inputMouse = GetValue(config, 'input.mouse', true);
+        this.inputMouse = inputEnabled && GetValue(config, 'input.mouse', true);
 
         /**
          * @const {?*} Phaser.Core.Config#inputMouseEventTarget - The DOM Target to listen for mouse events on. Defaults to the game canvas if not specified.
@@ -17497,7 +17532,7 @@ var Config = new Class({
         /**
          * @const {boolean} Phaser.Core.Config#inputTouch - Enable the Touch Plugin. This can be disabled in games that don't need touch input.
          */
-        this.inputTouch = GetValue(config, 'input.touch', Device.input.touch);
+        this.inputTouch = inputEnabled && GetValue(config, 'input.touch', Device.input.touch);
 
         /**
          * @const {?*} Phaser.Core.Config#inputTouchEventTarget - The DOM Target to listen for touch events on. Defaults to the game canvas if not specified.
@@ -17527,7 +17562,7 @@ var Config = new Class({
         /**
          * @const {boolean} Phaser.Core.Config#inputGamepad - Enable the Gamepad Plugin. This can be disabled in games that don't need gamepad input.
          */
-        this.inputGamepad = GetValue(config, 'input.gamepad', false);
+        this.inputGamepad = inputEnabled && GetValue(config, 'input.gamepad', false);
 
         /**
          * @const {*} Phaser.Core.Config#inputGamepadEventTarget - The DOM Target to listen for gamepad events on. Defaults to `window` if not specified.
@@ -17873,10 +17908,13 @@ var Config = new Class({
 
         if (plugins)
         {
-            //  Old 3.7 array format?
+            //  Old 3.7 array format: the names of the default Scene plugins, as `plugins.default` takes
             if (Array.isArray(plugins))
             {
-                this.defaultPlugins = plugins;
+                if (typeof plugins[0] === 'string')
+                {
+                    defaultPlugins = plugins;
+                }
             }
             else if (IsPlainObject(plugins))
             {
@@ -20222,11 +20260,14 @@ module.exports = 'boot';
  *
  * This event is dispatched by the Game if the WebGL Renderer it is using encounters a WebGL Context Lost event from the browser.
  *
- * The renderer halts all rendering and cannot resume after this happens.
+ * The renderer stops rendering until the browser restores the context, when the renderer emits
+ * its own `Phaser.Renderer.Events#RESTORE_WEBGL` event, and starts rendering again.
  *
  * @event Phaser.Core.Events#CONTEXT_LOST
  * @type {'contextlost'}
  * @since 3.19.0
+ *
+ * @param {Phaser.Renderer.WebGL.WebGLRenderer} renderer - The WebGL Renderer which lost its context.
  */
 module.exports = 'contextlost';
 
@@ -21645,6 +21686,9 @@ var EllipseCurve = new Class({
         }
         else
         {
+            if (x === undefined) { x = 0; }
+            if (y === undefined) { y = 0; }
+            if (xRadius === undefined) { xRadius = 0; }
             if (yRadius === undefined) { yRadius = xRadius; }
             if (startAngle === undefined) { startAngle = 0; }
             if (endAngle === undefined) { endAngle = 360; }
@@ -34526,6 +34570,8 @@ var Blend = new Class({
      */
     setTexture: function (texture)
     {
+        if (texture === undefined) { texture = '__WHITE'; }
+
         var phaserTexture = this.camera.scene.sys.textures.getFrame(texture);
 
         if (phaserTexture)
@@ -35371,6 +35417,8 @@ var CombineColorMatrix = new Class({
         else if (brightnessToAlphaSelf) { s.brightnessToAlpha(true); }
         if (brightnessToAlphaInverseTransfer) { t.brightnessToAlphaInverse(true); }
         else if (brightnessToAlphaTransfer) { t.brightnessToAlpha(true); }
+
+        return this;
     },
 
     /**
@@ -35747,6 +35795,8 @@ var Displacement = new Class({
      */
     setTexture: function (texture)
     {
+        if (texture === undefined) { texture = '__WHITE'; }
+
         var phaserTexture = this.camera.scene.sys.textures.getFrame(texture);
 
         if (phaserTexture)
@@ -36121,10 +36171,25 @@ var GradientMap = new Class({
         {
             ramp = { colorStart: 0x000000, colorEnd: 0xffffff };
         }
+
+        /**
+         * The ColorRamp this filter made from the `ramp` of its config,
+         * which it destroys when it is destroyed. It is `null` if the config
+         * gave a ColorRamp, which is left for you to destroy.
+         *
+         * @name Phaser.Filters.GradientMap#_ownRamp
+         * @type {?Phaser.Display.ColorRamp}
+         * @private
+         * @since 4.3.0
+         */
+        this._ownRamp = null;
+
         if (!(ramp instanceof ColorRamp))
         {
             // Ramp is a config. Construct it.
             ramp = new ColorRamp(scene, ramp, true);
+
+            this._ownRamp = ramp;
         }
 
         /**
@@ -36216,6 +36281,29 @@ var GradientMap = new Class({
          * @default 1
          */
         this.alpha = config.alpha === undefined ? 1 : config.alpha;
+    },
+
+    /**
+     * Destroys this filter, releasing all references and resources.
+     *
+     * If this filter made its ColorRamp, from the `ramp` of its config or from
+     * the default ramp, that ColorRamp is destroyed too, with its data texture.
+     * A ColorRamp given in the config isn't destroyed.
+     *
+     * @method Phaser.Filters.GradientMap#destroy
+     * @since 4.3.0
+     */
+    destroy: function ()
+    {
+        if (this._ownRamp)
+        {
+            this._ownRamp.destroy();
+        }
+
+        this._ownRamp = null;
+        this.ramp = null;
+
+        Controller.prototype.destroy.call(this);
     }
 });
 
@@ -36954,6 +37042,8 @@ var Mask = new Class({
      */
     setTexture: function (texture)
     {
+        if (texture === undefined) { texture = '__WHITE'; }
+
         var phaserTexture = this.camera.scene.sys.textures.getFrame(texture);
 
         if (phaserTexture)
@@ -37154,7 +37244,16 @@ var NormalTools = new Class({
         this.ratioVector = new Vector3(0, 0, 1);
         if (config.ratioVector)
         {
-            this.ratioVector.set(config.ratioVector[0], config.ratioVector[1], config.ratioVector[2]);
+            var ratioVector = config.ratioVector;
+
+            if (Array.isArray(ratioVector))
+            {
+                this.ratioVector.set(ratioVector[0], ratioVector[1], ratioVector[2]);
+            }
+            else
+            {
+                this.ratioVector.set(ratioVector);
+            }
         }
 
         /**
@@ -37170,7 +37269,7 @@ var NormalTools = new Class({
          * @default 1
          * @since 4.0.0
          */
-        this.ratioRadius = config.ratioRadius || 1;
+        this.ratioRadius = (config.ratioRadius === undefined) ? 1 : config.ratioRadius;
     },
 
     /**
@@ -37333,7 +37432,7 @@ var PanoramaBlur = new Class({
          * @type {number}
          * @since 4.0.0
          */
-        this.radius = config.radius || 1;
+        this.radius = (config.radius === undefined) ? 1 : config.radius;
 
         /**
          * The number of samples to take along the X axis. More samples produces a more accurate blur, but at the cost of performance. The X axis in a panorama is usually wider than the Y axis.
@@ -38786,16 +38885,16 @@ module.exports = Filters;
  * @skills       npx skills add phaserjs/skills
  */
 
-var BlendModes = __webpack_require__(/*! ../renderer/BlendModes */ "./renderer/BlendModes.js");
 var GetAdvancedValue = __webpack_require__(/*! ../utils/object/GetAdvancedValue */ "./utils/object/GetAdvancedValue.js");
 
 /**
  * Builds a Game Object using the provided configuration object, applying properties such as
  * position, depth, flip, scale, scroll factor, rotation, alpha, origin, blend mode, and
- * visibility. If the config's `add` property is `true` (the default), the Game Object is
- * added to the Scene's Display List. If the Game Object has a `preUpdate` method it is also
- * added to the Scene's Update List. This function is used internally by Game Object factories
- * and creators, and is not typically called directly.
+ * visibility. The blend mode is only set if the config has one, so a Container or Layer keeps
+ * its blend mode of `SKIP_CHECK`. If the config's `add` property is `true` (the default), the
+ * Game Object is added to the Scene's Display List. If the Game Object has a `preUpdate` method
+ * it is also added to the Scene's Update List. This function is used internally by Game Object
+ * factories and creators, and is not typically called directly.
  *
  * @function Phaser.GameObjects.BuildGameObject
  * @since 3.0.0
@@ -38882,8 +38981,14 @@ var BuildGameObject = function (scene, gameObject, config)
     }
 
     //  BlendMode
+    //  Only set if given, as a Container or Layer has a blend mode of SKIP_CHECK, so its children use their own
 
-    gameObject.blendMode = GetAdvancedValue(config, 'blendMode', BlendModes.NORMAL);
+    var blendMode = GetAdvancedValue(config, 'blendMode', null);
+
+    if (blendMode !== null)
+    {
+        gameObject.blendMode = blendMode;
+    }
 
     //  Visible
 
@@ -38926,16 +39031,41 @@ module.exports = BuildGameObject;
 
 var GetAdvancedValue = __webpack_require__(/*! ../utils/object/GetAdvancedValue */ "./utils/object/GetAdvancedValue.js");
 
+//  The keys of a PlayAnimationConfig, other than `key`, which are passed on to the Animation State
+
+var PLAY_CONFIG_KEYS = [
+    'frameRate',
+    'duration',
+    'delay',
+    'repeat',
+    'repeatDelay',
+    'yoyo',
+    'showBeforeDelay',
+    'showOnStart',
+    'hideOnComplete',
+    'skipMissedFrames',
+    'startFrame',
+    'timeScale',
+    'randomFrame'
+];
+
 /**
  * Reads the `anims` property from a Game Object configuration object and uses it to
  * configure the animation state of the given Sprite. If the `anims` property is absent,
  * the Sprite is returned unchanged.
  *
- * The `anims` value may be either a string or an object. If it is a string, it is treated
- * as an animation key and the animation is played immediately. If it is an object, the
- * animation key and playback options (such as `delay`, `repeat`, `yoyo`, and `startFrame`)
- * are read from it. Depending on the `play` and `delayedPlay` properties, the animation
- * will be played immediately, played after a delay, or simply loaded ready to play later.
+ * The `anims` value may be a string, an Animation instance, or a `PlayAnimationConfig`
+ * object. A string is the key of the animation, which is played immediately. For an object,
+ * the keys of a `PlayAnimationConfig` which it has, such as `repeat`, `yoyo`, `frameRate` and
+ * `startFrame`, are passed on, and those it doesn't have are taken from the animation, as
+ * they are by `Sprite.play`. Each of them can be a random or function value, as other keys
+ * of the configuration object can.
+ *
+ * The animation is played immediately, unless the object has one of these two keys:
+ *
+ * - `delayedPlay`: a number of milliseconds to wait before playing the animation, unless
+ *   `play` is `true`, which plays it immediately.
+ * - `play`: `false` only loads the animation, ready to play later, unless `delayedPlay` is set.
  *
  * @function Phaser.GameObjects.BuildGameObjectAnimation
  * @since 3.0.0
@@ -38963,13 +39093,9 @@ var BuildGameObjectAnimation = function (sprite, config)
     {
         //  { anims: {
         //              key: string
-        //              startFrame: [string|number]
-        //              delay: [float]
-        //              repeat: [integer]
-        //              repeatDelay: [float]
-        //              yoyo: [boolean]
+        //              any other key of a PlayAnimationConfig
         //              play: [boolean]
-        //              delayedPlay: [boolean]
+        //              delayedPlay: [float]
         //           }
         //  }
 
@@ -38979,32 +39105,31 @@ var BuildGameObjectAnimation = function (sprite, config)
 
         if (key)
         {
-            var startFrame = GetAdvancedValue(animConfig, 'startFrame', undefined);
+            //  Only the keys given are passed on, so the rest come from the animation
 
-            var delay = GetAdvancedValue(animConfig, 'delay', 0);
-            var repeat = GetAdvancedValue(animConfig, 'repeat', 0);
-            var repeatDelay = GetAdvancedValue(animConfig, 'repeatDelay', 0);
-            var yoyo = GetAdvancedValue(animConfig, 'yoyo', false);
+            var playConfig = { key: key };
 
-            var play = GetAdvancedValue(animConfig, 'play', false);
+            for (var i = 0; i < PLAY_CONFIG_KEYS.length; i++)
+            {
+                var name = PLAY_CONFIG_KEYS[i];
+                var value = GetAdvancedValue(animConfig, name, null);
+
+                if (value !== null)
+                {
+                    playConfig[name] = value;
+                }
+            }
+
+            var play = GetAdvancedValue(animConfig, 'play', null);
             var delayedPlay = GetAdvancedValue(animConfig, 'delayedPlay', 0);
 
-            var playConfig = {
-                key: key,
-                delay: delay,
-                repeat: repeat,
-                repeatDelay: repeatDelay,
-                yoyo: yoyo,
-                startFrame: startFrame
-            };
-
-            if (play)
-            {
-                anims.play(playConfig);
-            }
-            else if (delayedPlay > 0)
+            if (!play && delayedPlay > 0)
             {
                 anims.playAfterDelay(playConfig, delayedPlay);
+            }
+            else if (play || play === null)
+            {
+                anims.play(playConfig);
             }
             else
             {
@@ -39741,7 +39866,7 @@ var GameObject = new Class({
     {
         if (!this.data)
         {
-            this.data = new DataManager(this);
+            this.setDataEnabled();
         }
 
         this.data.set(key, value);
@@ -39771,7 +39896,7 @@ var GameObject = new Class({
     {
         if (!this.data)
         {
-            this.data = new DataManager(this);
+            this.setDataEnabled();
         }
 
         this.data.inc(key, amount);
@@ -39800,7 +39925,7 @@ var GameObject = new Class({
     {
         if (!this.data)
         {
-            this.data = new DataManager(this);
+            this.setDataEnabled();
         }
 
         this.data.toggle(key);
@@ -39842,7 +39967,7 @@ var GameObject = new Class({
     {
         if (!this.data)
         {
-            this.data = new DataManager(this);
+            this.setDataEnabled();
         }
 
         return this.data.get(key);
@@ -39863,7 +39988,8 @@ var GameObject = new Class({
      *
      * If this Game Object is already interactive, calling this method again only enables it. The hit area,
      * callback and Input Configuration Object you pass are ignored. To change the hit area, change the shape
-     * in its `input.hitArea`. To make it draggable, use {@link Phaser.Input.InputPlugin#setDraggable}.
+     * in its `input.hitArea`, or give it a new one with {@link Phaser.Input.InputPlugin#setHitArea}.
+     * To make it draggable, use {@link Phaser.Input.InputPlugin#setDraggable}.
      *
      * @example
      * sprite.setInteractive();
@@ -39924,7 +40050,8 @@ var GameObject = new Class({
      * removed from the Input Manager and cleared from this Game Object.
      *
      * If you wish to re-enable this Game Object at a later date you will need to
-     * re-create its InteractiveObject by calling `setInteractive` again.
+     * re-create its InteractiveObject by calling `setInteractive` again. You can do this
+     * straight away, in the same frame, and it stays interactive with its new InteractiveObject.
      *
      * If you wish to only temporarily stop an object from receiving input then use
      * `disableInteractive` instead, as that toggles the interactive state, where-as
@@ -40095,8 +40222,7 @@ var GameObject = new Class({
      * its parent Container. It then iterates up through all of the parent containers until it hits the
      * root of the display list (which is index 0 in the returned array).
      *
-     * Used internally by the InputPlugin but also useful if you wish to find out the display depth of
-     * this Game Object and all of its ancestors.
+     * Useful if you wish to find out the display depth of this Game Object and all of its ancestors.
      *
      * @method Phaser.GameObjects.GameObject#getIndexList
      * @since 3.4.0
@@ -42831,6 +42957,7 @@ var BitmapText = __webpack_require__(/*! ./DynamicBitmapText */ "./gameobjects/b
 var BuildGameObject = __webpack_require__(/*! ../../BuildGameObject */ "./gameobjects/BuildGameObject.js");
 var GameObjectCreator = __webpack_require__(/*! ../../GameObjectCreator */ "./gameobjects/GameObjectCreator.js");
 var GetAdvancedValue = __webpack_require__(/*! ../../../utils/object/GetAdvancedValue */ "./utils/object/GetAdvancedValue.js");
+var GetValue = __webpack_require__(/*! ../../../utils/object/GetValue */ "./utils/object/GetValue.js");
 
 /**
  * Creates a new Dynamic Bitmap Text Game Object and returns it.
@@ -42850,7 +42977,15 @@ GameObjectCreator.register('dynamicBitmapText', function (config, addToScene)
     if (config === undefined) { config = {}; }
 
     var font = GetAdvancedValue(config, 'font', '');
-    var text = GetAdvancedValue(config, 'text', '');
+    var text = GetValue(config, 'text', '');
+
+    //  An array of strings is the lines of the text, not a list to pick one from
+
+    if (!Array.isArray(text))
+    {
+        text = GetAdvancedValue(config, 'text', '');
+    }
+
     var size = GetAdvancedValue(config, 'size', false);
 
     var bitmapText = new BitmapText(this.scene, 0, 0, font, text, size);
@@ -44849,7 +44984,15 @@ GameObjectCreator.register('bitmapText', function (config, addToScene)
     if (config === undefined) { config = {}; }
 
     var font = GetValue(config, 'font', '');
-    var text = GetAdvancedValue(config, 'text', '');
+    var text = GetValue(config, 'text', '');
+
+    //  An array of strings is the lines of the text, not a list to pick one from
+
+    if (!Array.isArray(text))
+    {
+        text = GetAdvancedValue(config, 'text', '');
+    }
+
     var size = GetAdvancedValue(config, 'size', false);
     var align = GetValue(config, 'align', 0);
 
@@ -45672,7 +45815,7 @@ GameObjectCreator.register('blitter', function (config, addToScene)
 {
     if (config === undefined) { config = {}; }
 
-    var key = GetAdvancedValue(config, 'key', null);
+    var key = GetAdvancedValue(config, 'key', undefined);
     var frame = GetAdvancedValue(config, 'frame', null);
 
     var blitter = new Blitter(this.scene, 0, 0, key, frame);
@@ -51080,6 +51223,7 @@ module.exports = Origin;
  * @skills       npx skills add phaserjs/skills
  */
 
+var Clone = __webpack_require__(/*! ../../utils/object/Clone */ "./utils/object/Clone.js");
 var DegToRad = __webpack_require__(/*! ../../math/DegToRad */ "./math/DegToRad.js");
 var GetBoolean = __webpack_require__(/*! ../../tweens/builders/GetBoolean */ "./tweens/builders/GetBoolean.js");
 var GetValue = __webpack_require__(/*! ../../utils/object/GetValue */ "./utils/object/GetValue.js");
@@ -51285,9 +51429,16 @@ var PathFollower = {
             tween.stop();
         }
 
+        this.removePathTween();
+
         if (typeof config === 'number')
         {
             config = { duration: config };
+        }
+        else
+        {
+            //  Copy the config, so the one given isn't changed
+            config = Clone(config);
         }
 
         //  Override in case they've been specified in the config
@@ -51302,9 +51453,22 @@ var PathFollower = {
         //  This works, but it's not an ideal way of doing it as the follower jumps position
         var seek = GetValue(config, 'startAt', startAt);
 
+        //  Kept in pathConfig, so setPath starts the new Path from the same place
+        config.startAt = seek;
+
+        config.persist = true;
+
+        var tweenConfig = config;
+
         if (seek)
         {
-            config.onStart = function (tween)
+            var onStart = config.onStart;
+
+            //  The tween gets a copy of the config, with an onStart callback which seeks,
+            //  then calls the onStart callback of the config, if it has one
+            tweenConfig = Clone(config);
+
+            tweenConfig.onStart = function (tween)
             {
                 var tweenData = tween.data[0];
                 tweenData.progress = seek;
@@ -51312,6 +51476,11 @@ var PathFollower = {
                 var v = tweenData.ease(tweenData.progress);
                 tweenData.current = tweenData.start + ((tweenData.end - tweenData.start) * v);
                 tweenData.setTargetValue();
+
+                if (onStart)
+                {
+                    onStart.apply(this, arguments);
+                }
             };
         }
 
@@ -51332,9 +51501,7 @@ var PathFollower = {
 
         this.pathDelta.reset();
 
-        config.persist = true;
-
-        this.pathTween = this.scene.sys.tweens.addCounter(config);
+        this.pathTween = this.scene.sys.tweens.addCounter(tweenConfig);
 
         //  The starting point of the path, relative to this follower
         this.path.getStartPoint(this.pathOffset);
@@ -51432,6 +51599,38 @@ var PathFollower = {
         }
 
         return this;
+    },
+
+    /**
+     * Removes the path tween of this PathFollower from the Tween Manager, and destroys it.
+     *
+     * The path tween persists, so the Tween Manager would otherwise keep it until the Scene
+     * shuts down. If the Tween Manager is in the middle of updating its tweens, it destroys
+     * the path tween at the end of the update instead.
+     *
+     * Called by `startFollow`, before it makes a new path tween, and when this PathFollower is destroyed.
+     *
+     * @method Phaser.GameObjects.Components.PathFollower#removePathTween
+     * @private
+     * @since 4.3.0
+     */
+    removePathTween: function ()
+    {
+        var tween = this.pathTween;
+
+        if (tween)
+        {
+            tween.persist = false;
+
+            tween.remove();
+
+            if (tween.isRemoved())
+            {
+                tween.destroy();
+            }
+
+            this.pathTween = null;
+        }
     },
 
     /**
@@ -51724,6 +51923,19 @@ var RenderNodes = {
             name = renderNode.name;
         }
         var data = this.renderNodeData[name];
+
+        //  A render node which wasn't set with setRenderNodeRole, such as a default one, has no data object yet
+        if (!data)
+        {
+            if (value === undefined)
+            {
+                return this;
+            }
+
+            data = {};
+
+            this.renderNodeData[name] = data;
+        }
 
         if (value === undefined)
         {
@@ -55675,7 +55887,7 @@ var Container = new Class({
      */
     removeHandler: function (gameObject)
     {
-        gameObject.off(Events.DESTROY, this.remove, this);
+        gameObject.off(Events.DESTROY, this.onChildDestroyed, this);
 
         if (this.exclusive)
         {
@@ -65086,7 +65298,7 @@ var Group = new Class({
 
         var output = [];
 
-        if (config[0].key)
+        if (config.length > 0 && config[0].key)
         {
             for (var i = 0; i < config.length; i++)
             {
@@ -65830,13 +66042,18 @@ var Group = new Class({
      * @since 3.0.0
      *
      * @param {string} key - The string-based key of the animation to play.
-     * @param {string} [startFrame=0] - Optionally start the animation playing from this frame index.
+     * @param {(number|string)} [startFrame=0] - Optionally start the animation playing from this frame index.
      *
      * @return {this} This Group object.
      */
     playAnimation: function (key, startFrame)
     {
-        Actions.PlayAnimation(Array.from(this.children), key, startFrame);
+        if (startFrame !== undefined)
+        {
+            key = { key: key, startFrame: startFrame };
+        }
+
+        Actions.PlayAnimation(Array.from(this.children), key);
 
         return this;
     },
@@ -66530,6 +66747,10 @@ var Group = __webpack_require__(/*! ./Group */ "./gameobjects/group/Group.js");
 /**
  * Creates a new Group Game Object and returns it.
  *
+ * As with the factory method (`scene.add.group`), the Group is added to the Scene's
+ * Update List, so that its `runChildUpdate` setting works. A Group is never on the
+ * Display List.
+ *
  * Note: This method will only be available if the Group Game Object has been built into Phaser.
  *
  * @method Phaser.GameObjects.GameObjectCreator#group
@@ -66541,7 +66762,7 @@ var Group = __webpack_require__(/*! ./Group */ "./gameobjects/group/Group.js");
  */
 GameObjectCreator.register('group', function (config)
 {
-    return new Group(this.scene, null, config);
+    return this.updateList.add(new Group(this.scene, null, config));
 });
 
 //  When registering a factory function 'this' refers to the GameObjectCreator context.
@@ -66792,7 +67013,7 @@ GameObjectCreator.register('image', function (config, addToScene)
 {
     if (config === undefined) { config = {}; }
 
-    var key = GetAdvancedValue(config, 'key', null);
+    var key = GetAdvancedValue(config, 'key', undefined);
     var frame = GetAdvancedValue(config, 'frame', null);
 
     var image = new Image(this.scene, 0, 0, key, frame);
@@ -67166,6 +67387,7 @@ module.exports = GameObjects;
 var BlendModes = __webpack_require__(/*! ../../renderer/BlendModes */ "./renderer/BlendModes.js");
 var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
 var Components = __webpack_require__(/*! ../components */ "./gameobjects/components/index.js");
+var DataManager = __webpack_require__(/*! ../../data/DataManager */ "./data/DataManager.js");
 var GameObject = __webpack_require__(/*! ../GameObject */ "./gameobjects/GameObject.js");
 var GameObjectEvents = __webpack_require__(/*! ../events */ "./gameobjects/events/index.js");
 var List = __webpack_require__(/*! ../../structs/List */ "./structs/List.js");
@@ -67321,6 +67543,28 @@ var Layer = new Class({
 
         //  Tell the Scene to re-sort the children
         scene.sys.queueDepthSort();
+    },
+
+    /**
+     * Adds a Data Manager component to this Layer.
+     *
+     * Its events, such as `setdata` and `changedata`, are emitted from this Layer, as they are
+     * from any Game Object. They aren't emitted from `Layer.events`, which is the Scene's emitter.
+     *
+     * @method Phaser.GameObjects.Layer#setDataEnabled
+     * @since 3.50.0
+     * @see Phaser.Data.DataManager
+     *
+     * @return {this} This Layer.
+     */
+    setDataEnabled: function ()
+    {
+        if (!this.data)
+        {
+            this.data = new DataManager(this, this);
+        }
+
+        return this;
     },
 
     /**
@@ -68083,6 +68327,8 @@ var Layer = new Class({
      *
      * Also destroys all children of this Layer. If you do not wish for the
      * children to be destroyed, you should move them from this Layer first.
+     * A child with `ignoreDestroy` set isn't destroyed, but is removed from this Layer,
+     * so it's no longer on any display list.
      *
      * Use this to remove this Layer from your game if you don't ever plan to use it again.
      * As long as no reference to it exists within your own code it should become free for
@@ -68111,7 +68357,15 @@ var Layer = new Class({
 
         while (list.length)
         {
-            list[0].destroy(fromScene);
+            var child = list[0];
+
+            child.destroy(fromScene);
+
+            //  A child with ignoreDestroy set is still in the list, so remove it
+            if (list[0] === child)
+            {
+                this.remove(child);
+            }
         }
 
         this.list = undefined;
@@ -68241,7 +68495,7 @@ module.exports = LayerCanvasRenderer;
 var BuildGameObject = __webpack_require__(/*! ../BuildGameObject */ "./gameobjects/BuildGameObject.js");
 var Layer = __webpack_require__(/*! ./Layer */ "./gameobjects/layer/Layer.js");
 var GameObjectCreator = __webpack_require__(/*! ../GameObjectCreator */ "./gameobjects/GameObjectCreator.js");
-var GetAdvancedValue = __webpack_require__(/*! ../../utils/object/GetAdvancedValue */ "./utils/object/GetAdvancedValue.js");
+var GetFastValue = __webpack_require__(/*! ../../utils/object/GetFastValue */ "./utils/object/GetFastValue.js");
 
 /**
  * Creates a new Layer Game Object and returns it.
@@ -68266,7 +68520,7 @@ GameObjectCreator.register('layer', function (config, addToScene)
 {
     if (config === undefined) { config = {}; }
 
-    var children = GetAdvancedValue(config, 'children', null);
+    var children = GetFastValue(config, 'children', null);
 
     var layer = new Layer(this.scene, children);
 
@@ -70374,6 +70628,7 @@ module.exports = Mesh2D;
 var BuildGameObject = __webpack_require__(/*! ../BuildGameObject */ "./gameobjects/BuildGameObject.js");
 var GameObjectCreator = __webpack_require__(/*! ../GameObjectCreator */ "./gameobjects/GameObjectCreator.js");
 var GetAdvancedValue = __webpack_require__(/*! ../../utils/object/GetAdvancedValue */ "./utils/object/GetAdvancedValue.js");
+var GetFastValue = __webpack_require__(/*! ../../utils/object/GetFastValue */ "./utils/object/GetFastValue.js");
 var Mesh2D = __webpack_require__(/*! ./Mesh2D */ "./gameobjects/mesh2d/Mesh2D.js");
 
 /**
@@ -70384,7 +70639,7 @@ var Mesh2D = __webpack_require__(/*! ./Mesh2D */ "./gameobjects/mesh2d/Mesh2D.js
  * @method Phaser.GameObjects.GameObjectCreator#mesh2d
  * @since 4.2.0
  *
- * @param {Phaser.Types.GameObjects.GameObjectConfig} config - The configuration object this Game Object will use to create itself.
+ * @param {Phaser.Types.GameObjects.Mesh2D.Mesh2DConfig} config - The configuration object this Game Object will use to create itself.
  * @param {boolean} [addToScene] - Add this Game Object to the Scene after creating it? If set this argument overrides the `add` property in the config object.
  *
  * @return {Phaser.GameObjects.Mesh2D} The Game Object that was created.
@@ -70393,9 +70648,9 @@ GameObjectCreator.register('mesh2d', function (config, addToScene)
 {
     if (config === undefined) { config = {}; }
 
-    var key = GetAdvancedValue(config, 'key', null);
-    var vertices = GetAdvancedValue(config, 'vertices', []);
-    var indices = GetAdvancedValue(config, 'indices', []);
+    var key = GetAdvancedValue(config, 'key', undefined);
+    var vertices = GetFastValue(config, 'vertices', []);
+    var indices = GetFastValue(config, 'indices', []);
     var flipV = GetAdvancedValue(config, 'flipV', false);
 
     var mesh2d = new Mesh2D(this.scene, 0, 0, key, vertices, indices, flipV);
@@ -71877,7 +72132,7 @@ GameObjectCreator.register('nineslice', function (config, addToScene)
 {
     if (config === undefined) { config = {}; }
 
-    var key = GetAdvancedValue(config, 'key', null);
+    var key = GetAdvancedValue(config, 'key', undefined);
     var frame = GetAdvancedValue(config, 'frame', null);
     var width = GetValue(config, 'width', 256);
     var height = GetValue(config, 'height', 256);
@@ -78536,6 +78791,7 @@ var EdgeZone = __webpack_require__(/*! ./zones/EdgeZone */ "./gameobjects/partic
 var EmitterColorOp = __webpack_require__(/*! ./EmitterColorOp */ "./gameobjects/particles/EmitterColorOp.js");
 var EmitterOp = __webpack_require__(/*! ./EmitterOp */ "./gameobjects/particles/EmitterOp.js");
 var Events = __webpack_require__(/*! ./events */ "./gameobjects/particles/events/index.js");
+var Frame = __webpack_require__(/*! ../../textures/Frame */ "./textures/Frame.js");
 var GameObject = __webpack_require__(/*! ../GameObject */ "./gameobjects/GameObject.js");
 var GetFastValue = __webpack_require__(/*! ../../utils/object/GetFastValue */ "./utils/object/GetFastValue.js");
 var GetRandom = __webpack_require__(/*! ../../utils/array/GetRandom */ "./utils/array/GetRandom.js");
@@ -79284,7 +79540,8 @@ var ParticleEmitter = new Class({
         this.trackVisible = false;
 
         /**
-         * The texture frames assigned to particles.
+         * The texture frames assigned to particles, by their names or numbers.
+         * A Frame given to `setEmitterFrame` is held by its name.
          *
          * @name Phaser.GameObjects.Particles.ParticleEmitter#frames
          * @type {Phaser.Textures.Frame[]}
@@ -79547,6 +79804,14 @@ var ParticleEmitter = new Class({
         var key = '';
 
         var ops = this.ops;
+
+        //  A 'speed', 'scale' or 'color' in an earlier config took over the speedX, scaleX and tint ops,
+        //  so give them back, for this config to set them
+        ops.speedX.propertyKey = 'speedX';
+        ops.speedY.active = true;
+        ops.scaleX.propertyKey = 'scaleX';
+        ops.scaleY.active = true;
+        ops.color.active = false;
 
         for (i = 0; i < configOpMap.length; i++)
         {
@@ -79926,10 +80191,13 @@ var ParticleEmitter = new Class({
      * frame: [ 'red', 'green', 'blue', 'pink', 'white' ]
      * frame: { frames: [ 'red', 'green', 'blue', 'pink', 'white' ], [cycle: bool], [quantity: int] }
      *
+     * Each frame can also be a Texture Frame, such as `texture.get('red')`, which is held by its name.
+     * The frames are looked up in the texture of this Emitter.
+     *
      * @method Phaser.GameObjects.Particles.ParticleEmitter#setEmitterFrame
      * @since 3.0.0
      *
-     * @param {(array|string|number|Phaser.Types.GameObjects.Particles.ParticleEmitterFrameConfig)} frames - One or more texture frames, or a configuration object.
+     * @param {(array|string|number|Phaser.Textures.Frame|Phaser.Types.GameObjects.Particles.ParticleEmitterFrameConfig)} frames - One or more texture frames, or a configuration object.
      * @param {boolean} [pickRandom=true] - Whether frames should be assigned at random from `frames`.
      * @param {number} [quantity=1] - The number of consecutive particles that will receive each frame.
      *
@@ -79953,7 +80221,7 @@ var ParticleEmitter = new Class({
         {
             this.frames = this.frames.concat(frames);
         }
-        else if (t === 'string' || t === 'number')
+        else if (t === 'string' || t === 'number' || frames instanceof Frame)
         {
             this.frames.push(frames);
         }
@@ -79973,6 +80241,15 @@ var ParticleEmitter = new Class({
             this.randomFrame = (isCycle) ? false : true;
 
             this.frameQuantity = GetFastValue(frameConfig, 'quantity', quantity);
+        }
+
+        //  getFrame looks the frames up in the texture by name, so a Frame is held by its name
+        for (var i = 0; i < this.frames.length; i++)
+        {
+            if (this.frames[i] instanceof Frame)
+            {
+                this.frames[i] = this.frames[i].name;
+            }
         }
 
         if (this.frames.length === 1)
@@ -80187,6 +80464,7 @@ var ParticleEmitter = new Class({
         }
         else
         {
+            this.ops.speedY.active = true;
             this.ops.speedY.onChange(y);
         }
 
@@ -80216,6 +80494,12 @@ var ParticleEmitter = new Class({
 
         this.ops.scaleX.onChange(x);
         this.ops.scaleY.onChange(y);
+
+        //  A 'scale' in the config makes the vertical scale follow the horizontal one
+        if (x !== y)
+        {
+            this.ops.scaleY.active = true;
+        }
 
         return this;
     },
@@ -82833,7 +83117,7 @@ GameObjectCreator.register('particles', function (config, addToScene)
 {
     if (config === undefined) { config = {}; }
 
-    var key = GetAdvancedValue(config, 'key', null);
+    var key = GetAdvancedValue(config, 'key', undefined);
     var emitterConfig = GetFastValue(config, 'config', null);
 
     var emitter = new ParticleEmitter(this.scene, 0, 0, key);
@@ -84047,6 +84331,21 @@ var PathFollower = new Class({
     {
         this.anims.update(time, delta);
         this.pathUpdate(time);
+    },
+
+    /**
+     * Handles the pre-destroy step for the PathFollower, which removes its path tween
+     * from the Tween Manager, and destroys its Animation component.
+     *
+     * @method Phaser.GameObjects.PathFollower#preDestroy
+     * @private
+     * @since 4.3.0
+     */
+    preDestroy: function ()
+    {
+        this.removePathTween();
+
+        Sprite.prototype.preDestroy.call(this);
     }
 
 });
@@ -84863,6 +85162,11 @@ var RenderTexture = new Class({
      * rendering it, and it stays in the Texture Manager, until you remove it from there,
      * with `this.textures.remove(key)`.
      *
+     * If another texture already has the key, this texture isn't saved, and an error is
+     * logged, as the Texture Manager doesn't give one key to two textures. That includes a
+     * texture saved by a Render Texture which has since been destroyed, such as in a Scene
+     * which saves a texture each time it runs. Remove the other texture first.
+     *
      * Note that the texture is assigned a random key on creation.
      * This key will be replaced with the new key.
      * If the texture was previously removed from the texture manager,
@@ -84880,17 +85184,21 @@ var RenderTexture = new Class({
         var texture = this.texture;
         var oldKey = texture.key;
         var textureManager = texture.manager;
+
         if (textureManager.exists(oldKey) && textureManager.get(oldKey) === texture)
         {
-            textureManager.renameTexture(oldKey, key);
-
-            this._saved = true;
+            if (key === oldKey || textureManager.renameTexture(oldKey, key))
+            {
+                this._saved = true;
+            }
         }
-        else
+        else if (textureManager.checkKey(key))
         {
+            //  The key of a texture is only changed once it is known to be free, as
+            //  destroying a texture removes its key from the Texture Manager.
             texture.key = key;
 
-            if (texture.manager.addDynamicTexture(texture))
+            if (textureManager.addDynamicTexture(texture))
             {
                 this._saved = true;
             }
@@ -85261,7 +85569,9 @@ var RenderTexture = new Class({
      */
     snapshot: function (callback, type, encoderOptions)
     {
-        return this.texture.snapshot(callback, type, encoderOptions);
+        this.texture.snapshot(callback, type, encoderOptions);
+
+        return this;
     },
 
     /**
@@ -85287,7 +85597,9 @@ var RenderTexture = new Class({
      */
     snapshotPixel: function (x, y, callback)
     {
-        return this.texture.snapshotPixel(x, y, callback);
+        this.texture.snapshotPixel(x, y, callback);
+
+        return this;
     },
 
     /**
@@ -86014,7 +86326,12 @@ var Rope = new Class({
      */
     play: function (key, ignoreIfPlaying, startFrame)
     {
-        this.anims.play(key, ignoreIfPlaying, startFrame);
+        if (startFrame !== undefined)
+        {
+            key = { key: key, startFrame: startFrame };
+        }
+
+        this.anims.play(key, ignoreIfPlaying);
 
         return this;
     },
@@ -86879,7 +87196,7 @@ GameObjectCreator.register('rope', function (config, addToScene)
 {
     if (config === undefined) { config = {}; }
 
-    var key = GetAdvancedValue(config, 'key', null);
+    var key = GetAdvancedValue(config, 'key', undefined);
     var frame = GetAdvancedValue(config, 'frame', null);
     var horizontal = GetAdvancedValue(config, 'horizontal', true);
     var points = GetValue(config, 'points', undefined);
@@ -96732,6 +97049,8 @@ module.exports = Sky;
 var BuildGameObject = __webpack_require__(/*! ../BuildGameObject */ "./gameobjects/BuildGameObject.js");
 var GameObjectCreator = __webpack_require__(/*! ../GameObjectCreator */ "./gameobjects/GameObjectCreator.js");
 var GetAdvancedValue = __webpack_require__(/*! ../../utils/object/GetAdvancedValue */ "./utils/object/GetAdvancedValue.js");
+var GetFastValue = __webpack_require__(/*! ../../utils/object/GetFastValue */ "./utils/object/GetFastValue.js");
+var HasValue = __webpack_require__(/*! ../../utils/object/HasValue */ "./utils/object/HasValue.js");
 var Sky = __webpack_require__(/*! ./Sky */ "./gameobjects/sky/Sky.js");
 
 /**
@@ -96757,7 +97076,7 @@ if (true)
     {
         if (config === undefined) { config = {}; }
 
-        var skyConfig = GetAdvancedValue(config, 'config', null);
+        var skyConfig = GetFastValue(config, 'config', null);
         var x = GetAdvancedValue(config, 'x', 0);
         var y = GetAdvancedValue(config, 'y', 0);
         var width = GetAdvancedValue(config, 'width', undefined);
@@ -96770,7 +97089,16 @@ if (true)
             config.add = addToScene;
         }
 
+        //  BuildGameObject sets an alpha of 1 if the config has none, which would replace the alpha of the Sky config
+
+        var alpha = sky.alpha;
+
         BuildGameObject(this.scene, sky, config);
+
+        if (!HasValue(config, 'alpha'))
+        {
+            sky.setAlpha(alpha);
+        }
 
         return sky;
     });
@@ -98012,7 +98340,7 @@ GameObjectCreator.register('sprite', function (config, addToScene)
 {
     if (config === undefined) { config = {}; }
 
-    var key = GetAdvancedValue(config, 'key', null);
+    var key = GetAdvancedValue(config, 'key', undefined);
     var frame = GetAdvancedValue(config, 'frame', null);
 
     var sprite = new Sprite(this.scene, 0, 0, key, frame);
@@ -98314,6 +98642,7 @@ module.exports = EasingNaming;
  * @skills       npx skills add phaserjs/skills
  */
 
+var ArrayRemove = __webpack_require__(/*! ../../utils/array/Remove */ "./utils/array/Remove.js");
 var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
 var MapStruct = __webpack_require__(/*! ../../structs/Map */ "./structs/Map.js");
 var Components = __webpack_require__(/*! ../components */ "./gameobjects/components/index.js");
@@ -98818,6 +99147,11 @@ var SpriteGPULayer = new Class({
      * on the GPU without supervision or interaction. It will not emit events,
      * allow you to pause the animation, set number of repeats, etc.
      *
+     * Each call adds its animations to those of earlier calls, and stores
+     * their frames after the frames of those, so members already using an
+     * earlier animation keep their frames. An animation with the same name
+     * as an earlier one takes the name over, for members added after it.
+     *
      * @method Phaser.GameObjects.SpriteGPULayer#setAnimations
      * @since 4.0.0
      * @param {Phaser.Animations.Animation[]|Phaser.Types.GameObjects.SpriteGPULayer.SetAnimation[]} animations - An array of animations to set.
@@ -98826,12 +99160,20 @@ var SpriteGPULayer = new Class({
     setAnimations: function (animations)
     {
         var animLen = animations.length;
+        var animationData = this.animationData;
+        var i;
 
-        // Animation frames will start after the texture frames.
+        //  Animation frames start after the texture frames,
+        //  and after the frames of the animations already set.
         var frameNames = this.texture.getFrameNames(true);
         var index = frameNames.length;
 
-        for (var i = 0; i < animLen; i++)
+        for (i = 0; i < animationData.length; i++)
+        {
+            index += animationData[i].frameCount;
+        }
+
+        for (i = 0; i < animLen; i++)
         {
             var anim = animations[i];
             var data = {};
@@ -98959,12 +99301,17 @@ var SpriteGPULayer = new Class({
             u16[offset + 5] = Math.round((pivotY - 0.5) * frame.cutHeight) + 32768;
         }
 
-        // Create or update a texture with the frame data.
+        var renderer = this.scene.renderer;
+
+        //  Create or update a texture with the frame data. The old one is deleted through
+        //  the renderer, which takes it off the list of textures it makes again after a
+        //  lost WebGL context is restored.
         if (this.frameDataTexture)
         {
-            this.frameDataTexture.destroy();
+            renderer.deleteTexture(this.frameDataTexture);
         }
-        this.frameDataTexture = this.scene.renderer.createUint8ArrayTexture(u8, width, height, false, false);
+
+        this.frameDataTexture = renderer.createUint8ArrayTexture(u8, width, height, false, false);
     },
 
     /**
@@ -99973,15 +100320,41 @@ var SpriteGPULayer = new Class({
     /**
      * Internal destroy handler, called as part of the destroy process.
      *
+     * It deletes the frame data texture, and the buffers and Vertex Array
+     * Objects of the Submitter Render Node, which belong to this layer alone.
+     *
      * @method Phaser.GameObjects.SpriteGPULayer#preDestroy
      * @protected
      * @since 4.0.0
      */
     preDestroy: function ()
     {
-        this.frameDataTexture.destroy();
+        var renderer = this.scene.renderer;
+        var submitterNode = this.submitterNode;
+        var programs = submitterNode.programManager.programs;
 
-        // TODO: Destroy the Submitter RenderNode.
+        renderer.deleteTexture(this.frameDataTexture);
+
+        //  The Submitter Render Node belongs to this layer alone, so its buffers and
+        //  Vertex Array Objects go with it. Its shader programs are shared, so they stay.
+        //  First make sure none of the Vertex Array Objects is still bound.
+        renderer.glWrapper.updateVAO({ vao: null });
+
+        for (var key in programs)
+        {
+            var vao = programs[key].vao;
+
+            //  The renderer has no method to delete one, so take it off its list here,
+            //  or it would be created again when a lost WebGL context is restored.
+            ArrayRemove(renderer.glVAOWrappers, vao);
+
+            vao.destroy();
+        }
+
+        renderer.deleteBuffer(submitterNode.instanceBufferLayout.buffer);
+        renderer.deleteBuffer(submitterNode.vertexBufferLayout.buffer);
+
+        this.frameDataTexture = null;
     }
 });
 
@@ -100361,7 +100734,7 @@ GameObjectCreator.register('stamp', function (config, addToScene)
 {
     if (config === undefined) { config = {}; }
 
-    var key = GetAdvancedValue(config, 'key', null);
+    var key = GetAdvancedValue(config, 'key', undefined);
     var frame = GetAdvancedValue(config, 'frame', null);
 
     var stamp = new Stamp(this.scene, 0, 0, key, frame);
@@ -102358,6 +102731,9 @@ var Text = new Class({
     /**
      * Set the text style.
      *
+     * The `padding`, `lineSpacing` and `letterSpacing` of the style are set on this Text,
+     * as `setPadding`, `setLineSpacing` and `setLetterSpacing` do.
+     *
      * @example
      * text.setStyle({
      *     fontSize: '64px',
@@ -102376,6 +102752,26 @@ var Text = new Class({
      */
     setStyle: function (style)
     {
+        if (style)
+        {
+            //  These are kept on this Text, rather than on its TextStyle
+
+            if (style.lineSpacing !== undefined)
+            {
+                this.lineSpacing = style.lineSpacing;
+            }
+
+            if (style.letterSpacing !== undefined)
+            {
+                this.letterSpacing = style.letterSpacing;
+            }
+
+            if (style.padding !== undefined)
+            {
+                this.setPadding(style.padding);
+            }
+        }
+
         return this.style.setStyle(style);
     },
 
@@ -103335,6 +103731,7 @@ module.exports = TextCanvasRenderer;
 var BuildGameObject = __webpack_require__(/*! ../BuildGameObject */ "./gameobjects/BuildGameObject.js");
 var GameObjectCreator = __webpack_require__(/*! ../GameObjectCreator */ "./gameobjects/GameObjectCreator.js");
 var GetAdvancedValue = __webpack_require__(/*! ../../utils/object/GetAdvancedValue */ "./utils/object/GetAdvancedValue.js");
+var GetValue = __webpack_require__(/*! ../../utils/object/GetValue */ "./utils/object/GetValue.js");
 var Text = __webpack_require__(/*! ./Text */ "./gameobjects/text/Text.js");
 
 /**
@@ -103383,23 +103780,32 @@ GameObjectCreator.register('text', function (config, addToScene)
     //     rtl: [ 'rtl', false ]
     // }
 
-    var content = GetAdvancedValue(config, 'text', '');
+    //  An array of strings is the lines of the text, not a list to pick one from
+
+    var content = GetValue(config, 'text', '');
+
+    if (!Array.isArray(content))
+    {
+        content = GetAdvancedValue(config, 'text', '');
+    }
+
     var style = GetAdvancedValue(config, 'style', null);
+
+    var text = new Text(this.scene, 0, 0, content, style);
 
     //  Padding
     //      { padding: 2 }
     //      { padding: { x: , y: }}
     //      { padding: { left: , top: }}
     //      { padding: { left: , right: , top: , bottom: }}
+    //  It is set on the Text, so the style object isn't changed
 
     var padding = GetAdvancedValue(config, 'padding', null);
 
     if (padding !== null)
     {
-        style.padding = padding;
+        text.setPadding(padding);
     }
-
-    var text = new Text(this.scene, 0, 0, content, style);
 
     if (addToScene !== undefined)
     {
@@ -103411,7 +103817,13 @@ GameObjectCreator.register('text', function (config, addToScene)
     //  Text specific config options:
 
     text.autoRound = GetAdvancedValue(config, 'autoRound', true);
-    text.resolution = GetAdvancedValue(config, 'resolution', 1);
+
+    var resolution = GetAdvancedValue(config, 'resolution', null);
+
+    if (resolution !== null)
+    {
+        text.setResolution(resolution);
+    }
 
     return text;
 });
@@ -105352,6 +105764,13 @@ var TileSprite = new Class({
      */
     preDestroy: function ()
     {
+        //  The display texture is made for this TileSprite alone, in Canvas.
+        //  Destroying it removes its key from the Texture Manager.
+        if (this.displayTexture)
+        {
+            this.displayTexture.destroy();
+        }
+
         if (this.canvas)
         {
             CanvasPool.remove(this.canvas);
@@ -105575,7 +105994,7 @@ GameObjectCreator.register('tileSprite', function (config, addToScene)
     var y = GetAdvancedValue(config, 'y', 0);
     var width = GetAdvancedValue(config, 'width', 512);
     var height = GetAdvancedValue(config, 'height', 512);
-    var key = GetAdvancedValue(config, 'key', '');
+    var key = GetAdvancedValue(config, 'key', undefined);
     var frame = GetAdvancedValue(config, 'frame', '');
 
     var tile = new TileSprite(this.scene, x, y, width, height, key, frame);
@@ -105962,6 +106381,28 @@ var Video = new Class({
          * @since 3.20.0
          */
         this._key = UUID();
+
+        /**
+         * Has the video texture been saved, with `saveTexture`? If not, it is removed
+         * from the Texture Manager when this Video is destroyed.
+         *
+         * @name Phaser.GameObjects.Video#_textureSaved
+         * @type {boolean}
+         * @private
+         * @since 4.3.0
+         */
+        this._textureSaved = false;
+
+        /**
+         * Has the snapshot texture been saved, with `saveSnapshotTexture`? If not, it is
+         * removed from the Texture Manager when this Video is destroyed.
+         *
+         * @name Phaser.GameObjects.Video#_snapshotSaved
+         * @type {boolean}
+         * @private
+         * @since 4.3.0
+         */
+        this._snapshotSaved = false;
 
         /**
          * An internal flag holding the current state of the video lock, should document interaction be required
@@ -106407,6 +106848,8 @@ var Video = new Class({
                 this.play(loop, markerIn, markerOut);
             }
         }
+
+        return this;
     },
 
     /**
@@ -106643,7 +107086,17 @@ var Video = new Class({
 
                 if (!texture)
                 {
-                    texture = this.scene.sys.textures.create(this._key, video, width, height);
+                    var textures = this.scene.sys.textures;
+
+                    //  The key given to `saveTexture` may have been taken since. If so,
+                    //  this logs an error, and the texture is made under a key of its own.
+                    if (!textures.checkKey(this._key))
+                    {
+                        this._key = UUID();
+                        this._textureSaved = false;
+                    }
+
+                    texture = textures.create(this._key, video, width, height);
 
                     texture.add('__BASE', 0, 0, 0, width, height);
 
@@ -107168,6 +107621,13 @@ var Video = new Class({
      * Calling `saveSnapshotTexture` again will not save another copy of the same texture,
      * it will just rename the existing one.
      *
+     * If another texture already has the key, the snapshot texture isn't renamed, and an
+     * error is logged. Remove the other texture first.
+     *
+     * A saved snapshot texture isn't removed from the Texture Manager when this Video is
+     * destroyed. Remove it with `this.textures.remove(key)` when done. A snapshot texture
+     * which wasn't saved is removed.
+     *
      * By default it will create a single base texture. You can add frames to the texture
      * by using the `Texture.add` method. After doing this, you can then allow Game Objects
      * to use a specific frame.
@@ -107181,13 +107641,25 @@ var Video = new Class({
      */
     saveSnapshotTexture: function (key)
     {
-        if (this.snapshotTexture)
+        var textures = this.scene.sys.textures;
+        var snap = this.snapshotTexture;
+
+        if (snap)
         {
-            this.scene.sys.textures.renameTexture(this.snapshotTexture.key, key);
+            if (key === snap.key || textures.renameTexture(snap.key, key))
+            {
+                this._snapshotSaved = true;
+            }
         }
         else
         {
-            this.snapshotTexture = this.scene.sys.textures.createCanvas(key, this.width, this.height);
+            snap = textures.createCanvas(key, this.width, this.height);
+
+            if (snap)
+            {
+                this.snapshotTexture = snap;
+                this._snapshotSaved = true;
+            }
         }
 
         return this.snapshotTexture;
@@ -108023,6 +108495,13 @@ var Video = new Class({
      *
      * Calling `saveTexture` again will not save another copy of the same texture, it will just rename the existing one.
      *
+     * If another texture already has the key, this texture doesn't take it, an error is
+     * logged, and this method returns `false`. Remove the other texture first.
+     *
+     * A saved texture isn't removed from the Texture Manager when this Video is destroyed,
+     * though it no longer updates. Remove it with `this.textures.remove(key)` when done.
+     * A texture which wasn't saved is removed.
+     *
      * By default it will create a single base texture. You can add frames to the texture
      * by using the `Texture.add` method. After doing this, you can then allow Game Objects
      * to use a specific frame.
@@ -108042,13 +108521,25 @@ var Video = new Class({
     {
         if (flipY === undefined) { flipY = true; }
 
+        var textures = this.scene.sys.textures;
+
         if (this.videoTexture)
         {
-            this.scene.sys.textures.renameTexture(this._key, key);
+            if (key !== this._key && !textures.renameTexture(this._key, key))
+            {
+                return false;
+            }
+
             this.videoTextureSource.setFlipY(flipY);
+        }
+        else if (key !== this._key && !textures.checkKey(key))
+        {
+            //  The texture would be made with this key, which another texture has.
+            return false;
         }
 
         this._key = key;
+        this._textureSaved = true;
         this.glFlipY = flipY;
 
         return (this.videoTexture) ? true : false;
@@ -108140,6 +108631,9 @@ var Video = new Class({
      *
      * This calls `Video.stop` and optionally `Video.removeVideoElement`.
      *
+     * It removes the video texture and the snapshot texture from the Texture Manager,
+     * unless they were saved with `saveTexture` or `saveSnapshotTexture`.
+     *
      * If any Sprites are using this Video as their texture it is up to you to manage those.
      *
      * @method Phaser.GameObjects.Video#preDestroy
@@ -108153,6 +108647,24 @@ var Video = new Class({
         this.removeLoadEventHandlers();
 
         this.removeVideoElement();
+
+        var textures = this.scene.sys.textures;
+
+        //  Textures which weren't saved go with this Video, as the texture of a
+        //  Render Texture does. Saved ones stay, for the Game Objects using their keys.
+        if (this.videoTexture && !this._textureSaved)
+        {
+            textures.remove(this.videoTexture);
+        }
+
+        if (this.snapshotTexture && !this._snapshotSaved)
+        {
+            textures.remove(this.snapshotTexture);
+        }
+
+        this.videoTexture = null;
+        this.videoTextureSource = null;
+        this.snapshotTexture = null;
 
         var game = this.scene.sys.game.events;
 
@@ -118412,6 +118924,10 @@ var World3D = new Class({
      * A geometry is a list of triangles. The front of a triangle is the side
      * from which its vertices run counter-clockwise.
      *
+     * If this world already has a geometry under the key, it logs a warning,
+     * and returns that geometry, without making a new one. Use another key for
+     * another shape.
+     *
      * @method Phaser.GameObjects.World3D#createGeometry
      * @since 4.3.0
      *
@@ -118422,10 +118938,19 @@ var World3D = new Class({
      * @param {(number[]|Float32Array)} [normals] - The normals of the vertices, as `x, y, z` values. If not given, they are worked out from the triangles.
      * @param {number[]} [colors] - The color of each vertex, as a `0xRRGGBB` value, which tints the texture. If not given, they are all white.
      *
-     * @return {Phaser.GameObjects.Geometry3D} The new geometry.
+     * @return {Phaser.GameObjects.Geometry3D} The new geometry, or the geometry which already has the key.
      */
     createGeometry: function (key, vertices, uvs, indices, normals, colors)
     {
+        var existing = this.geometries[key];
+
+        if (existing)
+        {
+            console.warn('Geometry key already in use: ' + key);
+
+            return existing;
+        }
+
         var geometry = new Geometry3D(vertices, uvs, indices, normals, colors);
 
         this.geometries[key] = geometry;
@@ -118450,6 +118975,10 @@ var World3D = new Class({
      *
      * The geometry is the size you draw it. See `Geometry3D.Lathe` for more.
      *
+     * If this world already has a geometry under the key, it logs a warning,
+     * and returns that geometry, without making a new one. Use another key for
+     * another shape.
+     *
      * @method Phaser.GameObjects.World3D#createLathe
      * @since 4.3.0
      *
@@ -118458,10 +118987,19 @@ var World3D = new Class({
      * @param {number} [segments=16] - The number of faces around the axis.
      * @param {boolean} [smooth=true] - Is the surface shaded smoothly? If `false`, every face is flat.
      *
-     * @return {Phaser.GameObjects.Geometry3D} The new geometry.
+     * @return {Phaser.GameObjects.Geometry3D} The new geometry, or the geometry which already has the key.
      */
     createLathe: function (key, points, segments, smooth)
     {
+        var existing = this.geometries[key];
+
+        if (existing)
+        {
+            console.warn('Geometry key already in use: ' + key);
+
+            return existing;
+        }
+
         var geometry = Geometry3D.Lathe(points, segments, smooth);
 
         this.geometries[key] = geometry;
@@ -118486,6 +119024,10 @@ var World3D = new Class({
      * axis, half to each side of where the mesh is: a shape 6 deep, in a mesh
      * at a z of 0, runs from -3 to 3. See `Geometry3D.Extrude` for more.
      *
+     * If this world already has a geometry under the key, it logs a warning,
+     * and returns that geometry, without making a new one. Use another key for
+     * another shape.
+     *
      * @method Phaser.GameObjects.World3D#createExtrude
      * @since 4.3.0
      *
@@ -118495,10 +119037,19 @@ var World3D = new Class({
      * @param {Array.<(Phaser.Types.Math.Vector2Like[]|number[])>} [holes] - The outline of each hole in the shape, as the points are given.
      * @param {boolean} [smooth=true] - Are the sides shaded smoothly, where the outline turns gently? If `false`, every side is flat.
      *
-     * @return {Phaser.GameObjects.Geometry3D} The new geometry.
+     * @return {Phaser.GameObjects.Geometry3D} The new geometry, or the geometry which already has the key.
      */
     createExtrude: function (key, points, depth, holes, smooth)
     {
+        var existing = this.geometries[key];
+
+        if (existing)
+        {
+            console.warn('Geometry key already in use: ' + key);
+
+            return existing;
+        }
+
         var geometry = Geometry3D.Extrude(points, depth, holes, smooth);
 
         this.geometries[key] = geometry;
@@ -118512,16 +119063,29 @@ var World3D = new Class({
      *
      * For a built-in shape there is no need: add `flat` to its key, as in `sphere8flat`.
      *
+     * If this world already has a geometry under the key, it logs a warning,
+     * and returns that geometry, without making a new one. Use another key for
+     * another shape.
+     *
      * @method Phaser.GameObjects.World3D#createFlatGeometry
      * @since 4.3.0
      *
      * @param {string} key - The key to keep the new geometry under.
      * @param {(string|Phaser.GameObjects.Geometry3D)} geometry - The geometry to copy, or the key of it.
      *
-     * @return {Phaser.GameObjects.Geometry3D} The new geometry.
+     * @return {Phaser.GameObjects.Geometry3D} The new geometry, or the geometry which already has the key.
      */
     createFlatGeometry: function (key, geometry)
     {
+        var existing = this.geometries[key];
+
+        if (existing)
+        {
+            console.warn('Geometry key already in use: ' + key);
+
+            return existing;
+        }
+
         if (typeof geometry === 'string')
         {
             geometry = this.getGeometry(geometry);
@@ -122961,6 +123525,7 @@ module.exports = Zone;
  * @skills       npx skills add phaserjs/skills
  */
 
+var BuildGameObject = __webpack_require__(/*! ../BuildGameObject */ "./gameobjects/BuildGameObject.js");
 var GameObjectCreator = __webpack_require__(/*! ../GameObjectCreator */ "./gameobjects/GameObjectCreator.js");
 var GetAdvancedValue = __webpack_require__(/*! ../../utils/object/GetAdvancedValue */ "./utils/object/GetAdvancedValue.js");
 var Zone = __webpack_require__(/*! ./Zone */ "./gameobjects/zone/Zone.js");
@@ -122968,23 +123533,37 @@ var Zone = __webpack_require__(/*! ./Zone */ "./gameobjects/zone/Zone.js");
 /**
  * Creates a new Zone Game Object and returns it.
  *
+ * As with the factory method (`scene.add.zone`), the Zone is added to the Scene's
+ * display list. Set the `add` property in the config object to `false`, or pass `false` as the
+ * `addToScene` argument, to return it without adding it to the Scene.
+ *
  * Note: This method will only be available if the Zone Game Object has been built into Phaser.
  *
  * @method Phaser.GameObjects.GameObjectCreator#zone
  * @since 3.0.0
  *
  * @param {Phaser.Types.GameObjects.Zone.ZoneConfig} config - The configuration object this Game Object will use to create itself.
+ * @param {boolean} [addToScene] - Add this Game Object to the Scene after creating it? If set this argument overrides the `add` property in the config object. Added in 4.3.0.
  *
  * @return {Phaser.GameObjects.Zone} The Game Object that was created.
  */
-GameObjectCreator.register('zone', function (config)
+GameObjectCreator.register('zone', function (config, addToScene)
 {
-    var x = GetAdvancedValue(config, 'x', 0);
-    var y = GetAdvancedValue(config, 'y', 0);
+    if (config === undefined) { config = {}; }
+
     var width = GetAdvancedValue(config, 'width', 1);
     var height = GetAdvancedValue(config, 'height', width);
 
-    return new Zone(this.scene, x, y, width, height);
+    var zone = new Zone(this.scene, 0, 0, width, height);
+
+    if (addToScene !== undefined)
+    {
+        config.add = addToScene;
+    }
+
+    BuildGameObject(this.scene, zone, config);
+
+    return zone;
 });
 
 //  When registering a factory function 'this' refers to the GameObjectCreator context.
@@ -123263,6 +123842,10 @@ var Circle = new Class({
      */
     setTo: function (x, y, radius)
     {
+        if (x === undefined) { x = 0; }
+        if (y === undefined) { y = 0; }
+        if (radius === undefined) { radius = 0; }
+
         this.x = x;
         this.y = y;
         this._radius = radius;
@@ -123302,6 +123885,7 @@ var Circle = new Class({
      */
     setPosition: function (x, y)
     {
+        if (x === undefined) { x = 0; }
         if (y === undefined) { y = x; }
 
         this.x = x;
@@ -136494,6 +137078,38 @@ var Triangle = __webpack_require__(/*! ../geom/triangle/Triangle */ "./geom/tria
 var TriangleContains = __webpack_require__(/*! ../geom/triangle/Contains */ "./geom/triangle/Contains.js");
 
 /**
+ * Returns the index of the given Game Object in its parent, then the index of that parent in its
+ * own parent, and so on, through every Container and Layer, up to the Display List of the Scene.
+ * The index in the Display List of the Scene is first in the array. Each Layer, and the Display
+ * List of the Scene, is depth sorted first, if it needs to be.
+ *
+ * @ignore
+ */
+var GetDisplayIndexList = function (gameObject, sceneDisplayList)
+{
+    var indexes = [];
+    var child = gameObject;
+
+    while (child)
+    {
+        var parent = child.parentContainer;
+
+        if (!parent)
+        {
+            parent = (child.displayList) ? child.displayList : sceneDisplayList;
+
+            parent.depthSort();
+        }
+
+        indexes.unshift(parent.getIndex(child));
+
+        child = (parent === sceneDisplayList) ? null : parent;
+    }
+
+    return indexes;
+};
+
+/**
  * @classdesc
  * The Input Plugin belongs to a Scene and handles all input related events and operations for it.
  *
@@ -138777,7 +139393,11 @@ var InputPlugin = new Class({
 
     /**
      * This method will force the given Game Object into the given input state.
-     * 
+     *
+     * The Game Object event is sent the Pointer, the local position of the Pointer and the event data,
+     * as `GAMEOBJECT_POINTER_DOWN` is. `GAMEOBJECT_POINTER_OUT` is sent the Pointer and the event data,
+     * as it is when the Pointer moves out of the Game Object.
+     *
      * @method Phaser.Input.InputPlugin#forceState
      * @since 3.85.0
      * 
@@ -138796,7 +139416,15 @@ var InputPlugin = new Class({
 
         if (gameObject.input && gameObject.input.enabled)
         {
-            gameObject.emit(gameObjectEvent, pointer, gameObject.input.localX, gameObject.input.localY, _eventContainer);
+            if (gameObjectEvent === Events.GAMEOBJECT_POINTER_OUT)
+            {
+                //  The pointerout event isn't sent the local position
+                gameObject.emit(gameObjectEvent, pointer, _eventContainer);
+            }
+            else
+            {
+                gameObject.emit(gameObjectEvent, pointer, gameObject.input.localX, gameObject.input.localY, _eventContainer);
+            }
 
             if (setCursor)
             {
@@ -138823,6 +139451,15 @@ var InputPlugin = new Class({
      */
     queueForInsertion: function (child)
     {
+        //  If it was queued for removal this frame, such as by `removeInteractive`, it's
+        //  being made interactive again, so it must not be removed on the next update
+        var index = this._pendingRemoval.indexOf(child);
+
+        if (index > -1)
+        {
+            this._pendingRemoval.splice(index, 1);
+        }
+
         if (this._pendingInsertion.indexOf(child) === -1 && this._list.indexOf(child) === -1)
         {
             this._pendingInsertion.push(child);
@@ -138951,6 +139588,9 @@ var InputPlugin = new Class({
      * 
      * A hit area callback can be supplied to the `hitArea` parameter without using the `hitAreaCallback` parameter.
      *
+     * If a Game Object already has an Interactive Object, its hit area and callback are replaced with the
+     * new ones. Its drop zone and cursor are kept, unless an input configuration object gives new ones.
+     *
      * @method Phaser.Input.InputPlugin#setHitArea
      * @since 3.0.0
      *
@@ -138973,8 +139613,8 @@ var InputPlugin = new Class({
         }
 
         var draggable = false;
-        var dropZone = false;
-        var cursor = false;
+        var dropZone;
+        var cursor;
         var useHandCursor = false;
         var pixelPerfect = false;
         var customHitArea = true;
@@ -138997,8 +139637,8 @@ var InputPlugin = new Class({
             }
 
             draggable = GetFastValue(config, 'draggable', false);
-            dropZone = GetFastValue(config, 'dropZone', false);
-            cursor = GetFastValue(config, 'cursor', false);
+            dropZone = GetFastValue(config, 'dropZone', undefined);
+            cursor = GetFastValue(config, 'cursor', undefined);
             useHandCursor = GetFastValue(config, 'useHandCursor', false);
 
             //  Still no hitArea or callback?
@@ -139024,11 +139664,35 @@ var InputPlugin = new Class({
                 continue;
             }
 
-            var io = (!gameObject.input) ? CreateInteractiveObject(gameObject, hitArea, hitAreaCallback) : gameObject.input;
+            var io = gameObject.input;
+
+            if (!io)
+            {
+                io = CreateInteractiveObject(gameObject, hitArea, hitAreaCallback);
+            }
+            else if (customHitArea)
+            {
+                //  It already has an Interactive Object, so give it the new hit area
+                io.hitArea = hitArea;
+                io.hitAreaCallback = hitAreaCallback;
+            }
 
             io.customHitArea = customHitArea;
-            io.dropZone = dropZone;
-            io.cursor = (useHandCursor) ? 'pointer' : cursor;
+
+            //  Only change the drop zone and cursor if they were given
+            if (dropZone !== undefined)
+            {
+                io.dropZone = dropZone;
+            }
+
+            if (useHandCursor)
+            {
+                io.cursor = 'pointer';
+            }
+            else if (cursor !== undefined)
+            {
+                io.cursor = cursor;
+            }
 
             gameObject.input = io;
 
@@ -139520,7 +140184,7 @@ var InputPlugin = new Class({
 
     /**
      * Return the child lowest down the display list (with the smallest index)
-     * Will iterate through all parent containers, if present.
+     * Will iterate through all parent Containers and Layers, if present.
      *
      * Prior to version 3.52.0 this method was called `sortHandlerGO`.
      *
@@ -139535,12 +140199,17 @@ var InputPlugin = new Class({
      */
     sortDropZoneHandler: function (childA, childB)
     {
-        if (!childA.parentContainer && !childB.parentContainer)
+        if (!childA.parentContainer && !childB.parentContainer && childA.displayList === childB.displayList)
         {
-            //  Quick bail out when neither child has a container
-            return this.displayList.getIndex(childB) - this.displayList.getIndex(childA);
+            //  Quick bail out when neither child has a container, and both are on the same display list,
+            //  which is the Scene's, or a Layer's
+            var displayList = (childA.displayList) ? childA.displayList : this.displayList;
+
+            displayList.depthSort();
+
+            return displayList.getIndex(childB) - displayList.getIndex(childA);
         }
-        else if (childA.parentContainer === childB.parentContainer)
+        else if (childA.parentContainer && childA.parentContainer === childB.parentContainer)
         {
             //  Quick bail out when both children have the same container
             return childB.parentContainer.getIndex(childB) - childA.parentContainer.getIndex(childA);
@@ -139557,9 +140226,9 @@ var InputPlugin = new Class({
         }
         else
         {
-            //  Container index check
-            var listA = childA.getIndexList();
-            var listB = childB.getIndexList();
+            //  Container and Layer index check
+            var listA = GetDisplayIndexList(childA, this.displayList);
+            var listB = GetDisplayIndexList(childB, this.displayList);
             var len = Math.min(listA.length, listB.length);
 
             for (var i = 0; i < len; i++)
@@ -147610,7 +148279,7 @@ var KeyboardPlugin = new Class({
 
         this.sceneInputPlugin.manager.events.off(InputEvents.MANAGER_PROCESS, this.update, this);
 
-        this.game.events.off(GameEvents.BLUR, this.resetKeys);
+        this.game.events.off(GameEvents.BLUR, this.resetKeys, this);
 
         this.scene.sys.events.off(SceneEvents.PAUSE, this.resetKeys, this);
         this.scene.sys.events.off(SceneEvents.SLEEP, this.resetKeys, this);
@@ -159108,6 +159777,8 @@ var MultiAtlasFile = new Class({
 
     function MultiAtlasFile (loader, key, atlasURL, path, baseURL, atlasXhrSettings, textureXhrSettings)
     {
+        var atlasExtension = 'json';
+
         if (IsPlainObject(key))
         {
             var config = key;
@@ -159123,13 +159794,19 @@ var MultiAtlasFile = new Class({
                 atlasURL = GetFastValue(config, 'atlasURL');
             }
 
-            atlasXhrSettings = GetFastValue(config, 'xhrSettings');
+            atlasExtension = GetFastValue(config, 'atlasExtension', atlasExtension);
+            atlasXhrSettings = GetFastValue(config, 'atlasXhrSettings', GetFastValue(config, 'xhrSettings'));
             path = GetFastValue(config, 'path');
             baseURL = GetFastValue(config, 'baseURL');
             textureXhrSettings = GetFastValue(config, 'textureXhrSettings');
         }
 
-        var data = new JSONFile(loader, key, atlasURL, atlasXhrSettings);
+        var data = new JSONFile(loader, {
+            key: key,
+            url: atlasURL,
+            extension: atlasExtension,
+            xhrSettings: atlasXhrSettings
+        });
 
         MultiFile.call(this, loader, 'multiatlas', key, [ data ]);
 
@@ -159432,6 +160109,7 @@ var ScriptFile = __webpack_require__(/*! ./ScriptFile */ "./loader/filetypes/Scr
  * @param {(string|Phaser.Types.Loader.FileTypes.MultiScriptFileConfig)} key - The key to use for this file, or a file configuration object.
  * @param {string[]} [url] - An array of absolute or relative URLs to load the script files from. They are processed in the order given in the array.
  * @param {Phaser.Types.Loader.XHRSettingsObject} [xhrSettings] - An XHR Settings configuration object for the script files. Used in replacement of the Loaders default XHR Settings.
+ * @param {string} [extension='js'] - The default file extension to use if no url is provided. Since 4.3.0.
  */
 var MultiScriptFile = new Class({
 
@@ -159439,9 +160117,10 @@ var MultiScriptFile = new Class({
 
     initialize:
 
-    function MultiScriptFile (loader, key, url, xhrSettings)
+    function MultiScriptFile (loader, key, url, xhrSettings, extension)
     {
-        var extension = 'js';
+        if (extension === undefined) { extension = 'js'; }
+
         var files = [];
 
         if (IsPlainObject(key))
@@ -159583,12 +160262,12 @@ var MultiScriptFile = new Class({
  *
  * @param {(string|Phaser.Types.Loader.FileTypes.MultiScriptFileConfig|Phaser.Types.Loader.FileTypes.MultiScriptFileConfig[])} key - The key to use for this file, or a file configuration object, or array of them.
  * @param {string[]} [url] - An array of absolute or relative URLs to load the script files from. They are processed in the order given in the array.
- * @param {string} [extension='js'] - The default file extension to use if no url is provided.
+ * @param {(string|Phaser.Types.Loader.XHRSettingsObject)} [extension='js'] - The default file extension to use if no url is provided. If this is an XHR Settings object, it is used as the `xhrSettings`, as the third argument was before 4.3.0.
  * @param {Phaser.Types.Loader.XHRSettingsObject} [xhrSettings] - Extra XHR Settings specifically for these files.
  *
  * @return {this} The Loader instance.
  */
-FileTypesManager.register('scripts', function (key, url, xhrSettings)
+FileTypesManager.register('scripts', function (key, url, extension, xhrSettings)
 {
     var multifile;
 
@@ -159607,7 +160286,14 @@ FileTypesManager.register('scripts', function (key, url, xhrSettings)
     }
     else
     {
-        multifile = new MultiScriptFile(this, key, url, xhrSettings);
+        //  The XHR Settings were the third argument before the extension was read, so they still can be
+        if (IsPlainObject(extension))
+        {
+            xhrSettings = extension;
+            extension = undefined;
+        }
+
+        multifile = new MultiScriptFile(this, key, url, xhrSettings, extension);
 
         this.addFile(multifile.files);
     }
@@ -164526,6 +165212,8 @@ var HashCell = function (vector, config)
 };
 
 var defaultSeed = [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 ];
+var defaultCells = [ 32, 32, 32, 32 ];
+var defaultVariation = [ 1, 1, 1, 1 ];
 var point = Array(4);
 var frac = Array(4);
 var neighbor = Array(4);
@@ -164627,11 +165315,20 @@ var worley = function (vector, config, scale)
 var jitter = function (axes, point, neighbor, config, scale)
 {
     var i, j;
-    var wrap = config.noiseWrap ? config.noiseWrap : config.noiseCells || [ 32, 32, 32, 32 ];
+
+    //  An array sets the wrap, `false` turns it off, and `true` or no value wraps at `noiseCells`
+    var wrapped = (config.noiseWrap !== false);
+    var wrap = Array.isArray(config.noiseWrap) ? config.noiseWrap : config.noiseCells || defaultCells;
+    var variation = config.noiseVariation || defaultVariation;
     var seed = config.noiseSeed ? config.noiseSeed : defaultSeed;
     for (i = 0; i < axes; i++)
     {
-        cell[i] = (point[i] + neighbor[i]) % (wrap[i] * scale);
+        cell[i] = point[i] + neighbor[i];
+
+        if (wrapped)
+        {
+            cell[i] %= wrap[i] * scale;
+        }
     }
     for (i = 0; i < axes; i++)
     {
@@ -164640,7 +165337,7 @@ var jitter = function (axes, point, neighbor, config, scale)
         {
             vec[j] = cell[j] + seed[i * axes + j];
         }
-        jit[i] = Hash(vec, config.algorithm);
+        jit[i] = Hash(vec, config.algorithm) * variation[i];
     }
     return jit;
 };
@@ -168246,6 +168943,8 @@ var Quaternion = new Class({
 
     function Quaternion (x, y, z, w)
     {
+        if (w === undefined) { w = 1; }
+
         /**
          * The x component of this Quaternion.
          *
@@ -168370,7 +169069,7 @@ var Quaternion = new Class({
      *
      * @name Phaser.Math.Quaternion#w
      * @type {number}
-     * @default 0
+     * @default 1
      * @since 3.0.0
      */
     w: {
@@ -179722,12 +180421,14 @@ var Body = new Class({
      * Sizes and positions this Body, as a rectangle.
      * Modifies the Body `offset` if `center` is true (the default).
      * Resets the width and height to match current frame, if no width and height provided and a frame is found.
+     * If the Game Object has no frame, such as a Zone or a Shape, they are reset to match its `width` and `height`.
+     * If neither is found, the Body keeps its current width and height.
      *
      * @method Phaser.Physics.Arcade.Body#setSize
      * @since 3.0.0
      *
-     * @param {number} [width] - The width of the Body in pixels. Cannot be zero. If not given, and the parent Game Object has a frame, it will use the frame width.
-     * @param {number} [height] - The height of the Body in pixels. Cannot be zero. If not given, and the parent Game Object has a frame, it will use the frame height.
+     * @param {number} [width] - The width of the Body in pixels. Cannot be zero. If not given, it will use the frame width of the parent Game Object, or its `width` if it has no frame.
+     * @param {number} [height] - The height of the Body in pixels. Cannot be zero. If not given, it will use the frame height of the parent Game Object, or its `height` if it has no frame.
      * @param {boolean} [center=true] - Modify the Body's `offset`, placing the Body's center on its Game Object's center. Only works if the Game Object has the `getCenter` method.
      *
      * @return {Phaser.Physics.Arcade.Body} This Body object.
@@ -179740,15 +180441,26 @@ var Body = new Class({
 
         if (gameObject)
         {
-            if (!width && gameObject.frame)
+            if (!width)
             {
-                width = gameObject.frame.realWidth;
+                width = (gameObject.frame) ? gameObject.frame.realWidth : gameObject.width;
             }
 
-            if (!height && gameObject.frame)
+            if (!height)
             {
-                height = gameObject.frame.realHeight;
+                height = (gameObject.frame) ? gameObject.frame.realHeight : gameObject.height;
             }
+        }
+
+        //  Keep the current size if none was given or found, rather than make it NaN
+        if (!width)
+        {
+            width = this.sourceWidth;
+        }
+
+        if (!height)
+        {
+            height = this.sourceHeight;
         }
 
         this.sourceWidth = width;
@@ -181962,11 +182674,14 @@ var PhysicsGroup = new Class({
         }
         else
         {
-            // config is not defined and children is not a plain object nor an array of plain objects
-            config = {
-                internalCreateCallback: this.createCallbackHandler,
-                internalRemoveCallback: this.removeCallbackHandler
-            };
+            //  children is a Game Object, an array of them, or not given, so keep any config given with them
+            if (!IsPlainObject(config))
+            {
+                config = {};
+            }
+
+            config.internalCreateCallback = this.createCallbackHandler;
+            config.internalRemoveCallback = this.removeCallbackHandler;
         }
 
         /**
@@ -183817,7 +184532,8 @@ var StaticBody = new Class({
      * 
      * First it removes its reference from the old Game Object, then sets the new one.
      * 
-     * This body will be resized to match the frame dimensions of the given Game Object, if it has a texture frame.
+     * This body will be resized to match the frame dimensions of the given Game Object, if it has a texture frame,
+     * or its `width` and `height` if it doesn't, such as a Zone or a Shape.
      * You can optionally update the position and dimensions of this Body to reflect that of the new Game Object.
      *
      * @method Phaser.Physics.Arcade.StaticBody#setGameObject
@@ -183951,12 +184667,14 @@ var StaticBody = new Class({
      * Sets the size of the Static Body.
      * When `center` is true, also repositions it.
      * Resets the width and height to match current frame, if no width and height provided and a frame is found.
+     * If the Game Object has no frame, such as a Zone or a Shape, they are reset to match its `width` and `height`.
+     * If neither is found, the Static Body keeps its current width and height.
      *
      * @method Phaser.Physics.Arcade.StaticBody#setSize
      * @since 3.0.0
      *
-     * @param {number} [width] - The width of the Static Body in pixels. Cannot be zero. If not given, and the parent Game Object has a frame, it will use the frame width.
-     * @param {number} [height] - The height of the Static Body in pixels. Cannot be zero. If not given, and the parent Game Object has a frame, it will use the frame height.
+     * @param {number} [width] - The width of the Static Body in pixels. Cannot be zero. If not given, it will use the frame width of the parent Game Object, or its `width` if it has no frame.
+     * @param {number} [height] - The height of the Static Body in pixels. Cannot be zero. If not given, it will use the frame height of the parent Game Object, or its `height` if it has no frame.
      * @param {boolean} [center=true] - Place the Static Body's center on its Game Object's center. Only works if the Game Object has the `getCenter` method.
      *
      * @return {Phaser.Physics.Arcade.StaticBody} This Static Body object.
@@ -183967,17 +184685,28 @@ var StaticBody = new Class({
 
         var gameObject = this.gameObject;
 
-        if (gameObject && gameObject.frame)
+        if (gameObject)
         {
             if (!width)
             {
-                width = gameObject.frame.realWidth;
+                width = (gameObject.frame) ? gameObject.frame.realWidth : gameObject.width;
             }
 
             if (!height)
             {
-                height = gameObject.frame.realHeight;
+                height = (gameObject.frame) ? gameObject.frame.realHeight : gameObject.height;
             }
+        }
+
+        //  Keep the current size if none was given or found, rather than make it NaN
+        if (!width)
+        {
+            width = this.width;
+        }
+
+        if (!height)
+        {
+            height = this.height;
         }
 
         this.world.staticTree.remove(this);
@@ -184527,11 +185256,16 @@ var StaticPhysicsGroup = new Class({
         }
         else
         {
-            // config is not defined and children is not a plain object nor an array of plain objects
-            config = {
-                internalCreateCallback: this.createCallbackHandler,
-                internalRemoveCallback: this.removeCallbackHandler
-            };
+            //  children is a Game Object, an array of them, or not given, so keep any config given with them
+            if (!IsPlainObject(config))
+            {
+                config = {};
+            }
+
+            config.internalCreateCallback = this.createCallbackHandler;
+            config.internalRemoveCallback = this.removeCallbackHandler;
+            config.createMultipleCallback = this.createMultipleCallbackHandler;
+            config.classType = GetFastValue(config, 'classType', ArcadeSprite);
         }
 
         /**
@@ -184542,6 +185276,20 @@ var StaticPhysicsGroup = new Class({
          * @since 3.0.0
          */
         this.world = world;
+
+        /**
+         * The class to create new Group members from.
+         *
+         * This should be either `Phaser.Physics.Arcade.Image`, `Phaser.Physics.Arcade.Sprite`, or a class extending one of those.
+         *
+         * The constructor arguments must match `(scene, x, y, texture, frame)`.
+         *
+         * @name Phaser.Physics.Arcade.StaticGroup#classType
+         * @type {function}
+         * @default ArcadeSprite
+         * @since 3.0.0
+         * @see Phaser.Types.GameObjects.Group.GroupClassTypeConstructor
+         */
 
         /**
          * The type of physics body assigned to children of this group.
@@ -194406,7 +195154,7 @@ var PointerConstraint = new Class({
         this.body = null;
         this.part = null;
 
-        this.world.off(Events.BEFORE_UPDATE, this.update);
+        this.world.off(Events.BEFORE_UPDATE, this.update, this);
 
         this.scene.sys.input.off(InputEvents.POINTER_DOWN, this.onDown, this);
         this.scene.sys.input.off(InputEvents.POINTER_UP, this.onUp, this);
@@ -194517,7 +195265,9 @@ var World = new Class({
         }
         else if (gravity === false)
         {
-            this.setGravity(0, 0, 0);
+            //  Engine.create copied the `false` over the gravity of the engine, so give it a gravity object again
+            this.engine.gravity = { x: 0, y: 0, scale: 0 };
+            this.localWorld.gravity = this.engine.gravity;
         }
 
         /**
@@ -197944,6 +198694,9 @@ var Sleep = {
     /**
      * Enables or disables the Sleep Start event for this body.
      *
+     * It removes every `sleepStart` listener from the Matter body first, so calling it
+     * more than once doesn't make the World emit the event more than once.
+     *
      * @method Phaser.Physics.Matter.Components.Sleep#setSleepStartEvent
      * @fires Phaser.Physics.Matter.Events#SLEEP_START
      * @since 3.0.0
@@ -197954,6 +198707,9 @@ var Sleep = {
      */
     setSleepStartEvent: function (value)
     {
+        //  Remove the listener of an earlier call, so the event is only emitted once
+        MatterEvents.off(this.body, 'sleepStart');
+
         if (value)
         {
             var world = this.world;
@@ -197963,16 +198719,15 @@ var Sleep = {
                 world.emit(Events.SLEEP_START, event, this);
             });
         }
-        else
-        {
-            MatterEvents.off(this.body, 'sleepStart');
-        }
 
         return this;
     },
 
     /**
      * Enables or disables the Sleep End event for this body.
+     *
+     * It removes every `sleepEnd` listener from the Matter body first, so calling it
+     * more than once doesn't make the World emit the event more than once.
      *
      * @method Phaser.Physics.Matter.Components.Sleep#setSleepEndEvent
      * @fires Phaser.Physics.Matter.Events#SLEEP_END
@@ -197984,6 +198739,9 @@ var Sleep = {
      */
     setSleepEndEvent: function (value)
     {
+        //  Remove the listener of an earlier call, so the event is only emitted once
+        MatterEvents.off(this.body, 'sleepEnd');
+
         if (value)
         {
             var world = this.world;
@@ -197992,10 +198750,6 @@ var Sleep = {
             {
                 world.emit(Events.SLEEP_END, event, this);
             });
-        }
-        else
-        {
-            MatterEvents.off(this.body, 'sleepEnd');
         }
 
         return this;
@@ -209562,14 +210316,20 @@ var PluginManager = new Class({
 
                 var mapKey = source.mapping;
 
-                var plugin = new source.plugin(scene, this, mapKey);
+                //  A custom Scene plugin goes into the Scene Systems under its key, as `installScenePlugin` puts it, and a core one under its mapping
+                var sysKey = (source.custom) ? pluginKey : mapKey;
 
-                sys[mapKey] = plugin;
+                var plugin = new source.plugin(scene, this, sysKey);
+
+                sys[sysKey] = plugin;
 
                 //  Scene level injection
                 if (source.custom)
                 {
-                    scene[mapKey] = plugin;
+                    if (mapKey)
+                    {
+                        scene[mapKey] = plugin;
+                    }
                 }
                 else if (map.hasOwnProperty(mapKey))
                 {
@@ -211465,7 +212225,7 @@ var CanvasRenderer = new Class({
         var cw = camera.width;
         var ch = camera.height;
 
-        var ctx = (camera.renderToTexture) ? camera.context : scene.sys.context;
+        var ctx = scene.sys.context;
 
         //  Save context pre-clip
         ctx.save();
@@ -211499,11 +212259,6 @@ var CanvasRenderer = new Class({
         ctx.globalCompositeOperation = 'source-over';
 
         this.drawCount += childCount;
-
-        if (camera.renderToTexture)
-        {
-            camera.emit(CameraEvents.PRE_RENDER, camera);
-        }
 
         camera.matrix.copyToContext(ctx);
 
@@ -211540,16 +212295,6 @@ var CanvasRenderer = new Class({
 
         //  Restore pre-clip context
         ctx.restore();
-
-        if (camera.renderToTexture)
-        {
-            camera.emit(CameraEvents.POST_RENDER, camera);
-
-            if (camera.renderToGame)
-            {
-                scene.sys.context.drawImage(camera.canvas, cx, cy);
-            }
-        }
 
         camera.emit(CameraEvents.POST_RENDER, camera);
     },
@@ -211597,8 +212342,8 @@ var CanvasRenderer = new Class({
      * @param {boolean} [getPixel=false] - Grab a single pixel as a Color object, or an area as an Image object?
      * @param {number} [x=0] - The x coordinate to grab from.
      * @param {number} [y=0] - The y coordinate to grab from.
-     * @param {number} [width=canvas.width] - The width of the area to grab.
-     * @param {number} [height=canvas.height] - The height of the area to grab.
+     * @param {number} [width=canvas.width] - The width of the area to grab. It is clamped to the width of the canvas.
+     * @param {number} [height=canvas.height] - The height of the area to grab. It is clamped to the height of the canvas.
      * @param {string} [type='image/png'] - The format of the image to create, usually `image/png` or `image/jpeg`.
      * @param {number} [encoderOptions=0.92] - The image quality, between 0 and 1. Used for image formats with lossy compression, such as `image/jpeg`.
      *
@@ -211607,12 +212352,20 @@ var CanvasRenderer = new Class({
     snapshotCanvas: function (canvas, callback, getPixel, x, y, width, height, type, encoderOptions)
     {
         if (getPixel === undefined) { getPixel = false; }
+        if (x === undefined) { x = 0; }
+        if (y === undefined) { y = 0; }
+        if (width === undefined) { width = canvas.width; }
+        if (height === undefined) { height = canvas.height; }
 
         this.snapshotArea(x, y, width, height, callback, type, encoderOptions);
 
         var state = this.snapshotState;
 
         state.getPixel = getPixel;
+
+        //  snapshotArea clamps the area to the game canvas, but the canvas given can be larger
+        state.width = Math.min(width, canvas.width);
+        state.height = Math.min(height, canvas.height);
 
         CanvasSnapshot(canvas, state);
 
@@ -215126,6 +215879,7 @@ var Class = __webpack_require__(/*! ../../utils/Class */ "./utils/Class.js");
 var CONST = __webpack_require__(/*! ../../const */ "./const.js");
 var EventEmitter = __webpack_require__(/*! eventemitter3 */ "../../../../node_modules/eventemitter3/index.js");
 var Events = __webpack_require__(/*! ../events */ "./renderer/events/index.js");
+var GameEvents = __webpack_require__(/*! ../../core/events */ "./core/events/index.js");
 var IsSizePowerOfTwo = __webpack_require__(/*! ../../math/pow2/IsSizePowerOfTwo */ "./math/pow2/IsSizePowerOfTwo.js");
 var Matrix4 = __webpack_require__(/*! ../../math/Matrix4 */ "./math/Matrix4.js");
 var NOOP = __webpack_require__(/*! ../../utils/NOOP */ "./utils/NOOP.js");
@@ -216108,6 +216862,7 @@ var WebGLRenderer = new Class({
      *
      * @method Phaser.Renderer.WebGL.WebGLRenderer#dispatchContextLost
      * @fires Phaser.Renderer.Events#LOSE_WEBGL
+     * @fires Phaser.Core.Events#CONTEXT_LOST
      * @since 3.85.0
      *
      * @param {WebGLContextEvent } event - The WebGL context lost Event.
@@ -216122,6 +216877,8 @@ var WebGLRenderer = new Class({
         }
 
         this.emit(Events.LOSE_WEBGL, this);
+
+        this.game.events.emit(GameEvents.CONTEXT_LOST, this);
 
         event.preventDefault();
     },
@@ -216508,22 +217265,28 @@ var WebGLRenderer = new Class({
     /**
      * Returns a compressed texture format GLenum name based on the given format.
      *
+     * Returns `null` if this device doesn't support the base format, or the format
+     * isn't one of those in the base format, or no format is given.
+     *
      * @method Phaser.Renderer.WebGL.WebGLRenderer#getCompressedTextureName
      * @since 3.60.0
      *
      * @param {string} baseFormat - The Base Format to check.
-     * @param {GLenum} [format] - An optional GLenum format to check within the base format.
+     * @param {GLenum} [format] - The GLenum format to look for within the base format.
      *
-     * @return {string} The compressed texture format name, as a string.
+     * @return {string} The compressed texture format name, as a string, or `null` if it isn't supported.
      */
     getCompressedTextureName: function (baseFormat, format)
     {
         var supportedFormats = this.compression[baseFormat.toUpperCase()];
 
-        if (format in supportedFormats)
+        //  A base format the device lacks is undefined, and IMG is true, so only look in an object
+        if (supportedFormats && typeof supportedFormats === 'object' && format in supportedFormats)
         {
             return supportedFormats[format];
         }
+
+        return null;
     },
 
     /**
@@ -216649,7 +217412,7 @@ var WebGLRenderer = new Class({
      */
     hasExtension: function (extensionName)
     {
-        return this.supportedExtensions ? this.supportedExtensions.indexOf(extensionName) : false;
+        return this.supportedExtensions ? this.supportedExtensions.indexOf(extensionName) !== -1 : false;
     },
 
     /**
@@ -216660,7 +217423,7 @@ var WebGLRenderer = new Class({
      *
      * @param {string} extensionName - The name of the extension to load.
      *
-     * @return {object} WebGL extension if the extension is supported
+     * @return {object} WebGL extension if the extension is supported, otherwise `null`.
      */
     getExtension: function (extensionName)
     {
@@ -223352,6 +224115,7 @@ var Camera = new Class({
      * applied as appropriate.
      *
      * @method Phaser.Renderer.WebGL.RenderNodes.Camera#run
+     * @fires Phaser.Cameras.Scene2D.Events#PRE_RENDER
      * @fires Phaser.Cameras.Scene2D.Events#POST_RENDER
      * @since 4.0.0
      * @param {Phaser.Renderer.WebGL.DrawingContext} drawingContext - The context currently in use.
@@ -223371,6 +224135,8 @@ var Camera = new Class({
     )
     {
         this.onRunBegin(drawingContext);
+
+        camera.emit(CameraEvents.PRE_RENDER, camera);
 
         var currentContext;
         var drawingContextPool = drawingContext.renderer.drawingContextPool;
@@ -223902,11 +224668,13 @@ var DynamicTextureHandler = new Class({
      * regions, drawing arbitrary game objects, toggling erase mode, invoking
      * custom callbacks, and capturing game objects to sub-regions. Drawing
      * contexts are cloned and released as blend modes change across commands.
+     * A PRE_RENDER camera event is emitted before the commands are executed.
      * After all commands have been executed, the command buffer is cleared
      * unless a PRESERVE command was encountered, and a POST_RENDER camera
      * event is emitted.
      *
      * @method Phaser.Renderer.WebGL.RenderNodes.DynamicTextureHandler#run
+     * @fires Phaser.Cameras.Scene2D.Events#PRE_RENDER
      * @fires Phaser.Cameras.Scene2D.Events#POST_RENDER
      * @since 4.0.0
      * @param {Phaser.Textures.DynamicTexture} dynamicTexture - The DynamicTexture to render.
@@ -223919,6 +224687,8 @@ var DynamicTextureHandler = new Class({
         var textureManager = dynamicTexture.manager;
 
         this.onRunBegin(drawingContext);
+
+        camera.emit(CameraEvents.PRE_RENDER, camera);
 
         // Ensure the framebuffer texture is not bound,
         // to avoid WebGL feedback.
@@ -248732,6 +249502,8 @@ var SceneManager = new Class({
             //  Not actually running?
             this.start(key, data);
         }
+
+        return this;
     },
 
     /**
@@ -256973,6 +257745,11 @@ var EventEmitter = __webpack_require__(/*! eventemitter3 */ "../../../../node_mo
 var NoAudioSound = __webpack_require__(/*! ./NoAudioSound */ "./sound/noaudio/NoAudioSound.js");
 var NOOP = __webpack_require__(/*! ../../utils/NOOP */ "./utils/NOOP.js");
 
+var returnThis = function ()
+{
+    return this;
+};
+
 /**
  * @classdesc
  * No-audio implementation of the Sound Manager. It is used if audio has been
@@ -257286,7 +258063,7 @@ var NoAudioSoundManager = new Class({
      *
      * @return {this} This Sound Manager.
      */
-    setRate: NOOP,
+    setRate: returnThis,
 
     /**
      * This method does nothing for the No Audio Sound Manager, to maintain
@@ -257300,7 +258077,7 @@ var NoAudioSoundManager = new Class({
      *
      * @return {this} This Sound Manager.
      */
-    setDetune: NOOP,
+    setDetune: returnThis,
 
     /**
      * This method does nothing for the No Audio Sound Manager, to maintain
@@ -257310,8 +258087,10 @@ var NoAudioSoundManager = new Class({
      *
      * @method Phaser.Sound.NoAudioSoundManager#setMute
      * @since 3.0.0
+     *
+     * @return {this} This Sound Manager.
      */
-    setMute: NOOP,
+    setMute: returnThis,
 
     /**
      * This method does nothing for the No Audio Sound Manager, to maintain
@@ -257322,8 +258101,10 @@ var NoAudioSoundManager = new Class({
      *
      * @method Phaser.Sound.NoAudioSoundManager#setVolume
      * @since 3.0.0
+     *
+     * @return {this} This Sound Manager.
      */
-    setVolume: NOOP,
+    setVolume: returnThis,
 
     /**
      * This method does nothing for the No Audio Sound Manager, to maintain
@@ -258704,6 +259485,19 @@ var WebAudioSoundManager = new Class({
          */
         this.destination = this.masterMuteNode;
 
+        /**
+         * The listener which `unlock` adds to the document body, for the first touch, click or key
+         * press, to resume the Audio Context. It's removed once the Audio Context has resumed, or
+         * when this Sound Manager is destroyed.
+         *
+         * @name Phaser.Sound.WebAudioSoundManager#_unlockHandler
+         * @type {?function}
+         * @private
+         * @default null
+         * @since 4.3.0
+         */
+        this._unlockHandler = null;
+
         this.locked = this.context.state === 'suspended';
 
         BaseSoundManager.call(this, game);
@@ -258962,50 +259756,72 @@ var WebAudioSoundManager = new Class({
      *
      * Read more about how this issue is handled here in [this article](https://medium.com/@pgoloskokovic/unlocking-web-audio-the-smarter-way-8858218c0e09).
      *
+     * It's called automatically when the game boots, if the Audio Context is suspended. Calling it
+     * again, before the Audio Context has resumed, does nothing.
+     *
      * @method Phaser.Sound.WebAudioSoundManager#unlock
      * @since 3.0.0
      */
     unlock: function ()
     {
-        var _this = this;
-
         var body = document.body;
+
+        //  Already listening
+        if (this._unlockHandler || !body)
+        {
+            return;
+        }
+
+        var _this = this;
 
         var unlockHandler = function unlockHandler ()
         {
-            if (_this.context && body)
+            if (_this.context)
             {
-                var bodyRemove = body.removeEventListener.bind(body);
-
                 _this.context.resume().then(function ()
                 {
-                    bodyRemove('touchstart', unlockHandler);
-                    bodyRemove('touchend', unlockHandler);
-                    bodyRemove('mousedown', unlockHandler);
-                    bodyRemove('mouseup', unlockHandler);
-                    bodyRemove('keydown', unlockHandler);
+                    _this.removeUnlockHandler();
 
                     _this.unlocked = true;
 
                 }, function ()
                 {
-                    bodyRemove('touchstart', unlockHandler);
-                    bodyRemove('touchend', unlockHandler);
-                    bodyRemove('mousedown', unlockHandler);
-                    bodyRemove('mouseup', unlockHandler);
-                    bodyRemove('keydown', unlockHandler);
+                    _this.removeUnlockHandler();
                 });
             }
         };
 
-        if (body)
+        body.addEventListener('touchstart', unlockHandler, false);
+        body.addEventListener('touchend', unlockHandler, false);
+        body.addEventListener('mousedown', unlockHandler, false);
+        body.addEventListener('mouseup', unlockHandler, false);
+        body.addEventListener('keydown', unlockHandler, false);
+
+        this._unlockHandler = unlockHandler;
+    },
+
+    /**
+     * Removes the listeners which `unlock` added to the document body, if there are any.
+     *
+     * @method Phaser.Sound.WebAudioSoundManager#removeUnlockHandler
+     * @private
+     * @since 4.3.0
+     */
+    removeUnlockHandler: function ()
+    {
+        var unlockHandler = this._unlockHandler;
+        var body = document.body;
+
+        if (unlockHandler && body)
         {
-            body.addEventListener('touchstart', unlockHandler, false);
-            body.addEventListener('touchend', unlockHandler, false);
-            body.addEventListener('mousedown', unlockHandler, false);
-            body.addEventListener('mouseup', unlockHandler, false);
-            body.addEventListener('keydown', unlockHandler, false);
+            body.removeEventListener('touchstart', unlockHandler, false);
+            body.removeEventListener('touchend', unlockHandler, false);
+            body.removeEventListener('mousedown', unlockHandler, false);
+            body.removeEventListener('mouseup', unlockHandler, false);
+            body.removeEventListener('keydown', unlockHandler, false);
         }
+
+        this._unlockHandler = null;
     },
 
     /**
@@ -259133,6 +259949,9 @@ var WebAudioSoundManager = new Class({
         }
 
         this.game.events.off(GameEvents.VISIBLE, this.onGameVisible, this);
+        this.game.events.off(GameEvents.BOOT, this.unlock, this);
+
+        this.removeUnlockHandler();
 
         BaseSoundManager.prototype.destroy.call(this);
     },
@@ -262200,6 +263019,8 @@ var Size = new Class({
      */
     resize: function (width, height)
     {
+        if (height === undefined) { height = width; }
+
         this._width = this.getNewWidth(SnapFloor(width, this.snapTo.x));
         this._height = this.getNewHeight(SnapFloor(height, this.snapTo.y));
         this.aspectRatio = (this._height === 0) ? 1 : this._width / this._height;
@@ -263676,7 +264497,7 @@ var DynamicTexture = new Class({
     {
         if (this.commandBuffer.length === 0)
         {
-            return;
+            return this;
         }
 
         this.camera.preRender();
@@ -264273,7 +265094,7 @@ var DynamicTexture = new Class({
         {
             parentTransform = config.transform;
         }
-        else if (config.transform === 'world' && entry.parentContainer)
+        else if ((config.transform === undefined || config.transform === 'world') && entry.parentContainer)
         {
             parentTransform = entry.parentContainer.getWorldTransformMatrix();
         }
@@ -264570,7 +265391,8 @@ var DynamicTexture = new Class({
         }
         else
         {
-            this.renderer.snapshotCanvas(this.canvas, callback, false, x, y, width, height, type, encoderOptions);
+            //  snapshotPixel uses the type 'pixel', which snapshotFramebuffer reads, but snapshotCanvas needs getPixel
+            this.renderer.snapshotCanvas(this.canvas, callback, (type === 'pixel'), x, y, width, height, type, encoderOptions);
         }
 
         return this;
@@ -268135,6 +268957,10 @@ var TextureManager = new Class({
      * Game Objects are linked to Textures by a reference to the Texture object, so
      * all existing references will be retained.
      *
+     * If another Texture already has the new key, the Texture isn't renamed, and an
+     * error is logged, as the methods which add a Texture do. To give the key to this
+     * Texture, remove the other one first, with `remove`.
+     *
      * @method Phaser.Textures.TextureManager#renameTexture
      * @since 3.12.0
      *
@@ -268145,9 +268971,10 @@ var TextureManager = new Class({
      */
     renameTexture: function (currentKey, newKey)
     {
-        var texture = this.get(currentKey);
+        //  Not `get`, which returns the `__MISSING` texture for a key it doesn't have.
+        var texture = (this.exists(currentKey)) ? this.list[currentKey] : null;
 
-        if (texture && currentKey !== newKey)
+        if (texture && currentKey !== newKey && this.checkKey(newKey))
         {
             texture.key = newKey;
 
@@ -268262,8 +269089,17 @@ var TextureManager = new Class({
 
         this.stamp.destroy();
 
+        //  The Scene of the TileSprite has been destroyed by now, so it can't be
+        //  destroyed as a Game Object. The textures it used went with the list above.
+        //  In Canvas, it also has canvases of its own, which go back to the pool.
+        if (this.tileSprite)
+        {
+            CanvasPool.remove(this.tileSprite);
+        }
+
         this.game = null;
         this.stamp = null;
+        this.tileSprite = null;
 
         CanvasPool.remove(this._tempCanvas);
     }
@@ -273134,6 +273970,7 @@ var ORIENTATION = __webpack_require__(/*! ./const/ORIENTATION_CONST */ "./tilema
 var Rotate = __webpack_require__(/*! ../math/Rotate */ "./math/Rotate.js");
 var SpliceOne = __webpack_require__(/*! ../utils/array/SpliceOne */ "./utils/array/SpliceOne.js");
 var Sprite = __webpack_require__(/*! ../gameobjects/sprite/Sprite */ "./gameobjects/sprite/Sprite.js");
+var StableSort = __webpack_require__(/*! ../utils/array/StableSort */ "./utils/array/StableSort.js");
 var Tile = __webpack_require__(/*! ./Tile */ "./tilemaps/Tile.js");
 var TilemapComponents = __webpack_require__(/*! ./components */ "./tilemaps/components/index.js");
 var TilemapLayerBase = __webpack_require__(/*! ./TilemapLayerBase */ "./tilemaps/TilemapLayerBase.js");
@@ -273947,12 +274784,13 @@ var Tilemap = new Class({
 
         var objects = objectLayer.objects;
 
-        //  Sort the objects by their y position, if any of the configs ask for it
+        //  Sort the objects by their y position, if any of the configs ask for it.
+        //  Sort a copy, so the object layer keeps the order of the map, and objects with the same y keep it too.
         for (var sortIndex = 0; sortIndex < config.length; sortIndex++)
         {
             if (config[sortIndex].sortByY)
             {
-                objects.sort(function (a, b) { return a.y > b.y ? 1 : -1; });
+                objects = StableSort(objects.slice(), function (a, b) { return a.y - b.y; });
 
                 break;
             }
@@ -276312,13 +277150,72 @@ var TilemapGPULayer = new Class({
 
         this._hasSwappedAxes = hasSwappedAxes;
 
-        // Create or update the tile data texture.
+        //  Create or update the tile data texture. The old one is deleted through the renderer,
+        //  which takes it off the list of textures it makes again after a lost WebGL context is restored.
         if (this.layerDataTexture)
         {
-            this.layerDataTexture.destroy();
+            renderer.deleteTexture(this.layerDataTexture);
         }
+
         var u8 = new Uint8Array(u32.buffer);
         this.layerDataTexture = renderer.createUint8ArrayTexture(u8, layer.width, layer.height, false, true);
+    },
+
+    /**
+     * Destroys this TilemapGPULayer and removes its link to the associated LayerData.
+     *
+     * Its layer data texture is deleted. So is the animation data texture of its
+     * Tileset, unless another layer of the Tilemap uses the Tileset. The Tileset
+     * makes it again if a layer draws it after this.
+     *
+     * @method Phaser.Tilemaps.TilemapGPULayer#destroy
+     * @since 4.3.0
+     *
+     * @param {boolean} [removeFromTilemap=true] - Remove this layer from the parent Tilemap?
+     */
+    destroy: function (removeFromTilemap)
+    {
+        var tilemap = this.tilemap;
+        var tileset = this.tileset;
+
+        //  If there is no Tilemap, this layer has already been destroyed.
+        if (tilemap)
+        {
+            var layers = tilemap.layers;
+            var shared = false;
+
+            for (var i = 0; i < layers.length; i++)
+            {
+                var tilemapLayer = layers[i].tilemapLayer;
+
+                if (tilemapLayer && tilemapLayer !== this && tilemapLayer.tileset === tileset)
+                {
+                    shared = true;
+                }
+            }
+
+            if (!shared)
+            {
+                tileset.destroy();
+            }
+        }
+
+        TilemapLayerBase.prototype.destroy.call(this, removeFromTilemap);
+    },
+
+    /**
+     * Internal destroy handler, called as part of the destroy process.
+     * It deletes the layer data texture.
+     *
+     * @method Phaser.Tilemaps.TilemapGPULayer#preDestroy
+     * @protected
+     * @since 4.3.0
+     */
+    preDestroy: function ()
+    {
+        this.scene.renderer.deleteTexture(this.layerDataTexture);
+
+        this.layerDataTexture = null;
     }
 });
 
@@ -279026,10 +279923,10 @@ var Tileset = new Class({
             ty += this.tileHeight + this.tileSpacing;
         }
 
-        // Update the animation data texture.
+        //  Update the animation data texture, with the renderer which made it.
         if (this._animationDataTexture)
         {
-            this.createAnimationDataTexture();
+            this.createAnimationDataTexture(this._animationDataTexture.renderer);
         }
 
         return this;
@@ -279164,16 +280061,42 @@ var Tileset = new Class({
             u32[offset++] = frameIndex;
         }
 
-        // Create or update the animation data texture.
+        //  Create or update the animation data texture. The old one is deleted through the renderer,
+        //  which takes it off the list of textures it makes again after a lost WebGL context is restored.
         if (this._animationDataTexture)
         {
-            this._animationDataTexture.destroy();
+            renderer.deleteTexture(this._animationDataTexture);
         }
 
         var u8 = new Uint8Array(u32.buffer);
         this._animationDataTexture = renderer.createUint8ArrayTexture(u8, width, height, false, true);
         this._animationDataIndexMap = indexToAnimMap;
         this.maxAnimationLength = maxLength;
+
+        return this._animationDataTexture;
+    },
+
+    /**
+     * Deletes the animation data texture of this Tileset, if it has one.
+     *
+     * A TilemapGPULayer which draws this Tileset after this makes the texture again.
+     * This is called when the last TilemapGPULayer of a Tilemap which uses this
+     * Tileset is destroyed.
+     *
+     * @method Phaser.Tilemaps.Tileset#destroy
+     * @since 4.3.0
+     */
+    destroy: function ()
+    {
+        var texture = this._animationDataTexture;
+
+        if (texture)
+        {
+            texture.renderer.deleteTexture(texture);
+        }
+
+        this._animationDataTexture = null;
+        this._animationDataIndexMap = null;
     }
 
 });
@@ -292017,10 +292940,10 @@ var TweenChainBuilder = function (parent, config)
 
     var chain = new TweenChain(parent);
 
-    chain.startDelay = GetValue(config, 'delay', 0);
+    chain.startDelay = GetAdvancedValue(config, 'delay', 0);
     chain.completeDelay = GetAdvancedValue(config, 'completeDelay', 0);
-    chain.loop = Math.round(GetAdvancedValue(config, 'loop', GetValue(config, 'repeat', 0)));
-    chain.loopDelay = Math.round(GetAdvancedValue(config, 'loopDelay', GetValue(config, 'repeatDelay', 0)));
+    chain.loop = Math.round(GetAdvancedValue(config, 'loop', GetAdvancedValue(config, 'repeat', 0)));
+    chain.loopDelay = Math.round(GetAdvancedValue(config, 'loopDelay', GetAdvancedValue(config, 'repeatDelay', 0)));
     chain.paused = GetBoolean(config, 'paused', false);
     chain.persist = GetBoolean(config, 'persist', false);
 
@@ -295350,6 +296273,8 @@ var TweenChain = new Class({
         {
             this.setActiveState();
         }
+
+        this.dispatchEvent(Events.TWEEN_ACTIVE, 'onActive');
 
         return this;
     },
@@ -299361,6 +300286,8 @@ module.exports = Shuffle;
  * Takes the given array and runs a numeric sort on it, ignoring any non-digits that
  * may be in the entries.
  *
+ * Entries with no digits in them are placed at the start of the array, in the order they were in.
+ *
  * You should only run this on arrays containing strings.
  *
  * @function Phaser.Utils.Array.SortByDigits
@@ -299376,7 +300303,21 @@ var SortByDigits = function (array)
 
     array.sort(function (a, b)
     {
-        return (parseInt(a.replace(re, ''), 10) - parseInt(b.replace(re, ''), 10));
+        var numA = parseInt(a.replace(re, ''), 10);
+        var numB = parseInt(b.replace(re, ''), 10);
+
+        //  An entry with no digits is NaN, which would make the sort treat it as equal to every other entry
+        if (isNaN(numA))
+        {
+            return isNaN(numB) ? 0 : -1;
+        }
+
+        if (isNaN(numB))
+        {
+            return 1;
+        }
+
+        return numA - numB;
     });
 
     return array;

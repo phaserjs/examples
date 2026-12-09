@@ -10630,15 +10630,8 @@
           "birthtimeMs": 1796832856658.5708
         },
         {
-          "path": "src\\games\\asteroids",
-          "name": "asteroids",
-          "children": [
-            {
-              "path": "src\\games\\asteroids\\asteroids.js",
-              "name": "asteroids.js",
-              "birthtimeMs": 1796312760031.5012
-            }
-          ],
+          "path": "src\\games\\asteroids.js",
+          "name": "asteroids.js",
           "birthtimeMs": 1796312760031.5012
         },
         {
@@ -10746,16 +10739,9 @@
           "birthtimeMs": 1796837293026.854
         },
         {
-          "path": "src\\games\\breakout",
-          "name": "breakout",
-          "children": [
-            {
-              "path": "src\\games\\breakout\\breakout.js",
-              "name": "breakout.js",
-              "birthtimeMs": 1748023927813.9812
-            }
-          ],
-          "birthtimeMs": 1512152325776.5063
+          "path": "src\\games\\breakout.js",
+          "name": "breakout.js",
+          "birthtimeMs": 1748023927813.9812
         },
         {
           "path": "src\\games\\bubble shooter",
@@ -10961,16 +10947,9 @@
           "birthtimeMs": 1796833191803.7725
         },
         {
-          "path": "src\\games\\doodle jump",
-          "name": "doodle jump",
-          "children": [
-            {
-              "path": "src\\games\\doodle jump\\doodle-jump.js",
-              "name": "doodle-jump.js",
-              "birthtimeMs": 1796312760035.5706
-            }
-          ],
-          "birthtimeMs": 1796312760034.0464
+          "path": "src\\games\\doodle jump.js",
+          "name": "doodle jump.js",
+          "birthtimeMs": 1796312760035.5706
         },
         {
           "path": "src\\games\\emoji match",
@@ -11010,15 +10989,8 @@
           "birthtimeMs": 1566402168300.5996
         },
         {
-          "path": "src\\games\\endless runner",
-          "name": "endless runner",
-          "children": [
-            {
-              "path": "src\\games\\endless runner\\endless-runner.js",
-              "name": "endless-runner.js",
-              "birthtimeMs": 1796312760035.5706
-            }
-          ],
+          "path": "src\\games\\endless runner.js",
+          "name": "endless runner.js",
           "birthtimeMs": 1796312760035.5706
         },
         {
@@ -11090,39 +11062,18 @@
           "birthtimeMs": 1519130913952.7532
         },
         {
-          "path": "src\\games\\flappy bird",
-          "name": "flappy bird",
-          "children": [
-            {
-              "path": "src\\games\\flappy bird\\flappy-bird.js",
-              "name": "flappy-bird.js",
-              "birthtimeMs": 1796312760035.5706
-            }
-          ],
+          "path": "src\\games\\flappy bird.js",
+          "name": "flappy bird.js",
           "birthtimeMs": 1796312760035.5706
         },
         {
-          "path": "src\\games\\flood fill",
-          "name": "flood fill",
-          "children": [
-            {
-              "path": "src\\games\\flood fill\\flood-fill.js",
-              "name": "flood-fill.js",
-              "birthtimeMs": 1681468686492.7283
-            }
-          ],
-          "birthtimeMs": 1510145166257.2126
+          "path": "src\\games\\flood fill.js",
+          "name": "flood fill.js",
+          "birthtimeMs": 1681468686492.7283
         },
         {
-          "path": "src\\games\\fruit catch",
-          "name": "fruit catch",
-          "children": [
-            {
-              "path": "src\\games\\fruit catch\\fruit-catch.js",
-              "name": "fruit-catch.js",
-              "birthtimeMs": 1796312760035.5706
-            }
-          ],
+          "path": "src\\games\\fruit catch.js",
+          "name": "fruit catch.js",
           "birthtimeMs": 1796312760035.5706
         },
         {
@@ -11260,27 +11211,13 @@
           "birthtimeMs": 1796837412389.7473
         },
         {
-          "path": "src\\games\\minesweeper",
-          "name": "minesweeper",
-          "children": [
-            {
-              "path": "src\\games\\minesweeper\\minesweeper.js",
-              "name": "minesweeper.js",
-              "birthtimeMs": 1748023927817.5464
-            }
-          ],
-          "birthtimeMs": 1664199144241.6304
+          "path": "src\\games\\minesweeper.js",
+          "name": "minesweeper.js",
+          "birthtimeMs": 1748023927817.5464
         },
         {
-          "path": "src\\games\\missile command",
-          "name": "missile command",
-          "children": [
-            {
-              "path": "src\\games\\missile command\\missile-command.js",
-              "name": "missile-command.js",
-              "birthtimeMs": 1796312760038.6377
-            }
-          ],
+          "path": "src\\games\\missile command.js",
+          "name": "missile command.js",
           "birthtimeMs": 1796312760038.6377
         },
         {
@@ -11817,16 +11754,9 @@
           "birthtimeMs": 1796312760043.326
         },
         {
-          "path": "src\\games\\stacker",
-          "name": "stacker",
-          "children": [
-            {
-              "path": "src\\games\\stacker\\stacker.js",
-              "name": "stacker.js",
-              "birthtimeMs": 1748023927821.1377
-            }
-          ],
-          "birthtimeMs": 1599657883915.9219
+          "path": "src\\games\\stacker.js",
+          "name": "stacker.js",
+          "birthtimeMs": 1748023927821.1377
         },
         {
           "path": "src\\games\\tag.js",
@@ -11906,15 +11836,8 @@
           "birthtimeMs": 1796837412413.6108
         },
         {
-          "path": "src\\games\\whack a mole",
-          "name": "whack a mole",
-          "children": [
-            {
-              "path": "src\\games\\whack a mole\\whack-a-mole.js",
-              "name": "whack-a-mole.js",
-              "birthtimeMs": 1796312760045.3918
-            }
-          ],
+          "path": "src\\games\\whack a mole.js",
+          "name": "whack a mole.js",
           "birthtimeMs": 1796312760045.3918
         },
         {

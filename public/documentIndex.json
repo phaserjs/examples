@@ -254488,11 +254488,11 @@
     },
     "name": "3d tic tac toe.js"
   },
-  "games\\asteroids\\asteroids.js": {
-    "path": "games\\asteroids\\asteroids.js",
+  "games\\asteroids.js": {
+    "path": "games\\asteroids.js",
     "titleWords": {
       "games": 1,
-      "asteroids": 2
+      "asteroids": 1
     },
     "bodyWords": {
       "": 2,
@@ -255310,11 +255310,11 @@
     },
     "name": "blockade.js"
   },
-  "games\\breakout\\breakout.js": {
-    "path": "games\\breakout\\breakout.js",
+  "games\\breakout.js": {
+    "path": "games\\breakout.js",
     "titleWords": {
       "games": 1,
-      "breakout": 2
+      "breakout": 1
     },
     "bodyWords": {
       "class": 1,
@@ -257510,12 +257510,12 @@
     },
     "name": "digit dodge.js"
   },
-  "games\\doodle jump\\doodle-jump.js": {
-    "path": "games\\doodle jump\\doodle-jump.js",
+  "games\\doodle jump.js": {
+    "path": "games\\doodle jump.js",
     "titleWords": {
       "games": 1,
-      "doodle": 2,
-      "jump": 2
+      "doodle": 1,
+      "jump": 1
     },
     "bodyWords": {
       "": 2,
@@ -257877,7 +257877,7 @@
       "gravity": 1,
       "debug": 1
     },
-    "name": "doodle-jump.js"
+    "name": "doodle jump.js"
   },
   "games\\emoji match\\boot.json": {
     "path": "games\\emoji match\\boot.json",
@@ -257894,12 +257894,12 @@
     },
     "name": "boot.json"
   },
-  "games\\endless runner\\endless-runner.js": {
-    "path": "games\\endless runner\\endless-runner.js",
+  "games\\endless runner.js": {
+    "path": "games\\endless runner.js",
     "titleWords": {
       "games": 1,
-      "endless": 2,
-      "runner": 2
+      "endless": 1,
+      "runner": 1
     },
     "bodyWords": {
       "": 2,
@@ -258305,7 +258305,7 @@
       "gravity": 1,
       "debug": 1
     },
-    "name": "endless-runner.js"
+    "name": "endless runner.js"
   },
   "games\\engulf.js": {
     "path": "games\\engulf.js",
@@ -259806,12 +259806,12 @@
     },
     "name": "part9.js"
   },
-  "games\\flappy bird\\flappy-bird.js": {
-    "path": "games\\flappy bird\\flappy-bird.js",
+  "games\\flappy bird.js": {
+    "path": "games\\flappy bird.js",
     "titleWords": {
       "games": 1,
-      "flappy": 2,
-      "bird": 2
+      "flappy": 1,
+      "bird": 1
     },
     "bodyWords": {
       "": 2,
@@ -260176,14 +260176,14 @@
       "debug": 1,
       "new": 1
     },
-    "name": "flappy-bird.js"
+    "name": "flappy bird.js"
   },
-  "games\\flood fill\\flood-fill.js": {
-    "path": "games\\flood fill\\flood-fill.js",
+  "games\\flood fill.js": {
+    "path": "games\\flood fill.js",
     "titleWords": {
       "games": 1,
-      "flood": 2,
-      "fill": 2
+      "flood": 1,
+      "fill": 1
     },
     "bodyWords": {
       "var": 56,
@@ -260423,14 +260423,14 @@
       "example": 1,
       "": 1
     },
-    "name": "flood-fill.js"
+    "name": "flood fill.js"
   },
-  "games\\fruit catch\\fruit-catch.js": {
-    "path": "games\\fruit catch\\fruit-catch.js",
+  "games\\fruit catch.js": {
+    "path": "games\\fruit catch.js",
     "titleWords": {
       "games": 1,
-      "fruit": 2,
-      "catch": 2
+      "fruit": 1,
+      "catch": 1
     },
     "bodyWords": {
       "": 2,
@@ -260805,7 +260805,7 @@
       "debug": 1,
       "new": 1
     },
-    "name": "fruit-catch.js"
+    "name": "fruit catch.js"
   },
   "games\\fruit merge\\boot.json": {
     "path": "games\\fruit merge\\boot.json",
@@ -263381,11 +263381,11 @@
     },
     "name": "mathman.js"
   },
-  "games\\minesweeper\\minesweeper.js": {
-    "path": "games\\minesweeper\\minesweeper.js",
+  "games\\minesweeper.js": {
+    "path": "games\\minesweeper.js",
     "titleWords": {
       "games": 1,
-      "minesweeper": 2
+      "minesweeper": 1
     },
     "bodyWords": {
       "class": 4,
@@ -263604,12 +263604,12 @@
     },
     "name": "minesweeper.js"
   },
-  "games\\missile command\\missile-command.js": {
-    "path": "games\\missile command\\missile-command.js",
+  "games\\missile command.js": {
+    "path": "games\\missile command.js",
     "titleWords": {
       "games": 1,
-      "missile": 2,
-      "command": 2
+      "missile": 1,
+      "command": 1
     },
     "bodyWords": {
       "": 2,
@@ -264027,7 +264027,7 @@
       "example": 1,
       "new": 1
     },
-    "name": "missile-command.js"
+    "name": "missile command.js"
   },
   "games\\my first game\\animationKeys.js": {
     "path": "games\\my first game\\animationKeys.js",
@@ -300622,11 +300622,11 @@
     },
     "name": "boot.json"
   },
-  "games\\stacker\\stacker.js": {
-    "path": "games\\stacker\\stacker.js",
+  "games\\stacker.js": {
+    "path": "games\\stacker.js",
     "titleWords": {
       "games": 1,
-      "stacker": 2
+      "stacker": 1
     },
     "bodyWords": {
       "class": 4,
@@ -303143,13 +303143,13 @@
     },
     "name": "total recall.js"
   },
-  "games\\whack a mole\\whack-a-mole.js": {
-    "path": "games\\whack a mole\\whack-a-mole.js",
+  "games\\whack a mole.js": {
+    "path": "games\\whack a mole.js",
     "titleWords": {
       "games": 1,
-      "whack": 2,
-      "a": 2,
-      "mole": 2
+      "whack": 1,
+      "a": 1,
+      "mole": 1
     },
     "bodyWords": {
       "": 2,
@@ -303513,7 +303513,7 @@
       "game": 2,
       "new": 1
     },
-    "name": "whack-a-mole.js"
+    "name": "whack a mole.js"
   },
   "games\\word hunt.js": {
     "path": "games\\word hunt.js",

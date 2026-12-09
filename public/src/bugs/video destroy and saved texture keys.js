@@ -2,8 +2,10 @@
 //  they were saved with saveTexture or saveSnapshotTexture. Before, both were left there, so each Video in a
 //  Scene leaked its texture each time the Scene ran. A key saved by a Video in one run of a Scene also threw an
 //  error in the next, on the first frame of a Video which saved under the same key, and that Video never showed.
-//  Now saveTexture logs 'Texture key already in use' for it, and the Video plays, under a key of its own.
-//  The console shows one 'Texture key already in use' error, which is expected.
+//  Now that first frame destroys the texture saved in the run before, and the Video plays under the key. With
+//  false as the new overwrite argument of saveTexture, the old texture keeps the key, 'Texture key already in use'
+//  is logged as a warning, and the Video plays under a key of its own.
+//  The console shows one 'Texture key already in use' warning, which is expected.
 
 class Example extends Phaser.Scene
 {
@@ -78,6 +80,19 @@ class Example extends Phaser.Scene
             checks.push({ label: 'the saved Video played', pass: false });
         }
 
+        //  The next run saves under the same key, without overwriting
+        const kept = this.add.video(400, 380, 'pumpkins');
+
+        kept.saveTexture('intro', true, false);
+        kept.play(true);
+
+        const keptPlayed = await this.firstFrame(kept);
+
+        checks.push({ label: 'with overwrite false, the Video played, under a key of its own', pass: keptPlayed && kept.videoTexture.key !== 'intro' });
+        checks.push({ label: 'with overwrite false, the saved texture kept its key', pass: textures.get('intro') === savedTexture && savedTexture.manager === textures });
+
+        kept.destroy();
+
         //  The next run saves under the same key
         const next = this.add.video(400, 380, 'pumpkins');
 
@@ -86,8 +101,8 @@ class Example extends Phaser.Scene
 
         const played = await this.firstFrame(next);
 
-        checks.push({ label: 'a Video saving under a key in use played, under a key of its own', pass: played && next.videoTexture.key !== 'intro' });
-        checks.push({ label: 'the saved texture kept its key', pass: textures.get('intro') === savedTexture });
+        checks.push({ label: 'a Video saving under a key in use played, under that key', pass: played && next.videoTexture.key === 'intro' && textures.get('intro') === next.videoTexture });
+        checks.push({ label: 'the texture saved in the run before was destroyed', pass: savedTexture !== null && savedTexture.manager === null });
 
         if (played)
         {

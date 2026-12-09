@@ -1,11 +1,11 @@
-//  RenderTexture.saveTexture, and TextureManager.renameTexture, which it calls, no longer give a texture a key
-//  which another texture has. They log 'Texture key already in use' to the console, and the texture which had
-//  the key keeps it. Before, the new texture took the key, and the old one was left out of the Texture Manager,
-//  holding its memory, with nothing to free it, so a Scene which saved under the same key each time it ran
-//  leaked a texture each time. Removing the old texture first frees the key, so the image shows the blue texture.
+//  RenderTexture.saveTexture, and TextureManager.renameTexture, which it calls, now destroy the texture which had
+//  the key they're given. Before, the new texture took the key, and the old one was left out of the Texture Manager,
+//  holding its memory, with nothing to free it, so a Scene which saved under the same key each time it ran leaked
+//  a texture each time. Passing false as the new overwrite argument keeps the old texture instead: nothing changes,
+//  and 'Texture key already in use' is logged as a warning. The image at the bottom should be blue.
 //  renameTexture with a key the Texture Manager doesn't have now returns false and changes nothing. Before, it
 //  renamed the __MISSING texture, and returned true.
-//  The console shows three 'Texture key already in use' errors, which are expected.
+//  The console shows two 'Texture key already in use' warnings, which are expected.
 
 class Example extends Phaser.Scene
 {
@@ -15,39 +15,31 @@ class Example extends Phaser.Scene
 
         const red = this.add.renderTexture(0, 0, 64, 64).setVisible(false).fill(0xff0000).render();
         const blue = this.add.renderTexture(0, 0, 64, 64).setVisible(false).fill(0x0000ff).render();
+        const green = this.add.renderTexture(0, 0, 64, 64).setVisible(false).fill(0x00ff00).render();
         const redTexture = red.texture;
-        const blueKey = blue.texture.key;
+        const greenKey = green.texture.key;
 
         red.saveTexture('doodle');
-        blue.saveTexture('doodle');
+
+        //  overwrite false: the red texture keeps the key
+        green.saveTexture('doodle', false);
 
         const checks = [
-            { label: 'the red texture kept the key', pass: textures.get('doodle') === redTexture },
-            { label: 'the blue texture kept its own key', pass: blue.texture.key === blueKey && textures.get(blueKey) === blue.texture },
-            { label: 'renameTexture to a key in use returned false', pass: textures.renameTexture(blueKey, 'doodle') === false }
+            { label: 'with overwrite false, the red texture kept the key', pass: textures.get('doodle') === redTexture && redTexture.manager === textures },
+            { label: 'with overwrite false, the green texture kept its own key', pass: green.texture.key === greenKey && textures.get(greenKey) === green.texture },
+            { label: 'renameTexture with overwrite false returned false', pass: textures.renameTexture(greenKey, 'doodle', false) === false }
         ];
 
         //  As a Scene which restarts does: the Render Texture which saved 'doodle' is destroyed,
-        //  and a new one saves under the same key, then is destroyed in its turn.
+        //  and a new one saves under the same key
         const count = Object.keys(textures.list).length;
 
         red.destroy();
-
-        const next = this.add.renderTexture(0, 0, 64, 64).setVisible(false).fill(0x00ff00).render();
-        const nextTexture = next.texture;
-
-        next.saveTexture('doodle');
-        next.destroy();
-
-        checks.push({ label: 'the saved red texture outlived its Render Texture, and kept the key', pass: textures.get('doodle') === redTexture && redTexture.manager === textures });
-        checks.push({ label: 'the texture of the next Render Texture went with it', pass: nextTexture.manager === null });
-        checks.push({ label: `no texture was left behind (${Object.keys(textures.list).length} of ${count})`, pass: Object.keys(textures.list).length === count });
-
-        //  Removing the old texture frees the key
-        textures.remove('doodle');
         blue.saveTexture('doodle');
 
-        checks.push({ label: 'once removed, the key could be saved again', pass: textures.get('doodle') === blue.texture });
+        checks.push({ label: 'the blue texture took the key', pass: textures.get('doodle') === blue.texture && blue.texture.key === 'doodle' });
+        checks.push({ label: 'the red texture which had the key was destroyed', pass: redTexture.manager === null });
+        checks.push({ label: `no texture was left behind (${Object.keys(textures.list).length} of ${count - 1})`, pass: Object.keys(textures.list).length === count - 1 });
 
         //  A key the Texture Manager doesn't have
         checks.push({ label: 'renameTexture of a missing key returned false', pass: textures.renameTexture('nope', 'zzz') === false });

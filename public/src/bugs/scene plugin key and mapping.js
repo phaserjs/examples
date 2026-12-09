@@ -1,7 +1,7 @@
-//  A Scene plugin from the game config should be in the Scene Systems of every Scene under its `key`, such as
-//  this.sys.scoreKeeper, and in the Scene itself under its `mapping`, such as this.scores. One with no `mapping` should
-//  be in the Scene Systems only. Before the fix, it was in the Scene Systems under its `mapping`, with the `mapping`
-//  as its `pluginKey`, and one with no `mapping` was at this.sys.null and this.null. Both Scenes run the same checks.
+//  A Scene plugin from the game config is in every Scene, and its Scene Systems, under its `mapping`, such as
+//  this.scores and this.sys.scores, with the `mapping` as its `pluginKey`, as it always was. One with no `mapping`
+//  should be in the Scene Systems under its `key`, such as this.sys.helper. Before the fix, it was at this.sys.null
+//  and this.null, so a second plugin with no `mapping` replaced the first. Both Scenes run the same checks.
 
 class ScoreKeeper extends Phaser.Plugins.ScenePlugin
 {
@@ -28,16 +28,24 @@ class Helper extends Phaser.Plugins.ScenePlugin
     }
 }
 
+class Tracker extends Phaser.Plugins.ScenePlugin
+{
+    constructor (scene, pluginManager, pluginKey)
+    {
+        super(scene, pluginManager, pluginKey);
+    }
+}
+
 const runChecks = (scene, x) =>
 {
     const name = scene.sys.settings.key;
 
     const checks = [
-        { label: `${name}: this.sys.scoreKeeper is the plugin`, pass: scene.sys.scoreKeeper instanceof ScoreKeeper },
-        { label: `${name}: this.scores is the same plugin`, pass: scene.scores === scene.sys.scoreKeeper },
-        { label: `${name}: its pluginKey is 'scoreKeeper'`, pass: scene.scores.pluginKey === 'scoreKeeper' },
-        { label: `${name}: this.sys.scores isn't set`, pass: scene.sys.scores === undefined },
-        { label: `${name}: this.sys.helper is the plugin with no mapping`, pass: scene.sys.helper instanceof Helper },
+        { label: `${name}: this.scores is the plugin`, pass: scene.scores instanceof ScoreKeeper },
+        { label: `${name}: this.sys.scores is the same plugin`, pass: scene.sys.scores === scene.scores },
+        { label: `${name}: its pluginKey is 'scores'`, pass: scene.scores.pluginKey === 'scores' },
+        { label: `${name}: this.sys.helper is a plugin with no mapping`, pass: scene.sys.helper instanceof Helper && scene.sys.helper.pluginKey === 'helper' },
+        { label: `${name}: this.sys.tracker is another one`, pass: scene.sys.tracker instanceof Tracker },
         { label: `${name}: nothing was added under 'null'`, pass: !('null' in scene) && !('null' in scene.sys) }
     ];
 
@@ -99,7 +107,8 @@ const config = {
     plugins: {
         scene: [
             { key: 'scoreKeeper', plugin: ScoreKeeper, mapping: 'scores' },
-            { key: 'helper', plugin: Helper }
+            { key: 'helper', plugin: Helper },
+            { key: 'tracker', plugin: Tracker }
         ]
     },
     scene: [ SceneA, SceneB ]

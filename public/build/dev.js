@@ -39054,18 +39054,19 @@ var PLAY_CONFIG_KEYS = [
  * configure the animation state of the given Sprite. If the `anims` property is absent,
  * the Sprite is returned unchanged.
  *
- * The `anims` value may be a string, an Animation instance, or a `PlayAnimationConfig`
+ * The `anims` value may be a string, an Animation instance, or a `SpriteAnimationConfig`
  * object. A string is the key of the animation, which is played immediately. For an object,
  * the keys of a `PlayAnimationConfig` which it has, such as `repeat`, `yoyo`, `frameRate` and
  * `startFrame`, are passed on, and those it doesn't have are taken from the animation, as
  * they are by `Sprite.play`. Each of them can be a random or function value, as other keys
  * of the configuration object can.
  *
- * The animation is played immediately, unless the object has one of these two keys:
+ * For an object, the animation is only loaded, ready to play later, unless the object has
+ * one of these two keys:
  *
+ * - `play`: `true` plays the animation immediately.
  * - `delayedPlay`: a number of milliseconds to wait before playing the animation, unless
- *   `play` is `true`, which plays it immediately.
- * - `play`: `false` only loads the animation, ready to play later, unless `delayedPlay` is set.
+ *   `play` is `true`.
  *
  * @function Phaser.GameObjects.BuildGameObjectAnimation
  * @since 3.0.0
@@ -39095,7 +39096,7 @@ var BuildGameObjectAnimation = function (sprite, config)
         //              key: string
         //              any other key of a PlayAnimationConfig
         //              play: [boolean]
-        //              delayedPlay: [float]
+        //              delayedPlay: [number]
         //           }
         //  }
 
@@ -39120,16 +39121,16 @@ var BuildGameObjectAnimation = function (sprite, config)
                 }
             }
 
-            var play = GetAdvancedValue(animConfig, 'play', null);
+            var play = GetAdvancedValue(animConfig, 'play', false);
             var delayedPlay = GetAdvancedValue(animConfig, 'delayedPlay', 0);
 
-            if (!play && delayedPlay > 0)
-            {
-                anims.playAfterDelay(playConfig, delayedPlay);
-            }
-            else if (play || play === null)
+            if (play)
             {
                 anims.play(playConfig);
+            }
+            else if (delayedPlay > 0)
+            {
+                anims.playAfterDelay(playConfig, delayedPlay);
             }
             else
             {
@@ -85162,10 +85163,11 @@ var RenderTexture = new Class({
      * rendering it, and it stays in the Texture Manager, until you remove it from there,
      * with `this.textures.remove(key)`.
      *
-     * If another texture already has the key, this texture isn't saved, and an error is
-     * logged, as the Texture Manager doesn't give one key to two textures. That includes a
-     * texture saved by a Render Texture which has since been destroyed, such as in a Scene
-     * which saves a texture each time it runs. Remove the other texture first.
+     * If another texture already has the key, such as the texture saved the last time a
+     * Scene ran, by a Render Texture which has since been destroyed, it's removed from the
+     * Texture Manager and destroyed, and this texture takes the key. Any Game Object still
+     * using the other texture can no longer render it. To keep the other texture instead,
+     * pass `false` as `overwrite`: this texture then isn't saved, and a warning is logged.
      *
      * Note that the texture is assigned a random key on creation.
      * This key will be replaced with the new key.
@@ -85176,23 +85178,26 @@ var RenderTexture = new Class({
      * @since 3.12.0
      *
      * @param {string} key - The unique key to store the texture as within the global Texture Manager.
+     * @param {boolean} [overwrite=true] - If another texture has the key, destroy it and take the key? If `false`, this texture isn't saved. Added in 4.3.0.
      *
      * @return {Phaser.Textures.DynamicTexture} The Texture that was saved.
      */
-    saveTexture: function (key)
+    saveTexture: function (key, overwrite)
     {
+        if (overwrite === undefined) { overwrite = true; }
+
         var texture = this.texture;
         var oldKey = texture.key;
         var textureManager = texture.manager;
 
         if (textureManager.exists(oldKey) && textureManager.get(oldKey) === texture)
         {
-            if (key === oldKey || textureManager.renameTexture(oldKey, key))
+            if (key === oldKey || textureManager.renameTexture(oldKey, key, overwrite))
             {
                 this._saved = true;
             }
         }
-        else if (textureManager.checkKey(key))
+        else if (textureManager.freeKey(key, overwrite))
         {
             //  The key of a texture is only changed once it is known to be free, as
             //  destroying a texture removes its key from the Texture Manager.
@@ -106405,6 +106410,18 @@ var Video = new Class({
         this._snapshotSaved = false;
 
         /**
+         * The `overwrite` argument of the last call to `saveTexture`. If the video texture
+         * is made after that call, and another texture has its key by then, this says if
+         * that texture is destroyed so this one can take the key.
+         *
+         * @name Phaser.GameObjects.Video#_overwrite
+         * @type {boolean}
+         * @private
+         * @since 4.3.0
+         */
+        this._overwrite = true;
+
+        /**
          * An internal flag holding the current state of the video lock, should document interaction be required
          * before playback can begin.
          *
@@ -107088,9 +107105,9 @@ var Video = new Class({
                 {
                     var textures = this.scene.sys.textures;
 
-                    //  The key given to `saveTexture` may have been taken since. If so,
-                    //  this logs an error, and the texture is made under a key of its own.
-                    if (!textures.checkKey(this._key))
+                    //  Another texture may have the key given to `saveTexture`. It's destroyed if
+                    //  `saveTexture` was told to overwrite, otherwise this texture gets a key of its own.
+                    if (!textures.freeKey(this._key, this._overwrite))
                     {
                         this._key = UUID();
                         this._textureSaved = false;
@@ -107621,8 +107638,10 @@ var Video = new Class({
      * Calling `saveSnapshotTexture` again will not save another copy of the same texture,
      * it will just rename the existing one.
      *
-     * If another texture already has the key, the snapshot texture isn't renamed, and an
-     * error is logged. Remove the other texture first.
+     * If another texture already has the key, it's removed from the Texture Manager and
+     * destroyed, and the snapshot texture takes the key. Any Game Object still using the
+     * other texture can no longer render it. To keep the other texture instead, pass `false`
+     * as `overwrite`: the snapshot texture then isn't saved, and a warning is logged.
      *
      * A saved snapshot texture isn't removed from the Texture Manager when this Video is
      * destroyed. Remove it with `this.textures.remove(key)` when done. A snapshot texture
@@ -107636,22 +107655,25 @@ var Video = new Class({
      * @since 3.20.0
      *
      * @param {string} key - The unique key to store the texture as within the global Texture Manager.
+     * @param {boolean} [overwrite=true] - If another texture has the key, destroy it and take the key? If `false`, the snapshot texture isn't saved. Added in 4.3.0.
      *
      * @return {Phaser.Textures.CanvasTexture} The Texture that was saved.
      */
-    saveSnapshotTexture: function (key)
+    saveSnapshotTexture: function (key, overwrite)
     {
+        if (overwrite === undefined) { overwrite = true; }
+
         var textures = this.scene.sys.textures;
         var snap = this.snapshotTexture;
 
         if (snap)
         {
-            if (key === snap.key || textures.renameTexture(snap.key, key))
+            if (key === snap.key || textures.renameTexture(snap.key, key, overwrite))
             {
                 this._snapshotSaved = true;
             }
         }
-        else
+        else if (textures.freeKey(key, overwrite))
         {
             snap = textures.createCanvas(key, this.width, this.height);
 
@@ -108495,8 +108517,13 @@ var Video = new Class({
      *
      * Calling `saveTexture` again will not save another copy of the same texture, it will just rename the existing one.
      *
-     * If another texture already has the key, this texture doesn't take it, an error is
-     * logged, and this method returns `false`. Remove the other texture first.
+     * If another texture already has the key, such as the texture saved the last time a
+     * Scene ran, by a Video which has since been destroyed, it's removed from the Texture
+     * Manager and destroyed, and this texture takes the key. If this Video has no texture
+     * yet, that happens when it makes one, on its first frame. Any Game Object still using
+     * the other texture can no longer render it. To keep the other texture instead, pass
+     * `false` as `overwrite`: this texture then doesn't take the key, a warning is logged,
+     * and this method returns `false`.
      *
      * A saved texture isn't removed from the Texture Manager when this Video is destroyed,
      * though it no longer updates. Remove it with `this.textures.remove(key)` when done.
@@ -108514,32 +108541,35 @@ var Video = new Class({
      *
      * @param {string} key - The unique key to store the texture as within the global Texture Manager.
      * @param {boolean} [flipY=true] - Should the WebGL Texture set `UNPACK_MULTIPLY_FLIP_Y` during upload?
+     * @param {boolean} [overwrite=true] - If another texture has the key, destroy it and take the key? If `false`, this texture doesn't take the key. Added in 4.3.0.
      *
      * @return {boolean} Returns `true` if the texture is available immediately, otherwise returns `false` and you should listen for the `VIDEO_TEXTURE` event.
      */
-    saveTexture: function (key, flipY)
+    saveTexture: function (key, flipY, overwrite)
     {
         if (flipY === undefined) { flipY = true; }
+        if (overwrite === undefined) { overwrite = true; }
 
         var textures = this.scene.sys.textures;
 
         if (this.videoTexture)
         {
-            if (key !== this._key && !textures.renameTexture(this._key, key))
+            if (key !== this._key && !textures.renameTexture(this._key, key, overwrite))
             {
                 return false;
             }
 
             this.videoTextureSource.setFlipY(flipY);
         }
-        else if (key !== this._key && !textures.checkKey(key))
+        else if (key !== this._key && !overwrite && !textures.freeKey(key, false))
         {
-            //  The texture would be made with this key, which another texture has.
+            //  The texture would be made with this key, which another texture has
             return false;
         }
 
         this._key = key;
         this._textureSaved = true;
+        this._overwrite = overwrite;
         this.glFlipY = flipY;
 
         return (this.videoTexture) ? true : false;
@@ -161766,7 +161796,7 @@ var IsPlainObject = __webpack_require__(/*! ../../utils/object/IsPlainObject */ 
  * @param {Phaser.Loader.LoaderPlugin} loader - A reference to the Loader that is responsible for this file.
  * @param {(string|Phaser.Types.Loader.FileTypes.ScenePluginFileConfig)} key - The key to use for this file, or a file configuration object.
  * @param {string} [url] - The absolute or relative URL to load this file from. If undefined or `null` it will be set to `<key>.js`, i.e. if `key` was "alien" then the URL will be "alien.js".
- * @param {string} [systemKey] - If this plugin is to be added to Scene.Systems, this is the property key for it.
+ * @param {string} [systemKey] - The property key for this plugin in the Scene Systems of the Scene which loads it. Scenes started after that have it there under the `sceneKey`, or under this key if there is no `sceneKey`.
  * @param {string} [sceneKey] - If this plugin is to be added to the Scene, this is the property key for it.
  * @param {Phaser.Types.Loader.XHRSettingsObject} [xhrSettings] - Extra XHR Settings specifically for this file.
  */
@@ -161918,7 +161948,7 @@ var ScenePluginFile = new Class({
  *
  * @param {(string|Phaser.Types.Loader.FileTypes.ScenePluginFileConfig|Phaser.Types.Loader.FileTypes.ScenePluginFileConfig[])} key - The key to use for this file, or a file configuration object, or array of them.
  * @param {(string|function)} [url] - The absolute or relative URL to load this file from. If undefined or `null` it will be set to `<key>.js`, i.e. if `key` was "alien" then the URL will be "alien.js". Or, set to a plugin function.
- * @param {string} [systemKey] - If this plugin is to be added to Scene.Systems, this is the property key for it.
+ * @param {string} [systemKey] - The property key for this plugin in the Scene Systems of the Scene which loads it. Scenes started after that have it there under the `sceneKey`, or under this key if there is no `sceneKey`.
  * @param {string} [sceneKey] - If this plugin is to be added to the Scene, this is the property key for it.
  * @param {Phaser.Types.Loader.XHRSettingsObject} [xhrSettings] - An XHR Settings configuration object. Used in replacement of the Loaders default XHR Settings.
  *
@@ -210316,8 +210346,9 @@ var PluginManager = new Class({
 
                 var mapKey = source.mapping;
 
-                //  A custom Scene plugin goes into the Scene Systems under its key, as `installScenePlugin` puts it, and a core one under its mapping
-                var sysKey = (source.custom) ? pluginKey : mapKey;
+                //  A Scene plugin goes into the Scene Systems under its mapping. A custom one
+                //  with no mapping goes in under its key, as it has nothing else to go under.
+                var sysKey = (mapKey) ? mapKey : pluginKey;
 
                 var plugin = new source.plugin(scene, this, sysKey);
 
@@ -210382,17 +210413,20 @@ var PluginManager = new Class({
      * to the given Scene as well. A Scene Plugin added to the manager in this way
      * will be automatically installed into all new Scenes using the key and mapping given.
      *
-     * The `key` property is what the plugin is injected into Scene.Systems as.
-     * The `mapping` property is optional, and if specified is what the plugin is installed into
-     * the Scene as. For example:
+     * The `mapping` is what the plugin is installed into each new Scene, and its Scene Systems, as.
+     * A plugin with no `mapping` is installed into the Scene Systems of each new Scene under its `key`,
+     * and not into the Scene itself. For example:
      *
      * ```javascript
      * this.plugins.installScenePlugin('powerupsPlugin', pluginCode, 'powerups');
      *
-     * // and from within the scene:
-     * this.sys.powerupsPlugin; // key value
+     * // and from within a new scene:
      * this.powerups; // mapping value
+     * this.sys.powerups; // mapping value
      * ```
+     *
+     * The Scene given as `addToScene` has the plugin in its Scene Systems under its `key`
+     * instead, as in `this.sys.powerupsPlugin`, and in the Scene under its `mapping`, if it has one.
      *
      * This method is called automatically by Phaser if you install your plugins using either the
      * Game Configuration object, or by preloading them via the Loader.
@@ -210400,9 +210434,9 @@ var PluginManager = new Class({
      * @method Phaser.Plugins.PluginManager#installScenePlugin
      * @since 3.8.0
      *
-     * @param {string} key - The property key that will be used to add this plugin to Scene.Systems.
+     * @param {string} key - The unique handle given to this plugin within the Plugin Manager. The plugin is added to the Scene Systems of the `addToScene` Scene under this key, and to those of new Scenes if it has no `mapping`.
      * @param {function} plugin - The plugin code. This should be the non-instantiated version.
-     * @param {string} [mapping] - If this plugin is injected into the Phaser.Scene class, this is the property key to use.
+     * @param {string} [mapping] - The property key used to add this plugin to each new Scene, and to its Scene Systems.
      * @param {Phaser.Scene} [addToScene] - Optionally automatically add this plugin to the given Scene.
      * @param {boolean} [fromLoader=false] - Is this being called by the Loader?
      */
@@ -268957,35 +268991,86 @@ var TextureManager = new Class({
      * Game Objects are linked to Textures by a reference to the Texture object, so
      * all existing references will be retained.
      *
-     * If another Texture already has the new key, the Texture isn't renamed, and an
-     * error is logged, as the methods which add a Texture do. To give the key to this
-     * Texture, remove the other one first, with `remove`.
+     * If another Texture already has the new key, and `overwrite` is `true`, which it is by
+     * default, that Texture is removed from the Texture Manager and destroyed, so the key can
+     * be given to this one. Any Game Object still using the destroyed Texture can no longer
+     * render it. If `overwrite` is `false`, the Texture isn't renamed, and a warning is logged.
      *
      * @method Phaser.Textures.TextureManager#renameTexture
      * @since 3.12.0
      *
      * @param {string} currentKey - The current string-based key of the Texture you wish to rename.
      * @param {string} newKey - The new unique string-based key to use for the Texture.
+     * @param {boolean} [overwrite=true] - If another Texture has the new key, destroy it and take the key? If `false`, the Texture isn't renamed. Added in 4.3.0.
      *
      * @return {boolean} `true` if the Texture key was successfully renamed, otherwise `false`.
      */
-    renameTexture: function (currentKey, newKey)
+    renameTexture: function (currentKey, newKey, overwrite)
     {
+        if (overwrite === undefined) { overwrite = true; }
+
         //  Not `get`, which returns the `__MISSING` texture for a key it doesn't have.
         var texture = (this.exists(currentKey)) ? this.list[currentKey] : null;
 
-        if (texture && currentKey !== newKey && this.checkKey(newKey))
+        if (!texture || currentKey === newKey || !this.freeKey(newKey, overwrite))
         {
-            texture.key = newKey;
+            return false;
+        }
 
-            this.list[newKey] = texture;
+        texture.key = newKey;
 
-            delete this.list[currentKey];
+        this.list[newKey] = texture;
 
+        delete this.list[currentKey];
+
+        return true;
+    },
+
+    /**
+     * Makes the given key free for a Texture to be saved under, such as by `renameTexture`,
+     * or the `saveTexture` method of a Render Texture or Video.
+     *
+     * If no Texture has the key, it's free. If a Texture has it, and `overwrite` is `true`,
+     * that Texture is removed from the Texture Manager and destroyed, so the key is free.
+     * If `overwrite` is `false`, a warning is logged, and the key isn't free. A key which
+     * isn't a string, or is empty, is never free.
+     *
+     * @method Phaser.Textures.TextureManager#freeKey
+     * @since 4.3.0
+     *
+     * @param {string} key - The key to free.
+     * @param {boolean} [overwrite=true] - Destroy the Texture which has the key, if there is one?
+     *
+     * @return {boolean} `true` if no Texture has the key now, otherwise `false`.
+     */
+    freeKey: function (key, overwrite)
+    {
+        if (overwrite === undefined) { overwrite = true; }
+
+        if (!key || typeof key !== 'string')
+        {
+            return false;
+        }
+
+        if (!this.exists(key))
+        {
             return true;
         }
 
-        return false;
+        if (!overwrite)
+        {
+            if (!this.silentWarnings)
+            {
+                console.warn('Texture key already in use: ' + key);
+            }
+
+            return false;
+        }
+
+        //  Destroy the Texture which has the key, so it isn't left out of the list, holding its memory
+        this.remove(key);
+
+        return !this.exists(key);
     },
 
     /**

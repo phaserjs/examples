@@ -33,7 +33,7 @@ export class Show extends Phaser.Scene
         this.load.font(FONT.mono, 'fonts/jetbrains-mono-500.woff2', 'woff2');
         this.load.font(FONT.monoBold, 'fonts/jetbrains-mono-800.woff2', 'woff2');
 
-        this.load.image('logo', 'assets/img/logo.webp');
+        this.load.image('logo', [ 'assets/img/logo.webp', 'assets/img/logo-n.webp' ]);
         this.load.image('dude-tools', 'assets/img/dude-tools.webp');
         this.load.image('dude-rocket', 'assets/img/dude-rocket.webp');
         this.load.image('dude-wave', 'assets/img/dude-wave.webp');

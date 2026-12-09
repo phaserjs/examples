@@ -56,7 +56,7 @@ is the audio clock, so the picture can't drift from the music.
 | Bars | Act | What it shows |
 | --- | --- | --- |
 | before | `acts/Gate.js` | The launch pad, and the button. A Sky with stars, and shapes drawn with signed distance fields. |
-| 0 to 21 | `acts/Boot.js` | The show types its own code: a game, a Sky, copper bars, the logo, the shapes and the quad each is drawn in, a World3D, 700 cubes. |
+| 0 to 21 | `acts/Boot.js` | The show types its own code: a game, a Sky, the logo in the dark, lit by three moving lights from its normal map (one follows the pointer), the shapes and the quad each is drawn in, a World3D, 700 cubes. |
 | 21 to 48 | `acts/Flyby.js` | The drop. A flight around a castle in a lake of lava (`world/Castle.js`): tiled lights, shadows, normal maps, glow, particles, a rocket built from lathes. |
 | 48 to 63 | `acts/Numbers.js` | What got faster, each number with the thing it measures running behind it: 2000 Arcade bodies, 1000 stroked circles, 4000 lit Images under 12 lights. |
 | 63 to 69 | `acts/Thanks.js` | The quiet passage. The Earth at night, and a thank you to everyone who has used Phaser. |
@@ -81,6 +81,8 @@ them into `assets/`.
 - The sky, the Earth, the textures and their normal maps, the sound effects, and two of the pictures
   of the Phaser character (in his rocket, and waving) were generated. The other two pictures of him,
   and the logo, are from the phaser.io site.
+- The logo's normal map, `assets/img/logo-n.webp`, is made from the logo by `node tools/logo-normal.mjs`:
+  its height is how solid and how light each pixel is, softened. Run it again if the logo changes.
 - The flares are from the Phaser examples.
 - The fonts are Unbounded and JetBrains Mono, both under the SIL Open Font License, from the
   `@fontsource` packages.

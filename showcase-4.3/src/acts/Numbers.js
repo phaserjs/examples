@@ -316,11 +316,17 @@ export class Numbers extends Act
             this.scrim.setVisible(false);
             this.countStart = show.now;
 
-            this.counts = [ [ 86, 'FIXES', COLORS.pink ], [ 32, 'NEW FEATURES', COLORS.cyan ], [ 32, 'CHANGES', COLORS.gold ] ].map(([ total, text, color ], i) =>
+            this.counts = [ [ 174, 'FIXES', COLORS.pink ], [ 32, 'NEW FEATURES', COLORS.cyan ], [ 34, 'CHANGES', COLORS.gold ] ].map(([ total, text, color ], i) =>
             {
                 const y = 300 + i * 240;
-                const number = display(scene, 110, y, '0', 210, [ '#ffffff', hex(color) ]).setOrigin(0, 0.5).setDepth(10);
-                const line = scene.add.text(520, y + 14, text, { fontFamily: FONT.display, fontSize: 84, color: '#ffffff', padding: { x: 6, y: 6 } }).setOrigin(0, 0.5).setDepth(10);
+                const number = display(scene, 110, y, String(total), 210, [ '#ffffff', hex(color) ]).setOrigin(0, 0.5).setDepth(10);
+
+                //  Each line sits just past its number at its full count, which can be three digits.
+                const lineX = number.x + number.width + 10;
+
+                number.setText('0');
+
+                const line = scene.add.text(lineX, y + 14, text, { fontFamily: FONT.display, fontSize: 84, color: '#ffffff', padding: { x: 6, y: 6 } }).setOrigin(0, 0.5).setDepth(10);
 
                 layer.add([ number, line ]);
                 this.items.push(number, line);

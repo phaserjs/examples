@@ -4,10 +4,14 @@ import { Orchestra } from '../Orchestra.js';
 import { display, label, slam, fadeOut } from '../ui.js';
 
 const CUBES = 700;
+
+//  Where the logo is while the lights light it, and the colors of the lights.
+const LIT_Y = 530;
+const SPOT_COLORS = [ COLORS.cyan, COLORS.pink, COLORS.gold ];
 const PALETTE = [ COLORS.cyan, COLORS.pink, COLORS.gold, COLORS.purple, COLORS.blue, 0xffffff ];
 
 //  The build of the track, 21 bars: the show writes itself, a line of code at a time.
-//  A game boots, then a Sky, the logo, a circle, a machine of shapes, and at last a World3D.
+//  A game boots, then a Sky, the logo lit by moving lights, a circle, a machine of shapes, and at last a World3D.
 export class Boot extends Act
 {
     build ()
@@ -65,6 +69,15 @@ export class Boot extends Act
 
         this.world = world;
         this.layer.add(world);
+
+        //  The lights which light the logo, from its normal map. They are the Scene's, so they are
+        //  kept hidden until they are needed. The last of them follows the pointer.
+        this.spots = SPOT_COLORS.map(color =>
+            scene.lights.addLight(W / 2, 430, 420, color, 3.4, 45).setVisible(false));
+
+        //  A lit logo, so its shader is ready when the logo is lit. It isn't in the layer, which is
+        //  emptied each time the act ends.
+        this.warmLogo = scene.add.image(W / 2, 430, 'logo').setLighting(true).setVisible(false);
     }
 
     warm (on)
@@ -72,6 +85,8 @@ export class Boot extends Act
         this.layer.setVisible(on);
         this.world.setVisible(on);
         this.cube.setVisible(on);
+        this.warmLogo.setVisible(on);
+        this.spots.forEach(spot => spot.setVisible(on));
     }
 
     enter ()
@@ -84,12 +99,10 @@ export class Boot extends Act
         show.post.fade = 0;
         show.code.show();
 
-        //  The Sky, which drops in a band at a time, and a second one for the copper bars.
+        //  The Sky, which drops in a band at a time.
         this.sky = scene.add.sky('sunset').setBandHeight(20).setVisible(false);
         this.stars = this.sky.addStars({ count: 800, layers: 4, size: 3, farSize: 1, speedX: -14, farAlpha: 0.3, farColor: 0xa8d8ff });
-        this.copper = scene.add.sky({ colors: 'rainbow', bandHeight: 12, gradientHeight: 900, repeat: true, scrollSpeed: 520 }).setAlpha(0).setVisible(false);
-        layer.add([ this.sky, this.copper ]);
-        layer.sendToBack(this.copper);
+        layer.add(this.sky);
         layer.sendToBack(this.sky);
 
         this.orchestra = new Orchestra(scene).setPosition(W / 2, H / 2 - 20);
@@ -108,8 +121,17 @@ export class Boot extends Act
         layer.add(this.quadLabels);
         layer.add(this.quadNote);
 
-        this.logo = scene.add.image(W / 2, 430, 'logo').setScale(1.3).setVisible(false);
+        this.logo = scene.add.image(W / 2, 430, 'logo').setScale(1.3).setLighting(true).setVisible(false);
         layer.add(this.logo);
+
+        //  A flare where each light is, so you can see what is lighting the logo.
+        this.flares = SPOT_COLORS.map(color => scene.add.image(0, 0, 'flares', 'white').setTint(color).setBlendMode('ADD').setScale(0.6).setVisible(false));
+        layer.add(this.flares);
+
+        //  The ambient light of the Scene is dimmed while the logo is lit, and put back after.
+        const ambient = scene.lights.ambientColor;
+
+        this.ambient = [ ambient.r, ambient.g, ambient.b ];
 
         this.stat = label(scene, W - 88, 88, '', 22, '#ffffff', FONT.mono).setOrigin(1, 0.5).setAlpha(0.7);
         layer.add(this.stat);
@@ -151,24 +173,31 @@ export class Boot extends Act
             show.caption.set('SKY', 'The raster bars of the 16-bit days, in one Game Object', { color: COLORS.gold });
         });
 
+        //  Bar 7: the logo, in the dark, lit only by three moving lights and its normal map.
+        this.at(5.8, () => this.type('this.add.image(960, 430, \'phaser4\').setLighting(true);', 5.8, 6.9));
+
         this.at(7, () =>
         {
-            this.copper.setVisible(true);
-            scene.tweens.add({ targets: this.copper, alpha: 0.9, duration: 300 });
-            show.caption.set('COPPER BARS', 'Yes, they scroll', { color: COLORS.pink });
+            scene.lights.setAmbientColor(0x0a0814);
+            this.spots.forEach(spot => spot.setVisible(true));
+
+            //  Lower and smaller than where it lands, to clear the caption.
+            this.logo.setPosition(W / 2, LIT_Y).setScale(1.1).setVisible(true);
+            show.caption.set('LIGHTS', 'Normal maps and real-time lights, on any sprite', { color: COLORS.pink });
             show.post.kick(0.3);
         });
 
-        //  Bar 9: the logo.
-        this.at(7.6, () => this.type('this.add.image(960, 430, \'phaser4\');', 7.6, 8.9));
+        this.at(7.6, () => this.type('this.lights.addLight(pointer.x, pointer.y, 420, 0xffc94d);', 7.6, 8.9));
 
+        //  Bar 9: the lights come up, and the logo lands.
         this.at(9, () =>
         {
             show.post.hit(0.8);
             show.caption.clear();
             scene.cameras.main.shake(260, 0.012);
-            scene.tweens.add({ targets: this.copper, alpha: 0, duration: 700 });
-            slam(scene, this.logo.setVisible(true), 200, 3);
+            this.lightsOff();
+            this.logo.setLighting(false).setPosition(W / 2, 430).setScale(1.3 * 1.25);
+            scene.tweens.add({ targets: this.logo, scale: 1.3, duration: 200, ease: 'Expo.easeIn' });
             show.sfx('whoosh', { volume: 0.4 });
         });
 
@@ -242,14 +271,43 @@ export class Boot extends Act
         const time = show.now;
         const pulse = show.pulse;
 
-        //  The Sky comes down like a blind, a band at a time.
+        //  The Sky comes down like a blind, a band at a time. It dims while the logo is lit.
         if (this.sky.visible)
         {
             const drop = Math.ceil(easeOut(span(bar, 5, 5.9)) * 54) / 54;
+            const dim = (bar < 9) ? easeOut(span(bar, 7, 7.25)) * 0.72 : 0;
 
             this.sky.setScale(1, Math.max(0.02, drop));
-            this.sky.setAlpha(1 - span(bar, 17.5, 20) * 0.75);
+            this.sky.setAlpha((1 - span(bar, 17.5, 20) * 0.75) * (1 - dim));
             this.stars.speedX = -14 - span(bar, 17, 21) * 300;
+        }
+
+        //  The lights swing in from either side, then circle the logo. The gold one leans to the pointer.
+        if (this.spots[0].visible && this.logo.visible)
+        {
+            const come = easeOut(span(bar, 7, 7.6));
+
+            this.spots.forEach((spot, i) =>
+            {
+                const angle = time * (1.5 + i * 0.35) + i * 2.1;
+                const x = W / 2 + Math.cos(angle) * 600 * come + (1 - come) * (i % 2 ? 1500 : -1500);
+                const y = LIT_Y + Math.sin(angle * 1.3) * 190 * come;
+
+                if (i === 2)
+                {
+                    spot.x = x + show.pointer.x * 520;
+                    spot.y = y + show.pointer.y * 300;
+                }
+                else
+                {
+                    spot.x = x;
+                    spot.y = y;
+                }
+
+                spot.intensity = 3.4 * come;
+
+                this.flares[i].setPosition(spot.x, spot.y).setVisible(true).setScale(0.85 + pulse * 0.15);
+            });
         }
 
         //  The logo swells on the beat.
@@ -365,10 +423,27 @@ export class Boot extends Act
         }
     }
 
+    //  Hides the logo's lights, and gives the Scene back its ambient light.
+    lightsOff ()
+    {
+        this.spots.forEach(spot => spot.setVisible(false));
+
+        if (this.flares)
+        {
+            this.flares.forEach(flare => flare.setVisible(false));
+        }
+
+        if (this.ambient)
+        {
+            this.scene.lights.ambientColor.set(this.ambient[0], this.ambient[1], this.ambient[2]);
+        }
+    }
+
     exit ()
     {
         const show = this.show;
 
+        this.lightsOff();
         show.post.lens = 1;
         show.post.scan = 0;
         show.caption.clear();

@@ -10741,6 +10741,11 @@
           "birthtimeMs": 1559573979653.975
         },
         {
+          "path": "src\\games\\blockade.js",
+          "name": "blockade.js",
+          "birthtimeMs": 1796837293026.854
+        },
+        {
           "path": "src\\games\\breakout",
           "name": "breakout",
           "children": [
@@ -10832,9 +10837,19 @@
           "birthtimeMs": 1681468686488.7283
         },
         {
+          "path": "src\\games\\chiseler.js",
+          "name": "chiseler.js",
+          "birthtimeMs": 1796837617745.6458
+        },
+        {
           "path": "src\\games\\city bomb.js",
           "name": "city bomb.js",
           "birthtimeMs": 1796833191826.5176
+        },
+        {
+          "path": "src\\games\\closeout.js",
+          "name": "closeout.js",
+          "birthtimeMs": 1796837617755.406
         },
         {
           "path": "src\\games\\coin clicker",
@@ -11168,9 +11183,24 @@
           "birthtimeMs": 1796833191815.935
         },
         {
+          "path": "src\\games\\hidden maze.js",
+          "name": "hidden maze.js",
+          "birthtimeMs": 1796837117778.9985
+        },
+        {
+          "path": "src\\games\\high card slice.js",
+          "name": "high card slice.js",
+          "birthtimeMs": 1796837117754.184
+        },
+        {
           "path": "src\\games\\lunar landing.js",
           "name": "lunar landing.js",
           "birthtimeMs": 1796833061148.0366
+        },
+        {
+          "path": "src\\games\\mastermaze.js",
+          "name": "mastermaze.js",
+          "birthtimeMs": 1796837117763.5854
         },
         {
           "path": "src\\games\\match 3",
@@ -11223,6 +11253,11 @@
             }
           ],
           "birthtimeMs": 1796312760037.1094
+        },
+        {
+          "path": "src\\games\\mathman.js",
+          "name": "mathman.js",
+          "birthtimeMs": 1796837412389.7473
         },
         {
           "path": "src\\games\\minesweeper",
@@ -11472,6 +11507,16 @@
           "birthtimeMs": 1796312760038.6377
         },
         {
+          "path": "src\\games\\pick up sticks.js",
+          "name": "pick up sticks.js",
+          "birthtimeMs": 1796837293052.673
+        },
+        {
+          "path": "src\\games\\poker solitaire.js",
+          "name": "poker solitaire.js",
+          "birthtimeMs": 1796837293060.8528
+        },
+        {
           "path": "src\\games\\reaction timer.js",
           "name": "reaction timer.js",
           "birthtimeMs": 1796833316881.0737
@@ -11485,6 +11530,16 @@
           "path": "src\\games\\safe cracker.js",
           "name": "safe cracker.js",
           "birthtimeMs": 1796833061164.8445
+        },
+        {
+          "path": "src\\games\\shoot.js",
+          "name": "shoot.js",
+          "birthtimeMs": 1796837617783.927
+        },
+        {
+          "path": "src\\games\\ski jumps.js",
+          "name": "ski jumps.js",
+          "birthtimeMs": 1796838501458.337
         },
         {
           "path": "src\\games\\ski run.js",
@@ -11774,9 +11829,24 @@
           "birthtimeMs": 1599657883915.9219
         },
         {
+          "path": "src\\games\\tag.js",
+          "name": "tag.js",
+          "birthtimeMs": 1796837117771.338
+        },
+        {
           "path": "src\\games\\tank battle.js",
           "name": "tank battle.js",
           "birthtimeMs": 1796833061180.8896
+        },
+        {
+          "path": "src\\games\\tank duel.js",
+          "name": "tank duel.js",
+          "birthtimeMs": 1796837293044.5227
+        },
+        {
+          "path": "src\\games\\thunderbird.js",
+          "name": "thunderbird.js",
+          "birthtimeMs": 1796837617774.3806
         },
         {
           "path": "src\\games\\tom",
@@ -11831,6 +11901,11 @@
           "birthtimeMs": 1681468686495.7288
         },
         {
+          "path": "src\\games\\total recall.js",
+          "name": "total recall.js",
+          "birthtimeMs": 1796837412413.6108
+        },
+        {
           "path": "src\\games\\whack a mole",
           "name": "whack a mole",
           "children": [
@@ -11841,6 +11916,11 @@
             }
           ],
           "birthtimeMs": 1796312760045.3918
+        },
+        {
+          "path": "src\\games\\word hunt.js",
+          "name": "word hunt.js",
+          "birthtimeMs": 1796837412399.7837
         }
       ],
       "birthtimeMs": 1497629602186.988

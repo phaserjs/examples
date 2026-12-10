@@ -29,14 +29,6 @@ class Menu extends Phaser.Scene
             this.scene.start('demo', { id: 2, image: 'babar-pym-wait.png' });
 
         }, this);
-
-        this.events.on('shutdown', this.shutdown, this);
-    }
-
-    shutdown ()
-    {
-        //  We need to clear keyboard events, or they'll stack up when the Menu is re-run
-        this.input.keyboard.shutdown();
     }
 }
 

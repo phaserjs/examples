@@ -167,7 +167,7 @@ export class Thanks extends Act
 
         this.world.setVisible(false);
         this.layer.remove(this.world);
-        this.layer.removeAll(true);
+        this.layer.removeAll();
         this.layer.add(this.world);
     }
 }

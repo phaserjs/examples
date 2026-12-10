@@ -226,7 +226,7 @@ export class Gate extends Act
     {
         if (this.layer)
         {
-            this.layer.removeAll(true);
+            this.layer.removeAll();
             this.layer.destroy();
             this.layer = null;
         }

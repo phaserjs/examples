@@ -111,6 +111,6 @@ export class End extends Act
 
     exit ()
     {
-        this.layer.removeAll(true);
+        this.layer.removeAll();
     }
 }

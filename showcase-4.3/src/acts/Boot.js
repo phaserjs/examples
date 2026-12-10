@@ -451,7 +451,7 @@ export class Boot extends Act
         this.world.setVisible(false);
         this.layer.remove(this.world);
         this.orchestra.destroy();
-        this.layer.removeAll(true);
+        this.layer.removeAll();
         this.layer.add(this.world);
         this.swarmStart = undefined;
     }

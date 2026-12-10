@@ -321,7 +321,7 @@ export class Flyby extends Act
         this.castle.setVisible(false);
         this.layer.remove(this.castle.sky.shader);
         this.layer.remove(this.castle.world);
-        this.layer.removeAll(true);
+        this.layer.removeAll();
         this.castle.addTo(this.layer);
     }
 }

@@ -290,7 +290,7 @@ export class Lap extends Act
 
         this.scroller.hide();
         this.orchestra.destroy();
-        this.layer.removeAll(true);
+        this.layer.removeAll();
         this.current = null;
         this.kicker = null;
 

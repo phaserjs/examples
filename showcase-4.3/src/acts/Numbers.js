@@ -316,7 +316,7 @@ export class Numbers extends Act
             this.scrim.setVisible(false);
             this.countStart = show.now;
 
-            this.counts = [ [ 174, 'FIXES', COLORS.pink ], [ 32, 'NEW FEATURES', COLORS.cyan ], [ 34, 'CHANGES', COLORS.gold ] ].map(([ total, text, color ], i) =>
+            this.counts = [ [ 175, 'FIXES', COLORS.pink ], [ 32, 'NEW FEATURES', COLORS.cyan ], [ 34, 'CHANGES', COLORS.gold ] ].map(([ total, text, color ], i) =>
             {
                 const y = 300 + i * 240;
                 const number = display(scene, 110, y, String(total), 210, [ '#ffffff', hex(color) ]).setOrigin(0, 0.5).setDepth(10);
@@ -441,7 +441,7 @@ export class Numbers extends Act
         this.endSegment();
 
         this.orchestra.destroy();
-        this.layer.removeAll(true);
+        this.layer.removeAll();
 
         this.emitter = null;
         this.show.code.hide();

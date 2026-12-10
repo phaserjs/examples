@@ -1,5 +1,10 @@
-class InputPanel extends Phaser.Scene {
+//  A retro highscore name entry, as three Scenes: a Starfield behind everything, the Highscore table,
+//  and an InputPanel that the table launches. Pick letters with the mouse, the cursor keys (then Enter
+//  or Space), or by typing them. RUB deletes a letter and END submits the name. The panel never touches
+//  the table: it emits 'updateName' and 'submitName', and the Highscore Scene listens for them.
 
+class InputPanel extends Phaser.Scene
+{
     constructor ()
     {
         super({ key: 'InputPanel', active: false });
@@ -19,9 +24,16 @@ class InputPanel extends Phaser.Scene {
         this.charLimit = 3;
     }
 
+    init ()
+    {
+        //  The same Scene instance is used every time it's launched, so reset what it holds
+        this.cursor.set(0, 0);
+        this.name = '';
+    }
+
     create ()
     {
-        let text = this.add.bitmapText(130, 50, 'arcade', 'ABCDEFGHIJ\n\nKLMNOPQRST\n\nUVWXYZ.-');
+        const text = this.add.bitmapText(130, 50, 'arcade', 'ABCDEFGHIJ\n\nKLMNOPQRST\n\nUVWXYZ.-');
 
         text.setLetterSpacing(20);
         text.setInteractive();
@@ -32,6 +44,9 @@ class InputPanel extends Phaser.Scene {
         this.block = this.add.image(text.x - 10, text.y - 2, 'block').setOrigin(0);
 
         this.text = text;
+
+        //  Stop the arrow keys and space from scrolling the web page the game is in
+        this.input.keyboard.addCapture('LEFT,RIGHT,UP,DOWN,SPACE');
 
         this.input.keyboard.on('keyup-LEFT', this.moveLeft, this);
         this.input.keyboard.on('keyup-RIGHT', this.moveRight, this);
@@ -56,9 +71,8 @@ class InputPanel extends Phaser.Scene {
 
     moveBlock (pointer, x, y)
     {
-        let cx = Phaser.Math.Snap.Floor(x, 52, 0, true);
-        let cy = Phaser.Math.Snap.Floor(y, 64, 0, true);
-        let char = this.chars[cy][cx];
+        const cx = Phaser.Math.Clamp(Phaser.Math.Snap.Floor(x, 52, 0, true), 0, 9);
+        const cy = Phaser.Math.Clamp(Phaser.Math.Snap.Floor(y, 64, 0, true), 0, 2);
 
         this.cursor.set(cx, cy);
 
@@ -124,31 +138,31 @@ class InputPanel extends Phaser.Scene {
 
     anyKey (event)
     {
-        //  Only allow A-Z . and -
+        //  Only allow A-Z . and -, plus Backspace and Delete to rub out a letter
 
-        let code = event.keyCode;
+        const key = event.key.toUpperCase();
 
-        if (code === Phaser.Input.Keyboard.KeyCodes.PERIOD)
+        if (key === '.')
         {
             this.cursor.set(6, 2);
             this.pressKey();
         }
-        else if (code === Phaser.Input.Keyboard.KeyCodes.MINUS)
+        else if (key === '-')
         {
             this.cursor.set(7, 2);
             this.pressKey();
         }
-        else if (code === Phaser.Input.Keyboard.KeyCodes.BACKSPACE || code === Phaser.Input.Keyboard.KeyCodes.DELETE)
+        else if (key === 'BACKSPACE' || key === 'DELETE')
         {
             this.cursor.set(8, 2);
             this.pressKey();
         }
-        else if (code >= Phaser.Input.Keyboard.KeyCodes.A && code <= Phaser.Input.Keyboard.KeyCodes.Z)
+        else if (key.length === 1 && key >= 'A' && key <= 'Z')
         {
-            code -= 65;
+            const code = key.charCodeAt(0) - 65;
 
-            let y = Math.floor(code / 10);
-            let x = code - (y * 10);
+            const y = Math.floor(code / 10);
+            const x = code - (y * 10);
 
             this.cursor.set(x, y);
             this.pressKey();
@@ -157,42 +171,49 @@ class InputPanel extends Phaser.Scene {
 
     pressKey ()
     {
-        let x = this.cursor.x;
-        let y = this.cursor.y;
-        let nameLength = this.name.length;
+        const x = this.cursor.x;
+        const y = this.cursor.y;
+        const char = this.chars[y][x];
+        const nameLength = this.name.length;
 
         this.block.x = this.text.x - 10 + (x * 52);
         this.block.y = this.text.y - 2 + (y * 64);
 
-        if (x === 9 && y === 2 && nameLength > 0)
+        if (char === '>')
         {
-            //  Submit
-            this.events.emit('submitName', this.name);
+            //  END: submit the name, if there is one
+            if (nameLength > 0)
+            {
+                this.events.emit('submitName', this.name);
+            }
         }
-        else if (x === 8 && y === 2 && nameLength > 0)
+        else if (char === '<')
         {
-            //  Rub
-            this.name = this.name.substr(0, nameLength - 1);
+            //  RUB: delete the last letter
+            if (nameLength > 0)
+            {
+                this.name = this.name.slice(0, -1);
 
-            this.events.emit('updateName', this.name);
+                this.events.emit('updateName', this.name);
+            }
         }
-        else if (this.name.length < this.charLimit)
+        else if (nameLength < this.charLimit)
         {
-            //  Add
-            this.name = this.name.concat(this.chars[y][x]);
+            //  Add the letter
+            this.name += char;
 
             this.events.emit('updateName', this.name);
         }
     }
 }
 
-class Starfield extends Phaser.Scene {
-
+class Starfield extends Phaser.Scene
+{
     constructor ()
     {
         super({ key: 'Starfield', active: true });
 
-        this.stars;
+        this.stars = [];
 
         this.distance = 300;
         this.speed = 250;
@@ -205,16 +226,12 @@ class Starfield extends Phaser.Scene {
 
     preload ()
     {
-        // this.load.setBaseURL('https://cdn.phaserfiles.com/v385');
         this.load.image('star', 'assets/demoscene/star4.png');
     }
 
     create ()
     {
-        //  Do this, otherwise this Scene will steal all keyboard input
-        this.input.keyboard.enabled = false;
-
-        this.stars = this.add.blitter(0, 0, 'star');
+        const blitter = this.add.blitter(0, 0, 'star');
 
         for (let i = 0; i < this.max; i++)
         {
@@ -222,11 +239,11 @@ class Starfield extends Phaser.Scene {
             this.yy[i] = Math.floor(Math.random() * 600) - 300;
             this.zz[i] = Math.floor(Math.random() * 1700) - 100;
 
-            let perspective = this.distance / (this.distance - this.zz[i]);
-            let x = 400 + this.xx[i] * perspective;
-            let y = 300 + this.yy[i] * perspective;
+            const perspective = this.distance / (this.distance - this.zz[i]);
+            const x = 400 + this.xx[i] * perspective;
+            const y = 300 + this.yy[i] * perspective;
 
-            this.stars.create(x, y);
+            this.stars.push(blitter.create(x, y));
         }
     }
 
@@ -234,9 +251,9 @@ class Starfield extends Phaser.Scene {
     {
         for (let i = 0; i < this.max; i++)
         {
-            let perspective = this.distance / (this.distance - this.zz[i]);
-            let x = 400 + this.xx[i] * perspective;
-            let y = 300 + this.yy[i] * perspective;
+            const perspective = this.distance / (this.distance - this.zz[i]);
+            const x = 400 + this.xx[i] * perspective;
+            const y = 300 + this.yy[i] * perspective;
 
             this.zz[i] += this.speed * (delta / 1000);
 
@@ -245,17 +262,16 @@ class Starfield extends Phaser.Scene {
                 this.zz[i] -= 600;
             }
 
-            let bob = this.stars.children.list[i];
+            const bob = this.stars[i];
 
             bob.x = x;
             bob.y = y;
         }
     }
-
 }
 
-class Highscore extends Phaser.Scene {
-
+class Highscore extends Phaser.Scene
+{
     constructor ()
     {
         super({ key: 'Highscore', active: true });
@@ -265,7 +281,6 @@ class Highscore extends Phaser.Scene {
 
     preload ()
     {
-        // this.load.setBaseURL('https://cdn.phaserfiles.com/v385');
         this.load.image('block', 'assets/input/block.png');
         this.load.image('rub', 'assets/input/rub.png');
         this.load.image('end', 'assets/input/end.png');
@@ -280,20 +295,22 @@ class Highscore extends Phaser.Scene {
 
         this.playerText = this.add.bitmapText(580, 310, 'arcade', '').setTint(0xff0000);
 
-        //  Do this, otherwise this Scene will steal all keyboard input
-        this.input.keyboard.enabled = false;
-
         this.scene.launch('InputPanel');
 
-        let panel = this.scene.get('InputPanel');
+        const panel = this.scene.get('InputPanel');
 
         //  Listen to events from the Input Panel scene
         panel.events.on('updateName', this.updateName, this);
-        panel.events.on('submitName', this.submitName, this);
+        panel.events.once('submitName', this.submitName, this);
     }
 
     submitName ()
     {
+        const panel = this.scene.get('InputPanel');
+
+        //  Stopping a Scene leaves the listeners on its event emitter, so remove ours first
+        panel.events.off('updateName', this.updateName, this);
+
         this.scene.stop('InputPanel');
 
         this.add.bitmapText(100, 360, 'arcade', '2ND   40000    ANT').setTint(0xff8200);
@@ -306,10 +323,9 @@ class Highscore extends Phaser.Scene {
     {
         this.playerText.setText(name);
     }
-
 }
 
-let config = {
+const config = {
     type: Phaser.AUTO,
     parent: 'phaser-example',
     width: 800,
@@ -318,4 +334,4 @@ let config = {
     scene: [ Starfield, Highscore, InputPanel ]
 };
 
-let game = new Phaser.Game(config);
+const game = new Phaser.Game(config);

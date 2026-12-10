@@ -1,0 +1,61 @@
+{
+	"pool-table-physics-shape": {
+		"type": "fromPhysicsEditor",
+		"label": "table",
+		"isStatic": true,
+		"density": 2,
+		"restitution": 0,
+		"friction": 0,
+		"frictionAir": 0,
+		"frictionStatic": 0,
+		"collisionFilter": {
+			"group": 0,
+			"category": 1,
+			"mask": 65535
+		},
+		"fixtures": [
+			{
+				"label": "cushion",
+				"isSensor": false,
+				"vertices": [
+					[ { "x":382, "y":104 }, { "x":374, "y":112 }, { "x":122, "y":112 }, { "x":114, "y":104 }, { "x":114, "y":0 }, { "x":382, "y":0 } ]
+				]
+			},
+			{
+				"label": "cushion",
+				"isSensor": false,
+				"vertices": [
+					[ { "x":686, "y":104 }, { "x":678, "y":112 }, { "x":426, "y":112 }, { "x":418, "y":104 }, { "x":418, "y":0 }, { "x":686, "y":0 } ]
+				]
+			},
+			{
+				"label": "cushion",
+				"isSensor": false,
+				"vertices": [
+					[ { "x":712, "y":478 }, { "x":704, "y":470 }, { "x":704, "y":138 }, { "x":712, "y":130 }, { "x":800, "y":130 }, { "x":800, "y":478 } ]
+				]
+			},
+			{
+				"label": "cushion",
+				"isSensor": false,
+				"vertices": [
+					[ { "x":418, "y":504 }, { "x":426, "y":496 }, { "x":678, "y":496 }, { "x":686, "y":504 }, { "x":686, "y":600 }, { "x":418, "y":600 } ]
+				]
+			},
+			{
+				"label": "cushion",
+				"isSensor": false,
+				"vertices": [
+					[ { "x":114, "y":504 }, { "x":122, "y":496 }, { "x":374, "y":496 }, { "x":382, "y":504 }, { "x":382, "y":600 }, { "x":114, "y":600 } ]
+				]
+			},
+			{
+				"label": "cushion",
+				"isSensor": false,
+				"vertices": [
+					[ { "x":88, "y":130 }, { "x":96, "y":138 }, { "x":96, "y":470 }, { "x":88, "y":478 }, { "x":0, "y":478 }, { "x":0, "y":130 } ]
+				]
+			}
+		]
+	}
+}

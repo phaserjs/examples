@@ -1,0 +1,43 @@
+{
+	"generator_info": "Shape definitions in the format PhysicsEditor exports for Phaser (Matter.js), converted from the original Lime + Corona export of basket.pes",
+	"basket": {
+		"type": "fromPhysicsEditor",
+		"label": "basket",
+		"isStatic": true,
+		"density": 2,
+		"restitution": 0,
+		"friction": 0,
+		"frictionAir": 0.01,
+		"frictionStatic": 0.5,
+		"collisionFilter": {
+			"group": 0,
+			"category": 1,
+			"mask": 65535
+		},
+		"fixtures": [
+			{
+				"label": "left",
+				"isSensor": false,
+				"vertices": [
+					[ { "x":51, "y":123 }, { "x":56, "y":184 }, { "x":50, "y":175 }, { "x":41, "y":111 } ]
+				]
+			},
+			{
+				"label": "right",
+				"isSensor": false,
+				"vertices": [
+					[ { "x":120, "y":174 }, { "x":114, "y":184 }, { "x":119, "y":123 }, { "x":129, "y":112 } ]
+				]
+			},
+			{
+				"label": "sensor",
+				"isSensor": true,
+				"circle": {
+					"x": 85,
+					"y": 182.5,
+					"radius": 12
+				}
+			}
+		]
+	}
+}

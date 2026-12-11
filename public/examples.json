@@ -10400,6 +10400,11 @@
                   "birthtimeMs": 1796398038441.5928
                 },
                 {
+                  "path": "src\\game objects\\world3d\\crashcat\\rolling dice.js",
+                  "name": "rolling dice.js",
+                  "birthtimeMs": 1796952760301.5078
+                },
+                {
                   "path": "src\\game objects\\world3d\\crashcat\\sensors.js",
                   "name": "sensors.js",
                   "birthtimeMs": 1796398038441.5928
@@ -10471,6 +10476,11 @@
               "path": "src\\game objects\\world3d\\load obj model.js",
               "name": "load obj model.js",
               "birthtimeMs": 1796398038445.6426
+            },
+            {
+              "path": "src\\game objects\\world3d\\load obj with materials.js",
+              "name": "load obj with materials.js",
+              "birthtimeMs": 1796952805284.182
             },
             {
               "path": "src\\game objects\\world3d\\low resolution.js",
